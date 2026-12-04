@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>2차 회로 · 회로 이론 · SciBook</title>
+<meta name="description" content="직렬·병렬 RLC의 초기값과 특성 방정식, 감쇠비와 과감쇠·임계 감쇠·부족 감쇠, 계단 응답의 오버슈트와 정착 시간, 연산 증폭기 2차 회로, 상태 변수와 쌍대성, 전원 링잉과 본드 와이어 공진을 끌어 보며 익힌다.">
+<!-- sb:seo -->
+<link rel="canonical" href="https://science.euiyun.com/circuit-theory/chapters/second-order.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciBook">
+<meta property="og:title" content="2차 회로 · 회로 이론 · SciBook">
+<meta property="og:description" content="직렬·병렬 RLC의 초기값과 특성 방정식, 감쇠비와 과감쇠·임계 감쇠·부족 감쇠, 계단 응답의 오버슈트와 정착 시간, 연산 증폭기 2차 회로, 상태 변수와 쌍대성, 전원 링잉과 본드 와이어 공진을 끌어 보며 익힌다.">
+<meta property="og:url" content="https://science.euiyun.com/circuit-theory/chapters/second-order.html">
+<meta property="og:image" content="https://science.euiyun.com/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "name": "2차 회로 · 회로 이론 · SciBook", "headline": "08 2차 회로", "url": "https://science.euiyun.com/circuit-theory/chapters/second-order.html", "inLanguage": "ko", "isAccessibleForFree": true, "image": "https://science.euiyun.com/og.png", "description": "직렬·병렬 RLC의 초기값과 특성 방정식, 감쇠비와 과감쇠·임계 감쇠·부족 감쇠, 계단 응답의 오버슈트와 정착 시간, 연산 증폭기 2차 회로, 상태 변수와 쌍대성, 전원 링잉과 본드 와이어 공진을 끌어 보며 익힌다.", "publisher": {"@type": "Organization", "name": "SciBook", "url": "https://science.euiyun.com/"}, "learningResourceType": "interactive textbook chapter", "position": 8, "dateModified": "2026-12-04", "isPartOf": {"@type": "Book", "@id": "https://science.euiyun.com/circuit-theory/#book", "name": "회로 이론", "url": "https://science.euiyun.com/circuit-theory/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SciBook", "item": "https://science.euiyun.com/"}, {"@type": "ListItem", "position": 2, "name": "회로 이론", "item": "https://science.euiyun.com/circuit-theory/"}, {"@type": "ListItem", "position": 3, "name": "08 2차 회로", "item": "https://science.euiyun.com/circuit-theory/chapters/second-order.html"}]}]}</script>
+<!-- /sb:seo -->
+<link rel="stylesheet" href="../../engine/css/scibook.css">
+<script src="../../engine/js/scibook.js"></script>
+<script src="../course.js"></script>
+<script src="../../engine/lib/circuit.js"></script>
+<style>
+  .fc-o { stroke: var(--accent-2); fill: none; } .fc-c { stroke: var(--accent); fill: none; } .fc-u { stroke: var(--text); fill: none; } .fc-l { stroke: var(--text-faint); fill: none; }
+  .mini-view canvas + canvas, .sim-view canvas + canvas { border-top: 1px solid var(--border); }
+  .so-score { font-weight: 700; }
+</style>
+</head>
+<body data-chapter="second-order">
+<main class="chapter">
+  <header class="chapter-hero" data-prereq="capacitors-inductors first-order">
+    <div class="eyebrow">Chapter 08</div>
+    <h1>2차 회로</h1>
+    <p class="lead">7장의 RC·RL 회로는 에너지 저장 소자가 하나라서 응답이 지수 함수 하나로 끝났다. 커패시터와 인덕터가 한 회로에 함께 있으면 사정이 달라진다. 커패시터의 전기 에너지가 인덕터의 자기 에너지로 넘어갔다가 되돌아오고, 그사이 저항이 에너지를 조금씩 열로 바꾼다. 저항이 크면 응답은 출렁임 없이 천천히 가라앉고, 작으면 진동하며 줄어든다. 이 출렁임이 오실로스코프에서 보는 링잉이다. 이런 회로를 기술하는 2계 미분 방정식은 감쇠비 \(\zeta\) 하나로 성격이 정해진다. 칩 전원 핀의 링잉, 본드 와이어와 패드 용량의 공진, 게이트 구동 파형의 오버슈트, PLL 루프의 안정성이 모두 같은 식에서 나온다. 이 장은 초기값 구하기에서 출발해 직렬·병렬 RLC의 자연 응답과 계단 응답, 일반 2차 회로와 연산 증폭기 회로, 상태 변수와 쌍대성을 거쳐 전원 링잉에서 끝난다. 먼저 아래 회로에서 저항 손잡이를 위아래로 끌어 보자.</p>
+    <div class="hero-live" id="hero"><canvas id="cv-hero"></canvas><span class="hint">R 손잡이: 위아래 · 그래프: 시각 이동</span></div>
+    <ul class="objectives">
+      <li>스위칭 순간 \(v_C\)와 \(i_L\)이 연속이라는 사실로 \(v(0^+)\), \(i(0^+)\), \(dv/dt(0^+)\), \(di/dt(0^+)\)와 최종값 \(v(\infty)\), \(i(\infty)\)를 구한다.</li>
+      <li>직렬·병렬 RLC의 특성 방정식 \(s^2 + 2\alpha s + \omega_0^2 = 0\)을 세우고 네퍼 진동수 \(\alpha\), 공진 각진동수 \(\omega_0\), 감쇠비 \(\zeta\), 감쇠 진동 각진동수 \(\omega_d\)를 계산한다.</li>
+      <li>과감쇠·임계 감쇠·부족 감쇠를 판별하고, 각 경우의 일반해에 초기 조건을 넣어 상수를 정한다.</li>
+      <li>계단 응답의 오버슈트, 첨두 시간, 정착 시간, 링잉 진동수를 계산하고, 측정한 링잉 파형에서 \(\zeta\)를 거꾸로 읽는다.</li>
+      <li>일반 2차 회로와 연산 증폭기 2차 회로(샐런–키 회로)의 미분 방정식을 KCL·KVL로 유도한다.</li>
+      <li>상태 변수 \(v_C\), \(i_L\)로 1차 연립 미분 방정식을 쓰고 위상 평면 궤적을 해석하며, 쌍대 회로를 그린다.</li>
+      <li>전원 분배망의 처짐과 링잉, 본드 와이어 공진을 2차 회로로 모형화하고 디커플링 커패시터와 ESR을 고른다.</li>
+    </ul>
+  </header>
+
+  <!-- ============================================================ -->
+  <section id="init">
+    <h2>초기값과 최종값 구하기</h2>
+    <p>등가 저항이나 등가 커패시턴스로 하나로 합칠 수 없는 에너지 저장 소자가 두 개 있는 회로를 <span class="term">2차 회로</span><span class="en">(second-order circuit)</span>라 한다. 커패시터 하나와 인덕터 하나(RLC 회로)가 가장 흔하고, 커패시터 두 개나 인덕터 두 개여도 서로 합칠 수 없으면 2차다. 2차 회로의 전압·전류는 2계 미분 방정식을 따르므로 해에 정할 상수가 두 개 있고, 따라서 <span class="term">초기 조건</span><span class="en">(initial condition)</span>도 두 개 필요하다: 구하려는 변수 \(x\)의 값 \(x(0^+)\)와 기울기 \(dx/dt(0^+)\)다. 7장에서는 \(x(0^+)\) 하나로 충분했다는 점과 다르다. 여기에 응답이 결국 가라앉을 값, 곧 <span class="term">최종값</span><span class="en">(final value)</span> \(x(\infty)\)까지 알면 2차 회로의 과도 응답을 다 쓸 수 있다.</p>
+    <div class="def"><span class="def-k">스위칭 순간의 두 규칙</span>
+      <p>① 커패시터 전압과 인덕터 전류는 순간적으로 바뀌지 않는다(6장): \(v_C(0^+) = v_C(0^-)\), \(i_L(0^+) = i_L(0^-)\).<br>② 그 미분값은 소자 법칙에서 나온다: \(\dfrac{dv_C}{dt}(0^+) = \dfrac{i_C(0^+)}{C}\), \(\dfrac{di_L}{dt}(0^+) = \dfrac{v_L(0^+)}{L}\).</p>
+    </div>
+    <p>그래서 계산은 늘 같은 세 장면을 거친다.</p>
+    <ol>
+      <li><b>\(t = 0^-\)</b>: 스위칭 직전 직류 정상 상태다. 커패시터는 개방, 인덕터는 단락으로 보고 \(v_C(0^-)\), \(i_L(0^-)\)를 구한다.</li>
+      <li><b>\(t = 0^+\)</b>: 스위칭 직후 회로에서 커패시터 자리에 전압원 \(v_C(0^+)\), 인덕터 자리에 전류원 \(i_L(0^+)\)를 넣는다. 그러면 저항 회로가 되므로 \(i_C(0^+)\), \(v_L(0^+)\)와 다른 모든 전압·전류를 구할 수 있다. 이것을 ②에 넣어 미분값을 얻는다.</li>
+      <li><b>\(t \to \infty\)</b>: 다시 직류 정상 상태다. 커패시터 개방, 인덕터 단락으로 \(v(\infty)\), \(i(\infty)\)를 구한다.</li>
+    </ol>
+    <figure class="diagram steps" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          V Vs 0,0 0,2 20; R R1 0,0 2,0 3; L L1 2,0 4,0 0.5 i=i_L; C C1 4,0 4,2 0.1 v=v_C; S S1 4,0 6,0 on at=0; R R2 6,0 6,2 2; W 0,2 6,2; GND 3,2; N b 4,0 pos=t
+        '></div>
+        <div class="ckt" data-only="2" data-solve="dc" data-show-i="R1" data-show-v="b" data-ckt='
+          V Vs 0,0 0,2 20; R R1 0,0 2,0 3; W 2,0 4,0; TXT 3,-0.45 "L → 단락" color=acc; W 4,0 4,0.6; P c1 4,0.6 hide; P c2 4,1.4 hide; W 4,1.4 4,2; TXT 4.75,1 "C 개방" color=acc; S S1 4,0 6,0 on; R R2 6,0 6,2 2; W 0,2 6,2; GND 3,2; N b 4,0 pos=t
+        '></div>
+        <div class="ckt" data-only="3" data-solve="dc" data-show-v="m,b" data-show-i="Vc" data-ckt='
+          V Vs 0,0 0,2 20; R R1 0,0 2,0 3; N m 2,0 pos=t; I Il 2,0 4,0 4 label="4 A" color=acc; V Vc 4,0 4,2 8 label="8 V" color=acc; S S1 4,0 6,0 off; R R2 6,0 6,2 2; W 0,2 4,2; W 4,2 6,2; GND 3,2; N b 4,0 pos=t
+        '></div>
+        <div class="ckt" data-only="4" data-solve="dc" data-show-v="b" data-ckt='
+          V Vs 0,0 0,2 20; R R1 0,0 2,0 3; W 2,0 4,0; TXT 3,-0.45 "L → 단락" color=acc; W 4,0 4,0.6; P c1 4,0.6 hide; P c2 4,1.4 hide; W 4,1.4 4,2; TXT 4.75,1 "C 개방" color=acc; S S1 4,0 6,0 off; R R2 6,0 6,2 2; W 0,2 6,2; GND 3,2; N b 4,0 pos=t
+        '></div>
+      </div>
+      <ol class="steps-cap">
+        <li>오래 닫혀 있던 스위치가 \(t = 0\)에 열린다. 구할 것: \(i_L\)과 \(v_C\)의 0⁺ 값과 기울기, 최종값.</li>
+        <li>\(t = 0^-\): 인덕터를 단락, 커패시터를 개방하면 20 V가 3 Ω과 2 Ω에 걸린다. \(i_L(0^-) = 20/5 = 4\) A, \(v_C(0^-) = 2 \times 4 = 8\) V.</li>
+        <li>\(t = 0^+\): 스위치는 열렸고, 인덕터는 4 A 전류원, 커패시터는 8 V 전압원이다. 커패시터로 4 A가 들어가므로 \(dv_C/dt = 4/0.1 = 40\) V/s. 인덕터 양 끝은 모두 8 V라 \(v_L = 0\), \(di_L/dt = 0\).</li>
+        <li>\(t \to \infty\): 다시 인덕터 단락, 커패시터 개방. 스위치가 열려 전류 길이 없으니 \(i_L(\infty) = 0\), \(v_C(\infty) = 20\) V.</li>
+      </ol>
+      <figcaption>세 장면으로 초기값과 최종값을 구한다. 0⁺ 회로에서는 커패시터를 전압원, 인덕터를 전류원으로 바꾸면 저항 회로가 된다. 회로도 위 값은 해석기가 직접 푼 결과다.</figcaption>
+    </figure>
+    <div class="callout warn"><strong>연속인 것은 둘뿐이다</strong><p>\(v_C\)와 \(i_L\)만 연속이다. 커패시터 전류 \(i_C\), 인덕터 전압 \(v_L\), 저항의 전압·전류는 0⁻와 0⁺에서 다를 수 있다. 위 예에서 \(i_C\)는 0에서 4 A로 뛰었다. 또 미분값의 부호는 수동 부호 규약을 따라야 한다. \(i_C\)가 \(v_C\)의 + 단자로 <em>들어가는</em> 방향일 때 \(dv_C/dt = i_C/C\)이고, \(v_L\)이 \(i_L\)이 들어가는 쪽을 +로 잴 때 \(di_L/dt = v_L/L\)이다.</p></div>
+    <div class="example" data-title="스위치가 열리는 RLC 회로의 초기값">
+      <p>위 그림의 회로(\(V_s = 20\) V, \(R_1 = 3\) Ω, \(L = 0.5\) H, \(C = 0.1\) F, \(R_2 = 2\) Ω)에서 \(t = 0\)에 스위치가 열린다. (a) \(i_L(0^+)\), \(v_C(0^+)\) (b) \(di_L/dt(0^+)\), \(dv_C/dt(0^+)\) (c) \(i_L(\infty)\), \(v_C(\infty)\)를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 0⁻ 직류 회로 → 연속성 → 0⁺ 저항 회로 → ∞ 직류 회로의 순서로 푼다.</div>
+        <div class="step"><b>풀이</b> (a) \(t \lt 0\)에서 L 단락·C 개방: \(i_L(0^-) = 20/(3 + 2) = 4\) A, \(v_C(0^-) = 2(4) = 8\) V. 연속성으로 \(i_L(0^+) = 4\) A, \(v_C(0^+) = 8\) V.<br>(b) \(t = 0^+\)에서 스위치가 열려 \(R_2\)로는 전류가 없다. KCL로 \(i_C(0^+) = i_L(0^+) = 4\) A, 따라서 \(dv_C/dt(0^+) = 4/0.1 = 40\) V/s. KVL로 \(v_L(0^+) = 20 - 3(4) - 8 = 0\), 따라서 \(di_L/dt(0^+) = 0\).<br>(c) 스위치가 열린 뒤에는 \(V_s\)–\(R_1\)–\(L\)–\(C\)의 직렬 회로뿐이다. 직류에서 C가 개방이므로 \(i_L(\infty) = 0\), \(v_C(\infty) = 20\) V.</div>
+        <div class="answer">\(i_L(0^+) = 4\) A, \(v_C(0^+) = 8\) V, \(di_L/dt(0^+) = 0\), \(dv_C/dt(0^+) = 40\) V/s, \(i_L(\infty) = 0\), \(v_C(\infty) = 20\) V</div>
+        <div class="step"><b>검토</b> 인덕터 전압이 0⁻에 0이었고 그 고리의 어떤 값도 순간적으로 변하지 않았으니 \(v_L(0^+) = 0\)은 자연스럽다. 반면 커패시터 마디에서는 \(R_2\)로 빠지던 4 A가 갈 곳을 잃고 커패시터로 몰렸다. 이 회로의 이후 응답은 4절 예제에서 마저 구한다.</div>
+      </details>
+    </div>
+    <figure class="mini" id="mini-init">
+      <div class="mini-view"><canvas id="cv-init"></canvas><span class="hint">끌기: 값 바꾸기 · 스위치: 다음 장면</span></div>
+      <div class="mini-ctrl">
+        <div class="ctrl"><span>장면</span><div class="seg" id="init-mode"><button data-value="minus" class="on">t = 0⁻</button><button data-value="plus">t = 0⁺</button><button data-value="final">t → ∞</button></div></div>
+        <span class="readout" id="init-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>해석기의 <code>ck.init()</code>이 세 장면을 한꺼번에 푼다. \(R_2\)를 바꾸면 0⁻의 \(i_L\), \(v_C\)가 바뀌어 0⁺의 \(dv_C/dt\)가 달라지지만 \(di_L/dt(0^+)\)는 늘 0이다. 왜 그런지 KVL로 설명해 보라. \(L\)과 \(C\)를 바꾸면 미분값만 달라지고 0⁺ 값은 그대로다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="series">
+    <h2>무전원 직렬 RLC 회로</h2>
+    <p>전원이 없는 직렬 RLC 회로에서 커패시터에 처음 전압 \(V_0\), 인덕터에 처음 전류 \(I_0\)가 저장되어 있다고 하자. 이 에너지가 어떻게 흩어지는지가 <span class="term">자연 응답</span><span class="en">(natural response)</span>이다. 고리 전류 \(i\)를 커패시터의 + 단자로 들어가는 방향으로 잡고 KVL을 쓴다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        C Cs 0,0 0,2 1 v=v label="C"; R Rs 0,0 2,0 1 i=i iflip label="R"; L Ls 2,0 2,2 1 label="L"; W 0,2 2,2; GND 1,2; TXT 1,2.85 "v(0)=V_0,  i(0)=I_0" color=dim;
+        R Rp 4,0 4,2 1 label="R" lp=l; W 4,0 7,0; L Lp 5.5,0 5.5,2 1 i=i_L label="L"; C Cp 7,0 7,2 1 v=v label="C"; W 4,2 7,2; GND 5.5,2; TXT 5.5,2.85 "v(0)=V_0,  i_L(0)=I_0" color=dim
+      '></div>
+      <figcaption>무전원 직렬 RLC(왼쪽)와 병렬 RLC(오른쪽). 직렬 회로는 모든 소자에 같은 전류 \(i\)가 흘러 KVL 하나로, 병렬 회로는 모든 소자에 같은 전압 \(v\)가 걸려 KCL 하나로 미분 방정식이 나온다.</figcaption>
+    </figure>
+    <div class="formula">$$Ri + L\frac{di}{dt} + \frac1C\int_{-\infty}^{t} i\,d\tau = 0 \quad\xrightarrow{\ d/dt\ }\quad \frac{d^2i}{dt^2} + \frac RL\frac{di}{dt} + \frac{1}{LC}\,i = 0$$<div class="where">적분항이 커패시터 전압 \(v\)다. 초기 조건: \(i(0) = I_0\), 그리고 \(t = 0\)에서 KVL을 쓰면 \(RI_0 + L\,di/dt(0) + V_0 = 0\)이므로 \(\dfrac{di}{dt}(0) = -\dfrac{RI_0 + V_0}{L}\).</div></div>
+    <p>계수가 상수인 선형 미분 방정식이므로 \(i = Ae^{st}\)를 넣어 본다. \(Ae^{st}(s^2 + Rs/L + 1/LC) = 0\)이고 \(Ae^{st} \ne 0\)이므로 괄호가 0이어야 한다. 이것이 <span class="term">특성 방정식</span><span class="en">(characteristic equation)</span>이다.</p>
+    <div class="formula">$$s^2 + 2\alpha s + \omega_0^2 = 0,\qquad s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \omega_0^2},\qquad \alpha = \frac{R}{2L},\quad \omega_0 = \frac{1}{\sqrt{LC}}$$<div class="where">\(\alpha\): <span class="term">네퍼 진동수</span><span class="en">(neper frequency)</span> 또는 감쇠 계수, 단위 Np/s(= s⁻¹). \(\omega_0\): <span class="term">공진 각진동수</span><span class="en">(resonant frequency)</span> 또는 비감쇠 고유 진동수, rad/s. 두 근 \(s_1, s_2\)를 회로의 <span class="term">자연 진동수</span><span class="en">(natural frequencies)</span>라 한다. 자연 응답이 \(e^{s_1t}\), \(e^{s_2t}\)로 이루어지기 때문이다.</div></div>
+    <p>근호 안의 부호가 응답의 성격을 정한다. 두 진동수의 비를 <span class="term">감쇠비</span><span class="en">(damping ratio)</span>라 한다.</p>
+    <div class="formula">$$\zeta = \frac{\alpha}{\omega_0} = \frac R2\sqrt{\frac CL} = \frac{R}{R_c},\qquad R_c = 2\sqrt{\frac LC},\qquad s_{1,2} = \omega_0\left(-\zeta \pm \sqrt{\zeta^2 - 1}\right)$$<div class="where">\(R_c\): 직렬 RLC의 <span class="term">임계 저항</span><span class="en">(critical resistance)</span>. \(\sqrt{L/C}\)는 저항 단위를 가지며, 7절에서 전원 분배망의 특성 임피던스로 다시 만난다.</div></div>
+    <div class="compare">
+      <div><h4><span class="term">과감쇠</span><span class="en">(overdamped)</span> \(\zeta > 1\)</h4><p>서로 다른 두 음의 실근.<br>\(i = A_1e^{s_1t} + A_2e^{s_2t}\)<br>\(A_1 + A_2 = i(0)\), \(s_1A_1 + s_2A_2 = i'(0)\)<br>출렁임 없이 느리게 0으로. 느린 근 \(s_1\)이 시간을 정한다.</p></div>
+      <div><h4><span class="term">임계 감쇠</span><span class="en">(critically damped)</span> \(\zeta = 1\)</h4><p>중근 \(s = -\alpha\).<br>\(i = (A_1 + A_2t)e^{-\alpha t}\)<br>\(A_1 = i(0)\), \(A_2 = i'(0) + \alpha A_1\)<br>출렁이지 않는 응답 가운데 가장 빨리 가라앉는다.</p></div>
+      <div><h4><span class="term">부족 감쇠</span><span class="en">(underdamped)</span> \(\zeta \lt 1\)</h4><p>켤레 복소근 \(s = -\alpha \pm j\omega_d\).<br>\(i = e^{-\alpha t}(B_1\cos\omega_dt + B_2\sin\omega_dt)\)<br>\(B_1 = i(0)\), \(B_2 = [i'(0) + \alpha B_1]/\omega_d\)<br>포락선 \(e^{-\alpha t}\) 안에서 진동한다.</p></div>
+    </div>
+    <p>부족 감쇠의 진동 각진동수 \(\omega_d = \sqrt{\omega_0^2 - \alpha^2} = \omega_0\sqrt{1 - \zeta^2}\)를 <span class="term">감쇠 진동 각진동수</span><span class="en">(damped natural frequency)</span>라 한다. 늘 \(\omega_0\)보다 작고, \(\zeta\)가 작으면 거의 같다. 오일러 공식으로 \(e^{(-\alpha \pm j\omega_d)t}\) 두 항을 묶으면 실수 코사인·사인이 된다. \(R = 0\)이면 \(\alpha = 0\)이라 진폭이 줄지 않는 각진동수 \(\omega_0\)의 진동, 곧 무손실 LC 진동이 남는다. 에너지가 \(\tfrac12Cv^2\)과 \(\tfrac12Li^2\) 사이를 끝없이 오간다. 질량–용수철–댐퍼(<a href="../../general-physics/chapters/oscillations.html">일반물리 진동</a>)와 똑같은 식으로, \(L \leftrightarrow m\), \(R \leftrightarrow b\), \(1/C \leftrightarrow k\)로 대응한다.</p>
+    <figure class="diagram">
+<svg viewBox="0 0 800 300" role="img" aria-label="감쇠비에 따른 무전원 응답 세 가지와 s 평면의 특성근 위치">
+        <line x1="60" y1="147.6" x2="466" y2="147.6" class="s-axis" stroke="var(--text-dim)"/>
+        <line x1="60" y1="30" x2="60" y2="258" stroke="var(--text-dim)"/>
+        <text class="t t-dim" x="126.7" y="163.6" text-anchor="middle" style="font-size:11px">2</text><text class="t t-dim" x="193.3" y="163.6" text-anchor="middle" style="font-size:11px">4</text><text class="t t-dim" x="260" y="163.6" text-anchor="middle" style="font-size:11px">6</text><text class="t t-dim" x="326.7" y="163.6" text-anchor="middle" style="font-size:11px">8</text><text class="t t-dim" x="393.3" y="163.6" text-anchor="middle" style="font-size:11px">10</text><text class="t t-dim" x="460" y="163.6" text-anchor="middle" style="font-size:11px">12</text>
+        <text class="t t-dim" x="466" y="139.6" text-anchor="end">ω₀t</text>
+        <text class="t t-dim" x="52" y="49.2" text-anchor="end" style="font-size:11px">1</text>
+        <text class="t t-dim" x="52" y="253.9" text-anchor="end" style="font-size:11px">−1</text>
+        <line x1="56" y1="45.2" x2="64" y2="45.2" stroke="var(--text-dim)"/><line x1="56" y1="249.9" x2="64" y2="249.9" stroke="var(--text-dim)"/>
+        <text class="t" x="70" y="24">x(t)/x(0)  — x(0) = 1, x′(0) = 0</text>
+        <path d="M60,45.2L62.5,45.5L65,46.4L67.5,47.8L70,49.8L72.5,52.3L75,55.4L77.5,59L80,63.1L82.5,67.7L85,72.7L87.5,78.1L90,84L92.5,90.1L95,96.6L97.5,103.4L100,110.5L102.5,117.7L105,125.1L107.5,132.7L110,140.3L112.5,148L115,155.7L117.5,163.3L120,170.8L122.5,178.2L125,185.4L127.5,192.5L130,199.2L132.5,205.7L135,211.8L137.5,217.6L140,223L142.5,228L145,232.5L147.5,236.5L150,240.1L152.5,243.1L155,245.6L157.5,247.5L160,248.9L162.5,249.7L165,249.9L167.5,249.5L170,248.6L172.5,247.1L175,245.1L177.5,242.5L180,239.3L182.5,235.7L185,231.5L187.5,226.9L190,221.8L192.5,216.4L195,210.5L197.5,204.3L200,197.7L202.5,190.9L205,183.8L207.5,176.6L210,169.1L212.5,161.6L215,153.9L217.5,146.3L220,138.6L222.5,131L225,123.5L227.5,116.1L230,108.9L232.5,101.9L235,95.2L237.5,88.7L240,82.6L242.5,76.9L245,71.5L247.5,66.6L250,62.1L252.5,58.2L255,54.7L257.5,51.7L260,49.3L262.5,47.4L265,46.1L267.5,45.4L270,45.2L272.5,45.7L275,46.7L277.5,48.2L280,50.3L282.5,53L285,56.2L287.5,59.9L290,64.1L292.5,68.8L295,73.9L297.5,79.4L300,85.3L302.5,91.6L305,98.1L307.5,105L310,112.1L312.5,119.4L315,126.8L317.5,134.4L320,142L322.5,149.7L325,157.4L327.5,165L330,172.5L332.5,179.8L335,187L337.5,194L340,200.7L342.5,207.1L345,213.2L347.5,218.9L350,224.2L352.5,229L355,233.4L357.5,237.4L360,240.8L362.5,243.7L365,246L367.5,247.8L370,249.1L372.5,249.8L375,249.9L377.5,249.4L380,248.3L382.5,246.7L385,244.5L387.5,241.8L390,238.5L392.5,234.8L395,230.5L397.5,225.8L400,220.6L402.5,215.1L405,209.1L407.5,202.8L410,196.2L412.5,189.3L415,182.2L417.5,174.9L420,167.4L422.5,159.9L425,152.2L427.5,144.5L430,136.9L432.5,129.3L435,121.8L437.5,114.5L440,107.3L442.5,100.4L445,93.7L447.5,87.3L450,81.3L452.5,75.6L455,70.4L457.5,65.6L460,61.2" class="fc-l" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <path d="M80,54.9L89.5,60.1L99,64.9L108.5,69.5L118,73.8L127.5,77.9L137,81.8L146.5,85.4L156,88.9L165.5,92.1L175,95.2L184.5,98.1L194,100.8L203.5,103.4L213,105.9L222.5,108.2L232,110.3L241.5,112.4L251,114.4L260.5,116.2L270,117.9L279.5,119.6L289,121.1L298.5,122.6L308,124L317.5,125.3L327,126.5L336.5,127.7L346,128.8L355.5,129.8L365,130.8L374.5,131.7L384,132.6L393.5,133.4L403,134.2L412.5,135L422,135.7L431.5,136.3L441,136.9L450.5,137.5L460,138.1" class="fc-u" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/><path d="M80,240.2L89.5,235.1L99,230.2L108.5,225.6L118,221.3L127.5,217.2L137,213.4L146.5,209.7L156,206.3L165.5,203L175,199.9L184.5,197L194,194.3L203.5,191.7L213,189.3L222.5,187L232,184.8L241.5,182.7L251,180.8L260.5,178.9L270,177.2L279.5,175.5L289,174L298.5,172.5L308,171.1L317.5,169.8L327,168.6L336.5,167.4L346,166.3L355.5,165.3L365,164.3L374.5,163.4L384,162.5L393.5,161.7L403,160.9L412.5,160.2L422,159.5L431.5,158.8L441,158.2L450.5,157.6L460,157" class="fc-u" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>
+        <path d="M60,45.2L62.5,45.5L65,46.4L67.5,47.7L70,49.6L72.5,52L75,54.8L77.5,58.1L80,61.8L82.5,65.8L85,70.2L87.5,74.8L90,79.8L92.5,84.9L95,90.3L97.5,95.8L100,101.4L102.5,107.1L105,112.9L107.5,118.7L110,124.5L112.5,130.3L115,135.9L117.5,141.5L120,146.9L122.5,152.2L125,157.3L127.5,162.2L130,166.9L132.5,171.3L135,175.5L137.5,179.3L140,182.9L142.5,186.2L145,189.2L147.5,191.9L150,194.2L152.5,196.2L155,197.9L157.5,199.2L160,200.3L162.5,201L165,201.4L167.5,201.4L170,201.2L172.5,200.7L175,199.9L177.5,198.8L180,197.5L182.5,196L185,194.2L187.5,192.2L190,190.1L192.5,187.7L195,185.2L197.5,182.6L200,179.9L202.5,177L205,174.1L207.5,171.1L210,168.1L212.5,165L215,162L217.5,158.9L220,155.9L222.5,152.9L225,150L227.5,147.2L230,144.4L232.5,141.8L235,139.2L237.5,136.8L240,134.5L242.5,132.3L245,130.3L247.5,128.5L250,126.8L252.5,125.3L255,123.9L257.5,122.7L260,121.7L262.5,120.9L265,120.2L267.5,119.7L270,119.4L272.5,119.2L275,119.2L277.5,119.4L280,119.7L282.5,120.1L285,120.7L287.5,121.4L290,122.3L292.5,123.2L295,124.3L297.5,125.5L300,126.7L302.5,128.1L305,129.5L307.5,130.9L310,132.4L312.5,134L315,135.5L317.5,137.1L320,138.8L322.5,140.4L325,142L327.5,143.5L330,145.1L332.5,146.6L335,148.1L337.5,149.6L340,150.9L342.5,152.3L345,153.5L347.5,154.7L350,155.8L352.5,156.9L355,157.8L357.5,158.7L360,159.5L362.5,160.2L365,160.8L367.5,161.3L370,161.7L372.5,162L375,162.3L377.5,162.4L380,162.5L382.5,162.5L385,162.4L387.5,162.2L390,161.9L392.5,161.6L395,161.2L397.5,160.8L400,160.2L402.5,159.7L405,159L407.5,158.4L410,157.6L412.5,156.9L415,156.1L417.5,155.3L420,154.5L422.5,153.7L425,152.8L427.5,152L430,151.1L432.5,150.3L435,149.5L437.5,148.6L440,147.8L442.5,147.1L445,146.3L447.5,145.6L450,144.9L452.5,144.3L455,143.6L457.5,143.1L460,142.5" class="fc-u" stroke-width="2.4"/>
+        <path d="M60,45.2L63.3,45.7L66.7,46.8L70,48.4L73.3,50.3L76.7,52.4L80,54.5L83.3,56.8L86.7,59L90,61.2L93.3,63.4L96.7,65.6L100,67.7L103.3,69.8L106.7,71.8L110,73.8L113.3,75.8L116.7,77.7L120,79.5L123.3,81.3L126.7,83.1L130,84.8L133.3,86.4L136.7,88L140,89.6L143.3,91.1L146.7,92.6L150,94.1L153.3,95.5L156.7,96.9L160,98.2L163.3,99.5L166.7,100.8L170,102L173.3,103.2L176.7,104.4L180,105.5L183.3,106.7L186.7,107.7L190,108.8L193.3,109.8L196.7,110.8L200,111.8L203.3,112.7L206.7,113.6L210,114.5L213.3,115.4L216.7,116.3L220,117.1L223.3,117.9L226.7,118.7L230,119.4L233.3,120.2L236.7,120.9L240,121.6L243.3,122.3L246.7,123L250,123.6L253.3,124.3L256.7,124.9L260,125.5L263.3,126.1L266.7,126.6L270,127.2L273.3,127.7L276.7,128.2L280,128.8L283.3,129.2L286.7,129.7L290,130.2L293.3,130.7L296.7,131.1L300,131.5L303.3,132L306.7,132.4L310,132.8L313.3,133.2L316.7,133.6L320,133.9L323.3,134.3L326.7,134.6L330,135L333.3,135.3L336.7,135.6L340,135.9L343.3,136.3L346.7,136.6L350,136.8L353.3,137.1L356.7,137.4L360,137.7L363.3,137.9L366.7,138.2L370,138.4L373.3,138.7L376.7,138.9L380,139.1L383.3,139.4L386.7,139.6L390,139.8L393.3,140L396.7,140.2L400,140.4L403.3,140.6L406.7,140.8L410,140.9L413.3,141.1L416.7,141.3L420,141.5L423.3,141.6L426.7,141.8L430,141.9L433.3,142.1L436.7,142.2L440,142.4L443.3,142.5L446.7,142.6L450,142.8L453.3,142.9L456.7,143L460,143.1" class="fc-o" stroke-width="2.6"/>
+        <path d="M60,45.2L63.3,45.7L66.7,47L70,49L73.3,51.5L76.7,54.5L80,57.7L83.3,61.2L86.7,64.8L90,68.5L93.3,72.3L96.7,76L100,79.8L103.3,83.4L106.7,87L110,90.5L113.3,93.8L116.7,97.1L120,100.2L123.3,103.2L126.7,106L130,108.7L133.3,111.3L136.7,113.7L140,116L143.3,118.2L146.7,120.2L150,122.1L153.3,123.9L156.7,125.6L160,127.2L163.3,128.7L166.7,130L170,131.3L173.3,132.5L176.7,133.7L180,134.7L183.3,135.7L186.7,136.6L190,137.4L193.3,138.2L196.7,138.9L200,139.6L203.3,140.2L206.7,140.8L210,141.3L213.3,141.8L216.7,142.3L220,142.7L223.3,143.1L226.7,143.4L230,143.8L233.3,144.1L236.7,144.3L240,144.6L243.3,144.8L246.7,145.1L250,145.3L253.3,145.5L256.7,145.6L260,145.8L263.3,145.9L266.7,146.1L270,146.2L273.3,146.3L276.7,146.4L280,146.5L283.3,146.6L286.7,146.7L290,146.7L293.3,146.8L296.7,146.9L300,146.9L303.3,147L306.7,147L310,147.1L313.3,147.1L316.7,147.2L320,147.2L323.3,147.2L326.7,147.2L330,147.3L333.3,147.3L336.7,147.3L340,147.3L343.3,147.4L346.7,147.4L350,147.4L353.3,147.4L356.7,147.4L360,147.4L363.3,147.4L366.7,147.5L370,147.5L373.3,147.5L376.7,147.5L380,147.5L383.3,147.5L386.7,147.5L390,147.5L393.3,147.5L396.7,147.5L400,147.5L403.3,147.5L406.7,147.5L410,147.5L413.3,147.5L416.7,147.5L420,147.5L423.3,147.5L426.7,147.5L430,147.5L433.3,147.5L436.7,147.5L440,147.5L443.3,147.5L446.7,147.5L450,147.5L453.3,147.5L456.7,147.5L460,147.5" class="fc-c" stroke-width="2.6"/>
+        <g style="font-size:12px">
+          <line x1="300" y1="44" x2="322" y2="44" class="fc-o" stroke-width="2.6"/><text class="t" x="328" y="48">과감쇠 ζ = 2</text>
+          <line x1="300" y1="62" x2="322" y2="62" class="fc-c" stroke-width="2.6"/><text class="t" x="328" y="66">임계 감쇠 ζ = 1</text>
+          <line x1="300" y1="80" x2="322" y2="80" class="fc-u" stroke-width="2.4"/><text class="t" x="328" y="84">부족 감쇠 ζ = 0.2</text>
+          <line x1="300" y1="98" x2="322" y2="98" class="fc-l" stroke-width="1.4" stroke-dasharray="5 4"/><text class="t t-dim" x="328" y="102">무손실 ζ = 0</text>
+        </g>
+        <text class="t t-dim" x="313.3" y="190.5" style="font-size:11px">포락선 ±e^(−αt)</text>
+        <line x1="510" y1="150" x2="780" y2="150" stroke="var(--text-dim)"/>
+        <line x1="741.1" y1="40" x2="741.1" y2="262" stroke="var(--text-dim)"/>
+        <text class="t t-dim" x="782" y="144" text-anchor="end" style="font-style:italic">σ</text>
+        <text class="t t-dim" x="747.1" y="50" style="font-style:italic">jω</text>
+        <circle cx="741.1" cy="150" r="57.8" fill="none" stroke="var(--text-faint)" stroke-dasharray="4 4"/>
+        <text class="t t-dim" x="697.8" y="89.3" text-anchor="end" style="font-size:11px">|s| = ω₀</text>
+        <line x1="510" y1="146" x2="510" y2="154" stroke="var(--text-dim)"/><text class="t t-dim" x="510" y="168" text-anchor="middle" style="font-size:11px">−4ω₀</text><line x1="567.8" y1="146" x2="567.8" y2="154" stroke="var(--text-dim)"/><text class="t t-dim" x="567.8" y="168" text-anchor="middle" style="font-size:11px">−3ω₀</text><line x1="625.6" y1="146" x2="625.6" y2="154" stroke="var(--text-dim)"/><text class="t t-dim" x="625.6" y="168" text-anchor="middle" style="font-size:11px">−2ω₀</text><line x1="683.3" y1="146" x2="683.3" y2="154" stroke="var(--text-dim)"/><text class="t t-dim" x="683.3" y="168" text-anchor="middle" style="font-size:11px">−ω₀</text>
+        <path d="M719.6,144L731.6,156M731.6,144L719.6,156" class="fc-o" stroke-width="2.6"/><path d="M519.5,144L531.5,156M531.5,144L519.5,156" class="fc-o" stroke-width="2.6"/>
+        <path d="M677.3,144L689.3,156M689.3,144L677.3,156" class="fc-c" stroke-width="2.6"/><text class="t" x="683.3" y="138" text-anchor="middle" style="font-size:11px;fill:var(--accent)">×2 (중근)</text>
+        <path d="M723.6,87.4L735.6,99.4M735.6,87.4L723.6,99.4" class="fc-u" stroke-width="2.6"/><path d="M723.6,200.6L735.6,212.6M735.6,200.6L723.6,212.6" class="fc-u" stroke-width="2.6"/>
+        <circle cx="741.1" cy="92.2" r="5" class="fc-l" stroke-width="2"/><circle cx="741.1" cy="207.8" r="5" class="fc-l" stroke-width="2"/>
+        <text class="t" x="719.6" y="83.4" text-anchor="end" style="font-size:11px">−α + jω_d</text>
+        <text class="t t-dim" x="614" y="202" text-anchor="middle" style="font-size:11px">과감쇠: 두 실근이 좌우로 갈라진다</text>
+        <text class="t t-dim" x="520" y="280" style="font-size:11px">ω₀ 고정, R만 키우면 근이 원을 따라 내려와 −ω₀에서 만난 뒤 실축으로 갈라진다</text>
+      </svg>
+      <figcaption>같은 초기 조건(\(x(0) = 1\), \(x'(0) = 0\))에서 감쇠비만 바꾼 자연 응답(왼쪽)과 그 특성근의 위치(오른쪽, ×). \(\omega_0\)을 고정하고 \(R\)을 키우면 켤레 근이 반지름 \(\omega_0\)인 원을 따라 실축으로 내려와 \(-\omega_0\)에서 중근이 되고, 그 뒤 실축 위에서 좌우로 갈라진다. 왼쪽으로 멀리 간 근은 빨리 사라지고 원점 가까이 남은 근이 응답을 느리게 끈다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-param">
+      <p>직렬 RLC에서 \(R =\) <span class="tn" data-var="R" data-min="0" data-max="1000" data-step="5" data-unit=" Ω">100</span>, \(L =\) <span class="tn" data-var="L" data-min="1" data-max="100" data-step="1" data-unit=" mH">10</span>, \(C =\) <span class="tn" data-var="C" data-min="0.1" data-max="10" data-step="0.1" data-unit=" µF">1.0</span>이면 \(\alpha =\) <span class="tn-out" data-out="a"></span>, \(\omega_0 =\) <span class="tn-out" data-out="w0"></span>, \(\zeta =\) <span class="tn-out" data-out="z"></span>로 <span class="tn-out" data-out="kind"></span>이다. 특성근은 <span class="tn-out" data-out="s"></span>, 임계 저항은 <span class="tn-out" data-out="Rc"></span>.</p>
+    </div>
+    <div class="sim" id="sim-roots">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>s 평면의 두 근과 자연 응답</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-roots-s"></canvas></div><div><canvas id="cv-roots-t"></canvas></div></div><span class="hint">근(흰 손잡이)을 좌우로 끈다</span></div>
+        <div class="sim-controls">
+          <label class="ctrl"><span>R <output id="roots-R-out"></output></span><input type="range" id="roots-R" min="0" max="3.4" step="0.005" value="1.6"></label>
+          <label class="ctrl"><span>L <output id="roots-L-out"></output></span><input type="range" id="roots-L" min="0.3" max="1.7" step="0.01" value="1"></label>
+          <label class="ctrl"><span>C <output id="roots-C-out"></output></span><input type="range" id="roots-C" min="-0.7" max="0.7" step="0.01" value="0"></label>
+          <div class="ctrl"><span>바로 가기</span><div class="seg" id="roots-pre"><button data-value="0">ζ = 0</button><button data-value="0.2">0.2</button><button data-value="0.707">0.707</button><button data-value="1">1</button><button data-value="2.5">2.5</button></div></div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">α · ω₀</span><span class="v" id="roots-aw">—</span></div>
+        <div class="stat"><span class="k">ζ · 경우</span><span class="v" id="roots-z">—</span></div>
+        <div class="stat"><span class="k">s₁, s₂</span><span class="v" id="roots-s">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 근을 원점 쪽으로 끌어 \(\zeta\)를 0에 가깝게 하면 응답은 어떻게 되나? 근을 허축 너머(오른쪽)까지 끌면 \(R \lt 0\), 곧 에너지를 넣어 주는 음저항이 되어 진폭이 자란다 — LC 발진기의 원리다. ② 임계 감쇠에서 \(R\)을 더 키우면 두 근 가운데 하나는 원점으로 다가간다. 응답이 오히려 느려지는 이유를 그 근으로 설명하라. ③ \(L\)이나 \(C\)를 바꾸면 원의 반지름(\(\omega_0\))이 바뀐다. 부족 감쇠에서 근이 원 위에 머무는지 확인하라.</div>
+    </div>
+    <div class="example" data-title="과감쇠 직렬 RLC의 방전">
+      <p>무전원 직렬 RLC 회로에서 \(R = 6\) Ω, \(L = 1\) H, \(C = 0.2\) F이고, \(v_C(0) = 10\) V, \(i(0) = 0\)이다. 고리 전류 \(i(t)\)(커패시터 + 단자로 들어가는 방향)와 \(v_C(t)\)를 구하고, \(|i|\)가 최대가 되는 시각과 그 값을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(\alpha\)와 \(\omega_0\)으로 경우를 판별하고, 일반해에 \(i(0)\), \(di/dt(0)\)를 넣는다.</div>
+        <div class="step"><b>풀이</b> \(\alpha = R/2L = 3\) s⁻¹, \(\omega_0 = 1/\sqrt{0.2} = 2.236\) rad/s. \(\alpha > \omega_0\)(\(\zeta = 1.34\))이므로 과감쇠: \(s_{1,2} = -3 \pm \sqrt{9 - 5} = -1, -5\). \(i(t) = A_1e^{-t} + A_2e^{-5t}\). 초기 조건: \(A_1 + A_2 = 0\), \(di/dt(0) = -(RI_0 + V_0)/L = -10\) A/s \(= -A_1 - 5A_2\). 풀면 \(A_1 = -2.5\), \(A_2 = 2.5\).<br>\(i(t) = 2.5(e^{-5t} - e^{-t})\) A. \(v_C = V_0 + \frac1C\int_0^t i\,d\tau = 12.5e^{-t} - 2.5e^{-5t}\) V.<br>\(di/dt = 0\)에서 \(-12.5e^{-5t} + 2.5e^{-t} = 0\), \(e^{4t} = 5\), \(t = \ln 5/4 = 0.402\) s. 이때 \(i = 2.5(0.1337 - 0.6687) = -1.34\) A.</div>
+        <div class="answer">\(i(t) = 2.5(e^{-5t} - e^{-t})\) A, \(v_C(t) = 12.5e^{-t} - 2.5e^{-5t}\) V, \(|i|_{max} = 1.34\) A (\(t = 0.402\) s)</div>
+        <div class="step"><b>검토</b> \(i \lt 0\)은 커패시터가 방전하며 전류가 + 단자에서 <em>나온다</em>는 뜻이다. \(v_C(0) = 12.5 - 2.5 = 10\) V, \(dv_C/dt(0) = -12.5 + 12.5 = 0\)(= \(i(0)/C\)) ✓. 응답의 꼬리는 느린 근 \(-1\)이 정한다(시정수 1 s). 위 시뮬레이터에서 \(\zeta \approx 1.34\)로 맞춰 모양을 비교하라.</div>
+      </details>
+    </div>
+    <div class="callout semi"><strong>LC 발진기와 PLL 루프의 감쇠비</strong><p>VCO의 LC 탱크는 이 절의 회로에서 손실 \(R\)만큼을 트랜지스터의 음저항(교차 결합 쌍)으로 상쇄한 것이다. 실효 \(\alpha\)가 0이 되면 근이 허축 위에 놓여 \(\omega_0 = 1/\sqrt{LC}\)로 계속 진동하고, 바랙터로 \(C\)를 바꿔 주파수를 조정한다. 한편 PLL 전체의 위상 응답도 2차 계로 근사되어 루프 필터로 \(\zeta\)와 \(\omega_n\)(이 장의 \(\omega_0\))을 정한다. \(\zeta\)가 너무 작으면 락 과정에서 위상이 링잉하고, 너무 크면 락이 느려 보통 0.7 안팎을 고른다. → <a href="https://semi.euiyun.com/analog/chapters/pll.html">SemiBooks 아날로그 회로 › 발진기와 PLL</a></p></div>
+    <div class="callout deep"><strong>에너지로 본 감쇠</strong><p>저장 에너지 \(w = \tfrac12Li^2 + \tfrac12Cv_C^2\)를 미분하고 KVL(\(L\,di/dt + v_C = -Ri\))을 쓰면 \(dw/dt = i(L\,di/dt + v_C) = -Ri^2 \le 0\)이다. 에너지는 저항에서만 줄고, \(R = 0\)이면 보존된다. 부족 감쇠에서는 진폭이 \(e^{-\alpha t}\)로 줄므로 에너지는 대략 \(e^{-2\alpha t}\)로 준다. 한 주기 동안 잃는 비율을 거꾸로 쓴 것이 품질 인자 \(Q = \omega_0/2\alpha = 1/2\zeta\)로, 14장의 공진 회로에서 다시 다룬다. \(\alpha\)의 단위 '네퍼'는 자연로그로 잰 감쇠(1 Np = 8.686 dB)라는 뜻이다.</p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="parallel">
+    <h2>무전원 병렬 RLC 회로</h2>
+    <p>병렬 RLC에서는 세 소자에 같은 전압 \(v\)가 걸린다. 처음 \(v(0) = V_0\), 인덕터 전류(위 마디에서 아래로) \(i_L(0) = I_0\)라 하고, 위 마디에서 나가는 전류의 합을 0으로 놓는다.</p>
+    <div class="formula">$$\frac vR + \frac1L\int_{-\infty}^t v\,d\tau + C\frac{dv}{dt} = 0 \quad\xrightarrow{\ d/dt\ }\quad \frac{d^2v}{dt^2} + \frac{1}{RC}\frac{dv}{dt} + \frac{1}{LC}\,v = 0$$<div class="where">초기 조건: \(v(0) = V_0\), \(t = 0\)의 KCL \(V_0/R + I_0 + C\,dv/dt(0) = 0\)에서 \(\dfrac{dv}{dt}(0) = -\dfrac{V_0 + RI_0}{RC}\).</div></div>
+    <div class="formula">$$s^2 + 2\alpha s + \omega_0^2 = 0,\qquad \alpha = \frac{1}{2RC},\qquad \omega_0 = \frac{1}{\sqrt{LC}},\qquad \zeta = \frac{1}{2R}\sqrt{\frac LC},\qquad R_c = \frac12\sqrt{\frac LC}$$<div class="where">특성 방정식의 꼴, 세 경우의 판별, 일반해의 모양은 직렬 RLC와 똑같다. \(i\) 자리에 \(v\)를 쓰면 된다. 달라지는 것은 \(\alpha\)에서 \(R\)이 놓인 자리뿐이다.</div></div>
+    <p>직렬에서는 \(R\)이 클수록 감쇠가 크지만 병렬에서는 \(R\)이 클수록 감쇠가 작다. 직렬 저항은 전류가 지나는 길에 있어 클수록 에너지를 많이 태우고, 병렬 저항은 LC 탱크 옆의 샛길이라 작을수록(전류를 많이 빼 갈수록) 많이 태운다. 병렬 \(R \to \infty\)는 저항을 떼어 낸 무손실 LC, 직렬 \(R \to 0\)이 그에 해당한다. 그래서 \(Z_0 = \sqrt{L/C}\)를 기준으로 직렬은 \(\zeta = R/2Z_0\), 병렬은 \(\zeta = Z_0/2R\)이고, \(R = Z_0\)일 때 두 회로의 감쇠비가 0.5로 같아진다.</p>
+    <div class="predict" data-for="mini-par">
+      <p>같은 \(L\), \(C\)로 만든 직렬 RLC와 병렬 RLC가 지금 둘 다 \(\zeta = 0.5\)로 링잉한다. 두 회로의 저항을 똑같이 <b>4배</b>로 키우면?</p>
+      <div class="opts"><button class="opt">둘 다 덜 출렁인다(감쇠가 커진다)</button><button class="opt">둘 다 더 출렁인다</button><button class="opt" data-correct>직렬은 과감쇠가 되고, 병렬은 더 오래 출렁인다</button><button class="opt">직렬은 더 출렁이고, 병렬은 과감쇠가 된다</button></div>
+      <div class="quiz-exp">직렬 \(\zeta = R/2Z_0\)는 4배(0.5 → 2)로 과감쇠, 병렬 \(\zeta = Z_0/2R\)는 1/4배(0.5 → 0.125)로 링잉이 길어진다. 아래 미니 실험에서 \(R\)을 끌어 두 곡선이 반대로 움직이는 것을 확인하라.</div>
+    </div>
+    <figure class="mini" id="mini-par">
+      <div class="mini-view"><canvas id="cv-par"></canvas><span class="hint">그래프 위 R 표시줄을 좌우로 끈다</span></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>R <output id="par-R-out"></output></span><input type="range" id="par-R" min="0.7" max="3.3" step="0.005" value="2"></label>
+        <span class="readout" id="par-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>\(L = 10\) mH, \(C = 1\) µF(\(Z_0 = 100\) Ω)로 만든 직렬 RLC의 \(v_C(t)\)와 병렬 RLC의 \(v(t)\)를 같은 \(R\)에서 겹쳐 그렸다(둘 다 \(v(0) = 1\) V, 인덕터 전류 0에서 시작). 아래 띠는 \(R\)에 따른 두 감쇠비이고, \(R = Z_0\)에서 교차한다.</figcaption>
+    </figure>
+    <div class="example" data-title="병렬 RLC의 부족 감쇠 응답">
+      <p>무전원 병렬 RLC에서 \(R = 12.5\) Ω, \(L = 1\) H, \(C = 10\) mF, \(v(0) = 5\) V, \(i_L(0) = 0\)이다. \(v(t)\)를 구하라. 또 임계 감쇠가 되려면 \(R\)을 얼마로 해야 하나?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 병렬의 \(\alpha = 1/2RC\)로 판별하고 \(v(0)\), \(dv/dt(0)\)로 \(B_1\), \(B_2\)를 정한다.</div>
+        <div class="step"><b>풀이</b> \(\alpha = 1/(2 \times 12.5 \times 0.01) = 4\) s⁻¹, \(\omega_0 = 1/\sqrt{0.01} = 10\) rad/s → \(\zeta = 0.4\), 부족 감쇠. \(\omega_d = \sqrt{100 - 16} = 9.165\) rad/s. \(dv/dt(0) = -(V_0 + RI_0)/RC = -5/0.125 = -40\) V/s. \(B_1 = 5\), \(B_2 = (-40 + 4 \times 5)/9.165 = -2.182\).<br>임계 감쇠: \(R_c = \tfrac12\sqrt{L/C} = \tfrac12\sqrt{100} = 5\) Ω.</div>
+        <div class="answer">\(v(t) = e^{-4t}(5\cos 9.165t - 2.182\sin 9.165t)\) V, \(R_c = 5\) Ω</div>
+        <div class="step"><b>검토</b> \(R\)을 12.5 Ω에서 5 Ω으로 <em>줄여야</em> 임계 감쇠가 된다 — 병렬의 특징이다. 해석기로 \(t = 0.2\) s를 풀면 \(v = -1.53\) V로 위 식과 같다. 첫 영점은 \(\tan\omega_dt = 5/2.182\)에서 \(t = 0.127\) s.</div>
+      </details>
+    </div>
+    <div class="drill" id="drill-class" data-title="α와 ζ로 감쇠 판별하기"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="step">
+    <h2>계단 응답</h2>
+    <p>이번에는 \(t = 0\)에 직류 전원이 걸린다. 직렬 RLC에 전압 \(V_s\)가 걸리면 KVL \(L\,di/dt + Ri + v_C = V_s\)에 \(i = C\,dv_C/dt\)를 넣어 커패시터 전압의 방정식을 얻는다. 병렬 RLC에 전류 \(I_s\)가 들어가면 같은 방법으로 인덕터 전류의 방정식이 나온다.</p>
+    <div class="formula">$$\text{직렬: }\ \frac{d^2v_C}{dt^2} + \frac RL\frac{dv_C}{dt} + \frac{v_C}{LC} = \frac{V_s}{LC},\qquad \text{병렬: }\ \frac{d^2i_L}{dt^2} + \frac{1}{RC}\frac{di_L}{dt} + \frac{i_L}{LC} = \frac{I_s}{LC}$$<div class="where">좌변은 무전원 회로와 같고 우변에 상수가 붙었다. 해는 강제 응답(최종값) \(v_C(\infty) = V_s\) 또는 \(i_L(\infty) = I_s\)에 자연 응답을 더한 것이다.</div></div>
+    <div class="formula">$$x(t) = x(\infty) + \begin{cases} A_1e^{s_1t} + A_2e^{s_2t} & \zeta > 1\\ (A_1 + A_2t)e^{-\alpha t} & \zeta = 1\\ e^{-\alpha t}(B_1\cos\omega_dt + B_2\sin\omega_dt) & \zeta \lt 1\end{cases}$$<div class="where">상수는 <b>전체 응답</b> \(x(t)\)가 \(x(0^+)\)와 \(dx/dt(0^+)\)를 만족하도록 정한다. 부족 감쇠라면 \(B_1 = x(0^+) - x(\infty)\), \(B_2 = [x'(0^+) + \alpha B_1]/\omega_d\). 자연 응답 부분만 \(x(0^+)\)에 맞추는 것이 가장 흔한 실수다.</div></div>
+    <p>처음에 아무것도 저장되지 않은 부족 감쇠 회로(\(x(0) = 0\), \(x'(0) = 0\))의 계단 응답은 \(x(t)/x(\infty) = 1 - e^{-\alpha t}\left[\cos\omega_dt + (\alpha/\omega_d)\sin\omega_dt\right]\)이다. 최종값을 한 번 넘어섰다가 진동하며 돌아오는데, 이 진동이 회로 기판과 칩에서 보는 <span class="term">링잉</span><span class="en">(ringing)</span>이다. 파형을 다음 수치로 요약한다.</p>
+    <div class="formula">$$\%\text{OS} = 100\,e^{-\pi\zeta/\sqrt{1 - \zeta^2}},\qquad t_p = \frac{\pi}{\omega_d},\qquad t_s \approx \frac{4}{\alpha} = \frac{4}{\zeta\omega_0}\ (2\%),\qquad f_d = \frac{\omega_d}{2\pi}$$<div class="where"><span class="term">오버슈트</span><span class="en">(overshoot)</span> %OS: 최댓값이 최종값을 넘는 비율. \(\zeta\)만의 함수다. <span class="term">첨두 시간</span><span class="en">(peak time)</span> \(t_p\): 첫 봉우리까지 걸리는 시간(링잉 반주기). <span class="term">정착 시간</span><span class="en">(settling time)</span> \(t_s\): 최종값의 ±2% 띠 안에 들어가 머무는 시각. \(4/\alpha\)는 포락선이 약 2%로 줄어드는 시간이라 실제값보다 조금 길게 잡는 근사다. 처음 10%에서 90%까지 걸리는 시간은 <span class="term">상승 시간</span><span class="en">(rise time)</span> \(t_r\)이다.</div></div>
+    <figure class="diagram">
+<svg viewBox="0 0 800 300" role="img" aria-label="부족 감쇠 계단 응답의 오버슈트, 첨두 시간, 링잉 주기, 정착 시간">
+        <defs><marker id="so-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--text-dim)"/></marker></defs>
+        <rect x="70" y="95.2" width="670" height="6.1" fill="var(--accent)" opacity="0.12"/>
+        <line x1="70" y1="250" x2="750" y2="250" stroke="var(--text-dim)"/><line x1="70" y1="24" x2="70" y2="254" stroke="var(--text-dim)"/>
+        <line x1="70" y1="98.3" x2="740" y2="98.3" stroke="var(--text-faint)" stroke-dasharray="5 4"/>
+        <text class="t t-dim" x="62" y="102.3" text-anchor="end" style="font-size:11px">x(∞)</text>
+        <text class="t t-dim" x="62" y="254" text-anchor="end" style="font-size:11px">0</text>
+        <text class="t t-dim" x="748" y="115.3" text-anchor="end" style="font-size:11px">±2% 띠</text>
+        <path d="M162.1,16.1L173.7,22.6L185.2,28.6L196.8,34.2L208.4,39.2L219.9,43.9L231.5,48.3L243,52.2L254.6,55.9L266.1,59.3L277.7,62.4L289.3,65.2L300.8,67.8L312.4,70.3L323.9,72.5L335.5,74.5L347,76.4L358.6,78.2L370.2,79.8L381.7,81.2L393.3,82.6L404.8,83.8L416.4,85L427.9,86L439.5,87L451.1,87.9L462.6,88.7L474.2,89.5L485.7,90.2L497.3,90.8L508.9,91.4L520.4,92L532,92.5L543.5,92.9L555.1,93.4L566.6,93.7L578.2,94.1L589.8,94.4L601.3,94.7L612.9,95L624.4,95.3L636,95.5L647.5,95.7L659.1,95.9L670.7,96.1L682.2,96.3L693.8,96.5L705.3,96.6L716.9,96.7L728.4,96.9L740,97" fill="none" stroke="var(--text-faint)" stroke-dasharray="2 3"/><path d="M162.1,180.5L173.7,173.9L185.2,167.9L196.8,162.4L208.4,157.3L219.9,152.6L231.5,148.3L243,144.3L254.6,140.7L266.1,137.3L277.7,134.2L289.3,131.3L300.8,128.7L312.4,126.3L323.9,124.1L335.5,122L347,120.1L358.6,118.4L370.2,116.8L381.7,115.3L393.3,114L404.8,112.7L416.4,111.6L427.9,110.5L439.5,109.5L451.1,108.6L462.6,107.8L474.2,107.1L485.7,106.4L497.3,105.7L508.9,105.1L520.4,104.6L532,104.1L543.5,103.6L555.1,103.2L566.6,102.8L578.2,102.4L589.8,102.1L601.3,101.8L612.9,101.5L624.4,101.3L636,101L647.5,100.8L659.1,100.6L670.7,100.4L682.2,100.3L693.8,100.1L705.3,100L716.9,99.8L728.4,99.7L740,99.6" fill="none" stroke="var(--text-faint)" stroke-dasharray="2 3"/>
+        <path d="M70,250L73.4,249.5L76.7,248.1L80.1,245.9L83.4,242.8L86.8,238.9L90.1,234.4L93.5,229.2L96.8,223.5L100.2,217.2L103.5,210.5L106.9,203.4L110.2,195.9L113.6,188.3L116.9,180.4L120.3,172.3L123.6,164.2L127,156.1L130.3,147.9L133.7,139.9L137,131.9L140.4,124.2L143.7,116.6L147.1,109.3L150.4,102.2L153.8,95.4L157.1,89L160.5,83L163.8,77.3L167.1,72L170.5,67.1L173.9,62.7L177.2,58.7L180.6,55.1L183.9,51.9L187.3,49.2L190.6,47L194,45.1L197.3,43.7L200.7,42.7L204,42L207.4,41.8L210.7,41.9L214.1,42.4L217.4,43.2L220.8,44.3L224.1,45.7L227.5,47.3L230.8,49.2L234.2,51.3L237.5,53.6L240.9,56.1L244.2,58.7L247.6,61.4L250.9,64.3L254.3,67.2L257.6,70.2L261,73.2L264.3,76.3L267.7,79.3L271,82.3L274.4,85.3L277.7,88.2L281.1,91L284.4,93.7L287.8,96.4L291.1,98.9L294.5,101.3L297.8,103.6L301.2,105.7L304.5,107.7L307.9,109.6L311.2,111.3L314.5,112.8L317.9,114.1L321.3,115.3L324.6,116.4L328,117.3L331.3,118L334.7,118.5L338,118.9L341.4,119.2L344.7,119.3L348.1,119.3L351.4,119.1L354.8,118.9L358.1,118.5L361.5,118L364.8,117.4L368.2,116.7L371.5,115.9L374.9,115.1L378.2,114.1L381.6,113.2L384.9,112.2L388.3,111.1L391.6,110L395,108.9L398.3,107.8L401.7,106.7L405,105.5L408.4,104.4L411.7,103.3L415.1,102.2L418.4,101.2L421.8,100.1L425.1,99.1L428.5,98.2L431.8,97.3L435.2,96.4L438.5,95.6L441.9,94.9L445.2,94.2L448.6,93.5L451.9,93L455.2,92.4L458.6,92L462,91.6L465.3,91.3L468.7,91L472,90.8L475.4,90.6L478.7,90.5L482.1,90.5L485.4,90.5L488.8,90.5L492.1,90.6L495.5,90.7L498.8,90.9L502.2,91.1L505.5,91.4L508.9,91.7L512.2,92L515.6,92.3L518.9,92.7L522.3,93L525.6,93.4L529,93.8L532.3,94.2L535.7,94.7L539,95.1L542.3,95.5L545.7,95.9L549.1,96.3L552.4,96.7L555.8,97.1L559.1,97.5L562.5,97.9L565.8,98.3L569.2,98.6L572.5,98.9L575.9,99.2L579.2,99.5L582.6,99.8L585.9,100L589.3,100.2L592.6,100.4L596,100.6L599.3,100.7L602.7,100.9L606,101L609.4,101.1L612.7,101.1L616.1,101.2L619.4,101.2L622.8,101.2L626.1,101.2L629.4,101.1L632.8,101.1L636.2,101L639.5,101L642.9,100.9L646.2,100.8L649.6,100.6L652.9,100.5L656.3,100.4L659.6,100.2L663,100.1L666.3,100L669.7,99.8L673,99.6L676.4,99.5L679.7,99.3L683.1,99.2L686.4,99L689.8,98.9L693.1,98.7L696.5,98.6L699.8,98.4L703.2,98.3L706.5,98.2L709.9,98.1L713.2,97.9L716.6,97.8L719.9,97.7L723.3,97.6L726.6,97.6L730,97.5L733.3,97.4L736.7,97.4L740,97.3" fill="none" stroke="var(--accent)" stroke-width="2.6"/>
+        <line x1="207.9" y1="98.3" x2="207.9" y2="44.8" stroke="var(--accent-2)" stroke-width="1.6" marker-end="url(#so-ar)" marker-start="url(#so-ar)"/>
+        <text class="t" x="215.9" y="74.1" style="fill:var(--accent-2);font-size:12px">오버슈트 37.2%</text>
+        <line x1="207.9" y1="41.8" x2="207.9" y2="262" stroke="var(--text-faint)" stroke-dasharray="3 3"/>
+        <text class="t" x="207.9" y="276" text-anchor="middle" style="font-size:12px">t_p = π/ω_d</text>
+        <line x1="483.7" y1="90.4" x2="483.7" y2="262" stroke="var(--text-faint)" stroke-dasharray="3 3"/>
+        <line x1="210.9" y1="30" x2="480.7" y2="30" stroke="var(--text-dim)" stroke-width="1.4" marker-end="url(#so-ar)" marker-start="url(#so-ar)"/>
+        <line x1="207.9" y1="26" x2="207.9" y2="37.8" stroke="var(--text-faint)" stroke-dasharray="2 3"/><line x1="483.7" y1="26" x2="483.7" y2="86.4" stroke="var(--text-faint)" stroke-dasharray="2 3"/>
+        <text class="t" x="345.8" y="22" text-anchor="middle" style="font-size:12px">링잉 주기 T_d = 2π/ω_d</text>
+        <line x1="540.3" y1="101.3" x2="540.3" y2="262" stroke="var(--accent)" stroke-dasharray="3 3"/>
+        <text class="t" x="540.3" y="276" text-anchor="middle" style="font-size:12px;fill:var(--accent)">t_s (2%)</text>
+        <line x1="89.8" y1="234.8" x2="89.8" y2="262" stroke="var(--text-faint)" stroke-dasharray="2 3"/><line x1="145.1" y1="113.4" x2="145.1" y2="262" stroke="var(--text-faint)" stroke-dasharray="2 3"/>
+        <text class="t t-dim" x="117.5" y="292" text-anchor="middle" style="font-size:11px">상승 시간 t_r(10→90%)</text>
+        <text class="t t-dim" x="600" y="60.3" style="font-size:11px">포락선 1 ± e^(−αt)/√(1−ζ²)</text>
+        <text class="t t-dim" x="748" y="246" text-anchor="end" style="font-size:11px">t</text>
+        <text class="t t-dim" x="300" y="200" style="font-size:12px">ζ = 0.3 · 2차 계단 응답 x(t)</text>
+      </svg>
+      <figcaption>\(\zeta = 0.3\)인 계단 응답. 오버슈트 37.2%, 첫 봉우리는 \(t_p = \pi/\omega_d\), 봉우리 사이 간격은 \(T_d = 2\pi/\omega_d\)다. 정착 시간(2% 띠에 들어가는 마지막 시각)은 \(11.2/\omega_0\)이고, 근사식 \(4/\zeta\omega_0 = 13.3/\omega_0\)은 이보다 조금 보수적이다.</figcaption>
+    </figure>
+    <p>실험실에서는 반대로 파형에서 \(\zeta\)를 읽는다. 최종값에서 잰 연이은 두 봉우리(같은 방향) 높이의 비는 한 주기 동안 포락선이 줄어든 비 \(e^{\alpha T_d}\)다. 그 자연로그가 <span class="term">대수 감쇠율</span><span class="en">(logarithmic decrement)</span>이다.</p>
+    <div class="formula">$$\delta = \ln\frac{x_n}{x_{n+1}} = \alpha T_d = \frac{2\pi\zeta}{\sqrt{1 - \zeta^2}},\qquad \zeta = \frac{\delta}{\sqrt{4\pi^2 + \delta^2}},\qquad \omega_0 = \frac{\omega_d}{\sqrt{1 - \zeta^2}}$$</div>
+    <div class="tangle" id="tg-os">
+      <p>감쇠비 \(\zeta =\) <span class="tn" data-var="z" data-min="0.02" data-max="0.99" data-step="0.01">0.30</span>, \(f_0 = \omega_0/2\pi =\) <span class="tn" data-var="f" data-min="1" data-max="500" data-step="1" data-unit=" MHz">25</span>인 2차 회로의 계단 응답은 오버슈트 <span class="tn-out" data-out="os"></span>, 링잉 진동수 \(f_d =\) <span class="tn-out" data-out="fd"></span>, 첫 봉우리 \(t_p =\) <span class="tn-out" data-out="tp"></span>, 정착 시간 \(t_s \approx\) <span class="tn-out" data-out="ts"></span>, 대수 감쇠율 \(\delta =\) <span class="tn-out" data-out="d"></span>다.</p>
+    </div>
+    <div class="example" data-title="스위치가 열린 뒤의 링잉(1절 예제 이어서)">
+      <p>1절 예제 회로에서 스위치가 열린 뒤 \(v_C(t)\)를 구하라. \(v_C\)의 최댓값은 얼마이고 언제인가?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 스위치가 열린 뒤는 \(V_s\)–\(R_1\)–\(L\)–\(C\) 직렬 RLC의 계단 응답이다. 1절에서 구한 \(v_C(0^+) = 8\) V, \(dv_C/dt(0^+) = 40\) V/s, \(v_C(\infty) = 20\) V를 쓴다.</div>
+        <div class="step"><b>풀이</b> \(\alpha = R_1/2L = 3/(2 \times 0.5) = 3\) s⁻¹, \(\omega_0 = 1/\sqrt{0.5 \times 0.1} = 4.472\) rad/s → \(\zeta = 0.671\), 부족 감쇠, \(\omega_d = \sqrt{20 - 9} = 3.317\) rad/s.<br>\(v_C(t) = 20 + e^{-3t}(B_1\cos 3.317t + B_2\sin 3.317t)\). \(B_1 = 8 - 20 = -12\), \(B_2 = (40 + 3 \times (-12))/3.317 = 1.206\).<br>최댓값: 그래프나 \(dv_C/dt = 0\)에서 \(t = 0.695\) s, \(v_C = 21.1\) V.</div>
+        <div class="answer">\(v_C(t) = 20 + e^{-3t}(-12\cos 3.317t + 1.206\sin 3.317t)\) V, 최댓값 21.1 V (\(t = 0.695\) s)</div>
+        <div class="step"><b>검토</b> 처음부터 비어 있던 회로라면 오버슈트가 \(e^{-\pi\zeta/\sqrt{1-\zeta^2}} = 5.8\%\)이지만, 이 회로는 8 V에서 이미 40 V/s로 올라가며 출발해 첫 봉우리가 \(t_p = \pi/\omega_d = 0.947\) s가 아닌 0.695 s에 오고 높이(5.6%)도 공식과 다르다. \(t_p\)와 %OS 공식은 영 초기 조건에서만 쓴다. 해석기 과도 해석과 \(t = 0.2, 0.5, 1, 2\) s에서 0.1% 안으로 맞는다.</div>
+      </details>
+    </div>
+    <div class="example" data-title="병렬 RLC의 계단 응답과 오버슈트">
+      <p>\(t = 0\)에 2 A 전류원이 병렬 RLC(\(R = 50\) Ω, \(L = 0.2\) H, \(C = 50\) µF)에 연결된다. 처음에 저장된 에너지는 없다. \(i_L(t)\)를 구하고, \(i_L\)의 최댓값과 그 시각, 2% 정착 시간을 어림하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 병렬의 \(\alpha = 1/2RC\). 최종값 \(i_L(\infty) = I_s\)(L이 단락). \(i_L(0^+) = 0\), \(di_L/dt(0^+) = v(0^+)/L = 0\).</div>
+        <div class="step"><b>풀이</b> \(\alpha = 1/(2 \times 50 \times 50\times10^{-6}) = 200\) s⁻¹, \(\omega_0 = 1/\sqrt{0.2 \times 50\times10^{-6}} = 316.2\) rad/s → \(\zeta = 0.632\), \(\omega_d = \sqrt{10^5 - 4\times10^4} = 244.9\) rad/s.<br>\(i_L = 2 + e^{-200t}(B_1\cos 244.9t + B_2\sin 244.9t)\), \(B_1 = -2\), \(B_2 = (0 + 200 \times (-2))/244.9 = -1.633\).<br>영 초기 조건이므로 공식이 그대로 맞는다: %OS \(= 100e^{-\pi(200)/244.9} = 7.69\%\), \(t_p = \pi/244.9 = 12.8\) ms, \(i_{L,max} = 2 \times 1.0769 = 2.15\) A, \(t_s \approx 4/200 = 20\) ms.</div>
+        <div class="answer">\(i_L(t) = 2 - e^{-200t}(2\cos 244.9t + 1.633\sin 244.9t)\) A, 최댓값 2.15 A (\(t = 12.8\) ms), \(t_s \approx 20\) ms</div>
+        <div class="step"><b>검토</b> 인덕터 전류가 전원 전류 2 A보다 커지는 순간이 있다. 그때 커패시터와 저항이 반대로 전류를 대 준다(KCL). 해석기의 과도 해석도 최댓값 2.154 A를 준다.</div>
+      </details>
+    </div>
+    <div class="predict" data-for="sim-gate">
+      <p>게이트 구동 회로(\(R_G\)–루프 인덕턴스–입력 커패시턴스의 직렬 RLC)에서 \(V_{GS}\)가 출렁이지 않으면서 <b>가장 빨리</b> 15 V에 자리 잡게 하려면 감쇠비를 어떻게 골라야 할까?</p>
+      <div class="opts"><button class="opt">\(\zeta\)를 될수록 크게(\(R_G\) 크게)</button><button class="opt" data-correct>\(\zeta = 1\)(임계 감쇠)</button><button class="opt">\(\zeta = 0.5\)</button><button class="opt">\(\zeta\)를 될수록 작게(\(R_G = 0\))</button></div>
+      <div class="quiz-exp">\(\zeta \lt 1\)이면 아무리 작아도 오버슈트가 생기고, \(\zeta > 1\)이면 느린 근이 원점으로 다가가 꼬리가 길어진다. 경계인 임계 감쇠가 오버슈트 없는 응답 가운데 가장 빠르다. 아래에서 직접 \(R_G\)를 맞춰 보라. 오버슈트를 5%까지 허용하면 답이 \(\zeta \approx 0.78\)로 바뀐다.</div>
+    </div>
+    <div class="sim" id="sim-gate">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>게이트 저항 과녁: 가장 빠르고 깔끔한 V<sub>GS</sub></h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-gate"></canvas></div><div><canvas id="cv-gate-t"></canvas></div></div><span class="hint">R<sub>G</sub>를 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>규격</span><div class="seg" id="gate-mode"><button data-value="0" class="on">오버슈트 금지</button><button data-value="5">오버슈트 ≤ 5%</button></div></div>
+          <label class="ctrl"><span>루프 인덕턴스 L<sub>loop</sub> <output id="gate-L-out"></output></span><input type="range" id="gate-L" min="2" max="20" step="0.5" value="10"></label>
+          <button class="btn" id="gate-reset" type="button">기록 지우기</button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">ζ · 경우</span><span class="v" id="gate-z">—</span></div>
+        <div class="stat"><span class="k">오버슈트</span><span class="v" id="gate-os">—</span></div>
+        <div class="stat"><span class="k">정착 시간(2%)</span><span class="v" id="gate-ts">—</span></div>
+        <div class="stat"><span class="k">점수 · 최고</span><span class="v so-score" id="gate-score">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① "오버슈트 금지"에서 100점에 다가가는 \(R_G\)를 찾고 \(2\sqrt{L/C}\)와 비교하라. \(\zeta\)가 1보다 0.1%만 작아도 오버슈트가 0이 아니다(아주 작은 값으로 표시된다). ② "≤ 5%"로 바꾸면 최적점이 어디로 옮겨 가나? 정착 시간이 왜 갑자기 짧아지는지 2% 띠와 첫 봉우리로 설명하라. ③ 루프 인덕턴스를 두 배로 하면 같은 임계 감쇠를 얻는 \(R_G\)는 몇 배가 되나? 정착 시간은?</div>
+    </div>
+    <div class="callout semi"><strong>게이트 루프는 RLC 회로다</strong><p>전력 MOSFET·IGBT의 게이트는 수 nF의 입력 커패시턴스 \(C_{iss}\)이고, 드라이버에서 게이트를 거쳐 켈빈 소스로 돌아오는 배선에는 수–수십 nH의 루프 인덕턴스가 있다. 드라이버 출력 저항, 외부 \(R_G\), 칩 안 게이트 저항이 모두 직렬이라 게이트 전압은 바로 이 절의 직렬 RLC 계단 응답이다. \(R_G\)가 너무 작으면 \(V_{GS}\)가 링잉해 산화막 정격을 넘거나 꺼질 때 문턱 근처로 되튀어 오동작하고, 너무 크면 스위칭이 느려 손실이 는다. 그래서 \(\zeta\)를 0.7–1 근처로 잡고, 루프를 짧게 깔아 \(L\)부터 줄인다. 주 전류 경로의 루프 인덕턴스와 소자 출력 커패시턴스도 같은 식으로 드레인 전압 링잉을 만든다. → <a href="https://semi.euiyun.com/power/chapters/gatedrive.html">SemiBooks 전력 반도체 › 게이트 구동과 보호</a> · <a href="https://semi.euiyun.com/power/chapters/switching.html">SemiBooks 전력 반도체 › 스위칭 과도와 손실</a></p></div>
+    <div class="drill" id="drill-step" data-title="계단 응답의 ω_d와 오버슈트 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="general">
+    <h2>일반 2차 회로와 연산 증폭기 2차 회로</h2>
+    <p>실제 회로는 깔끔한 직렬·병렬 RLC가 아닌 경우가 많다. 저항이 여러 개 섞여 있거나, 인덕터 대신 커패시터 두 개와 연산 증폭기가 있다. 그래도 에너지 저장 소자가 둘이면 응답은 같은 세 가지 꼴 가운데 하나다. 순서는 다음과 같다.</p>
+    <ol>
+      <li><b>최종값</b> \(x(\infty)\): 직류 정상 상태(C 개방, L 단락)에서 구한다.</li>
+      <li><b>특성 방정식</b>: 독립 전원을 끄고(전압원 단락, 전류원 개방) KCL·KVL을 써서 \(x\) 하나만 남은 2계 미분 방정식을 만든다. \(x'' + 2\alpha x' + \omega_0^2x = \ldots\)의 계수에서 \(\alpha\)와 \(\omega_0\)을 읽는다. 어느 변수를 골라도 특성 방정식은 같다 — 자연 진동수는 변수가 아니라 회로의 성질이다.</li>
+      <li><b>초기값</b> \(x(0^+)\), \(dx/dt(0^+)\): 1절의 0⁺ 회로로 구한다.</li>
+      <li><b>상수</b>: 전체 응답 \(x(t) = x(\infty) + x_n(t)\)를 두 초기값에 맞춘다.</li>
+    </ol>
+    <p>2단계는 16장에서 s 영역 임피던스를 쓰면 훨씬 기계적으로 할 수 있다. 여기서는 소거로 한다.</p>
+    <div class="example" data-title="직렬·병렬이 섞인 2차 회로">
+      <p>\(v_s = 10u(t)\) V가 \(R_1 = 2\) Ω을 거쳐 마디 \(a\)에 연결되고, \(a\)와 접지 사이에 \(C = 0.1\) F, 그리고 \(R_2 = 3\) Ω과 \(L = 1\) H의 직렬 가지가 있다(아래 미니 실험의 회로). 처음 저장 에너지는 없다. \(i_L(t)\)와 \(v(t) = v_C(t)\)를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 인덕터 가지의 KVL \(v = R_2i_L + L\,di_L/dt\)를 마디 \(a\)의 KCL에 넣어 \(v\)를 지운다.</div>
+        <div class="step"><b>풀이</b> KCL: \((v_s - v)/R_1 = C\,dv/dt + i_L\). \(v\)와 \(dv/dt = R_2i_L' + Li_L''\)를 넣고 \(LC\)로 나누면
+        $$i_L'' + \left(\frac{1}{R_1C} + \frac{R_2}{L}\right)i_L' + \frac{R_1 + R_2}{R_1LC}\,i_L = \frac{v_s}{R_1LC}\ \Rightarrow\ i_L'' + 8i_L' + 25i_L = 50$$
+        \(\alpha = 4\), \(\omega_0 = 5\) → \(\zeta = 0.8\), 근 \(-4 \pm j3\). 최종값 \(i_L(\infty) = 10/(2 + 3) = 2\) A, \(v(\infty) = 3 \times 2 = 6\) V.<br>
+        초기값: \(i_L(0^+) = 0\), \(v(0^+) = 0\). \(di_L/dt(0^+) = [v(0^+) - R_2i_L(0^+)]/L = 0\). \(dv/dt(0^+) = i_C(0^+)/C = [(10 - 0)/2 - 0]/0.1 = 50\) V/s.<br>
+        \(i_L\): \(B_1 = 0 - 2 = -2\), \(B_2 = [0 + 4(-2)]/3 = -2.667\). \(v\): \(B_1 = -6\), \(B_2 = [50 + 4(-6)]/3 = 8.667\).</div>
+        <div class="answer">\(i_L(t) = 2 - e^{-4t}(2\cos 3t + 2.667\sin 3t)\) A, \(v(t) = 6 + e^{-4t}(-6\cos 3t + 8.667\sin 3t)\) V</div>
+        <div class="step"><b>검토</b> 두 변수의 \(\alpha\)와 \(\omega_d\)가 같다. \(v\)는 처음 50 V/s로 빨리 올라 \(t = 0.416\) s에 7.20 V까지 넘쳤다가 6 V로 돌아온다. 해석기의 극 계산 <code>ck.poles()</code>도 \(-4 \pm j3\)을 준다.</div>
+      </details>
+    </div>
+    <figure class="mini" id="mini-gen">
+      <div class="mini-view"><canvas id="cv-gen"></canvas><canvas id="cv-gen-t"></canvas><span class="hint">소자를 위아래로 끌어 값을 바꾼다</span></div>
+      <div class="mini-ctrl"><span class="readout" id="gen-r"></span></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>예제의 회로를 해석기가 과도 해석한 \(v(t)\)(실선)와 \(i_L(t)\)(점선, 아래 그래프). \(R_1\)을 키우면 \(1/R_1C\)가 줄어 감쇠가 작아지고, \(R_2\)를 키우면 \(R_2/L\)이 커져 감쇠가 커진다. 직렬도 병렬도 아닌 회로에서 \(R\) 하나가 어느 쪽으로 작용하는지 미리 짐작한 뒤 확인하라.</figcaption>
+    </figure>
+    <h3>연산 증폭기로 만드는 2차 회로</h3>
+    <p>집적 회로에서는 인덕터가 크고 손실이 많아 잘 쓰지 않는다. 대신 커패시터 두 개와 연산 증폭기로 2차 응답을 만든다. 그런데 RC 1차 회로 두 개를 버퍼로 이어 붙이기만 하면 특성 방정식은 \((\tau_1s + 1)(\tau_2s + 1) = 0\)이고 \(\zeta = (\tau_1 + \tau_2)/2\sqrt{\tau_1\tau_2} \ge 1\)(산술·기하 평균)이라 결코 부족 감쇠가 되지 않는다. 켤레 복소근을 얻으려면 출력을 앞 단으로 되먹여야 한다. 가장 널리 쓰는 구조가 <span class="term">샐런–키 회로</span><span class="en">(Sallen–Key circuit)</span>다.</p>
+    <p>단위 이득 샐런–키 회로(아래 시뮬레이터의 회로)에서 연산 증폭기는 전압 폴로어라 \(v_+ = v_o\)다. \(C_2\)로 흐르는 전류는 \(R_2\)를 지나므로 \(v_m = v_o + R_2C_2\,dv_o/dt\). 가운데 마디 \(m\)의 KCL \((v_i - v_m)/R_1 = (v_m - v_o)/R_2 + C_1\,d(v_m - v_o)/dt\)에 넣으면</p>
+    <div class="formula">$$R_1R_2C_1C_2\,\frac{d^2v_o}{dt^2} + C_2(R_1 + R_2)\frac{dv_o}{dt} + v_o = v_i,\qquad \omega_0 = \frac{1}{\sqrt{R_1R_2C_1C_2}},\qquad \zeta = \frac{R_1 + R_2}{2}\sqrt{\frac{C_2}{R_1R_2C_1}}$$<div class="where">\(C_1\): 출력에서 가운데 마디로 되먹이는 커패시터, \(C_2\): + 입력과 접지 사이 커패시터. \(R_1 = R_2\)이면 \(\zeta = \sqrt{C_2/C_1}\) — 감쇠비가 커패시터 비 하나로 정해진다. 되먹임 \(C_1\)이 클수록 링잉이 커진다.</div></div>
+    <div class="sim" id="sim-sk">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>샐런–키 회로의 계단 응답</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-sk"></canvas><canvas id="cv-sk-t"></canvas><span class="hint">C<sub>1</sub>, C<sub>2</sub>, R을 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>C<sub>2</sub>/C<sub>1</sub> 바로 고르기</span><div class="seg" id="sk-pre"><button data-value="0.04">ζ = 0.2</button><button data-value="0.25">0.5</button><button data-value="0.5" class="on">0.707</button><button data-value="1">1</button></div></div>
+          <label class="check"><input type="checkbox" id="sk-ana" checked> 해석식(점선) 함께 보기</label>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">f₀ · ζ</span><span class="v" id="sk-fz">—</span></div>
+        <div class="stat"><span class="k">극</span><span class="v" id="sk-p">—</span></div>
+        <div class="stat"><span class="k">오버슈트 (과도 해석)</span><span class="v" id="sk-os">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① \(R_1 = R_2\)인 채로 \(C_2/C_1\)을 0.04, 0.25, 0.5, 1로 바꾸며 \(\zeta = \sqrt{C_2/C_1}\)인지 확인하라. ② \(C_1\)과 \(C_2\)를 같은 비율로 키우면 \(\zeta\)는 그대로이고 시간 축만 늘어난다. ③ \(R_1\)만 바꾸면 \(\zeta\)와 \(\omega_0\)이 함께 변한다. 그래프의 실선(해석기 과도 해석)과 점선(특성 방정식의 해석해)이 늘 겹치는지 보라.</div>
+    </div>
+    <div class="example" data-title="샐런–키 회로의 계단 응답">
+      <p>\(R_1 = R_2 = 10\) kΩ, \(C_1 = 20\) nF(되먹임), \(C_2 = 10\) nF인 단위 이득 샐런–키 회로에 1 V 계단이 들어간다. \(\omega_0\), \(f_0\), \(\zeta\), 오버슈트, 첨두 시간을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 미분 방정식의 계수를 \(s^2 + 2\alpha s + \omega_0^2\) 꼴로 맞춘다.</div>
+        <div class="step"><b>풀이</b> \(R_1R_2C_1C_2 = 10^8 \times 2\times10^{-16} = 2\times10^{-8}\) s² → \(\omega_0 = 1/\sqrt{2\times10^{-8}} = 7071\) rad/s, \(f_0 = 1.125\) kHz. \(2\alpha = C_2(R_1 + R_2)/(R_1R_2C_1C_2) = (R_1 + R_2)/(R_1R_2C_1) = 2\times10^4/(10^8 \times 2\times10^{-8}) = 10^4\) → \(\alpha = 5000\) s⁻¹. \(\zeta = 5000/7071 = 0.707\)(\(= \sqrt{10/20}\) ✓). \(\omega_d = \sqrt{7071^2 - 5000^2} = 5000\) rad/s. %OS \(= 100e^{-\pi(0.707)/0.707} = 100e^{-\pi} = 4.32\%\), \(t_p = \pi/5000 = 0.628\) ms.</div>
+        <div class="answer">\(\omega_0 = 7071\) rad/s (\(f_0 = 1.13\) kHz), \(\zeta = 0.707\), 오버슈트 4.32% (최댓값 1.043 V), \(t_p = 0.628\) ms</div>
+        <div class="step"><b>검토</b> \(\zeta = 1/\sqrt2\)이면 \(\alpha = \omega_d\)라 \(\%\text{OS} = e^{-\pi}\)가 된다. 해석기의 과도 해석 최댓값도 1.043 V다. 이 \(\zeta = 0.707\)은 14장의 버터워스 필터 — 통과 대역이 가장 평탄한 2차 저역 통과 필터 — 의 값이다. ADC 앞 앤티에일리어싱 필터를 이렇게 만든다.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="state">
+    <h2>상태 변수와 쌍대성</h2>
+    <p>지금까지는 변수 하나의 2계 방정식을 만들었다. 대신 1계 방정식 두 개를 연립해도 된다. 이때 고르는 변수가 커패시터 전압과 인덕터 전류, 곧 <span class="term">상태 변수</span><span class="en">(state variable)</span>다. 이 둘은 연속이고, 회로에 저장된 에너지를 정하며, 어느 순간의 값과 그 뒤의 입력만 알면 이후의 모든 전압·전류가 정해진다. 직렬 RLC에서 \(C\,dv_C/dt = i_L\), \(L\,di_L/dt = V_s - Ri_L - v_C\)를 행렬로 쓰면</p>
+    <div class="formula">$$\frac{d}{dt}\begin{bmatrix} v_C\\ i_L\end{bmatrix} = \underbrace{\begin{bmatrix} 0 & 1/C\\ -1/L & -R/L\end{bmatrix}}_{\mathbf A}\begin{bmatrix} v_C\\ i_L\end{bmatrix} + \underbrace{\begin{bmatrix} 0\\ 1/L\end{bmatrix}}_{\mathbf B}V_s,\qquad \det(s\mathbf I - \mathbf A) = s^2 + \frac RLs + \frac{1}{LC}$$<div class="where">\(\dot{\mathbf x} = \mathbf A\mathbf x + \mathbf Bu\)를 <span class="term">상태 방정식</span><span class="en">(state equation)</span>이라 한다. 특성 방정식이 \(\det(s\mathbf I - \mathbf A) = 0\)이므로 자연 진동수는 행렬 \(\mathbf A\)의 <span class="term">고윳값</span><span class="en">(eigenvalue)</span>이다. 2×2이면 \(\text{tr}\,\mathbf A = -2\alpha\), \(\det\mathbf A = \omega_0^2\).</div></div>
+    <p>복잡한 회로에서도 상태 방정식은 기계적으로 세운다. 1절의 0⁺ 회로와 같은 생각을 <em>모든 시각에</em> 쓰는 것이다.</p>
+    <figure class="diagram steps" data-steps="3">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          V Vs 0,0 0,2 10 label="v_s"; R R1 0,0 2,0 2; N a 2,0 pos=t; C C1 2,0 2,2 0.1 v=v color=acc; R R2 2,0 4,0 3; L L1 4,0 4,2 1 i=i_L color=acc; W 0,2 4,2; GND 2,2
+        '></div>
+        <div class="ckt" data-only="2" data-ckt='
+          V Vs 0,0 0,2 10 label="v_s"; R R1 0,0 2,0 2; N a 2,0 pos=t; V Vc 2,0 2,2 1 label="v" color=acc; R R2 2,0 4,0 3; I Il 4,0 4,2 1 label="i_L" color=acc; W 0,2 4,2; GND 2,2
+        '></div>
+        <div class="ckt" data-only="3" data-ckt='
+          V Vs 0,0 0,2 10 label="v_s"; R R1 0,0 2,0 2 color=acc2; N a 2,0 pos=t; V Vc 2,0 2,2 1 label="v" color=acc; R R2 2,0 4,0 3 color=acc2; I Il 4,0 4,2 1 label="i_L" color=acc; W 0,2 4,2; GND 2,2;
+          TXT 2,2.9 "i_C = (v_s − v)/R_1 − i_L" color=acc2; TXT 2,3.5 "v_L = v − R_2 i_L" color=acc2
+        '></div>
+      </div>
+      <ol class="steps-cap">
+        <li>상태 변수를 고른다: 커패시터 전압 \(v\)와 인덕터 전류 \(i_L\).</li>
+        <li>커패시터를 전압원 \(v\), 인덕터를 전류원 \(i_L\)로 바꾼다. 이제 전원만 있는 저항 회로다.</li>
+        <li>저항 회로를 풀어 \(i_C\)와 \(v_L\)을 상태 변수와 입력으로 쓴다. \(C\,dv/dt = i_C\), \(L\,di_L/dt = v_L\)에 넣으면 \(\dot v = -5v - 10i_L + 5v_s\), \(\dot i_L = v - 3i_L\). \(\text{tr}\,\mathbf A = -8\), \(\det\mathbf A = 15 + 10 = 25\) → \(s^2 + 8s + 25\), 근 \(-4 \pm j3\)(5절 예제와 같다).</li>
+      </ol>
+      <figcaption>상태 방정식 세우기. 에너지 저장 소자를 전원으로 바꾸면 매 순간 저항 회로를 푸는 문제가 된다. 회로 시뮬레이터도 이 방정식을 시간 간격마다 적분한다(19장).</figcaption>
+    </figure>
+    <p>두 상태 변수를 가로·세로축으로 놓은 평면이 <span class="term">위상 평면</span><span class="en">(phase plane)</span>이다. 시간에 따라 점 \((v_C, i_L)\)이 그리는 곡선을 <span class="term">궤적</span><span class="en">(trajectory)</span>이라 하고, 모든 궤적이 모여드는 점 \((V_s, 0)\)이 <span class="term">평형점</span><span class="en">(equilibrium point)</span>이다. 세로축을 \(Z_0i_L\)(\(Z_0 = \sqrt{L/C}\))로 맞추면 무손실 회로의 궤적은 저장 에너지가 일정한 원이 된다. 부족 감쇠면 원을 돌며 안으로 감기는 나선, 과감쇠·임계 감쇠면 돌지 않고 곧장 평형점으로 들어간다.</p>
+    <div class="sim" id="sim-phase">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>위상 평면: (v<sub>C</sub>, i<sub>L</sub>)의 궤적</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-ph"></canvas></div><div><canvas id="cv-ph-t"></canvas></div></div><span class="hint">흰 점(초기 상태)을 끌거나 평면을 누른다</span></div>
+        <div class="sim-controls">
+          <label class="ctrl"><span>R <output id="ph-R-out"></output></span><input type="range" id="ph-R" min="0" max="600" step="2" value="40"></label>
+          <div class="ctrl"><span>전원 V<sub>s</sub></span><div class="seg" id="ph-src"><button data-value="0" class="on">0 V (무전원)</button><button data-value="5">5 V (계단)</button></div></div>
+          <label class="check"><input type="checkbox" id="ph-field" checked> 흐름 화살표</label>
+          <button class="btn" id="ph-play" type="button"></button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">ζ · 경우</span><span class="v" id="ph-z">—</span></div>
+        <div class="stat"><span class="k">고윳값 s₁, s₂</span><span class="v" id="ph-s">—</span></div>
+        <div class="stat"><span class="k">저장 에너지 w(t)/w(0)</span><span class="v" id="ph-w">—</span></div>
+      </div>
+      <div class="sim-note">\(L = 10\) mH, \(C = 1\) µF(\(Z_0 = 100\) Ω, \(\omega_0 = 10^4\) rad/s). 해볼 것: ① \(R = 0\)으로 놓고 초기점을 옮겨 보라. 궤적이 닫힌 원이 되고 에너지 비가 1로 유지된다. ② \(R\)을 200 Ω(임계) 위아래로 바꾸며 나선이 사라지는 순간을 찾으라. 과감쇠에서 궤적이 먼저 한 직선(느린 고유벡터) 쪽으로 붙은 뒤 평형점으로 가는 것을 보라. ③ 5 V 계단을 고르면 평형점이 (5 V, 0)으로 옮겨 간다. 원점에서 출발한 궤적이 바로 계단 응답이다.</div>
+    </div>
+    <h3>쌍대성</h3>
+    <p>직렬 RLC의 KVL과 병렬 RLC의 KCL을 나란히 쓰면 글자만 바뀐 같은 식이다.</p>
+    <div class="formula">$$L\frac{di}{dt} + Ri + \frac1C\int i\,dt = v_s \qquad\longleftrightarrow\qquad C\frac{dv}{dt} + Gv + \frac1L\int v\,dt = i_s$$<div class="where">전압 ↔ 전류, \(L \leftrightarrow C\), \(R \leftrightarrow G\)를 바꾸면 한 식이 다른 식이 된다. 그래서 직렬 회로의 \(i(t)\)를 풀면 짝 회로의 \(v(t)\)는 계산할 필요 없이 같은 숫자로 나온다.</div></div>
+    <p>이처럼 두 회로의 방정식이 같은 꼴이고 짝이 되는 양끼리 자리를 바꾼 관계를 <span class="term">쌍대성</span><span class="en">(duality)</span>, 그런 짝을 <span class="term">쌍대 회로</span><span class="en">(dual circuit)</span>라 한다. 수치까지 같게 하려면 쌍대 소자의 값이 원래 값과 같은 숫자여야 한다(4 Ω ↔ 4 S, 2 H ↔ 2 F).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>원래</th><th>쌍대</th><th>원래</th><th>쌍대</th></tr></thead>
+      <tbody>
+        <tr><td>전압 \(v\)</td><td>전류 \(i\)</td><td>직렬</td><td>병렬</td></tr>
+        <tr><td>저항 \(R\)</td><td>컨덕턴스 \(G\)</td><td>KVL·메시</td><td>KCL·마디</td></tr>
+        <tr><td>인덕턴스 \(L\)</td><td>커패시턴스 \(C\)</td><td>단락</td><td>개방</td></tr>
+        <tr><td>전압원</td><td>전류원</td><td>테브난</td><td>노턴</td></tr>
+        <tr><td>임피던스 \(Z\)</td><td>어드미턴스 \(Y\)</td><td>닫히는 스위치</td><td>열리는 스위치</td></tr>
+      </tbody>
+    </table></div>
+    <p>평면에 그릴 수 있는(가지가 서로 넘어가지 않는) 회로라면 쌍대 회로를 그림으로 만들 수 있다.</p>
+    <figure class="diagram steps" data-steps="3">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          V Vs 0,0 0,2 1 label="1 V"; R R 0,0 2,0 2 label="2 Ω"; L L 2,0 4,0 1 label="1 H"; C C 4,0 4,2 0.25 label="0.25 F" lp=r; W 0,2 4,2; GND 2,2; MESH 2,1 "i"
+        '></div>
+        <div class="ckt" data-only="2" data-ckt='
+          V Vs 0,0 0,2 1 label="1 V"; R R 0,0 2,0 2 label="2 Ω" lp=b; L L 2,0 4,0 1 label="1 H" lp=b; C C 4,0 4,2 0.25 label="0.25 F" lp=r; W 0,2 4,2; GND 2,2;
+          ARROW 2,1 1,-0.9 color=acc2; ARROW 2,1 3,-0.9 color=acc2; ARROW 2,1 5.1,1.7 color=acc2; ARROW 2,1 -1.1,1.8 color=acc2;
+          DOT 2,1; DOT 1,-0.9; DOT 3,-0.9; DOT 5.1,1.7; DOT -1.1,1.8;
+          TXT 2,0.62 "1" color=acc size=16; TXT 0.75,-1.05 "0" color=acc size=16; TXT 3.25,-1.05 "0" color=acc size=16; TXT 5.35,1.95 "0" color=acc size=16; TXT -1.35,1.95 "0" color=acc size=16
+        '></div>
+        <div class="ckt" data-only="3" data-ckt='
+          I Is 0,2 0,0 1 label="1 A"; W 0,0 6,0; R G 2,0 2,2 0.5 label="2 S"; C C 4,0 4,2 1 label="1 F"; L L 6,0 6,2 0.25 label="0.25 H" lp=r; W 0,2 6,2; GND 3,2; N n1 3,0 "1" pos=t color=acc
+        '></div>
+      </div>
+      <ol class="steps-cap">
+        <li>원래 회로: 메시 하나에 전압원과 \(R\), \(L\), \(C\)가 직렬이다.</li>
+        <li>메시 안에 마디 1을, 회로 바깥에 기준 마디 0을 찍는다. 마디 1에서 각 소자를 하나씩 가로질러 마디 0으로 선을 긋는다. 선 하나가 쌍대 소자 하나다.</li>
+        <li>가로지른 소자를 쌍대 소자로 바꿔 마디 1과 0 사이에 놓는다: 2 Ω → 2 S, 1 H → 1 F, 0.25 F → 0.25 H, 1 V 전압원 → 1 A 전류원(메시 전류를 시계 방향으로 밀던 전원은 마디 1로 전류를 넣는다). 모두 같은 두 마디 사이라 병렬이다.</li>
+      </ol>
+      <figcaption>그림으로 쌍대 회로 만들기. 메시가 여럿이면 메시마다 마디를 하나씩 두고, 두 메시가 공유한 소자는 두 마디 사이의 쌍대 소자가 된다.</figcaption>
+    </figure>
+    <figure class="mini" id="mini-dual">
+      <div class="mini-view"><canvas id="cv-dual"></canvas></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>R (직렬) = G (쌍대) <output id="dual-R-out"></output></span><input type="range" id="dual-R" min="0.2" max="10" step="0.1" value="2"></label>
+        <span class="readout" id="dual-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>위 그림의 두 회로를 해석기로 따로 과도 해석했다. 직렬 회로의 전류 \(i(t)\)[A](실선)와 쌍대 병렬 회로의 전압 \(v(t)\)[V](점선)가 \(R\)을 어떻게 바꾸든 한 곡선으로 겹친다. \(R = 4\) Ω(\(G = 4\) S)에서 둘 다 임계 감쇠다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="ringing">
+    <h2>전원 링잉과 본드 와이어 공진</h2>
+    <p>칩의 코어 전원은 보드 위 전압 조정기(VRM)에서 나와 보드 전원면, 패키지 기판, 범프나 본드 와이어를 지나 다이에 닿는다. 이 길 전체가 <span class="term">전원 분배망</span><span class="en">(power delivery network, PDN)</span>이다. 길에는 인덕턴스가 있어 전류를 갑자기 바꿀 수 없다. 클록 게이팅이 풀리며 블록이 깨어나 부하 전류가 수 ns 만에 수 A 늘면, 처음에는 다이 안의 디커플링 커패시터가 전하를 대 주며 전압이 내려가고, 패키지 인덕터의 전류가 따라 늘면서 \(L\)과 \(C\)가 에너지를 주고받아 링잉한다. 이 첫 전압 하락이 <span class="term">전원 처짐</span><span class="en">(supply droop)</span>이다. 가장 단순한 모형은 이 장의 2차 회로 하나다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        V Vrm 0,0 0,3 1 label="V_{RM}"; R Rp 0,0 2,0 1m label="R_{pkg}"; L Lp 2,0 4,0 20p label="L_{pkg}" i=i_L; N die 4,0 "v_{die}" pos=t; R Resr 4,0 4,1.5 2m label="R_{ESR}"; C Cd 4,1.5 4,3 200n label="C_{die}"; W 4,0 6,0; I Il 6,0 6,3 5 label="ΔI·u(t)"; W 0,3 6,3; GND 3,3;
+        TXT 1,-0.75 "보드·패키지" color=dim; TXT 5,-0.75 "다이" color=dim
+      '></div>
+      <figcaption>다이 전원의 1단 모형. 패키지 경로의 \(R_{pkg}\)·\(L_{pkg}\)(수많은 범프·볼이 병렬로 묶인 실효값), 다이 디커플링 커패시턴스 \(C_{die}\)와 그 직렬 저항 \(R_{ESR}\), 계단처럼 늘어나는 부하 전류. VRM은 이 시간 척도에서 이상 전압원으로 본다.</figcaption>
+    </figure>
+    <p>\(R_{pkg} = R_{ESR} = 0\)이면 부하 전류 계단 \(\Delta I\)에 대해 다이 전압은 \(v_{die} = V_{RM} - \Delta I\sqrt{L/C}\,\sin\omega_0t\)로 출렁인다(확인: \(C\,dv/dt(0^+) = -\Delta I\)). 처짐의 크기를 정하는 \(\sqrt{L/C}\)가 이 회로의 <span class="term">특성 임피던스</span><span class="en">(characteristic impedance)</span> \(Z_0\)이고, 링잉 진동수는 \(f_0 = 1/2\pi\sqrt{LC}\)다. 직렬 고리의 저항이 감쇠를 준다.</p>
+    <div class="formula">$$\Delta V_{droop} \approx \Delta I\,Z_0,\qquad Z_0 = \sqrt{\frac{L_{pkg}}{C_{die}}},\qquad \zeta = \frac{R_{pkg} + R_{ESR}}{2Z_0},\qquad Z_t = \frac{\Delta V_{max}}{\Delta I}\ \Rightarrow\ C_{die} \ge L_{pkg}\left(\frac{\Delta I}{\Delta V_{max}}\right)^2$$<div class="where">\(Z_t\): <span class="term">목표 임피던스</span><span class="en">(target impedance)</span>. 허용 처짐을 부하 전류 변화로 나눈 값으로, 전원 분배망의 임피던스가 관심 주파수 전체에서 이보다 작아야 한다. \(R_{ESR} \approx Z_0\)이면 \(\zeta \approx 0.5\)로 되튐이 거의 없고 임피던스가 평탄해진다. ESR이 그보다 크면 부하 전류가 ESR을 지나며 곧바로 \(\Delta I\,R_{ESR}\)만큼 떨어진다.</div></div>
+    <div class="example" data-title="디커플링 커패시터와 ESR 고르기">
+      <p>실효 패키지 인덕턴스 \(L_{pkg} = 20\) pH, \(R_{pkg} = 1\) mΩ인 코어 전원(1.0 V)에 부하 전류가 1 ns 동안 5 A 늘어난다. 처짐을 50 mV(5%) 이하로 하려면 다이 디커플링 커패시턴스가 최소 얼마여야 하나? 그때 링잉 진동수는? \(\zeta = 0.5\)가 되는 ESR은?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 목표 임피던스 \(Z_t = \Delta V/\Delta I\)를 \(Z_0\)의 상한으로 잡는다.</div>
+        <div class="step"><b>풀이</b> \(Z_t = 0.05/5 = 10\) mΩ. \(C_{die} \ge L/Z_t^2 = 20\times10^{-12}/10^{-4} = 200\) nF. \(f_0 = 1/(2\pi\sqrt{20\times10^{-12} \times 200\times10^{-9}}) = 1/(2\pi \times 2\times10^{-9}) = 79.6\) MHz. \(\zeta = (R_{pkg} + R_{ESR})/2Z_0 = 0.5\) → \(R_{pkg} + R_{ESR} = Z_0 = 10\) mΩ → \(R_{ESR} = 9\) mΩ.</div>
+        <div class="answer">\(C_{die} \ge 200\) nF, \(f_0 = 79.6\) MHz, \(R_{ESR} \approx 9\) mΩ</div>
+        <div class="step"><b>검토</b> 해석기로 과도 해석하면 ESR 9 mΩ에서 처짐 45.5 mV, 되튐(최종값 위로) 6.6 mV다. ESR을 2 mΩ으로 줄이면 처짐은 44.7 mV로 거의 같지만 되튐이 24.6 mV로 커지고 링잉이 오래 간다. ESR 19 mΩ이면 되튐은 1.6 mV로 사라지지만 처짐이 68.5 mV로 규격을 넘는다. "ESR은 작을수록 좋다"가 아니라 "\(Z_0\) 근처가 좋다"이다. 링잉 주기 12.6 ns는 클록 수 개에 걸쳐 전압을 흔든다.</div>
+      </details>
+    </div>
+    <div class="predict" data-for="sim-pdn">
+      <p>디커플링 커패시터의 ESR을 0에 가깝게 줄이면 부하 전류 계단 뒤의 다이 전압은 어떻게 될까?</p>
+      <div class="opts"><button class="opt">처짐과 링잉이 모두 줄어든다</button><button class="opt" data-correct>처짐 깊이는 비슷하지만 되튐이 커지고 링잉이 오래 간다</button><button class="opt">아무 변화가 없다 — ESR은 직류 손실만 바꾼다</button><button class="opt">처짐이 두 배가 된다</button></div>
+      <div class="quiz-exp">처짐의 깊이는 주로 \(\Delta I\,Z_0\)가 정하고, ESR은 고리의 감쇠를 정한다. ESR을 줄이면 \(\zeta\)가 작아져 링잉이 길어진다. 아래 시뮬레이터에서 \(R_{ESR}\)을 끌어 확인하라.</div>
+    </div>
+    <div class="sim" id="sim-pdn">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>다이 전원의 처짐과 링잉: 가장 작은 디커플링으로 통과하기</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-pdn"></canvas><canvas id="cv-pdn-t"></canvas><span class="hint">L, ESR, C를 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>패키지</span><div class="seg" id="pdn-pkg"><button data-value="20" class="on">플립칩 20 pH</button><button data-value="100">와이어 본드 100 pH</button></div></div>
+          <div class="ctrl"><span>규격</span><div class="readout">처짐 ≤ 50 mV · 되튐 ≤ 10 mV (ΔI = 5 A, 1 ns)</div></div>
+          <button class="btn" id="pdn-play" type="button"></button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">f₀ · Z₀ · ζ</span><span class="v" id="pdn-f">—</span></div>
+        <div class="stat"><span class="k">처짐 · 되튐</span><span class="v" id="pdn-d">—</span></div>
+        <div class="stat"><span class="k">판정</span><span class="v" id="pdn-ok">—</span></div>
+        <div class="stat"><span class="k">통과한 최소 C<sub>die</sub></span><span class="v so-score" id="pdn-best">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 플립칩(20 pH)에서 규격을 통과하는 가장 작은 \(C_{die}\)를 찾으라. 이론 하한 \(L(\Delta I/\Delta V)^2 = 200\) nF와 \(R_{ESR} \approx Z_0\)에 얼마나 다가가나? ② 회로도 위 전류 점을 보라. 처짐 순간에는 부하 전류를 디커플링 커패시터가 대고, 패키지 전류는 나중에 따라온다. ③ 와이어 본드(100 pH)로 바꾸면 같은 규격에 \(C_{die}\)가 몇 배 필요한가? 디커플링 셀이 칩 면적을 먹는다는 점에서 패키지 인덕턴스의 값을 따져 보라.</div>
+    </div>
+    <div class="callout semi"><strong>디캡 셀과 전원 게이팅의 돌입 전류</strong><p>칩 설계에서는 표준 셀 사이 빈자리마다 MOS 커패시터로 된 디캡 셀을 깔아 \(C_{die}\)를 수십–수백 nF로 만든다. 디캡 셀은 면적과 게이트 누설 전류를 먹으므로 "필요한 만큼만"이 목표이고, 그 필요량이 바로 목표 임피던스 계산에서 나온다. 전원 게이팅으로 꺼 두었던 블록을 깨울 때는 블록 안의 커패시턴스를 한꺼번에 충전하는 돌입 전류가 이웃 블록의 전원을 처지게 하므로, 헤더 스위치를 여러 단으로 나눠 천천히 켜서 \(di/dt\)를 줄인다. 측정에서 코어 전압 파형에 수십–수백 MHz 링잉이 보이면 이 장의 \(f_0 = 1/2\pi\sqrt{LC}\)부터 계산해 본다. → <a href="https://semi.euiyun.com/design/chapters/power.html">SemiBooks 설계 흐름 › 전력과 신뢰성</a> · <a href="https://semi.euiyun.com/soc/chapters/power.html">SemiBooks SoC › 전력: 동적·누설·DVFS</a></p></div>
+    <h3>접지 바운스</h3>
+    <p>출력 버퍼 여러 개가 한꺼번에 바뀌면 그 전류가 모두 같은 접지 핀(또는 전원 핀)의 인덕턴스를 지난다. 칩 안 접지가 보드 접지에 대해 \(L\,di/dt\)만큼 튀어 오르는 현상이 <span class="term">접지 바운스</span><span class="en">(ground bounce)</span>이고, 이렇게 생기는 잡음을 통틀어 <span class="term">동시 스위칭 잡음</span><span class="en">(simultaneous switching noise, SSN)</span>이라 한다. 튀어 오른 접지는 다시 핀 인덕턴스와 패드 커패시턴스의 2차 회로로 링잉하며, 조용히 있던 출력까지 흔든다(<a href="../../electromagnetics/chapters/signal-integrity.html">전자기학 13장 신호 무결성</a>).</p>
+    <div class="tangle" id="tg-ssn">
+      <p>출력 <span class="tn" data-var="N" data-min="1" data-max="64" data-step="1">16</span>개가 동시에 각각 <span class="tn" data-var="I" data-min="1" data-max="50" data-step="1" data-unit=" mA">20</span>씩 <span class="tn" data-var="tr" data-min="0.1" data-max="5" data-step="0.1" data-unit=" ns">1.0</span> 만에 전류를 바꾸고, 공통 접지 경로의 인덕턴스가 <span class="tn" data-var="L" data-min="0.1" data-max="5" data-step="0.1" data-unit=" nH">0.5</span>이면 접지 바운스는 \(N L\,\Delta I/t_r \approx\) <span class="tn-out" data-out="v"></span>이다. <span class="tn-out" data-out="note"></span></p>
+    </div>
+    <h3>본드 와이어 공진</h3>
+    <p>와이어 본딩 패키지에서 다이 패드와 리드를 잇는 지름 20–25 µm의 <span class="term">본드 와이어</span><span class="en">(bond wire)</span>는 길이 1 mm에 약 1 nH의 인덕턴스를 가진다. 패드에는 패드 금속·ESD 보호 소자·입력단의 커패시턴스가 1–3 pF 붙어 있으므로, 구동단의 출력 저항까지 합치면 직렬 RLC가 된다. 2 nH와 2 pF면 \(f_0 = 2.5\) GHz다. 신호의 상승 시간이 짧아 스펙트럼이 이 공진에 닿으면 패드 전압이 링잉하고, 구동 저항이 \(2\sqrt{L/C}\)보다 작을수록 심하다. 플립칩 범프는 높이가 수십 µm라 인덕턴스가 수십 pH로 작아 공진이 훨씬 높은 주파수로 밀려난다. 다만 주파수가 높아져 배선 길이가 파장의 1/10에 가까워지면 집중 소자 모형 자체가 깨지므로 <a href="../../electromagnetics/chapters/transmission-lines.html">전송선</a>으로 다뤄야 한다.</p>
+    <figure class="mini" id="mini-bond">
+      <div class="mini-view"><canvas id="cv-bond"></canvas><span class="hint">와이어 꼭대기(흰 점)를 끌어 길이를 바꾼다</span></div>
+      <div class="mini-ctrl">
+        <div class="ctrl"><span>접속</span><div class="seg" id="bond-type"><button data-value="wire" class="on">본드 와이어</button><button data-value="bump">플립칩 범프</button></div></div>
+        <label class="ctrl"><span>패드 C <output id="bond-C-out"></output></span><input type="range" id="bond-C" min="0.5" max="5" step="0.1" value="2"></label>
+        <label class="ctrl"><span>구동 저항 R<sub>s</sub> <output id="bond-R-out"></output></span><input type="range" id="bond-R" min="5" max="100" step="1" value="25"></label>
+        <span class="readout" id="bond-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>구동단(\(R_s\)) → 본드 와이어(\(L \approx 1\) nH/mm) → 패드 커패시턴스로 1 V, 상승 시간 0의 계단을 보냈을 때 패드 전압. 와이어 길이를 늘리면 \(f_0\)이 내려가고 \(\zeta = (R_s/2)\sqrt{C/L}\)가 줄어 링잉이 커진다. 범프로 바꾸면 같은 \(R_s\)에서도 과감쇠가 된다.</figcaption>
+    </figure>
+    <div class="callout semi"><strong>전원 와이어를 여러 가닥 쓰는 이유</strong><p>와이어 본드 패키지의 전원·접지 핀에는 와이어를 여러 가닥 병렬로 단다. 인덕턴스가 병렬로 \(1/N\)이 되어(가닥 사이 상호 인덕턴스 때문에 실제로는 조금 덜 준다) \(Z_0 = \sqrt{L/C}\)와 접지 바운스가 함께 줄기 때문이다. 고속 I/O나 큰 전류의 코어 전원이 필요한 칩이 플립칩으로 가는 가장 큰 이유도 인덕턴스다. 범프는 면 전체에 수천 개가 깔려 전원 경로가 짧고 병렬 수가 많다. → <a href="https://semi.euiyun.com/packaging/chapters/wirebond.html">SemiBooks 패키징 › 와이어 본딩</a> · <a href="https://semi.euiyun.com/packaging/chapters/flipchip.html">SemiBooks 패키징 › 플립칩</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>2차 회로에는 초기 조건이 두 개 필요하다. \(v_C\)와 \(i_L\)만 연속이고, 미분값은 0⁺ 회로(C → 전압원, L → 전류원)에서 구한 \(i_C(0^+)/C\), \(v_L(0^+)/L\)이다. 최종값은 C 개방·L 단락의 직류 회로에서 구한다.</li>
+      <li>특성 방정식 \(s^2 + 2\alpha s + \omega_0^2 = 0\), \(\omega_0 = 1/\sqrt{LC}\). 직렬 \(\alpha = R/2L\)(임계 저항 \(2\sqrt{L/C}\)), 병렬 \(\alpha = 1/2RC\)(임계 저항 \(\tfrac12\sqrt{L/C}\)). 감쇠비 \(\zeta = \alpha/\omega_0\): 직렬은 \(R\)이 클수록, 병렬은 작을수록 감쇠가 크다.</li>
+      <li>\(\zeta > 1\) 과감쇠 \(A_1e^{s_1t} + A_2e^{s_2t}\), \(\zeta = 1\) 임계 감쇠 \((A_1 + A_2t)e^{-\alpha t}\), \(\zeta \lt 1\) 부족 감쇠 \(e^{-\alpha t}(B_1\cos\omega_dt + B_2\sin\omega_dt)\), \(\omega_d = \omega_0\sqrt{1 - \zeta^2}\). 임계 감쇠가 오버슈트 없는 응답 가운데 가장 빠르다.</li>
+      <li>계단 응답 = 최종값 + 자연 응답이고, 상수는 전체 응답을 \(x(0^+)\), \(x'(0^+)\)에 맞춰 정한다. 영 초기 조건에서 %OS \(= 100e^{-\pi\zeta/\sqrt{1-\zeta^2}}\), \(t_p = \pi/\omega_d\), \(t_s \approx 4/\alpha\). 대수 감쇠율 \(\delta = \ln(x_n/x_{n+1})\)에서 \(\zeta = \delta/\sqrt{4\pi^2 + \delta^2}\).</li>
+      <li>일반 2차 회로는 소거로 미분 방정식 하나를 만들며, 자연 진동수는 어느 변수에서나 같다. 버퍼로 이은 RC 두 단은 \(\zeta \ge 1\)뿐이고, 되먹임이 있는 샐런–키 회로는 \(R_1 = R_2\)일 때 \(\zeta = \sqrt{C_2/C_1}\), \(\omega_0 = 1/\sqrt{R_1R_2C_1C_2}\).</li>
+      <li>상태 변수 \(v_C\), \(i_L\)로 \(\dot{\mathbf x} = \mathbf A\mathbf x + \mathbf Bu\)를 쓰면 자연 진동수는 \(\mathbf A\)의 고윳값이다. 위상 평면의 궤적은 무손실이면 닫힌 곡선, 부족 감쇠면 나선이다. 쌍대성: \(v \leftrightarrow i\), \(R \leftrightarrow G\), \(L \leftrightarrow C\), 직렬 ↔ 병렬, KVL ↔ KCL.</li>
+      <li>전원 분배망: 처짐 \(\approx \Delta I\sqrt{L/C}\), 링잉 \(f_0 = 1/2\pi\sqrt{LC}\), \(\zeta = R/2Z_0\). 목표 임피던스 \(Z_t = \Delta V/\Delta I\)로 \(C \ge L(\Delta I/\Delta V)^2\)이고 ESR은 \(Z_0\) 근처가 좋다. 접지 바운스 \(\approx NL\,di/dt\), 본드 와이어 ≈ 1 nH/mm와 패드 용량은 GHz 대역에서 공진한다.</li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="problems" id="problems">
+    <h2>연습문제</h2>
+    <p>따로 말이 없으면 소자는 이상적이고, 커패시터 전류는 + 단자로 들어가는 방향, 인덕터 전류는 그림의 화살표 방향을 +로 잡는다. 답이 ±1% 이내면 정답이다.</p>
+    <div class="problem-set">
+      <div class="problem" data-level="1" data-topic="α와 ω₀" data-answer="2000; 7071" data-label="α =; ω₀ =" data-unit="s⁻¹; rad/s">
+        <div class="prob-q"><p>직렬 RLC 회로에서 \(R = 40\) Ω, \(L = 10\) mH, \(C = 2\) µF이다. 네퍼 진동수 \(\alpha\)와 공진 각진동수 \(\omega_0\)는?</p></div>
+        <div class="prob-sol"><p>\(\alpha = R/2L = 40/0.02 = 2000\) s⁻¹. \(\omega_0 = 1/\sqrt{10^{-2} \times 2\times10^{-6}} = 1/\sqrt{2\times10^{-8}} = 7071\) rad/s. \(\zeta = 0.283\)이라 부족 감쇠다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="병렬 임계 저항" data-answer="316" data-label="R =" data-unit="Ω">
+        <div class="prob-q"><p>\(L = 4\) mH, \(C = 10\) nF인 병렬 RLC 회로가 임계 감쇠가 되는 저항은?</p></div>
+        <div class="prob-sol"><p>병렬 \(\alpha = 1/2RC = \omega_0\)에서 \(R = \tfrac12\sqrt{L/C} = \tfrac12\sqrt{4\times10^{-3}/10^{-8}} = \tfrac12(632.5) = 316\) Ω. 이보다 작으면 과감쇠, 크면 부족 감쇠다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="감쇠 판별">
+        <div class="prob-q"><p>직렬 RLC 회로에서 \(R = 50\) Ω, \(L = 0.1\) H, \(C = 10\) µF이다. 자연 응답은?</p></div>
+        <div class="prob-choices"><button>과감쇠</button><button>임계 감쇠</button><button data-correct>부족 감쇠</button><button>무손실 진동</button></div>
+        <div class="prob-sol"><p>\(\alpha = 50/0.2 = 250\) s⁻¹, \(\omega_0 = 1/\sqrt{10^{-6}} = 1000\) rad/s. \(\alpha \lt \omega_0\)(\(\zeta = 0.25\))이므로 부족 감쇠. \(\omega_d = \sqrt{10^6 - 62500} = 968\) rad/s로 진동한다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="초기값" data-answer="-100; 4; 8" data-label="dv_C/dt(0⁺) =; i_L(∞) =; v_C(∞) =" data-unit="V/s; A; V">
+        <div class="prob-q"><p>1절 그림의 회로(\(V_s = 20\) V, \(R_1 = 3\) Ω, \(L = 0.5\) H, \(C = 0.1\) F, \(R_2 = 2\) Ω)에서 이번에는 스위치가 오래 <b>열려</b> 있다가 \(t = 0\)에 닫힌다. \(dv_C/dt(0^+)\), \(i_L(\infty)\), \(v_C(\infty)\)를 구하라.</p></div>
+        <div class="prob-hint">스위치가 열린 직류 회로에서는 커패시터가 개방이라 전류 길이 없다. \(v_C(0^-) = ?\)</div>
+        <div class="prob-sol"><p>\(t \lt 0\): 전류 길이 없어 \(i_L(0^-) = 0\), \(v_C(0^-) = 20\) V. \(t = 0^+\): \(R_2\)가 커패시터에 병렬로 붙는다. \(i_C = i_L - v_C/R_2 = 0 - 10 = -10\) A → \(dv_C/dt = -10/0.1 = -100\) V/s. (\(v_L = 20 - 0 - 20 = 0\)이라 \(di_L/dt(0^+) = 0\).) \(t \to \infty\): \(i_L = 20/5 = 4\) A, \(v_C = 2 \times 4 = 8\) V.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="부족 감쇠 자연 응답" data-answer="3e8; 0.208" data-label="ω_d =; |i|max =" data-unit="rad/s; A">
+        <div class="prob-q"><p>무전원 직렬 RLC 회로에서 \(R = 2\) Ω, \(L = 10\) nH, \(C = 1\) nF이고 \(v_C(0) = 1\) V, \(i(0) = 0\)이다. 감쇠 진동 각진동수 \(\omega_d\)와 전류 크기의 최댓값 \(|i|_{max}\)는?</p></div>
+        <div class="prob-hint">\(i(t) = B_2e^{-\alpha t}\sin\omega_dt\), \(B_2 = (di/dt(0))/\omega_d = -V_0/(L\omega_d)\). 최댓값은 \(\tan\omega_dt = \omega_d/\alpha\)에서.</div>
+        <div class="prob-sol"><p>\(\alpha = 2/(2\times10^{-8}) = 10^8\) s⁻¹, \(\omega_0^2 = 10^{17}\) → \(\omega_d = \sqrt{10^{17} - 10^{16}} = 3\times10^8\) rad/s. \(B_2 = -1/(10^{-8} \times 3\times10^8) = -0.333\) A. 최대: \(\omega_dt = \tan^{-1}3 = 1.249\) → \(t = 4.16\) ns, \(|i| = 0.333e^{-0.416}\sin 1.249 = 0.333 \times 0.660 \times 0.949 = 0.208\) A.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="오버슈트" data-answer="13.5; 1.05" data-label="v_max =; t_p =" data-unit="V; ms">
+        <div class="prob-q"><p>처음에 에너지가 없는 직렬 RLC(\(R = 20\) Ω, \(L = 10\) mH, \(C = 10\) µF)에 \(t = 0\)부터 10 V가 걸린다. 커패시터 전압의 최댓값과 그 시각은?</p></div>
+        <div class="prob-sol"><p>\(\alpha = 1000\) s⁻¹, \(\omega_0 = 3162\) rad/s(\(\zeta = 0.316\)), \(\omega_d = \sqrt{10^7 - 10^6} = 3000\) rad/s. 영 초기 조건이므로 %OS \(= e^{-\pi\alpha/\omega_d} = e^{-1.047} = 0.351\). \(v_{max} = 10(1.351) = 13.5\) V, \(t_p = \pi/3000 = 1.05\) ms.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="대수 감쇠율" data-answer="0.126; 121" data-label="ζ =; f₀ =" data-unit="; MHz">
+        <div class="prob-q"><p>오실로스코프에서 전원 전압의 링잉을 보니 최종값에서 잰 연이은 두 봉우리(같은 방향)가 0.80 V, 0.36 V였고, 링잉 진동수가 120 MHz였다. 감쇠비와 비감쇠 공진 진동수 \(f_0\)는?</p></div>
+        <div class="prob-sol"><p>\(\delta = \ln(0.80/0.36) = 0.799\). \(\zeta = 0.799/\sqrt{4\pi^2 + 0.638} = 0.799/6.334 = 0.126\). \(f_0 = f_d/\sqrt{1 - \zeta^2} = 120/0.992 = 121\) MHz.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="게이트 저항" data-answer="0.530; 25.2" data-label="R_G,ext =; f₀ =" data-unit="Ω; MHz">
+        <div class="prob-q"><p>게이트 루프 인덕턴스가 8 nH, 입력 커패시턴스가 5 nF인 MOSFET을 출력 저항 0.8 Ω인 드라이버로 구동한다. 칩 안 게이트 저항은 1.2 Ω이다. 임계 감쇠가 되는 외부 게이트 저항과, 그때의 공진 진동수 \(f_0\)는?</p></div>
+        <div class="prob-sol"><p>직렬 저항 합이 \(2\sqrt{L/C} = 2\sqrt{8/5} = 2.530\) Ω이어야 한다. 외부 저항 \(= 2.530 - 0.8 - 1.2 = 0.530\) Ω. \(f_0 = 1/(2\pi\sqrt{8\times10^{-9} \times 5\times10^{-9}}) = 25.2\) MHz.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="병렬 계단 응답" data-answer="0.558; 7.85" data-label="i_L(2 ms) =; v(1 ms) =" data-unit="A; V">
+        <div class="prob-q"><p>병렬 RLC(\(R = 20\) Ω, \(L = 50\) mH, \(C = 20\) µF)에 연결된 전류원이 \(t \lt 0\)에는 0.3 A, \(t > 0\)에는 0.8 A이다(위 마디로 들어가는 방향). \(t = 2\) ms의 인덕터 전류와 \(t = 1\) ms의 전압 \(v\)는?</p></div>
+        <div class="prob-hint">\(t \lt 0\)에서 L이 단락이라 \(v(0) = 0\), \(i_L(0) = 0.3\) A. 판별부터 하라.</div>
+        <div class="prob-sol"><p>\(\alpha = 1/(2 \times 20 \times 2\times10^{-5}) = 1250\), \(\omega_0 = 1/\sqrt{10^{-6}} = 1000\) → 과감쇠, \(s = -1250 \pm 750 = -500, -2000\). \(i_L = 0.8 + A_1e^{-500t} + A_2e^{-2000t}\), \(A_1 + A_2 = 0.3 - 0.8 = -0.5\), \(di_L/dt(0) = v(0)/L = 0 = -500A_1 - 2000A_2\) → \(A_1 = -0.667\), \(A_2 = 0.167\). \(i_L(2\text{ ms}) = 0.8 - 0.667e^{-1} + 0.167e^{-4} = 0.558\) A. \(v = L\,di_L/dt = 16.67(e^{-500t} - e^{-2000t})\) → \(v(1\text{ ms}) = 16.67(0.6065 - 0.1353) = 7.85\) V.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="상태 방정식" data-answer="2000; 2449; 0.8" data-label="α =; ω_d =; R =" data-unit="s⁻¹; rad/s; Ω">
+        <div class="prob-q"><p>직렬 RLC 회로의 상태 방정식이 \(\dfrac{d}{dt}\begin{bmatrix}v_C\\ i_L\end{bmatrix} = \begin{bmatrix}0 & 2000\\ -5000 & -4000\end{bmatrix}\begin{bmatrix}v_C\\ i_L\end{bmatrix}\)이다. \(\alpha\), \(\omega_d\), 그리고 회로의 저항 \(R\)은?</p></div>
+        <div class="prob-sol"><p>\(\text{tr}\,\mathbf A = -4000 = -2\alpha\) → \(\alpha = 2000\). \(\det\mathbf A = 0 + 10^7 = \omega_0^2\) → \(\omega_0 = 3162\). \(\omega_d = \sqrt{10^7 - 4\times10^6} = 2449\) rad/s. \(1/C = 2000\) → \(C = 500\) µF, \(1/L = 5000\) → \(L = 0.2\) mH, \(R/L = 4000\) → \(R = 0.8\) Ω.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="쌍대 회로">
+        <div class="prob-q"><p>10 V 전압원, \(R = 4\) Ω, \(L = 2\) H, \(C = 0.5\) F가 직렬인 회로의 쌍대 회로는?</p></div>
+        <div class="prob-choices"><button>10 A 전류원과 \(R = 4\) Ω, \(L = 2\) H, \(C = 0.5\) F의 병렬</button><button data-correct>10 A 전류원과 \(G = 4\) S, \(C = 2\) F, \(L = 0.5\) H의 병렬</button><button>10 V 전압원과 \(G = 4\) S, \(C = 2\) F, \(L = 0.5\) H의 직렬</button><button>10 A 전류원과 \(R = 0.25\) Ω, \(L = 0.5\) H, \(C = 2\) F의 직렬</button></div>
+        <div class="prob-sol"><p>직렬 → 병렬, 전압원 → 전류원, \(R \to G\)(같은 숫자), \(L \to C\), \(C \to L\). \(G = 4\) S는 저항 0.25 Ω이다. 원래 회로의 전류 \(i(t)\)[A]와 쌍대 회로의 전압 \(v(t)\)[V]가 같은 함수가 된다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="본드 와이어" data-answer="2.52; 44.0" data-label="f₀ =; %OS =" data-unit="GHz; %">
+        <div class="prob-q"><p>길이 2.5 mm인 본드 와이어(1 nH/mm)가 1.6 pF의 패드에 연결되어 있고, 구동단 출력 저항은 20 Ω이다. 공진 진동수와, 빠른 계단을 보냈을 때 패드 전압의 오버슈트는?</p></div>
+        <div class="prob-sol"><p>\(L = 2.5\) nH. \(f_0 = 1/(2\pi\sqrt{2.5\times10^{-9} \times 1.6\times10^{-12}}) = 1/(2\pi \times 6.32\times10^{-11}) = 2.52\) GHz. \(\zeta = (R/2)\sqrt{C/L} = 10\sqrt{0.64\times10^{-3}} = 0.253\). %OS \(= 100e^{-\pi(0.253)/0.968} = 44.0\%\).</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="목표 임피던스" data-answer="1.2; 26.5" data-label="C_die ≥; f₀ =" data-unit="µF; MHz">
+        <div class="prob-q"><p>실효 패키지 인덕턴스 30 pH인 코어 전원에서 부하 전류가 8 A 늘어날 때 처짐을 40 mV 이하로 하려 한다. 필요한 다이 커패시턴스의 최솟값과, 그때의 링잉 진동수는? (ESR은 \(Z_0\)에 맞춘다.)</p></div>
+        <div class="prob-sol"><p>\(Z_t = 0.04/8 = 5\) mΩ. \(C \ge L/Z_t^2 = 30\times10^{-12}/25\times10^{-6} = 1.2\) µF. \(f_0 = 1/(2\pi\sqrt{30\times10^{-12} \times 1.2\times10^{-6}}) = 1/(2\pi \times 6\times10^{-9}) = 26.5\) MHz. ESR \(\approx 5\) mΩ.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="샐런–키 설계" data-answer="31.8; 7.96" data-label="C₁ =; C₂ =" data-unit="nF; nF">
+        <div class="prob-q"><p>\(R_1 = R_2 = 10\) kΩ인 단위 이득 샐런–키 회로로 \(f_0 = 1\) kHz, \(\zeta = 0.5\)를 만들려 한다. 되먹임 커패시터 \(C_1\)과 접지 커패시터 \(C_2\)는?</p></div>
+        <div class="prob-hint">\(\zeta = \sqrt{C_2/C_1}\), \(\omega_0 = 1/(R\sqrt{C_1C_2})\).</div>
+        <div class="prob-sol"><p>\(\sqrt{C_1C_2} = 1/(R\omega_0) = 1/(10^4 \times 2\pi \times 10^3) = 15.92\) nF, \(\sqrt{C_2/C_1} = 0.5\). 곱하고 나누면 \(C_2 = 15.92 \times 0.5 = 7.96\) nF, \(C_1 = 15.92/0.5 = 31.8\) nF. 해석기의 <code>tfPoly</code>로 확인하면 \(f_0 = 1000\) Hz, \(\zeta = 0.500\)이다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="일반 2차 회로" data-answer="-2; -3" data-label="s₁ =; s₂ =" data-unit="s⁻¹; s⁻¹">
+        <div class="prob-q"><p>5절 예제와 같은 구조(전원–\(R_1\)–마디 \(a\), \(a\)–\(C\)–접지, \(a\)–\(R_2\)–\(L\)–접지)에서 \(R_1 = 1\) Ω, \(C = 1\) F, \(R_2 = 2\) Ω, \(L = 0.5\) H이다. 특성근 두 개(큰 것부터)는?</p></div>
+        <div class="prob-sol"><p>\(2\alpha = 1/R_1C + R_2/L = 1 + 4 = 5\), \(\omega_0^2 = (R_1 + R_2)/(R_1LC) = 3/0.5 = 6\). \(s^2 + 5s + 6 = (s + 2)(s + 3) = 0\) → \(s = -2, -3\). \(\zeta = 2.5/\sqrt6 = 1.02\)로 간신히 과감쇠다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="quiz-sec" id="quiz">
+    <h2>개념 확인 퀴즈</h2>
+    <div class="quiz">
+      <div class="quiz-q"><p>무전원 직렬 RLC 회로에서 저항을 0으로 줄이면 응답은?</p><div class="opts">
+        <button class="opt">곧바로 0이 된다</button><button class="opt">임계 감쇠가 된다</button><button class="opt" data-correct>진폭이 줄지 않고 \(\omega_0\)으로 계속 진동한다</button><button class="opt">진폭이 시간에 따라 커진다</button>
+      </div><div class="quiz-exp">\(\alpha = 0\)이면 근이 \(\pm j\omega_0\)으로 허축 위에 있다. 에너지를 태울 곳이 없어 커패시터와 인덕터 사이를 끝없이 오간다. 진폭이 커지려면 음저항처럼 에너지를 넣어 주는 소자가 있어야 한다.</div></div>
+      <div class="quiz-q"><p>한 2차 회로에서 커패시터 전압과 인덕터 전류의 응답을 따로 구했다. 둘의 관계로 옳은 것은?</p><div class="opts">
+        <button class="opt">특성근도, 상수도 모두 같다</button><button class="opt" data-correct>특성근(α, ω_d)은 같고 상수와 최종값은 다를 수 있다</button><button class="opt">특성근이 서로 다르다</button><button class="opt">한쪽이 과감쇠면 다른 쪽은 부족 감쇠다</button>
+      </div><div class="quiz-exp">자연 진동수는 회로의 성질이라 어느 변수에서나 같다(상태 행렬의 고윳값). 초기값과 최종값이 변수마다 달라 상수만 다르다. 5절 예제의 \(i_L\)과 \(v\)가 그렇다.</div></div>
+      <div class="quiz-q"><p>오실로스코프로 잰 링잉의 진동수는 회로의 \(\omega_0/2\pi\)와 같은가?</p><div class="opts">
+        <button class="opt">늘 정확히 같다</button><button class="opt" data-correct>조금 낮다(\(\omega_d = \omega_0\sqrt{1 - \zeta^2}\)). \(\zeta\)가 작으면 거의 같다</button><button class="opt">늘 두 배다</button><button class="opt">조금 높다</button>
+      </div><div class="quiz-exp">감쇠가 있으면 진동이 느려진다. \(\zeta = 0.1\)이면 0.5%, \(\zeta = 0.5\)면 13% 낮다. 감쇠가 큰 파형에서 \(L\)이나 \(C\)를 역산할 때는 이 보정을 해야 한다.</div></div>
+      <div class="quiz-q"><p>다이 디커플링 커패시터의 ESR을 0으로 만들 수 있다면 전원 품질에 가장 좋은가?</p><div class="opts">
+        <button class="opt">그렇다 — 저항은 늘 손실이다</button><button class="opt" data-correct>아니다 — 감쇠가 사라져 링잉과 되튐이 커진다. \(Z_0 = \sqrt{L/C}\) 근처의 ESR이 가장 평탄하다</button><button class="opt">아니다 — 처짐 깊이가 두 배가 된다</button><button class="opt">상관없다 — ESR은 직류에서만 의미가 있다</button>
+      </div><div class="quiz-exp">\(\zeta = (R_{pkg} + R_{ESR})/2Z_0\). ESR이 0이면 \(\zeta\)가 매우 작아 공진 진동수에서 임피던스 봉우리가 높아지고, 부하 전류가 그 진동수 성분을 가지면 전압이 크게 흔들린다.</div></div>
+      <div class="quiz-q"><p>위상 평면에서 \((v_C, i_L)\) 궤적이 출발점으로 되돌아오는 닫힌 곡선이다. 이 회로에 대해 말할 수 있는 것은?</p><div class="opts">
+        <button class="opt">과감쇠다</button><button class="opt">임계 감쇠다</button><button class="opt" data-correct>저항 손실이 없어 저장 에너지가 보존된다(\(\zeta = 0\))</button><button class="opt">평형점이 원점이 아니다</button>
+      </div><div class="quiz-exp">닫힌 궤적은 같은 상태가 되풀이된다는 뜻이고, 무손실 LC의 에너지 \(\tfrac12Cv^2 + \tfrac12Li^2\)이 일정한 타원(세로축을 \(Z_0i_L\)로 잡으면 원)이다. 손실이 있으면 나선으로 평형점에 감겨 들어간다.</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const pal = () => SB.palette();
+  const TAU = 2 * Math.PI;
+  const fm = (x, u = "", d = 3) => Ckt.fmt(x, u, d);
+  const g3 = (x, d = 3) => SB.fmt(x, d).replace("-", "−");
+  const tx = (x, d = 3) => Ckt.num(x, d);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const clamp = SB.clamp;
+  const handle = (ctx, x, y, col, r = 12) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  /** 위아래로 끄는 손잡이 */
+  const vknob = (ctx, x, y, col) => {
+    handle(ctx, x, y, col, 12);
+    ctx.save(); ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(x, y - 8); ctx.lineTo(x - 4, y - 2.5); ctx.lineTo(x + 4, y - 2.5); ctx.closePath();
+    ctx.moveTo(x, y + 8); ctx.lineTo(x - 4, y + 2.5); ctx.lineTo(x + 4, y + 2.5); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  const dot = (ctx, x, y, col, r = 5) => { ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore(); };
+  const invX = (ch, o, px) => { const t = (px - ch.box.x) / ch.box.w; return o.logX ? Math.pow(10, Math.log10(o.x[0]) + t * (Math.log10(o.x[1]) - Math.log10(o.x[0]))) : o.x[0] + t * (o.x[1] - o.x[0]); };
+
+  /**
+   * x'' + 2a x' + w0² x = 0, x(0) = x0, x'(0) = d0 의 해 {kind, f(t), df(t)}
+   * 과감쇠 A1 e^{s1 t} + A2 e^{s2 t}, 임계 (A1 + A2 t)e^{-at}, 부족 e^{-at}(B1 cos + B2 sin)
+   */
+  function nat2(a, w0, x0, d0) {
+    const D = a * a - w0 * w0, eps = 1e-7 * w0 * w0;
+    if (D > eps) {
+      const r = Math.sqrt(D), s1 = -a + r, s2 = -a - r, A1 = (d0 - s2 * x0) / (s1 - s2), A2 = x0 - A1;
+      return { kind: "over", s1, s2, A1, A2, f: (t) => A1 * Math.exp(s1 * t) + A2 * Math.exp(s2 * t), df: (t) => A1 * s1 * Math.exp(s1 * t) + A2 * s2 * Math.exp(s2 * t) };
+    }
+    if (D < -eps) {
+      const wd = Math.sqrt(-D), B1 = x0, B2 = (d0 + a * x0) / wd;
+      return { kind: "under", wd, B1, B2, f: (t) => Math.exp(-a * t) * (B1 * Math.cos(wd * t) + B2 * Math.sin(wd * t)), df: (t) => Math.exp(-a * t) * ((B2 * wd - a * B1) * Math.cos(wd * t) - (B1 * wd + a * B2) * Math.sin(wd * t)) };
+    }
+    const A1 = x0, A2 = d0 + a * x0;
+    return { kind: "crit", A1, A2, f: (t) => (A1 + A2 * t) * Math.exp(-a * t), df: (t) => (A2 - a * (A1 + A2 * t)) * Math.exp(-a * t) };
+  }
+  const kindKo = (z) => (Math.abs(z - 1) < 2e-3 ? "임계 감쇠" : z > 1 ? "과감쇠" : z <= 1e-9 && z >= -1e-9 ? "무손실" : z < 0 ? "음저항(발산)" : "부족 감쇠");
+  /** 정규화(ω0 = 1)한 영 초기 조건 계단 응답의 2% 정착 시간과 오버슈트 */
+  function stepMetrics(z) {
+    const n = nat2(z, 1, -1, 0), y = (t) => 1 + n.f(t);
+    const slow = z > 1 ? z - Math.sqrt(z * z - 1) : Math.max(z, 1e-3);
+    const T = Math.max(14, 9 / slow), N = 4000;
+    let last = 0;
+    for (let k = 0; k <= N; k++) if (Math.abs(y((T * k) / N) - 1) > 0.02) last = k;
+    let lo = (T * last) / N, hi = (T * Math.min(N, last + 1)) / N;
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (Math.abs(y(m) - 1) > 0.02) lo = m; else hi = m; }
+    return { ts: hi, os: z < 1 ? Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)) : 0 };
+  }
+  const TS_CRIT = 5.8339, TS_OS5 = 3.6032; // ζ = 1, 그리고 오버슈트 ≤ 5%에서 가장 짧은 정착 시간(ζ ≈ 0.780), 단위 1/ω0
+  const rootStr = (a, w0, u = "") => {
+    const D = a * a - w0 * w0;
+    if (Math.abs(D) < 1e-6 * w0 * w0) return `${g3(-a)} (중근)${u}`;
+    if (D > 0) { const r = Math.sqrt(D); return `${g3(-a + r)}, ${g3(-a - r)}${u}`; }
+    return `${g3(-a)} ± j${g3(Math.sqrt(-D))}${u}`;
+  };
+
+  /* ================================================================ 머리: 직렬 RLC 계단 응답 */
+  {
+    const L = 10e-3, C = 1e-6, Vs = 10, w0 = 1 / Math.sqrt(L * C), Rc = 2 * Math.sqrt(L / C), T = 5e-3;
+    const st = { R: 40, t: -0.4e-3, dt: 0 };
+    const S = Ckt.schematic(`V Vs 0,0 0,2 10 label="v_s"; R R1 0,0 2,0 40 i=i; L L1 2,0 4,0 10m; C C1 4,0 4,2 1u v=v_C; W 0,2 4,2; GND 2,2; N a 0,0 hide; N b 2,0 hide; N c 4,0 hide`);
+    let n = null, full = null, met = null;
+    const calc = () => {
+      st.R = Number(clamp(st.R, 10, 600).toPrecision(3));
+      S.set("R1", st.R);
+      n = nat2(st.R / (2 * L), w0, -Vs, 0);
+      met = stepMetrics(st.R / Rc);
+      full = []; for (let k = 0; k <= 300; k++) { const t = (T * k) / 300; full.push([t * 1e3, Vs + n.f(t)]); }
+    };
+    calc();
+    const solAt = (t) => {
+      if (t < 0) return { mode: "tran", v: () => 0, i: () => 0, vd: () => 0 };
+      const vc = Vs + n.f(t), i = C * n.df(t);
+      const Vn = { a: Vs, b: Vs - st.R * i, c: vc }, In = { R1: i, L1: i, C1: i, Vs: -i };
+      return { mode: "tran", v: (k) => Vn[k] ?? 0, i: (k) => In[k] ?? 0, vd: (p, q) => (Vn[p] ?? 0) - (Vn[q] ?? 0) };
+    };
+    let bounds = null;
+    const xo = { x: [0, T * 1e3], y: [0, 20] };
+    const cv = SB.canvas("cv-hero", (ctx, w, h, self) => {
+      const P = pal(), narrow = w < 640;
+      const sb = narrow ? { x: 0, y: 0, w, h: h * 0.42 } : { x: 8, y: 20, w: w * 0.42, h: h - 40 };
+      if (!bounds) bounds = S.tightBounds();
+      ctx.save(); ctx.translate(sb.x, sb.y);
+      const Lay = S.layout(sb.w, sb.h, { bounds, pad: 16, maxUnit: 74 });
+      Ckt.draw(ctx, S, Lay, { sol: solAt(st.t), flow: true, flowDt: st.dt, iref: 0.05 });
+      const g = S.by.R1._geom;
+      const kx = g.M[0], ky = g.M[1] + g.hw + 22;
+      ctx.restore();
+      self._knob = [sb.x + kx, sb.y + ky];
+      vknob(ctx, sb.x + kx, sb.y + ky, P.accent);
+      // 그래프
+      const cb = narrow ? { x: 50, y: sb.h + 34, w: w - 66, h: h - sb.h - 104 } : { x: sb.x + sb.w + 58, y: 44, w: w - sb.w - sb.x - 78, h: h - 120 };
+      const tt = Math.max(0, Math.min(st.t, T));
+      const tr = full.filter(([x]) => x <= tt * 1e3);
+      const ch = SB.chart(ctx, cb, Object.assign({}, xo, {
+        xLabel: "t (ms)", yTicks: [0, 5, 10, 15, 20],
+        hlines: [{ y: Vs, color: P.faint }],
+        series: [{ data: full, color: P.faint, width: 1.4 }, { data: tr, color: P.accent, width: 2.8 }],
+      }));
+      self._ch = ch; self._cb = cb;
+      SB.label(ctx, "v_s = 10 V", cb.x + cb.w - 4, ch.Y(Vs) + 11, { size: 11, align: "right", color: P.dim });
+      if (st.t >= 0 && st.t <= T) { const v = Vs + n.f(st.t); dot(ctx, ch.X(st.t * 1e3), ch.Y(v), P.accent, 6); const right = ch.X(st.t * 1e3) > cb.x + cb.w * 0.6; SB.label(ctx, `v_C = ${v.toFixed(2)} V`, ch.X(st.t * 1e3) + (right ? -8 : 8), ch.Y(v) - 16, { size: 11, align: right ? "right" : "left", color: P.accent }); }
+      const z = st.R / Rc;
+      SB.label(ctx, `R = ${fm(st.R, "Ω")}  ·  ζ = R/R_c = ${z.toFixed(2)}  ·  ${kindKo(z)}`, cb.x + 4, cb.y - 22, { size: 13, align: "left", bold: true, color: z < 1 - 2e-3 ? P.accent : P.accent2 });
+      const m = met;
+      SB.label(ctx, `오버슈트 ${(m.os * 100).toFixed(1)}%  ·  정착 ${fm(m.ts / w0, "s")}  ·  R_c = 200 Ω`, cb.x + 4, cb.y - 6, { size: 11, align: "left", color: P.dim });
+    }, { aspect: 0.46, minHeight: 420, maxHeight: 480 });
+    let drag = null;
+    SB.drag(cv, {
+      handles: () => (cv._knob ? [{ id: "R", x: cv._knob[0], y: cv._knob[1], r: 14 }] : []),
+      free: true,
+      down: (id, x, y) => { drag = id === "R" ? { y0: y, R0: st.R } : null; },
+      move: (id, x, y) => {
+        if (id === "R" && drag) { st.R = drag.R0 * Math.pow(10, (drag.y0 - y) / 130); calc(); return; }
+        const b = cv._cb; if (b && x >= b.x && x <= b.x + b.w && y >= b.y - 10 && y <= b.y + b.h + 10) st.t = clamp(invX(cv._ch, xo, x) * 1e-3, 0, T);
+      },
+    });
+    SB.loop("hero", (dt) => { st.dt = dt; st.t += dt * 1e-3; if (st.t > T + 0.8e-3) st.t = -0.5e-3; cv.redraw(); });
+  }
+
+  /* ================================================================ 1절 미니: 0⁻, 0⁺, ∞ */
+  {
+    let mode = "minus", I = null;
+    const modes = ["minus", "plus", "final"];
+    const V = Ckt.view("cv-init", `V Vs 0,0 0,2 20; R R1 0,0 2,0 3; L L1 2,0 4,0 0.5 i=i_L; W 4,0 5,0; C C1 5,0 5,2 0.1 v=v_C; S S1 5,0 7,0 on at=0; R R2 7,0 7,2 2; W 0,2 7,2; GND 3.5,2; N m 2,0 hide; N b 5,0 pos=t`, {
+      analysis: (ck) => { I = ck.init(); return I ? I[mode] : null; },
+      t: -1, flow: true, showV: ["b"], showI: ["L1"], toggle: false, maxHeight: 330, minHeight: 230,
+      edit: { Vs: { min: 1, max: 40, step: 1 }, R1: { min: 0.5, max: 20, log: true }, R2: { min: 0.5, max: 20, log: true }, L1: { min: 0.05, max: 5, log: true }, C1: { min: 0.01, max: 1, log: true } },
+      onSolve: (sol, view) => rd(view),
+      onClick: (nm) => { if (nm === "S1") seg.set(modes[(modes.indexOf(mode) + 1) % 3]); },
+    });
+    function rd(view) {
+      if (!I || !view) return;
+      const Cv = view.S.get("C1"), Lv = view.S.get("L1");
+      const dv = I.plus.i("C1") / Cv, di = I.plus.vd("m", "b") / Lv;
+      const cl = (x) => (Math.abs(x) < 1e-9 ? 0 : x);
+      SB.stat("init-r", `0⁻: i<sub>L</sub> = ${fm(cl(I.minus.i("L1")), "A")}, v<sub>C</sub> = ${fm(cl(I.minus.v("b")), "V")} · 0⁺: i<sub>C</sub> = ${fm(cl(I.plus.i("C1")), "A")}, dv<sub>C</sub>/dt = ${g3(cl(dv))} V/s, di<sub>L</sub>/dt = ${g3(cl(di))} A/s · ∞: i<sub>L</sub> = ${fm(cl(I.final.i("L1")), "A")}, v<sub>C</sub> = ${fm(cl(I.final.v("b")), "V")}`);
+    }
+    const seg = SB.seg("init-mode", (v) => { mode = v; V.t = v === "minus" ? -1 : 1; V.update(); });
+    rd(V);
+  }
+
+  /* ================================================================ 2절 드래그 숫자: α, ω0, ζ */
+  SB.tangle("tg-param", (v) => {
+    const R = v.R, L = v.L * 1e-3, C = v.C * 1e-6, a = R / (2 * L), w0 = 1 / Math.sqrt(L * C), z = a / w0;
+    return { a: `${g3(a)} s⁻¹`, w0: `${g3(w0)} rad/s`, z: z.toFixed(3), kind: `<b>${kindKo(z)}</b>`, s: rootStr(a, w0), Rc: fm(2 * Math.sqrt(L / C), "Ω") };
+  });
+
+  /* ================================================================ 2절 시뮬레이터: s 평면의 근 */
+  {
+    const st = { R: 40, L: 10e-3, C: 1e-6, t: 0 };
+    const par = () => { const a = st.R / (2 * st.L), w0 = 1 / Math.sqrt(st.L * st.C); return { a, w0, z: a / w0, Rc: 2 * Math.sqrt(st.L / st.C) }; };
+    const outR = () => { $("roots-R-out").textContent = fm(st.R, "Ω"); };
+    const gR = SB.range("roots-R", null, (v) => { st.R = Math.pow(10, v); upd(); });
+    const gL = SB.range("roots-L", (v) => fm(Math.pow(10, v) * 1e-3, "H"), (v) => { st.L = Math.pow(10, v) * 1e-3; upd(); });
+    const gC = SB.range("roots-C", (v) => fm(Math.pow(10, v) * 1e-6, "F"), (v) => { st.C = Math.pow(10, v) * 1e-6; upd(); });
+    SB.seg("roots-pre", (v) => { st.R = Number(v) * par().Rc; upd(); });
+    $("roots-pre").querySelectorAll("button").forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
+    let pz = null;
+    const cvS = SB.canvas("cv-roots-s", (ctx, w, h, self) => {
+      const P = pal(), { a, w0 } = par(), k = w0 / 1e3;
+      const box = { x: 46, y: 26, w: w - 60, h: h - 58 };
+      const o = { re: [-4 * k, 0.8 * k], im: [-1.5 * k, 1.5 * k] };
+      const D = a * a - w0 * w0, poles = [];
+      if (D < -1e-9 * w0 * w0) { const wd = Math.sqrt(-D); poles.push({ re: -a / 1e3, im: wd / 1e3 }, { re: -a / 1e3, im: -wd / 1e3 }); }
+      else { const r = Math.sqrt(Math.max(0, D)); poles.push({ re: (-a + r) / 1e3, im: 0 }, { re: (-a - r) / 1e3, im: 0 }); }
+      const shown = poles.map((p) => ({ re: Math.max(p.re, o.re[0] * 0.985), im: p.im }));
+      const Z = Ckt.pzPlot(ctx, box, { poles: shown, re: o.re, im: o.im, colorP: P.accent });
+      self._pz = Z;
+      ctx.save(); ctx.strokeStyle = P.faint; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(Z.X(0), Z.Y(0), Z.X(k) - Z.X(0), 0, TAU); ctx.stroke(); ctx.restore();
+      poles.forEach((p, i) => { if (p.re < o.re[0]) SB.label(ctx, `◀ s₂ = ${g3(p.re)}k`, box.x + 6, Z.Y(0) + 16, { size: 11, align: "left", color: P.accent }); });
+      const hx = Z.X(Math.max(-a / 1e3, o.re[0])), hy = D < 0 ? Z.Y(Math.sqrt(-D) / 1e3) : Z.Y(0);
+      if (D >= 0) SB.dashLine(ctx, Z.X(shown[1].re), Z.Y(0) - 10, Z.X(shown[0].re), Z.Y(0) - 10, P.accent2, [3, 3]);
+      handle(ctx, hx, hy, P.accent2, 12);
+      ctx.save(); ctx.strokeStyle = P.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx - 5, hy - 5); ctx.lineTo(hx + 5, hy + 5); ctx.moveTo(hx + 5, hy - 5); ctx.lineTo(hx - 5, hy + 5); ctx.stroke(); ctx.restore();
+      self._h = [hx, hy];
+      SB.label(ctx, "s 평면 (krad/s)", box.x + 4, 12, { size: 12, align: "left", color: P.dim });
+      SB.label(ctx, `ω₀ = ${g3(w0 / 1e3)}k`, Z.X(0) + 6, Z.Y(k) - 10, { size: 11, align: "left", color: P.dim });
+    }, { aspect: 0.78, minHeight: 280, maxHeight: 380 });
+    const cvT = SB.canvas("cv-roots-t", (ctx, w, h) => {
+      const P = pal(), { a, w0, z } = par(), V0 = 10;
+      const n = nat2(a, w0, V0, 0), per = TAU / w0;
+      let T = 6 * per;
+      if (n.kind === "over") T = clamp(5 / Math.abs(n.s1), 2 * per, 30 * per);
+      if (a > 0 && n.kind === "under") T = clamp(4.5 / a, 2 * per, 12 * per);
+      if (a <= 0) T = 4 * per;
+      const data = [], env1 = [], env2 = [];
+      for (let k = 0; k <= 400; k++) { const t = (T * k) / 400; data.push([t * 1e3, n.f(t)]); if (n.kind === "under") { const e = (V0 / Math.sqrt(1 - z * z)) * Math.exp(-a * t); env1.push([t * 1e3, e]); env2.push([t * 1e3, -e]); } }
+      const box = { x: 50, y: 26, w: w - 64, h: h - 112 };
+      const ch = SB.chart(ctx, box, { x: [0, T * 1e3], y: [-12, 12], yTicks: [-10, -5, 0, 5, 10], xLabel: "t (ms)", series: [{ data: env1, color: P.faint, dash: [3, 4], width: 1 }, { data: env2, color: P.faint, dash: [3, 4], width: 1 }, { data, color: P.accent, width: 2.4 }], hlines: [{ y: 0, color: P.faint }] });
+      const tt = (st.t % 1) * T, v = n.f(tt);
+      if (Math.abs(v) < 12) dot(ctx, ch.X(tt * 1e3), ch.Y(v), P.accent2, 5);
+      SB.label(ctx, "무전원 응답 v_C(t) (V) · v_C(0) = 10 V, i(0) = 0", box.x + 4, 12, { size: 12, align: "left", color: P.dim });
+    }, { aspect: 0.78, minHeight: 280, maxHeight: 380 });
+    SB.drag(cvS, {
+      handles: () => (cvS._h ? [{ id: "p", x: cvS._h[0], y: cvS._h[1], r: 14 }] : []),
+      free: true,
+      move: (id, x) => { const Z = cvS._pz; if (!Z) return; const { w0 } = par(); const a = clamp(-Z.ix(x) * 1e3, -0.3 * w0, 4.2 * w0); st.R = 2 * st.L * a; upd(); },
+    });
+    function upd() {
+      const { a, w0, z } = par();
+      if (st.R >= 1) gR.set(Math.log10(st.R), true); else gR.set(0, true);
+      outR();
+      SB.stat("roots-aw", `${g3(a)} s⁻¹ · ${g3(w0)} rad/s`);
+      SB.stat("roots-z", `${z.toFixed(3)} · ${kindKo(z)}`);
+      SB.stat("roots-s", rootStr(a, w0, " s⁻¹"));
+      cvS.redraw(); cvT.redraw();
+    }
+    SB.loop("sim-roots", (dt) => { st.t += dt / 4; cvT.redraw(); });
+    upd();
+  }
+
+  /* ================================================================ 3절 미니: 직렬 대 병렬 */
+  {
+    const L = 10e-3, C = 1e-6, w0 = 1e4, Z0 = 100;
+    let R = 100;
+    const gR = SB.range("par-R", (v) => fm(Math.pow(10, v), "Ω"), (v) => { R = Math.pow(10, v); upd(); });
+    const oT = { x: [0, 3], y: [-1, 1.05] }, oZ = { x: [5, 2000], y: [0.01, 10], logX: true, logY: true };
+    const cv = SB.canvas("cv-par", (ctx, w, h, self) => {
+      const P = pal();
+      const ns = nat2(R / (2 * L), w0, 1, 0), np = nat2(1 / (2 * R * C), w0, 1, -1 / (R * C));
+      const s1 = [], s2 = [];
+      for (let k = 0; k <= 300; k++) { const t = (3e-3 * k) / 300; s1.push([t * 1e3, ns.f(t)]); s2.push([t * 1e3, np.f(t)]); }
+      const h1 = Math.round(h * 0.6);
+      const b1 = { x: 50, y: 24, w: w - 66, h: h1 - 58 }, b2 = { x: 50, y: h1 + 8, w: w - 66, h: h - h1 - 62 };
+      SB.chart(ctx, b1, Object.assign({}, oT, { xLabel: "t (ms)", yTicks: [-1, -0.5, 0, 0.5, 1], hlines: [{ y: 0, color: P.faint }], series: [{ data: s1, color: P.accent, width: 2.4 }, { data: s2, color: P.accent2, width: 2.4, dash: [6, 4] }] }));
+      const zs = R / (2 * Z0), zp = Z0 / (2 * R);
+      SB.label(ctx, `직렬 v_C(t): ζ = ${zs.toFixed(2)} ${kindKo(zs)}`, b1.x + 6, 12, { size: 12, align: "left", color: P.accent, bold: true });
+      SB.label(ctx, `병렬 v(t): ζ = ${zp.toFixed(2)} ${kindKo(zp)}`, b1.x + b1.w, 12, { size: 12, align: "right", color: P.accent2, bold: true });
+      const lz = [], lp = [];
+      for (let k = 0; k <= 100; k++) { const r = 5 * Math.pow(400, k / 100); lz.push([r, r / (2 * Z0)]); lp.push([r, Z0 / (2 * r)]); }
+      const c2 = SB.chart(ctx, b2, Object.assign({}, oZ, { xFmt: (v) => (v >= 1000 ? v / 1000 + "k" : String(v)), yFmt: (v) => String(v), series: [{ data: lz, color: P.accent, width: 2 }, { data: lp, color: P.accent2, width: 2, dash: [6, 4] }], hlines: [{ y: 1, color: P.faint, label: "ζ = 1" }], vlines: [{ x: Z0, color: P.faint, label: "R = Z₀" }] }));
+      SB.label(ctx, "ζ", b2.x - 30, b2.y + b2.h / 2, { size: 12, color: P.dim });
+      SB.label(ctx, "R (Ω)", b2.x + b2.w / 2, h - 8, { size: 11, color: P.dim });
+      const xr = c2.X(R);
+      SB.dashLine(ctx, xr, b2.y, xr, b2.y + b2.h, P.warn, [2, 2]);
+      dot(ctx, xr, c2.Y(clamp(zs, 0.01, 10)), P.accent, 4); dot(ctx, xr, c2.Y(clamp(zp, 0.01, 10)), P.accent2, 4);
+      const hy = b2.y + b2.h * 0.82;
+      handle(ctx, xr, hy, P.warn, 12);
+      self._c2 = c2; self._hx = [xr, hy];
+    }, { aspect: 0.72, minHeight: 360, maxHeight: 460 });
+    SB.drag(cv, { handles: () => (cv._hx ? [{ id: "r", x: cv._hx[0], y: cv._hx[1], r: 14 }] : []), move: (id, x) => { if (!cv._c2) return; R = clamp(invX(cv._c2, oZ, x), 5, 2000); gR.set(Math.log10(R), true); upd(); } });
+    function upd() { cv.redraw(); SB.stat("par-r", `R = ${fm(R, "Ω")} · 직렬 ζ = R/2Z₀ = ${(R / 200).toFixed(3)} · 병렬 ζ = Z₀/2R = ${(50 / R).toFixed(3)}`); }
+    upd();
+  }
+
+  /* ================================================================ 3절 드릴: α, ζ */
+  const LC = [[1e-3, 0.1e-6, 100], [4e-3, 0.1e-6, 200], [0.25e-3, 0.1e-6, 50], [10e-3, 1e-6, 100], [40e-3, 1e-6, 200], [2.5e-3, 1e-6, 50], [9e-3, 0.1e-6, 300], [1e-3, 0.4e-6, 50]];
+  SB.drill("drill-class", () => {
+    const type = pick(["직렬", "병렬"]), [L, C, Z0] = pick(LC), zt = pick([0.1, 0.25, 0.5, 1, 1, 2, 2.5, 4]);
+    const R = type === "직렬" ? 2 * zt * Z0 : Z0 / (2 * zt);
+    const a = type === "직렬" ? R / (2 * L) : 1 / (2 * R * C), w0 = 1 / Math.sqrt(L * C), z = a / w0;
+    const af = type === "직렬" ? `\\alpha = \\dfrac{R}{2L} = \\dfrac{${tx(R)}}{2(${tx(L * 1e3)}\\times10^{-3})}` : `\\alpha = \\dfrac{1}{2RC} = \\dfrac{1}{2(${tx(R)})(${tx(C * 1e6)}\\times10^{-6})}`;
+    return {
+      q: `<p>${type} RLC 회로: \\(R = ${tx(R)}\\) Ω, \\(L = ${tx(L * 1e3)}\\) mH, \\(C = ${tx(C * 1e6)}\\) µF. 네퍼 진동수 \\(\\alpha\\)와 감쇠비 \\(\\zeta\\)를 구하고 감쇠 형태를 판별하라.</p>`,
+      answer: [a, z], label: ["α =", "ζ ="], unit: ["s⁻¹", ""], tol: "1%",
+      sol: `<p>\\(${af} = ${tx(a)}\\) s⁻¹, \\(\\omega_0 = 1/\\sqrt{LC} = ${tx(w0)}\\) rad/s, \\(\\zeta = \\alpha/\\omega_0 = ${tx(z)}\\) → <b>${kindKo(z)}</b>. (\\(Z_0 = \\sqrt{L/C} = ${Z0}\\) Ω, ${type === "직렬" ? "직렬 \\(\\zeta = R/2Z_0\\)" : "병렬 \\(\\zeta = Z_0/2R\\)"})</p>`,
+    };
+  });
+
+  /* ================================================================ 4절 드래그 숫자: 오버슈트 */
+  SB.tangle("tg-os", (v) => {
+    const z = v.z, w0 = TAU * v.f * 1e6, s = Math.sqrt(1 - z * z), wd = w0 * s;
+    return { os: (100 * Math.exp((-Math.PI * z) / s)).toFixed(1) + "%", fd: fm(wd / TAU, "Hz"), tp: fm(Math.PI / wd, "s"), ts: fm(4 / (z * w0), "s"), d: ((TAU * z) / s).toFixed(3) };
+  });
+
+  /* ================================================================ 4절 시뮬레이터: 게이트 저항 과녁 */
+  {
+    const Cg = 4e-9, Vd = 15;
+    const st = { mode: 0, best: { 0: 0, 5: 0 } };
+    const V = Ckt.view("cv-gate", `V Vdrv 0,0 0,2 15 label="v_{drv}"; R RG 0,0 2,0 1 show=both; L Lloop 2,0 4,0 10n show=both; C Ciss 4,0 4,2 4n show=both v=v_{GS}; W 0,2 4,2; GND 2,2; TXT 0.9,2.75 "0 → 15 V 계단" color=dim`, {
+      analysis: false, edit: { RG: { min: 0.2, max: 30, log: true } }, onChange: () => upd(), maxHeight: 300,
+    });
+    const gL = SB.range("gate-L", (v) => v + " nH", (v) => { V.set("Lloop", v * 1e-9); });
+    SB.seg("gate-mode", (v) => { st.mode = Number(v); upd(); });
+    $("gate-reset").addEventListener("click", () => { st.best = { 0: 0, 5: 0 }; upd(); });
+    let res = null;
+    const calc = () => {
+      const R = V.S.get("RG"), L = V.S.get("Lloop"), w0 = 1 / Math.sqrt(L * Cg), z = R / (2 * Math.sqrt(L / Cg));
+      const m = stepMetrics(z), ts = m.ts / w0;
+      let ok, score;
+      if (st.mode === 0) { ok = z >= 1; score = ok ? Math.round((100 * TS_CRIT) / m.ts) : 0; }
+      else { ok = m.os <= 0.05; score = ok ? Math.round((100 * TS_OS5) / m.ts) : 0; }
+      score = Math.min(100, score);
+      return { R, L, w0, z, os: m.os, ts, ok, score };
+    };
+    const cvT = SB.canvas("cv-gate-t", (ctx, w, h) => {
+      if (!res) return;
+      const P = pal(), { L, w0, z, ts } = res, T = 22 / w0;
+      const n = nat2(z * w0, w0, -Vd, 0), nc = nat2(w0, w0, -Vd, 0);
+      const d = [], dc = [];
+      for (let k = 0; k <= 400; k++) { const t = (T * k) / 400; d.push([t * 1e9, Vd + n.f(t)]); dc.push([t * 1e9, Vd + nc.f(t)]); }
+      const box = { x: 46, y: 24, w: w - 60, h: h - 92 };
+      const spec = st.mode === 0 ? Vd : Vd * 1.05;
+      const ch = SB.chart(ctx, box, { x: [0, T * 1e9], y: [0, 26], yTicks: [0, 5, 10, 15, 20, 25], xLabel: "t (ns)", hbands: [{ y0: Vd * 0.98, y1: Vd * 1.02, color: SB.color("accent-soft") }], hlines: [{ y: spec, color: P.warn, label: st.mode === 0 ? "15 V (넘으면 실패)" : "15.75 V (+5%)" }], series: [{ data: dc, color: P.faint, width: 1.4, dash: [5, 4] }, { data: d, color: P.accent, width: 2.6 }], vlines: ts < T ? [{ x: ts * 1e9, color: P.accent2, label: "t_s", dash: [3, 3] }] : [] });
+      SB.label(ctx, "v_GS(t) (V) · 점선: 임계 감쇠", box.x + 4, 12, { size: 12, align: "left", color: P.dim });
+      if (ts >= T) SB.label(ctx, "t_s가 창 밖 →", box.x + box.w - 4, box.y + box.h - 14, { size: 11, align: "right", color: P.accent2 });
+    }, { aspect: 0.72, minHeight: 260, maxHeight: 340 });
+    function upd() {
+      res = calc();
+      const { z, os, ts, ok, score } = res;
+      if (ok) st.best[st.mode] = Math.max(st.best[st.mode], score);
+      SB.stat("gate-z", `${z.toFixed(3)} · ${kindKo(z)}`);
+      SB.stat("gate-os", os === 0 ? "없음" : os < 1e-4 ? `${(os * 100).toExponential(1)}%` : `${(os * 100).toFixed(os < 0.01 ? 3 : 1)}%`);
+      SB.stat("gate-ts", fm(ts, "s"));
+      SB.stat("gate-score", ok ? `${score}점 · 최고 ${st.best[st.mode]}${score >= 97 ? " · 거의 최적" : ""}` : `실패 · 최고 ${st.best[st.mode]}`);
+      cvT.redraw();
+    }
+    upd();
+  }
+
+  /* ================================================================ 4절 드릴: ω_d, %OS */
+  SB.drill("drill-step", () => {
+    const [L, C, Z0] = pick(LC), z = pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]), R = 2 * z * Z0, Vs = pick([5, 10, 12, 24]);
+    const a = R / (2 * L), w0 = 1 / Math.sqrt(L * C), wd = Math.sqrt(w0 * w0 - a * a), os = 100 * Math.exp((-Math.PI * a) / wd);
+    return {
+      q: `<p>처음 에너지가 없는 직렬 RLC(\\(R = ${tx(R)}\\) Ω, \\(L = ${tx(L * 1e3)}\\) mH, \\(C = ${tx(C * 1e6)}\\) µF)에 \\(t = 0\\)부터 ${Vs} V가 걸린다. 커패시터 전압의 링잉 각진동수 \\(\\omega_d\\)와 오버슈트(%)는?</p>`,
+      answer: [wd, os], label: ["ω_d =", "%OS ="], unit: ["rad/s", "%"], tol: "1%",
+      sol: `<p>\\(\\alpha = R/2L = ${tx(a)}\\) s⁻¹, \\(\\omega_0 = ${tx(w0)}\\) rad/s, \\(\\zeta = ${tx(z)}\\). \\(\\omega_d = \\sqrt{\\omega_0^2 - \\alpha^2} = ${tx(wd)}\\) rad/s. \\(\\%\\text{OS} = 100e^{-\\pi\\alpha/\\omega_d} = ${tx(os)}\\%\\) → 최댓값 \\(${tx(Vs * (1 + os / 100))}\\) V, \\(t_p = \\pi/\\omega_d\\) = ${fm(Math.PI / wd, "s")}.</p>`,
+    };
+  });
+
+  /* ================================================================ 5절 미니: 일반 2차 회로 */
+  {
+    let R = null;
+    const V = Ckt.view("cv-gen", `V Vs 0,0 0,2 step=0,10,0 label="10u(t)"; R R1 0,0 2,0 2; N a 2,0 pos=t; C C1 2,0 2,2 0.1 v=v; R R2 2,0 4,0 3; L L1 4,0 4,2 1 i=i_L; W 0,2 4,2; GND 2,2`, {
+      analysis: false, maxHeight: 260,
+      edit: { R1: { min: 0.5, max: 20, log: true }, R2: { min: 0.2, max: 20, log: true }, C1: { min: 0.02, max: 1, log: true }, L1: { min: 0.2, max: 5, log: true } },
+      onChange: () => upd(),
+    });
+    let info = null;
+    const cv = SB.canvas("cv-gen-t", (ctx, w, h) => {
+      if (!R) return;
+      const P = pal(), T = R.t[R.t.length - 1], hh = (h - 36) / 2;
+      const v = R.v("a"), iL = R.i("L1");
+      const vmax = Math.max(1, R.max(v) * 1.1), imax = Math.max(0.1, R.max(iL) * 1.15);
+      const b1 = { x: 50, y: 18, w: w - 64, h: hh - 22 }, b2 = { x: 50, y: hh + 22, w: w - 64, h: hh - 22 };
+      SB.chart(ctx, b1, { x: [0, T], y: [Math.min(0, R.min(v)), vmax], xFmt: () => "", series: [{ data: R.xy(v), color: P.accent, width: 2.4 }] });
+      SB.chart(ctx, b2, { x: [0, T], y: [Math.min(0, R.min(iL)), imax], series: [{ data: R.xy(iL), color: P.accent2, width: 2.4, dash: [6, 3] }] });
+      SB.label(ctx, "v(t) (V)", b1.x + 6, b1.y + 8, { size: 11, align: "left", color: P.accent, bold: true });
+      SB.label(ctx, "i_L(t) (A)", b2.x + 6, b2.y + 8, { size: 11, align: "left", color: P.accent2, bold: true });
+      SB.label(ctx, "t (s)", b2.x + b2.w / 2, h - 6, { size: 11, color: P.dim });
+    }, { aspect: 0.55, minHeight: 280, maxHeight: 360 });
+    function upd() {
+      const ck = V.S.circuit, p = ck.poles();
+      let slow = Infinity, wi = 0;
+      p.forEach((q) => { slow = Math.min(slow, Math.abs(q.re)); wi = Math.max(wi, Math.abs(q.im)); });
+      let T = clamp(5 / slow, 0.05, 200);
+      if (wi > 0) T = clamp(T, (2 * TAU) / wi, (8 * TAU) / wi);
+      let fast = 0; p.forEach((q) => { fast = Math.max(fast, Math.hypot(q.re, q.im)); });
+      R = ck.tran(T, { dt: Math.min(T / 1000, 0.05 / fast), maxSteps: 8000 });
+      const prod = p.length === 2 ? p[0].re * p[1].re - p[0].im * p[1].im : NaN, sum = p.length === 2 ? -(p[0].re + p[1].re) : NaN;
+      const w0 = Math.sqrt(prod), a = sum / 2, z = a / w0;
+      SB.stat("gen-r", `극 ${p.map((q) => Ckt.cx.str(q, 3)).join(", ")} · α = ${g3(a)} s⁻¹ · ω₀ = ${g3(w0)} rad/s · ζ = ${z.toFixed(3)} (${kindKo(z)}) · v(∞) = ${fm(R.v("a")[R.t.length - 1], "V")}`);
+      cv.redraw();
+    }
+    upd();
+  }
+
+  /* ================================================================ 5절 시뮬레이터: 샐런–키 */
+  {
+    const V = Ckt.view("cv-sk", `V Vi 0,1.5 0,3.5 step=0,1,0 label="v_i"; R R1 0,1.5 2.5,1.5 10k; N m 2.5,1.5 hide; R R2 2.5,1.5 5,1.5 10k; N p 5,1.5 hide; W 5,1.5 7,1.5; C C2 5,1.5 5,3.5 10n; OA U1 8,2 flip; W 7,2.5 7,3 9,3 9,2; C C1 2.5,1.5 2.5,-0.5 20n lp=l; W 2.5,-0.5 9,-0.5 9,2; W 9,2 10,2; N out 10,2 "v_o" pos=t; W 0,3.5 5,3.5; GND 2.5,3.5`, {
+      analysis: false, maxHeight: 250,
+      edit: { C1: { min: 0.5e-9, max: 200e-9, log: true }, C2: { min: 0.5e-9, max: 200e-9, log: true }, R1: { min: 1e3, max: 100e3, log: true }, R2: { min: 1e3, max: 100e3, log: true } },
+      onChange: () => upd(),
+    });
+    const pre = SB.seg("sk-pre", (v) => { V.S.set("R1", 10e3); V.S.set("R2", 10e3); V.S.set("C1", 20e-9); V.S.set("C2", Number((Number(v) * 20e-9).toPrecision(3))); V.update(); });
+    $("sk-ana").addEventListener("change", () => cv.redraw());
+    let R = null, an = null;
+    const cv = SB.canvas("cv-sk-t", (ctx, w, h) => {
+      if (!R) return;
+      const P = pal(), T = R.t[R.t.length - 1];
+      const box = { x: 46, y: 24, w: w - 60, h: h - 112 };
+      const series = [{ data: R.xy(R.v("out"), 1e3), color: P.accent, width: 2.6 }];
+      if ($("sk-ana").checked && an) series.push({ data: an, color: P.text, width: 1.4, dash: [4, 4] });
+      SB.chart(ctx, box, { x: [0, T * 1e3], y: [0, 1.8], yTicks: [0, 0.5, 1, 1.5], xLabel: "t (ms)", hbands: [{ y0: 0.98, y1: 1.02, color: SB.color("accent-soft") }], series });
+      SB.label(ctx, "v_o(t) (V) · 1 V 계단 입력", box.x + 4, 12, { size: 12, align: "left", color: P.dim });
+    }, { aspect: 0.42, minHeight: 250, maxHeight: 300 });
+    function upd() {
+      const ck = V.S.circuit, tp = ck.tfPoly("Vi", "out");
+      const den = tp.den, w0 = Math.sqrt(den[2]), a = den[1] / 2, z = a / w0;
+      let T = z < 1 ? clamp(5 / a, 3 * (TAU / w0), 14 * (TAU / w0)) : clamp(6 / (w0 * (z - Math.sqrt(z * z - 1))), 2e-5, 1);
+      const fast = z < 1 ? w0 : w0 * (z + Math.sqrt(z * z - 1));
+      R = ck.tran(T, { dt: Math.min(T / 1200, 0.05 / fast), maxSteps: 8000 });
+      const n = nat2(a, w0, -1, 0); an = [];
+      for (let k = 0; k <= 200; k++) { const t = (T * k) / 200; an.push([t * 1e3, 1 + n.f(t)]); }
+      const os = R.max(R.v("out")) - 1;
+      SB.stat("sk-fz", `${fm(w0 / TAU, "Hz")} · ${z.toFixed(3)}`);
+      SB.stat("sk-p", rootStr(a, w0, ""));
+      SB.stat("sk-os", os > 1e-4 ? `${(os * 100).toFixed(2)}% (식: ${(z < 1 ? 100 * Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)) : 0).toFixed(2)}%)` : "없음");
+      cv.redraw();
+    }
+    upd();
+  }
+
+  /* ================================================================ 6절 시뮬레이터: 위상 평면 */
+  {
+    const L = 10e-3, C = 1e-6, w0 = 1e4, Z0 = 100, VM = 12;
+    const st = { R: 40, Vs: 0, v0: 10, i0: 0, t: 0, run: true };
+    let n = null, T = 1;
+    const calc = () => {
+      const a = st.R / (2 * L);
+      n = nat2(a, w0, st.v0 - st.Vs, st.i0 / C);
+      const per = TAU / w0;
+      const slow = n.kind === "over" ? Math.abs(n.s1) : a;
+      T = a < 1e-9 ? per : clamp(6 / slow, 1.5 * per, 10 * per);
+      st.t = 0;
+    };
+    const at = (t) => [st.Vs + n.f(t), C * n.df(t)];
+    calc();
+    const gR = SB.range("ph-R", (v) => v + " Ω", (v) => { st.R = v; calc(); upd(); });
+    SB.seg("ph-src", (v) => { st.Vs = Number(v); st.v0 = st.Vs ? 0 : 10; st.i0 = 0; calc(); upd(); });
+    $("ph-field").addEventListener("change", () => cvP.redraw());
+    const cvP = SB.canvas("cv-ph", (ctx, w, h, self) => {
+      const P = pal(), m = 34, s = Math.min((w - 2 * m) / (2 * VM), (h - 2 * m) / (2 * VM));
+      const cx = w / 2, cy = h / 2, X = (v) => cx + v * s, Y = (zi) => cy - zi * s;
+      self._map = { s, cx, cy };
+      ctx.save(); ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+      for (let k = -VM; k <= VM; k += 2) { ctx.beginPath(); ctx.moveTo(X(k), Y(VM)); ctx.lineTo(X(k), Y(-VM)); ctx.moveTo(X(-VM), Y(k)); ctx.lineTo(X(VM), Y(k)); ctx.stroke(); }
+      ctx.strokeStyle = P.axis; ctx.beginPath(); ctx.moveTo(X(-VM), cy); ctx.lineTo(X(VM), cy); ctx.moveTo(cx, Y(VM)); ctx.lineTo(cx, Y(-VM)); ctx.stroke();
+      ctx.beginPath(); ctx.rect(X(-VM), Y(VM), 2 * VM * s, 2 * VM * s); ctx.clip();
+      // 등에너지 원(평형점 기준)
+      ctx.strokeStyle = P.faint; ctx.setLineDash([2, 4]);
+      for (let r = 2; r <= 22; r += 4) { ctx.beginPath(); ctx.arc(X(st.Vs), cy, r * s, 0, TAU); ctx.stroke(); }
+      ctx.setLineDash([]);
+      // 흐름 화살표
+      if ($("ph-field").checked) {
+        ctx.strokeStyle = P.dim; ctx.fillStyle = P.dim; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+        for (let gx = -10; gx <= 10; gx += 2.5) for (let gy = -10; gy <= 10; gy += 2.5) {
+          const v = gx, i = gy / Z0, dv = i / C, di = (st.Vs - st.R * i - v) / L;
+          const ux = dv / w0, uy = (Z0 * di) / w0, len = Math.hypot(ux, uy) || 1, k = 9 / len;
+          const x1 = X(gx), y1 = Y(gy), x2 = x1 + ux * k, y2 = y1 - uy * k;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          const an = Math.atan2(y2 - y1, x2 - x1); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 4 * Math.cos(an - 0.5), y2 - 4 * Math.sin(an - 0.5)); ctx.lineTo(x2 - 4 * Math.cos(an + 0.5), y2 - 4 * Math.sin(an + 0.5)); ctx.closePath(); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      // 궤적
+      const N = 500, tr = [];
+      for (let k = 0; k <= N; k++) { const [v, i] = at((T * k) / N); tr.push([X(v), Y(Z0 * i)]); }
+      ctx.strokeStyle = P.faint; ctx.lineWidth = 1.5; ctx.beginPath(); tr.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+      const kk = Math.round(clamp(st.t / T, 0, 1) * N);
+      ctx.strokeStyle = P.accent; ctx.lineWidth = 2.6; ctx.beginPath(); tr.slice(0, kk + 1).forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+      ctx.restore();
+      // 평형점, 현재점, 초기점
+      ctx.save(); ctx.strokeStyle = P.accent2; ctx.lineWidth = 2.2; const ex = X(st.Vs); ctx.beginPath(); ctx.moveTo(ex - 6, cy - 6); ctx.lineTo(ex + 6, cy + 6); ctx.moveTo(ex + 6, cy - 6); ctx.lineTo(ex - 6, cy + 6); ctx.stroke(); ctx.restore();
+      const [vc, ic] = at(Math.min(st.t, T));
+      dot(ctx, X(vc), Y(Z0 * ic), P.accent, 6);
+      handle(ctx, X(st.v0), Y(Z0 * st.i0), P.accent2, 12);
+      self._h = [X(st.v0), Y(Z0 * st.i0)];
+      SB.label(ctx, "v_C → (한 칸 2 V)", X(VM), Y(-VM) + 13, { size: 11, align: "right", color: P.dim });
+      SB.label(ctx, "↑ i_L (한 칸 20 mA)", X(-VM), Y(VM) - 12, { size: 11, align: "left", color: P.dim });
+      SB.label(ctx, "평형점", ex + 8, cy + 14, { size: 11, align: "left", color: P.accent2 });
+    }, { aspect: 0.92, minHeight: 300, maxHeight: 440 });
+    const cvT = SB.canvas("cv-ph-t", (ctx, w, h) => {
+      const P = pal(), sv = [], si = [];
+      for (let k = 0; k <= 300; k++) { const t = (T * k) / 300, [v, i] = at(t); sv.push([t * 1e3, v]); si.push([t * 1e3, Z0 * i]); }
+      const box = { x: 46, y: 30, w: w - 60, h: h - 112 };
+      const ch = SB.chart(ctx, box, { x: [0, T * 1e3], y: [-VM, VM], yTicks: [-10, -5, 0, 5, 10], xLabel: "t (ms)", hlines: [{ y: 0, color: P.faint }], series: [{ data: sv, color: P.accent, width: 2.4 }, { data: si, color: P.accent2, width: 2.2, dash: [6, 3] }], vlines: [{ x: Math.min(st.t, T) * 1e3, color: P.dim, dash: [2, 3] }] });
+      SB.label(ctx, "v_C (V)", box.x + 4, 12, { size: 12, align: "left", color: P.accent, bold: true });
+      SB.label(ctx, "Z₀·i_L (V, 1 V = 10 mA)", box.x + 70, 12, { size: 12, align: "left", color: P.accent2, bold: true });
+    }, { aspect: 0.92, minHeight: 300, maxHeight: 440 });
+    const setP = (x, y) => { const M = cvP._map; if (!M) return; st.v0 = clamp((x - M.cx) / M.s, -VM, VM); st.i0 = clamp((M.cy - y) / M.s, -VM, VM) / Z0; calc(); upd(); };
+    SB.drag(cvP, { handles: () => (cvP._h ? [{ id: "x0", x: cvP._h[0], y: cvP._h[1], r: 14 }] : []), free: true, move: (id, x, y) => setP(x, y) });
+    function upd() {
+      const a = st.R / (2 * L), z = a / w0;
+      SB.stat("ph-z", `${z.toFixed(3)} · ${kindKo(z)}`);
+      SB.stat("ph-s", rootStr(a, w0, " s⁻¹"));
+      cvP.redraw(); cvT.redraw();
+    }
+    const loop = SB.loop("sim-phase", (dt) => {
+      if (!st.run) return;
+      st.t += (dt * T) / 5;
+      if (st.t > T * 1.25) st.t = 0;
+      const [v, i] = at(Math.min(st.t, T)), wt = 0.5 * C * v * v + 0.5 * L * i * i, w0e = 0.5 * C * st.v0 * st.v0 + 0.5 * L * st.i0 * st.i0;
+      SB.stat("ph-w", w0e > 1e-12 ? `${(wt / w0e).toFixed(3)} (${fm(wt, "J")})` : fm(wt, "J"));
+      cvP.redraw(); cvT.redraw();
+    });
+    const play = { get running() { return st.run; }, toggle() { st.run = !st.run; return st.run; } };
+    SB.play("ph-play", play);
+    calc(); upd();
+  }
+
+  /* ================================================================ 6절 미니: 쌍대 회로 */
+  {
+    const Ss = Ckt.schematic(`V Vs 0,0 0,2 step=0,1,0 label="1 V"; R R 0,0 2,0 2; L L 2,0 4,0 1 label="1 H"; C C 4,0 4,2 0.25 label="0.25 F" lp=r; W 0,2 4,2; GND 2,2`);
+    const Sd = Ckt.schematic(`I Is 0,2 0,0 step=0,1,0 label="1 A"; W 0,0 6,0; R G 2,0 2,2 0.5 label="2 S"; C C 4,0 4,2 1 label="1 F"; L L 6,0 6,2 0.25 label="0.25 H" lp=r; W 0,2 6,2; GND 3,2; N n1 3,0 hide`);
+    let Rv = 2, A = null, B = null, bs = null, bd = null;
+    const T = 10;
+    const gR = SB.range("dual-R", (v) => `${v.toFixed(1)} Ω ↔ ${v.toFixed(1)} S`, (v) => { Rv = v; upd(); });
+    const cv = SB.canvas("cv-dual", (ctx, w, h) => {
+      if (!A) return;
+      const P = pal(), narrow = w < 560, th = narrow ? h * 0.52 : h * 0.42;
+      const box1 = narrow ? { x: 0, y: 0, w, h: th / 2 } : { x: 0, y: 0, w: w / 2, h: th }, box2 = narrow ? { x: 0, y: th / 2, w, h: th / 2 } : { x: w / 2, y: 0, w: w / 2, h: th };
+      if (!bs) { bs = Ss.tightBounds(); bd = Sd.tightBounds(); }
+      for (const [S, b, bb] of [[Ss, box1, bs], [Sd, box2, bd]]) { ctx.save(); ctx.translate(b.x, b.y); Ckt.draw(ctx, S, S.layout(b.w, b.h, { bounds: bb, pad: 10, maxUnit: 56 }), {}); ctx.restore(); }
+      const cb = { x: 50, y: th + 22, w: w - 66, h: h - th - 62 };
+      SB.chart(ctx, cb, { x: [0, T], y: [-0.5, 0.6], yTicks: [-0.4, -0.2, 0, 0.2, 0.4], xLabel: "t (s)", hlines: [{ y: 0, color: P.faint }], series: [{ data: A.xy(A.i("R")), color: P.accent, width: 3.4 }, { data: B.xy(B.v("n1")), color: P.text, width: 1.6, dash: [5, 4] }] });
+      SB.label(ctx, "직렬: i(t) (A)", cb.x + 6, cb.y - 10, { size: 12, align: "left", color: P.accent, bold: true });
+      SB.label(ctx, "쌍대 병렬: v(t) (V)", cb.x + cb.w, cb.y - 10, { size: 12, align: "right", color: P.text, bold: true });
+    }, { aspect: 0.75, minHeight: 380, maxHeight: 480 });
+    function upd() {
+      Ss.set("R", Rv); Ss.by.R.kv.label = `${Rv.toFixed(1)} Ω`; Sd.set("G", 1 / Rv); Sd.by.G.kv.label = `${Rv.toFixed(1)} S`;
+      A = Ss.circuit.tran(T, { dt: T / 2000 }); B = Sd.circuit.tran(T, { dt: T / 2000 });
+      const ia = A.i("R"), vb = B.v("n1");
+      let dmax = 0; for (let k = 0; k < Math.min(ia.length, vb.length); k++) dmax = Math.max(dmax, Math.abs(ia[k] - vb[k]));
+      const z = Rv / 4;
+      SB.stat("dual-r", `ζ = ${z.toFixed(2)} (${kindKo(z)}) · 두 곡선의 최대 차이 ${dmax.toExponential(1)}`);
+      cv.redraw();
+    }
+    upd();
+  }
+
+  /* ================================================================ 7절 시뮬레이터: 전원 분배망 */
+  {
+    const dI = 5, Tw = 100e-9;
+    const st = { t: 0, run: true, best: { 20: null, 100: null }, pkg: 20 };
+    const cache = { key: "", R: null, m: null };
+    const V = Ckt.view("cv-pdn", `V Vrm 0,0 0,3 1 label="V_{RM}"; R Rpkg 0,0 2.5,0 1m; L Lpkg 2.5,0 5,0 20p; N die 5,0 "v_{die}" pos=t; R Resr 5,0 5,1.5 2m; C Cdie 5,1.5 5,3 200n; W 5,0 7.5,0; I Iload 7.5,0 7.5,3 step=0,5,2n,1n label="i_{load}"; W 0,3 7.5,3; GND 3.5,3`, {
+      analysis: (ck) => { ensure(ck); return cache.R.at(st.t); },
+      flow: true, iref: 4, maxHeight: 250,
+      edit: { Lpkg: { min: 5e-12, max: 200e-12, log: true }, Resr: { min: 0.1e-3, max: 50e-3, log: true }, Cdie: { min: 20e-9, max: 3e-6, log: true } },
+      onChange: () => upd(),
+      onFrame: (dt, V) => { if (st.run) { st.t += (dt * Tw) / 9; if (st.t > Tw) st.t = 0; } V.sol = cache.R.at(st.t); cvT.redraw(); },
+    });
+    function ensure(ck) {
+      const key = ["Lpkg", "Resr", "Cdie"].map((k) => ck.get(k)).join(",");
+      if (key === cache.key && cache.R) return;
+      cache.key = key;
+      cache.R = ck.tran(Tw, { dt: Math.min(0.1e-9, Math.sqrt(ck.get("Lpkg") * ck.get("Cdie")) / 20), maxSteps: 10000 });
+      const v = cache.R.v("die"), vmin = cache.R.min(v), k0 = v.indexOf(vmin), vf = 1 - dI * ck.get("Rpkg");
+      let vmax = -Infinity; for (let k = k0; k < v.length; k++) vmax = Math.max(vmax, v[k]);
+      cache.m = { droop: 1 - vmin, rebound: Math.max(0, vmax - vf), vf, tmin: cache.R.t[k0] };
+    }
+    SB.seg("pdn-pkg", (v) => { st.pkg = Number(v); V.set("Lpkg", Number(v) * 1e-12); });
+    const play = { get running() { return st.run; }, toggle() { st.run = !st.run; return st.run; } };
+    SB.play("pdn-play", play, { play: "▶ 시간 재생", pause: "❚❚ 시간 멈춤" });
+    const oV = { x: [0, Tw * 1e9], y: [0.9, 1.03] };
+    const cvT = SB.canvas("cv-pdn-t", (ctx, w, h, self) => {
+      if (!cache.R) return;
+      const P = pal(), R = cache.R, hh = Math.round(h * 0.58);
+      const b1 = { x: 54, y: 22, w: w - 66, h: hh - 40 }, b2 = { x: 54, y: hh + 8, w: w - 66, h: h - hh - 60 };
+      const m = cache.m;
+      const vv = R.v("die");
+      oV.y = [Math.min(0.9, Math.floor((R.min(vv) - 0.005) * 50) / 50), Math.max(1.03, R.max(vv) + 0.005)];
+      SB.chart(ctx, b1, Object.assign({}, oV, { xFmt: () => "", yTicks: [0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1].filter((y) => y >= oV.y[0] && y <= oV.y[1]), hlines: [{ y: 0.95, color: P.bad, label: "처짐 한계 0.95 V" }, { y: m.vf + 0.01, color: P.warn, dash: [3, 3], label: "되튐 한계" }], series: [{ data: R.xy(R.v("die"), 1e9), color: P.accent, width: 2.4 }], vlines: [{ x: st.t * 1e9, color: P.dim, dash: [2, 3] }] }));
+      SB.label(ctx, "v_die (V) · 가로축 t (ns)", b1.x + 4, 10, { size: 12, align: "left", color: P.accent, bold: true });
+      const iP = R.xy(R.i("Lpkg"), 1e9), iC = R.xy(R.i("Cdie").map((x) => -x), 1e9), iLd = R.xy(R.i("Iload"), 1e9);
+      SB.chart(ctx, b2, { x: [0, Tw * 1e9], y: [-3, 8], yTicks: [0, 5], hlines: [{ y: 0, color: P.faint }], series: [{ data: iLd, color: P.dim, width: 1.4, dash: [4, 3] }, { data: iP, color: P.accent2, width: 2 }, { data: iC, color: P.green || P.ok, width: 2 }], vlines: [{ x: st.t * 1e9, color: P.dim, dash: [2, 3] }] });
+      SB.label(ctx, "i_pkg", b2.x + b2.w - 4, b2.y + 8, { size: 11, align: "right", color: P.accent2, bold: true });
+      SB.label(ctx, "디캡이 내는 전류", b2.x + b2.w - 50, b2.y + 8, { size: 11, align: "right", color: P.green || P.ok, bold: true });
+      SB.label(ctx, "i_load", b2.x + b2.w - 170, b2.y + 8, { size: 11, align: "right", color: P.dim });
+    }, { aspect: 0.55, minHeight: 330, maxHeight: 380 });
+    function upd() {
+      ensure(V.S.circuit);
+      const ck = V.S.circuit, L = ck.get("Lpkg"), C = ck.get("Cdie"), R = ck.get("Rpkg") + ck.get("Resr");
+      const Z0 = Math.sqrt(L / C), f0 = 1 / (TAU * Math.sqrt(L * C)), z = R / (2 * Z0), m = cache.m;
+      const ok = m.droop <= 0.05 && m.rebound <= 0.01;
+      const key = Math.round(L * 1e12);
+      if (ok && (st.best[key] == null || C < st.best[key])) st.best[key] = C;
+      SB.stat("pdn-f", `${fm(f0, "Hz")} · ${fm(Z0, "Ω")} · ${z.toFixed(2)}`);
+      SB.stat("pdn-d", `${(m.droop * 1e3).toFixed(1)} mV · ${(m.rebound * 1e3).toFixed(1)} mV`);
+      SB.stat("pdn-ok", ok ? "통과 ✓" : m.droop > 0.05 ? "처짐 초과" : "되튐 초과");
+      SB.stat("pdn-best", st.best[key] != null ? `${fm(st.best[key], "F")} (L = ${key} pH)` : "아직 없음");
+      cvT.redraw();
+    }
+    upd();
+  }
+
+  /* ================================================================ 7절 드래그 숫자: 접지 바운스 */
+  SB.tangle("tg-ssn", (v) => {
+    const Vb = (v.N * v.L * 1e-9 * v.I * 1e-3) / (v.tr * 1e-9);
+    return { v: `<b>${fm(Vb, "V")}</b>`, note: `(1.8 V I/O의 ${((Vb / 1.8) * 100).toFixed(0)}%)` };
+  });
+
+  /* ================================================================ 7절 미니: 본드 와이어 공진 */
+  {
+    const st = { h: 0.9, type: "wire" };
+    const span = 1.2; // mm, 패드–리드 수평 거리
+    const len = () => 2 * Math.hypot(span / 2, st.h);
+    const gC = SB.range("bond-C", (v) => v.toFixed(1) + " pF", () => upd());
+    const gR = SB.range("bond-R", (v) => v + " Ω", () => upd());
+    SB.seg("bond-type", (v) => { st.type = v; upd(); });
+    const par = () => { const L = st.type === "wire" ? len() * 1e-9 : 0.05e-9, C = gC() * 1e-12, R = gR(); const w0 = 1 / Math.sqrt(L * C), a = R / (2 * L); return { L, C, R, w0, a, z: a / w0 }; };
+    const cv = SB.canvas("cv-bond", (ctx, w, h, self) => {
+      const P = pal(), { L, w0, a, z } = par(), top = Math.round(h * 0.42);
+      // 그림: 다이, 패드, 리드, 와이어
+      const dx0 = 30, dW = Math.min(170, w * 0.3), base = top - 14;
+      ctx.save();
+      ctx.fillStyle = SB.color("accent-soft"); ctx.strokeStyle = P.border; ctx.fillRect(dx0, base - 26, dW, 26); ctx.strokeRect(dx0, base - 26, dW, 26);
+      SB.label(ctx, "다이", dx0 + dW / 2 - 20, base - 12, { size: 11, color: P.dim });
+      const px = dx0 + dW - 22;
+      ctx.fillStyle = P.accent2; ctx.fillRect(px - 10, base - 30, 20, 5);
+      const lx0 = dx0 + dW + 30, lW = Math.min(150, w - lx0 - 20);
+      ctx.fillStyle = P.surface; ctx.fillRect(lx0, base - 10, lW, 10); ctx.strokeRect(lx0, base - 10, lW, 10);
+      SB.label(ctx, "리드", lx0 + lW / 2, base + 10, { size: 11, color: P.dim });
+      const hpx = base - 56;
+      self._base = base - 30; self._hpx = hpx;
+      if (st.type === "wire") {
+        const ax = (px + lx0 + 14) / 2, ay = base - 30 - (st.h / 2.4) * hpx;
+        ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(px, base - 30); ctx.quadraticCurveTo(px, ay, ax, ay); ctx.quadraticCurveTo(lx0 + 14, ay, lx0 + 14, base - 10); ctx.stroke();
+        handle(ctx, ax, ay, P.accent, 12); self._h = [ax, ay];
+        SB.label(ctx, `길이 ≈ ${len().toFixed(2)} mm → L ≈ ${len().toFixed(2)} nH`, 10, 12, { size: 12, align: "left", color: P.text, bold: true });
+      } else {
+        ctx.fillStyle = "#9ca3af"; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(px - 60 + k * 30, base + 2, 6, 0, TAU); ctx.fill(); }
+        self._h = null;
+        SB.label(ctx, "플립칩 범프: L ≈ 0.05 nH", 10, 12, { size: 12, align: "left", color: P.text, bold: true });
+      }
+      ctx.restore();
+      // 그래프
+      const n = nat2(a, w0, -1, 0);
+      let T = n.kind === "under" ? clamp(5 / a, 3 * (TAU / w0), 8 * (TAU / w0)) : clamp(6 / Math.abs(n.kind === "over" ? n.s1 : a), 0.1e-9, 8e-9);
+      T = clamp(T, 0.2e-9, 8e-9);
+      const d = []; for (let k = 0; k <= 300; k++) { const t = (T * k) / 300; d.push([t * 1e12, 1 + n.f(t)]); }
+      const box = { x: 50, y: top + 14, w: w - 64, h: h - top - 62 };
+      SB.chart(ctx, box, { x: [0, T * 1e12], y: [0, 1.9], yTicks: [0, 0.5, 1, 1.5], hlines: [{ y: 1, color: P.faint }], series: [{ data: d, color: P.accent, width: 2.4 }] });
+      SB.label(ctx, `패드 전압 (V), t (ps) · f₀ = ${fm(w0 / TAU, "Hz")} · ζ = ${z.toFixed(2)}`, box.x + 4, box.y + 8, { size: 11, align: "left", color: P.dim });
+    }, { aspect: 0.66, minHeight: 340, maxHeight: 440 });
+    SB.drag(cv, { handles: () => (cv._h ? [{ id: "a", x: cv._h[0], y: cv._h[1], r: 14 }] : []), move: (id, x, y) => { if (id !== "a" || !cv._hpx) return; st.h = clamp(((cv._base - y) / cv._hpx) * 2.4, 0.1, 2.4); upd(); } });
+    function upd() {
+      const { L, R, w0, z } = par();
+      const os = z < 1 ? 100 * Math.exp((-Math.PI * z) / Math.sqrt(1 - z * z)) : 0;
+      SB.stat("bond-r", `L = ${fm(L, "H")} · f₀ = ${fm(w0 / TAU, "Hz")} · 2√(L/C) = ${fm(2 * Math.sqrt(L / par().C), "Ω")} · 오버슈트 ${os.toFixed(1)}%`);
+      cv.redraw();
+    }
+    upd();
+  }
+})();
+</script>
+</body>
+</html>
