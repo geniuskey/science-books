@@ -1369,7 +1369,7 @@
      글자(아래·위첨자) 그리기
      ====================================================================== */
   function runsOf(s) {
-    const out = [], re = /_\{([^}]*)\}|_([A-Za-z0-9α-ωΑ-Ω]+)|\^\{([^}]*)\}|\^([A-Za-z0-9+\-−]+)/g;
+    const out = [], re = /_\{([^}]*)\}|_([A-Za-z0-9α-ωΑ-Ω]+|[+\-−])|\^\{([^}]*)\}|\^([A-Za-z0-9+\-−]+)/g;
     let last = 0, m;
     s = String(s);
     while ((m = re.exec(s))) {
@@ -1617,6 +1617,7 @@
     if (p.type === "V" || p.type === "I" || p.type === "BAT") { p.src = v; if (typeof v !== "object") { p.value = v; p.num = Ckt.parseVal(v); } this.circuit.set(name, v); return this; }
     if (p.type === "K") { p.kv.k = v; this.circuit.set(name, Ckt.parseVal(v) * (p.kv.dot2 === "b" ? -1 : 1)); return this; }
     if (p.type === "XF") { p.kv.n = v; this.circuit.set(name, Ckt.parseVal(v)); return this; }
+    if ((p.type === "OA" || p.type === "D" || p.type === "M") && v && typeof v === "object") { this.circuit.set(name, v); return this; }
     p.value = v; p.num = Ckt.parseVal(v);
     this.circuit.set(name, v);
     return this;
