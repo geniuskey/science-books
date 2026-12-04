@@ -229,7 +229,7 @@ SB.registerCatalog({
    "id": "circuit-theory",
    "code": "CT",
    "field": "electrical",
-   "status": "writing",
+   "status": "published",
    "manifest": "circuit-theory/course.json",
    "title": "회로 이론",
    "en": "Circuit Theory",
