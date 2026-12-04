@@ -35,6 +35,7 @@
   .pdn-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; font-size: 13.5px; }
   .pdn-row .n { min-width: 2.2em; text-align: center; font: 600 14px var(--mono); }
   .pdn-row .btn { padding: 2px 10px; min-width: 34px; }
+  #sim-draw .stat .v { white-space: pre; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
   .pdn-row small { color: var(--text-dim); display: block; font-size: 11.5px; }
 </style>
 </head>
@@ -140,8 +141,10 @@
       </div>
       <div class="sim-readout">
         <div class="stat"><span class="k">t</span><span class="v" id="dr-t">—</span></div>
-        <div class="stat"><span class="k">v · i</span><span class="v" id="dr-vi">—</span></div>
-        <div class="stat"><span class="k">p = vi · w</span><span class="v" id="dr-pw">—</span></div>
+        <div class="stat"><span class="k">v</span><span class="v" id="dr-v">—</span></div>
+        <div class="stat"><span class="k">i</span><span class="v" id="dr-i">—</span></div>
+        <div class="stat"><span class="k">p = vi</span><span class="v" id="dr-p">—</span></div>
+        <div class="stat"><span class="k">w (저장 에너지)</span><span class="v" id="dr-w">—</span></div>
         <div class="stat"><span class="k">과제</span><span class="v" id="dr-goal">—</span></div>
       </div>
       <div class="sim-note">해볼 것: ① 커패시터에서 v(t)를 삼각파로 그리면 전류는 사각파가 된다. 기울기를 두 배로 하면? ② "i(t)를 그린다"로 바꿔 전류를 0으로 두고 처음 값만 바꿔 보라 — 전압은 그대로 머문다(직류에서 개방). ③ 인덕터에서는 역할이 바뀐다: 전류의 꺾은선 기울기가 전압이다. 과제 1–4는 점선 목표를 맞히는 문제다. 과제 2에서 답이 하나가 아닌 이유는?</div>
@@ -830,12 +833,16 @@
       if (T) SB.label(ctx, T.txt, b2.x + b2.w - 4, b2.y + 10, { align: "right", size: 11, color: P.dim });
       self._ch1 = ch1; self._hs = hs;
     }, { aspect: 0.82, minHeight: 400, maxHeight: 540 });
+    /* 고정 폭 숫자: 자릿수가 바뀌어도 칸 너비가 그대로라 줄바꿈·떨림이 없다 */
+    const fw = (x) => { if (!isFinite(x)) return "     —"; const a = Math.abs(x), s = a < 10 ? a.toFixed(2) : a < 100 ? a.toFixed(1) : a < 1e4 ? a.toFixed(0) : a.toExponential(0); return ((x < 0 && Number(s) !== 0 ? "−" : "") + s).padStart(6, " "); };
     function stats() {
       const out = calc(), t = Math.min(st.t, TN), k = gVal(), a = PW.at(st.ys, H, t), b = PW.sample(out, t);
       const v = st.inp === "v" ? a : b, i = st.inp === "i" ? a : b, w = st.el === "C" ? 0.5 * k * v * v : 0.5 * k * i * i;
-      SB.stat("dr-t", t.toFixed(2) + " µs");
-      SB.stat("dr-vi", `${fx(v)} V · ${fx(i)} mA`);
-      SB.stat("dr-pw", `${fx(v * i)} mW · ${fx(w)} nJ`);
+      SB.stat("dr-t", fw(t) + " µs");
+      SB.stat("dr-v", fw(v) + " V");
+      SB.stat("dr-i", fw(i) + " mA");
+      SB.stat("dr-p", fw(v * i) + " mW");
+      SB.stat("dr-w", fw(w) + " nJ");
     }
     function upd() {
       const integ = integMode();
