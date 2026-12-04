@@ -256,7 +256,7 @@
     if (v.ac != null) s.ac = Ckt.parseVal(v.ac);
     if (v.ph != null) s.ph = +v.ph;
     const dcv = v.dc != null ? Ckt.parseVal(v.dc) : null;
-    if (!tv && s.ac && s.freq) { const w = TAU * s.freq, a = s.ac, ph = s.ph * D2R, o = dcv || 0; tv = (t) => o + a * Math.cos(w * t + ph); kind = "cos"; }
+    if (!tv && s.ac && s.freq) { const w = TAU * s.freq, a = s.ac, ph = s.ph * D2R, o = dcv || 0; tv = (t) => o + a * Math.cos(w * t + ph); kind = "cos"; dcDef = o; }
     if (!tv) tv = () => dcv ?? 0;
     s.tv = tv; s.bps = bps; s.kind = kind;
     s.dc = dcv != null ? dcv : dcDef != null ? dcDef : tv(-1e-300);
@@ -549,10 +549,18 @@
           if (O.Ro > 0) g2(oi, o, 1 / O.Ro);
           if (O.Rin > 0) g2(p, m, 1 / O.Rin);
           if (O.vsat == null) { const Ag = O.A; add(k, p, -Ag); add(k, m, Ag); }
-          else {
+          else if (!A.oaInv) {
             const u0 = V(p) - V(m), [F, Fp] = satF(O, u0);
             add(k, p, -Fp); add(k, m, Fp);
             if (!cp) rhs(k, F - Fp * u0);
+          } else {
+            // 역함수 꼴 A·u = Vm + Vh·atanh((vo−Vm)/Vh)를 vo 둘레에서 1차화한다(_newton의 두 번째 시도).
+            // 반복 변수가 vo라서 음되먹임 회로가 포화에서 빠져나올 때 레일 사이를 오가며 튀지 않는다.
+            const Ag = O.A ?? 1e5, vs = O.vsat, lo = Array.isArray(vs) ? vs[0] : -vs, hi = Array.isArray(vs) ? vs[1] : vs;
+            const Vm = (hi + lo) / 2, Vh = (hi - lo) / 2, zc = 1 - 1e-9;
+            const z0 = Math.max(-zc, Math.min(zc, (V(oi) - Vm) / Vh)), d = 1 - z0 * z0;
+            add(k, p, -d * Ag); add(k, m, d * Ag);
+            if (!cp) rhs(k, Vm + Vh * z0 - d * (Vm + Vh * Math.atanh(z0)));
           }
           break;
         }
@@ -603,19 +611,30 @@
       const M = this._stamp(ix, A), r = gauss(ix.n, M.Ar, M.Ai, M.zr, M.zi);
       return r ? { x: r.xr, xi: r.xi, ok: true, logdet: r.logdet, argdet: r.argdet } : null;
     }
-    const vstep = A.vstep || 5, nn = ix.nodes.size;
-    for (let it = 0; it < 400; it++) {
-      A.x = x;
-      const M = this._stamp(ix, A), r = gauss(ix.n, M.Ar, null, M.zr, null);
-      if (!r) return null;
-      const xn = r.xr;
-      let conv = true, mx = 0;
-      for (let i = 0; i < nn; i++) mx = Math.max(mx, Math.abs(xn[i] - x[i]));
-      const sc = mx > vstep ? vstep / mx : 1;
-      for (let i = 0; i < ix.n; i++) { const d = xn[i] - x[i]; if (Math.abs(d) > 1e-9 + 1e-6 * Math.abs(xn[i])) conv = false; x[i] += sc * d; }
-      if (conv && sc === 1 && !A.limActive) return { x, ok: true, it };
+    const vstep = A.vstep || 5, nn = ix.nodes.size, x00 = Float64Array.from(x), lim0 = { ...A.lim };
+    // 포화 연산 증폭기: 정방향 꼴(vo = F(u))이 양되먹임에 강하고, 실패하면 역함수 꼴로 다시 푼다.
+    const tries = this.els.some((e) => e.type === "OA" && e.opts.vsat != null) ? [false, true] : [false];
+    let last = null;
+    for (const inv of tries) {
+      A.oaInv = inv;
+      if (inv) { x = Float64Array.from(x00); A.lim = { ...lim0 }; }
+      let ok = false, it = 0;
+      for (; it < 400; it++) {
+        A.x = x;
+        const M = this._stamp(ix, A), r = gauss(ix.n, M.Ar, null, M.zr, null);
+        if (!r) break;
+        const xn = r.xr;
+        let conv = true, mx = 0;
+        for (let i = 0; i < nn; i++) mx = Math.max(mx, Math.abs(xn[i] - x[i]));
+        const sc = mx > vstep ? vstep / mx : 1;
+        for (let i = 0; i < ix.n; i++) { const d = xn[i] - x[i]; if (Math.abs(d) > 1e-9 + 1e-6 * Math.abs(xn[i])) conv = false; x[i] += sc * d; }
+        if (conv && sc === 1 && !A.limActive) { ok = true; break; }
+      }
+      A.oaInv = false;
+      if (ok) return { x, ok: true, it };
+      last = it < 400 ? last : { x, ok: false };
     }
-    return { x, ok: false };
+    return last;
   };
 
   function outOf(sol, out) {
@@ -1371,7 +1390,7 @@
      글자(아래·위첨자) 그리기
      ====================================================================== */
   function runsOf(s) {
-    const out = [], re = /_\{([^}]*)\}|_([A-Za-z0-9α-ωΑ-Ω]+|[+\-−])|\^\{([^}]*)\}|\^([A-Za-z0-9+\-−]+)/g;
+    const out = [], re = /_\{([^}]*)\}|_([A-Za-z0-9α-ωΑ-Ω]+|[+\-−])|\^\{([^}]*)\}|\^([A-Za-z0-9+\-−*′]+)/g;
     let last = 0, m;
     s = String(s);
     while ((m = re.exec(s))) {
