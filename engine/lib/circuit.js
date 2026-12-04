@@ -368,6 +368,9 @@
   Circuit.prototype._hasNL = function () {
     return this.els.some((e) => e.type === "D" || e.type === "M" || (e.type === "OA" && e.opts.vsat != null));
   };
+  // 0⁺ 풀이: C는 전압원 + 아주 작은 직렬 저항 h/C, L은 전류원 + 아주 작은 병렬 컨덕턴스 h/L(후방 오일러 한 걸음, h = 1 fs).
+  // 병렬 커패시터·직렬 인덕터도 특이 행렬이 되지 않고, 초기값이 어긋나면 전하가 C 비율로 나뉜다.
+  const HINIT = 1e-15;
   const oaFinite = (e) => e.opts.A != null || e.opts.vsat != null;
   const oaInternal = (e) => oaFinite(e) && e.opts.Ro > 0;
   function needBr(e, mode) {
@@ -500,11 +503,11 @@
         case "C": {
           if (cp) g2(a, b, A.s.re * e.value, A.s.im * e.value);
           else if (A.mode === "tran") { const [g, ieq] = this._capComp(e, A); g2(a, b, g); isrc(a, b, ieq); }
-          else if (A.mode === "init") { vrow(k, a, b); rhs(k, A.st.vc[e.name]); }
+          else if (A.mode === "init") { vrow(k, a, b); add(k, k, -HINIT / e.value); rhs(k, A.st.vc[e.name]); }
           break;
         }
         case "L": {
-          if (A.mode === "init") { isrc(a, b, A.st.il[e.name]); break; }
+          if (A.mode === "init") { isrc(a, b, A.st.il[e.name]); g2(a, b, HINIT / e.value); break; }
           vrow(k, a, b);
           if (cp) {
             add(k, k, -A.s.re * e.value, -A.s.im * e.value);
@@ -748,13 +751,13 @@
       if (o.ic) for (const k in o.ic) { if (k in st.vc) st.vc[k] = o.ic[k]; if (k in st.il) st.il[k] = o.ic[k]; }
     } else {
       const m = this.dc({ t: T0M });
-      if (!m) { R.ok = false; return finishTran(R); }
+      if (!m) { R.ok = false; R.error = "t < 0 직류 동작점을 풀 수 없습니다(특이 행렬)"; return finishTran(R); }
       st = this._state(m);
       if (o.ic) for (const k in o.ic) { if (k in st.vc) st.vc[k] = o.ic[k]; if (k in st.il) st.il[k] = o.ic[k]; }
       if (o.minus !== false && !o.ic) rec(0, m);
     }
     const p0 = this._initSolve(st, 0);
-    if (!p0) { R.ok = false; return finishTran(R); }
+    if (!p0) { R.ok = false; R.error = "t = 0⁺ 초기값을 풀 수 없습니다(특이 행렬)"; return finishTran(R); }
     rec(0, p0);
     let x = new Float64Array(ixT.n);
     for (const [nm, k] of ixT.nodes) x[k] = nm.includes("#") ? 0 : p0.v(nm);
@@ -1583,8 +1586,8 @@
           case "I": p.src = src(p); L.push(["I", p.name, nd(pins.a), nd(pins.b), p.src]); break;
           case "A": L.push(["W", p.name, nd(pins.a), nd(pins.b)]); break;
           case "VM": nd(pins.a); nd(pins.b); break;
-          case "S": L.push(["S", p.name, nd(pins.a), nd(pins.b), { on: p.flags.has("on"), at: kv.at != null ? String(kv.at).split(",").map(Number) : [], ron: kv.ron, roff: kv.roff }]); break;
-          case "SPDT": { const at = kv.at != null ? String(kv.at).split(",").map(Number) : [], pa = (kv.pos || "a") === "a"; L.push(["S", p.name + ".a", nd(pins.c), nd(pins.a), { on: pa, at }]); L.push(["S", p.name + ".b", nd(pins.c), nd(pins.b), { on: !pa, at }]); break; }
+          case "S": L.push(["S", p.name, nd(pins.a), nd(pins.b), { on: p.flags.has("on"), at: kv.at != null ? String(kv.at).split(",").map(Ckt.parseVal) : [], ron: kv.ron, roff: kv.roff }]); break;
+          case "SPDT": { const at = kv.at != null ? String(kv.at).split(",").map(Ckt.parseVal) : [], pa = (kv.pos || "a") === "a"; L.push(["S", p.name + ".a", nd(pins.c), nd(pins.a), { on: pa, at }]); L.push(["S", p.name + ".b", nd(pins.c), nd(pins.b), { on: !pa, at }]); break; }
           case "D": L.push(["D", p.name, nd(pins.a), nd(pins.b), { Is: kv.Is != null ? Ckt.parseVal(kv.Is) : undefined, n: kv.n != null ? +kv.n : undefined }]); break;
           case "E": case "G": { const [c, d] = ctrlN(p); L.push([p.type, p.name, nd(pins.a), nd(pins.b), c, d, Ckt.parseVal(p.value ?? 1)]); break; }
           case "F": case "H": L.push([p.type, p.name, nd(pins.a), nd(pins.b), String(kv.ctrl), Ckt.parseVal(p.value ?? 1)]); break;
@@ -2195,15 +2198,29 @@
       return V.sol;
     };
     V.solve();
-    let b = o.bounds;
-    if (!b) { try { b = S.tightBounds(Object.assign({}, o, { sol: V.sol, theta: V.theta, t: V.t })); } catch (e) { b = S.bounds(0.6); } }
-    if (o.edit) { const k = 22 / 64; b = [b[0] - k, b[1], b[2] + k, b[3]]; }
-    if (o.margin != null) b = [b[0] - o.margin, b[1] - o.margin, b[2] + o.margin, b[3] + o.margin];
-    V.bounds = b;
+    // 글자는 화면 px로 고정이라 격자 한 칸이 작아지면(좁은 화면) 글자 몫이 커진다 → 실제 칸 크기로 다시 잰 경계를 칸 크기별로 캐시
+    const bcache = {};
+    const measure = (unit) => {
+      const key = Math.round(unit / 4) * 4;
+      if (bcache[key]) return bcache[key];
+      let b = o.bounds;
+      if (!b) { try { b = S.tightBounds(Object.assign({}, o, { sol: V.sol, theta: V.theta, t: V.t, unit: key })); } catch (e) { b = S.bounds(0.6); } }
+      if (o.edit) { const k = 22 / key; b = [b[0] - k, b[1], b[2] + k, b[3]]; }
+      if (o.margin != null) b = [b[0] - o.margin, b[1] - o.margin, b[2] + o.margin, b[3] + o.margin];
+      return (bcache[key] = b);
+    };
+    let b = (V.bounds = measure(64));
     const asp = o.aspect || Math.max(o.minAspect || 0.3, Math.min(o.maxAspect || 0.8, (b[3] - b[1]) / (b[2] - b[0])));
     let drag = null, hover = null;
+    V.xy = (p) => (V.L ? V.L.P(p) : [0, 0]);
     V.cv = SB.canvas(el, (ctx, w, h) => {
-      V.L = S.layout(w, h, Object.assign({}, o, { bounds: V.bounds, pad: o.pad ?? 4 }));
+      const lo = Object.assign({}, o, { pad: o.pad ?? 4 });
+      V.L = S.layout(w, h, Object.assign(lo, { bounds: V.bounds }));
+      if (!o.bounds) for (let k = 0; k < 2; k++) {
+        const nb = measure(V.L.u);
+        if (nb === V.bounds) break;
+        V.bounds = nb; V.L = S.layout(w, h, Object.assign(lo, { bounds: nb }));
+      }
       Ckt.draw(ctx, S, V.L, Object.assign({}, o, { sol: V.sol, theta: V.theta, t: V.t, flowDt: V._dt, hl: Object.assign({}, o.hl || {}, drag ? { [drag.name]: "acc" } : hover && o.edit && o.edit[hover] ? { [hover]: "acc" } : {}) }));
       V._dt = 0;
       if (o.edit) for (const nm in o.edit) { const p = S.by[nm]; if (p && p._geom && p._geom.M) knob(ctx, p._geom, getPal(o)); }
@@ -2213,7 +2230,6 @@
     V.redraw = () => V.cv.redraw();
     V.update = () => { V.solve(); V.cv.redraw(); if (o.onChange) o.onChange(V); };
     V.set = (name, v) => { S.set(name, v); V.update(); };
-    V.xy = (p) => (V.L ? V.L.P(p) : [0, 0]);
     if (o.flow || o.animate || o.omega) {
       V.loop = SB.loop(V.cv.canvas, (dt) => { V._dt = dt; if (o.omega) V.theta += o.omega * dt; if (o.onFrame) o.onFrame(dt, V); V.cv.redraw(); });
     }
