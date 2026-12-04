@@ -179,6 +179,7 @@
     const st = { ctx, w: 0, h: 0, canvas, dpr: 1 };
     function resize() {
       const parent = canvas.parentElement;
+      if (!parent) return; // 문서에서 떼어 낸 캔버스
       const w = Math.max(200, Math.floor(opts.width || parent.clientWidth || 600));
       let h = opts.height || Math.round(w * (opts.aspect || 0.5));
       if (opts.minHeight) h = Math.max(h, opts.minHeight);
@@ -205,8 +206,13 @@
     st.resize = resize;
     if (window.ResizeObserver) {
       let lastW = -1;
-      new ResizeObserver(() => { const w = canvas.parentElement.clientWidth; if (w !== lastW) { lastW = w; resize(); } }).observe(canvas.parentElement);
-    } else window.addEventListener("resize", resize);
+      const ro = new ResizeObserver(() => {
+        if (!canvas.isConnected) { ro.disconnect(); return; } // 캔버스를 바꿔 끼우면 옛 관찰을 끊는다
+        const w = canvas.parentElement.clientWidth; if (w !== lastW) { lastW = w; resize(); }
+      });
+      ro.observe(canvas.parentElement);
+      st.destroy = () => ro.disconnect();
+    } else { window.addEventListener("resize", resize); st.destroy = () => window.removeEventListener("resize", resize); }
     SB.onTheme(() => st.redraw());
     resize();
     return st;
