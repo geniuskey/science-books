@@ -1009,7 +1009,10 @@
     const terms = [];
     for (const g of groups) {
       const m = g.sum.length, p = C.scale(g.sum.reduce((a, b) => C.add(a, b)), 1 / m);
-      if (Math.abs(p.im) < 1e-9 * Math.max(1, Math.abs(p.re))) p.im = 0;
+      // 중근은 수치 근이 1e-8–1e-5쯤 흩어진다 → 허수부와 정수 근을 다듬는다
+      const sc = Math.max(1, C.abs(p)), snap = (x) => { const r = Math.round(x); return Math.abs(x - r) < 1e-7 * sc ? r : x; };
+      if (Math.abs(p.im) < 1e-6 * sc) p.im = 0;
+      p.re = snap(p.re); p.im = snap(p.im);
       let Q = [C.of(den[0])];
       for (const h of groups) if (h !== g) { const ph = C.scale(h.sum.reduce((a, b) => C.add(a, b)), 1 / h.sum.length); for (let i = 0; i < h.sum.length; i++) { const nq = Q.map(() => C.of(0)).concat([C.of(0)]); Q.forEach((c, j) => { nq[j] = C.add(nq[j], c); nq[j + 1] = C.sub(nq[j + 1], C.mul(c, ph)); }); Q = nq; } }
       const Nt = shiftTaylor(num, p, m), Qt = shiftTaylor(Q, p, m);
@@ -1036,7 +1039,7 @@
     const parts = [];
     const n = (x) => Ckt.num(x, d);
     const tpow = (m) => (m === 1 ? "" : m === 2 ? tv : `${tv}^{${m - 1}}`);
-    const expo = (s) => (Math.abs(s) < 1e-12 ? "" : `e^{${s === -1 ? "-" : s === 1 ? "" : n(s)}${tv}}`);
+    const expo = (s) => { if (Math.abs(s) < 1e-12) return ""; const ns = n(s); return `e^{${ns === "-1" ? "-" : ns === "1" ? "" : ns}${tv}}`; };
     const used = new Set();
     for (const T of R.terms) {
       if (used.has(T)) continue;
