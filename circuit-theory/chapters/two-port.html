@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>2포트 회로망 · 회로 이론 · SciBook</title>
+<meta name="description" content="2포트 회로망의 z·y·h·g·전송(ABCD) 파라미터와 측정 조건, 파라미터 변환과 상반성·대칭, 직렬·병렬·종속 연결, 종단된 2포트의 입력·출력 임피던스와 이득, 50 Ω S 파라미터를 블랙박스 측정과 끌어 보는 VNA로 익힌다.">
+<!-- sb:seo -->
+<link rel="canonical" href="https://science.euiyun.com/circuit-theory/chapters/two-port.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciBook">
+<meta property="og:title" content="2포트 회로망 · 회로 이론 · SciBook">
+<meta property="og:description" content="2포트 회로망의 z·y·h·g·전송(ABCD) 파라미터와 측정 조건, 파라미터 변환과 상반성·대칭, 직렬·병렬·종속 연결, 종단된 2포트의 입력·출력 임피던스와 이득, 50 Ω S 파라미터를 블랙박스 측정과 끌어 보는 VNA로 익힌다.">
+<meta property="og:url" content="https://science.euiyun.com/circuit-theory/chapters/two-port.html">
+<meta property="og:image" content="https://science.euiyun.com/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "name": "2포트 회로망 · 회로 이론 · SciBook", "headline": "18 2포트 회로망", "url": "https://science.euiyun.com/circuit-theory/chapters/two-port.html", "inLanguage": "ko", "isAccessibleForFree": true, "image": "https://science.euiyun.com/og.png", "description": "2포트 회로망의 z·y·h·g·전송(ABCD) 파라미터와 측정 조건, 파라미터 변환과 상반성·대칭, 직렬·병렬·종속 연결, 종단된 2포트의 입력·출력 임피던스와 이득, 50 Ω S 파라미터를 블랙박스 측정과 끌어 보는 VNA로 익힌다.", "publisher": {"@type": "Organization", "name": "SciBook", "url": "https://science.euiyun.com/"}, "learningResourceType": "interactive textbook chapter", "position": 18, "dateModified": "2026-12-04", "isPartOf": {"@type": "Book", "@id": "https://science.euiyun.com/circuit-theory/#book", "name": "회로 이론", "url": "https://science.euiyun.com/circuit-theory/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SciBook", "item": "https://science.euiyun.com/"}, {"@type": "ListItem", "position": 2, "name": "회로 이론", "item": "https://science.euiyun.com/circuit-theory/"}, {"@type": "ListItem", "position": 3, "name": "18 2포트 회로망", "item": "https://science.euiyun.com/circuit-theory/chapters/two-port.html"}]}]}</script>
+<!-- /sb:seo -->
+<link rel="stylesheet" href="../../engine/css/scibook.css">
+<script src="../../engine/js/scibook.js"></script>
+<script src="../course.js"></script>
+<script src="../../engine/lib/circuit.js"></script>
+<style>
+  .zb-guess { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .zb-guess label { display: grid; gap: 4px; font-size: 13px; color: var(--text-dim); }
+  .zb-guess input { width: 74px; font: 15px var(--mono); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .zb-guess input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .zb-msg { font-size: 14px; min-height: 1.4em; color: var(--text-dim); }
+  .zb-msg.ok { color: var(--ok); font-weight: 600; }
+  .zb-msg.bad { color: var(--bad); }
+  .conv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; margin: 0.4rem 0.6rem 0.2rem; font-size: 0.9em; }
+  .conv-grid > div { min-width: 0; overflow-x: auto; }
+  .conv-grid .katex-display { margin: 0.2rem 0; }
+  .conv-grid b { font-size: 13px; color: var(--text-dim); }
+  .conv-flags { margin: 0.2rem 0.6rem 0.4rem; font-size: 14px; }
+  .conv-flags .yes { color: var(--ok); font-weight: 600; }
+  .conv-flags .no { color: var(--text-dim); }
+  .tp-table td, .tp-table th { vertical-align: middle; }
+  .tp-table .katex { font-size: 0.92em; }
+  .conn-row { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; }
+  .conn-row > svg { flex: 1 1 230px; max-width: 260px; min-width: 0; }
+</style>
+</head>
+<body data-chapter="two-port">
+<main class="chapter">
+  <header class="chapter-hero" data-prereq="circuit-theorems ac-analysis">
+    <div class="eyebrow">Chapter 18</div>
+    <h1>2포트 회로망</h1>
+    <p class="lead">트랜지스터 하나, 필터 한 단, 패키지의 핀 하나, 50 Ω 케이블 한 토막은 모두 신호가 들어가는 단자 한 쌍과 나오는 단자 한 쌍을 가진다. 4장의 테브난 등가가 단자 한 쌍(1포트)에서 본 회로를 전원과 저항 하나로 줄였다면, 이 장은 단자 두 쌍(2포트)에서 본 회로를 숫자 네 개로 줄인다. 안이 아무리 복잡해도 두 포트의 전압 \(\mathbf V_1, \mathbf V_2\)와 전류 \(\mathbf I_1, \mathbf I_2\) 사이의 관계는 선형 방정식 두 개이고, 그 계수 네 개를 알면 어떤 전원과 부하를 달았을 때의 입력 임피던스·이득·출력 임피던스를 회로를 다시 풀지 않고 계산할 수 있다. 계수를 고르는 방법이 여섯 가지라서 z·y·h·g·전송(ABCD) 파라미터가 생기고, 고주파에서는 50 Ω 기준의 S 파라미터를 쓴다. 트랜지스터 데이터시트의 \(h_{fe}\), RF 소자의 \(S_{21}\), 패키지 모델의 ABCD 행렬이 모두 이 장의 언어다. 아래 상자의 두 포트에 시험 전원을 달거나, 열거나, 단락해 보자. 측정 하나마다 행렬 칸이 둘씩 채워진다.</p>
+    <div class="hero-live" id="hero"><canvas id="cv-hero"></canvas><span class="hint">포트(양쪽 끝)를 눌러 전원·개방·단락을 바꾸고, 전원 손잡이를 위아래로 끌어 보세요</span></div>
+    <ul class="objectives">
+      <li>포트와 포트 조건을 설명하고, 2포트의 네 변수 \(\mathbf V_1, \mathbf I_1, \mathbf V_2, \mathbf I_2\) 가운데 둘을 독립 변수로 고르는 여섯 가지 파라미터 표현을 구별한다.</li>
+      <li>z 파라미터를 개방 시험으로, y 파라미터를 단락 시험으로 회로에서 직접 구하고, T·Π 등가 회로와 종속 전원 등가 회로로 나타낸다.</li>
+      <li>h 파라미터로 트랜지스터 소신호 모형(\(h_{ie}, h_{re}, h_{fe}, h_{oe}\))을 세우고 공통 이미터 증폭기의 입력 임피던스·전압 이득·전류 이득·출력 임피던스를 계산한다.</li>
+      <li>전송(ABCD) 파라미터의 부호 약속(\(-\mathbf I_2\))을 이해하고, 직렬 임피던스·병렬 어드미턴스 블록의 곱으로 사다리 회로와 정합 회로를 해석한다.</li>
+      <li>파라미터 사이를 변환하고, 상반성(\(z_{12} = z_{21}\), \(AD - BC = 1\))과 대칭(\(z_{11} = z_{22}\), \(A = D\))을 판별한다.</li>
+      <li>직렬·병렬·종속 연결의 합성 규칙과 성립 조건을 쓰고, 전원·부하로 종단된 2포트의 \(\mathbf Z_{in}\), \(\mathbf Z_{out}\), \(\mathbf A_v\), \(\mathbf A_i\)를 구한다.</li>
+      <li>50 Ω 기준의 입사파·반사파로 S 파라미터를 정의하고, \(S_{11}\)·\(S_{21}\)을 반사 손실·삽입 손실로 읽으며, 감쇠기를 설계한다.</li>
+    </ul>
+  </header>
+
+  <!-- ============================================================ -->
+  <section id="ports">
+    <h2>2포트와 z 파라미터</h2>
+    <p>두 단자로 전류가 들어가고 나오는 자리를 <span class="term">포트</span><span class="en">(port)</span>라 한다. 한 단자로 들어간 전류가 짝이 되는 다른 단자로 그대로 나와야 포트다. 4장에서 테브난 등가를 구한 단자 a–b가 포트 하나, 곧 <span class="term">1포트 회로망</span><span class="en">(one-port network)</span>이다. 증폭기·필터·전송선처럼 입력과 출력이 따로 있는 회로는 포트가 둘인 <span class="term">2포트 회로망</span><span class="en">(two-port network)</span>으로 본다. 포트 1(단자 1–1′)을 입력, 포트 2(단자 2–2′)를 출력이라 부르는 것이 보통이다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 800 250" role="img" aria-label="두 포트를 가진 회로망과 포트 전압·전류의 기준 방향">
+        <defs><marker id="tp-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+        <rect x="290" y="45" width="220" height="150" rx="14" class="f-acc-soft" stroke="var(--text)" stroke-width="2"/>
+        <text x="400" y="112" text-anchor="middle" class="t" font-size="18" style="font-weight:700">선형 2포트</text>
+        <text x="400" y="138" text-anchor="middle" class="t-dim" font-size="13">R·L·C·종속 전원</text>
+        <text x="400" y="158" text-anchor="middle" class="t-dim" font-size="13">(독립 전원·초기 에너지 없음)</text>
+        <g stroke="var(--text)" stroke-width="2.2" fill="none">
+          <path d="M150 80 H290 M150 165 H290 M510 80 H650 M510 165 H650"/>
+        </g>
+        <g fill="var(--bg-elev)" stroke="var(--text)" stroke-width="1.8">
+          <circle cx="150" cy="80" r="5"/><circle cx="150" cy="165" r="5"/><circle cx="650" cy="80" r="5"/><circle cx="650" cy="165" r="5"/>
+        </g>
+        <g stroke="var(--accent)" stroke-width="2.4" fill="none">
+          <path d="M190 66 H250" marker-end="url(#tp-ar)"/><path d="M250 180 H190" marker-end="url(#tp-ar)"/>
+          <path d="M610 66 H550" marker-end="url(#tp-ar)"/><path d="M550 180 H610" marker-end="url(#tp-ar)"/>
+        </g>
+        <g class="t" font-size="15">
+          <text x="138" y="85" text-anchor="end">1</text><text x="138" y="170" text-anchor="end">1′</text>
+          <text x="662" y="85">2</text><text x="662" y="170">2′</text>
+          <text x="220" y="56" text-anchor="middle" class="t-acc">I₁</text><text x="220" y="204" text-anchor="middle" class="t-acc">I₁</text>
+          <text x="580" y="56" text-anchor="middle" class="t-acc">I₂</text><text x="580" y="204" text-anchor="middle" class="t-acc">I₂</text>
+          <text x="172" y="112" text-anchor="middle" font-size="18">+</text><text x="172" y="152" text-anchor="middle" font-size="18">−</text>
+          <text x="200" y="130" text-anchor="middle">V₁</text>
+          <text x="628" y="112" text-anchor="middle" font-size="18">+</text><text x="628" y="152" text-anchor="middle" font-size="18">−</text>
+          <text x="600" y="130" text-anchor="middle">V₂</text>
+          <text x="150" y="232" text-anchor="middle" class="t-dim" font-size="13">포트 1 (입력)</text>
+          <text x="650" y="232" text-anchor="middle" class="t-dim" font-size="13">포트 2 (출력)</text>
+          <text x="400" y="232" text-anchor="middle" class="t-dim" font-size="13">포트 조건: 1로 들어간 I₁이 1′으로 나온다</text>
+        </g>
+      </svg>
+      <figcaption>2포트의 표준 기준 방향. 두 포트 모두 전류는 + 단자로 <b>들어가는</b> 방향, 전압은 위 단자가 +다(포트마다 수동 부호 규약). 그래서 출력 쪽에서 부하로 흘러 나가는 실제 전류는 \(-\mathbf I_2\)로 쓴다.</figcaption>
+    </figure>
+    <p>이 장의 2포트는 세 가지를 가정한다. ① 안에는 선형 소자(R, L, C, 결합 코일, 선형 종속 전원)만 있고 <b>독립 전원이 없다</b>(있으면 방정식에 테브난 전압 같은 상수항이 붙는다). ② s 영역·페이저 해석이라면 초기 에너지가 0이다. ③ 각 포트에서 <span class="term">포트 조건</span><span class="en">(port condition)</span>이 성립한다. 단자 1로 들어간 전류가 1′으로 고스란히 나와야 하고, 2와 2′도 마찬가지다. 아래쪽 단자 1′과 2′이 회로망 안에서 한 마디로 이어진 <b>3단자 회로망</b>(공통 접지)은 바깥에서 포트끼리 엉뚱하게 잇지만 않으면 이 조건을 저절로 만족한다.</p>
+    <p>이제 변수는 \(\mathbf V_1, \mathbf I_1, \mathbf V_2, \mathbf I_2\) 넷이고 회로망은 그 사이에 선형 관계 두 개를 정한다(바깥 전원과 부하가 나머지 두 관계를 정한다). 넷 가운데 둘을 독립 변수로 고르는 방법은 \(\binom42 = 6\)가지이고, 그때마다 다른 이름의 파라미터가 된다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>파라미터</th><th>독립 변수 → 종속 변수</th><th>측정 조건</th><th>주로 쓰는 곳</th></tr></thead>
+      <tbody>
+        <tr><td>z (임피던스)</td><td>\(\mathbf I_1, \mathbf I_2 \to \mathbf V_1, \mathbf V_2\)</td><td>상대 포트 개방</td><td>T 회로, 직렬 연결</td></tr>
+        <tr><td>y (어드미턴스)</td><td>\(\mathbf V_1, \mathbf V_2 \to \mathbf I_1, \mathbf I_2\)</td><td>상대 포트 단락</td><td>Π 회로, FET, 병렬 연결</td></tr>
+        <tr><td>h (하이브리드)</td><td>\(\mathbf I_1, \mathbf V_2 \to \mathbf V_1, \mathbf I_2\)</td><td>출력 단락·입력 개방</td><td>BJT 소신호 모형</td></tr>
+        <tr><td>g (역하이브리드)</td><td>\(\mathbf V_1, \mathbf I_2 \to \mathbf I_1, \mathbf V_2\)</td><td>입력 단락·출력 개방</td><td>전압 증폭기 모형</td></tr>
+        <tr><td>ABCD (전송)</td><td>\(\mathbf V_2, -\mathbf I_2 \to \mathbf V_1, \mathbf I_1\)</td><td>출력 개방·단락</td><td>종속 연결, 전송선</td></tr>
+        <tr><td>abcd (역전송)</td><td>\(\mathbf V_1, -\mathbf I_1 \to \mathbf V_2, \mathbf I_2\)</td><td>입력 개방·단락</td><td>거꾸로 본 종속 연결</td></tr>
+      </tbody>
+    </table></div>
+    <h3>z 파라미터: 상대 포트를 열고 잰다</h3>
+    <p>두 포트 전류를 입력으로 보고 두 포트 전압을 출력으로 쓰면</p>
+    <div class="formula">$$\mathbf V_1 = z_{11}\mathbf I_1 + z_{12}\mathbf I_2,\qquad \mathbf V_2 = z_{21}\mathbf I_1 + z_{22}\mathbf I_2,\qquad \begin{bmatrix}\mathbf V_1\\ \mathbf V_2\end{bmatrix} = \begin{bmatrix}z_{11} & z_{12}\\ z_{21} & z_{22}\end{bmatrix}\begin{bmatrix}\mathbf I_1\\ \mathbf I_2\end{bmatrix}$$<div class="where">계수 네 개가 <span class="term">z 파라미터</span><span class="en">(impedance parameters)</span>다. 모두 단위가 Ω이고, 교류에서는 복소수다(저항 회로에서는 실수). 행렬 \(\mathbf z\)를 임피던스 행렬이라 한다.</div></div>
+    <p>계수 하나를 따로 얻으려면 다른 항을 0으로 만들면 된다. \(\mathbf I_2 = 0\), 곧 포트 2를 <b>열어 두고</b> 포트 1에 전류 \(\mathbf I_1\)을 흘리면 첫 식에서 \(z_{11}\), 둘째 식에서 \(z_{21}\)이 나온다. 그래서 z 파라미터를 <span class="term">개방 회로 임피던스 파라미터</span><span class="en">(open-circuit impedance parameters)</span>라고도 한다.</p>
+    <div class="formula">$$z_{11} = \left.\frac{\mathbf V_1}{\mathbf I_1}\right|_{\mathbf I_2 = 0},\quad z_{21} = \left.\frac{\mathbf V_2}{\mathbf I_1}\right|_{\mathbf I_2 = 0},\qquad z_{12} = \left.\frac{\mathbf V_1}{\mathbf I_2}\right|_{\mathbf I_1 = 0},\quad z_{22} = \left.\frac{\mathbf V_2}{\mathbf I_2}\right|_{\mathbf I_1 = 0}$$<div class="where">\(z_{11}\): 출력 개방 입력 임피던스, \(z_{22}\): 입력 개방 출력 임피던스 — 둘을 <span class="term">구동점 임피던스</span><span class="en">(driving-point impedance)</span>라 한다. \(z_{21}\), \(z_{12}\): 한 포트의 전류가 다른 포트에 만드는 전압의 비, <span class="term">전달 임피던스</span><span class="en">(transfer impedance)</span>.</div></div>
+    <p>장 머리의 상자가 바로 이 측정을 했다. 안의 회로는 \(R_a = 2\) kΩ, \(R_b = 4\) kΩ이 직렬로 이어지고 그 가운데 마디에서 접지로 \(R_c = 6\) kΩ이 내려가는 <b>T 회로</b>다. 포트 2를 열면 \(R_b\)에 전류가 없으므로 \(\mathbf V_1 = (R_a + R_c)\mathbf I_1\), \(\mathbf V_2 = R_c\mathbf I_1\)이고, 거꾸로 하면 \(\mathbf V_2 = (R_b + R_c)\mathbf I_2\), \(\mathbf V_1 = R_c\mathbf I_2\)다.</p>
+    <div class="formula">$$\mathbf z_{T} = \begin{bmatrix}R_a + R_c & R_c\\ R_c & R_b + R_c\end{bmatrix}\qquad\Longleftrightarrow\qquad R_a = z_{11} - z_{12},\quad R_b = z_{22} - z_{12},\quad R_c = z_{12}$$<div class="where">\(z_{12} = z_{21}\)인 회로망은 언제나 이렇게 <span class="term">T 등가 회로</span><span class="en">(T-equivalent circuit)</span>로 바꿀 수 있다(교류면 \(R\) 대신 임피던스). 가운데 가지의 저항이 두 포트가 공유하는 몫, 곧 상호 결합이다.</div></div>
+    <div class="tangle" id="tg-zt">
+      <p>T 회로에서 \(R_a =\) <span class="tn" data-var="a" data-min="0" data-max="20" data-step="0.5" data-unit=" kΩ">2</span>, \(R_b =\) <span class="tn" data-var="b" data-min="0" data-max="20" data-step="0.5" data-unit=" kΩ">4</span>, \(R_c =\) <span class="tn" data-var="c" data-min="0.5" data-max="20" data-step="0.5" data-unit=" kΩ">6</span>이면 \(z_{11} =\) <span class="tn-out" data-out="z11"></span>, \(z_{12} = z_{21} =\) <span class="tn-out" data-out="z12"></span>, \(z_{22} =\) <span class="tn-out" data-out="z22"></span>. 포트 2를 열고 포트 1에 1 mA를 흘리면 \(V_2 =\) <span class="tn-out" data-out="v2"></span>(전달 비 <span class="tn-out" data-out="r"></span>).</p>
+    </div>
+    <p>종속 전원이 들어가면 \(z_{12} \ne z_{21}\)일 수 있다. 그래도 정의식은 그대로 회로로 그릴 수 있다. 포트 1 쪽은 \(z_{11}\)과 전류 제어 전압원 \(z_{12}\mathbf I_2\)의 직렬, 포트 2 쪽은 \(z_{22}\)와 \(z_{21}\mathbf I_1\)의 직렬이다. 이것이 모든 z 파라미터 회로망의 등가 회로다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        P p1 0,0 "1" pos=l
+        Z z11 0,0 2,0 1 label="z_{11}" i=I_1
+        H h12 2,0 2,2 1 ctrl=z22 label="z_{12}I_2" lp=r
+        Z z22 6,0 4,0 1 label="z_{22}" i=I_2
+        H h21 4,0 4,2 1 ctrl=z11 label="z_{21}I_1" lp=l
+        P p2 6,0 "2" pos=r
+        P q1 0,2 "1′" pos=l
+        P q2 6,2 "2′" pos=r
+        W 0,2 6,2
+        GND 3,2'></div>
+      <figcaption>z 파라미터 등가 회로. 두 포트 각각이 "구동점 임피던스 + 상대 포트 전류가 제어하는 전압원"이다. 개방된 포트에서는 그 포트의 임피던스에 전류가 없으므로 전압이 곧 종속 전원 값이다 — 측정식 \(z_{21} = \mathbf V_2/\mathbf I_1\)이 그대로 보인다.</figcaption>
+    </figure>
+    <div class="example" data-title="측정값으로 z 파라미터와 T 등가 회로 구하기">
+      <p>3단자 회로망에서 두 번 측정했다. ① 포트 2를 열고 포트 1에 2 mA를 흘리니 \(V_1 = 16\) V, \(V_2 = 12\) V. ② 포트 1을 열고 포트 2에 1 mA를 흘리니 \(V_1 = 6\) V, \(V_2 = 10\) V. z 파라미터와 T 등가 회로를 구하라. 포트 1과 포트 2에 동시에 1 mA씩 흘리면 두 포트 전압은?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 측정 ①은 \(I_2 = 0\) 조건이므로 \(z_{11}\), \(z_{21}\)을, 측정 ②는 \(I_1 = 0\)이므로 \(z_{12}\), \(z_{22}\)를 준다. 동시에 흘릴 때는 정의식(중첩)으로 계산한다.</div>
+        <div class="step"><b>풀이</b> \(z_{11} = 16/2 = 8\) kΩ, \(z_{21} = 12/2 = 6\) kΩ, \(z_{12} = 6/1 = 6\) kΩ, \(z_{22} = 10/1 = 10\) kΩ. \(z_{12} = z_{21}\)이므로 T 등가가 있다: \(R_c = 6\) kΩ, \(R_a = 8 - 6 = 2\) kΩ, \(R_b = 10 - 6 = 4\) kΩ. 두 포트에 1 mA씩이면 \(V_1 = 8(1) + 6(1) = 14\) V, \(V_2 = 6(1) + 10(1) = 16\) V.</div>
+        <div class="answer">\(\mathbf z = \begin{bmatrix}8 & 6\\ 6 & 10\end{bmatrix}\) kΩ, T 등가 \(R_a = 2\), \(R_b = 4\), \(R_c = 6\) kΩ; \(V_1 = 14\) V, \(V_2 = 16\) V</div>
+        <div class="step"><b>검토</b> 장 머리의 상자가 바로 이 회로망이다. 측정 ②의 \(V_1 = 6\) V가 측정 ①의 \(V_2/I_1\)과 같은 비를 준 것(\(z_{12} = z_{21}\))은 우연이 아니라 4장의 상반 정리다. 전원과 전압계의 자리를 바꿔도 읽음이 같다.</div>
+      </details>
+    </div>
+    <p>이번에는 가운데 가지에 전류 제어 전압원이 들어간 회로를 보자. 정의식을 따라가기만 하면 된다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        P p1 0,0 "1" pos=l
+        R Ra 0,0 2,0 2k i=I_1
+        R Rb 2,0 4,0 3k
+        P p2 4,0 "2" pos=r
+        R Rc 2,0 2,1.5 4k lp=r
+        H H1 2,1.5 2,3 6k ctrl=Ra label="6 kΩ·I_1" lp=r
+        P q1 0,3 "1′" pos=l
+        P q2 4,3 "2′" pos=r
+        W 0,3 4,3
+        GND 1,3'></div>
+      <figcaption>가운데 가지에 \(R_c = 4\) kΩ과 전류 제어 전압원 \((6\ \text{k}\Omega)\mathbf I_1\)이 직렬로 있는 회로망(+ 단자가 위). 제어 전류는 \(R_a\)를 흐르는 전류, 곧 포트 1 전류다.</figcaption>
+    </figure>
+    <div class="example" data-title="종속 전원이 있는 회로망의 z 파라미터">
+      <p>위 그림의 회로망의 z 파라미터를 구하고, 이 회로망이 상반인지 판정하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 가운데 마디 x의 전압은 가운데 가지를 흐르는 전류 \(\mathbf I_1 + \mathbf I_2\)와 종속 전원으로 정해진다: \(\mathbf V_x = R_c(\mathbf I_1 + \mathbf I_2) + r\mathbf I_1\) (\(r = 6\) kΩ). 각 포트 전압은 \(\mathbf V_x\)에 팔 저항의 전압을 더한 것이다.</div>
+        <div class="step"><b>풀이</b> \(\mathbf V_1 = R_a\mathbf I_1 + \mathbf V_x = (R_a + R_c + r)\mathbf I_1 + R_c\mathbf I_2 = 12\mathbf I_1 + 4\mathbf I_2\), \(\mathbf V_2 = R_b\mathbf I_2 + \mathbf V_x = (R_c + r)\mathbf I_1 + (R_b + R_c)\mathbf I_2 = 10\mathbf I_1 + 7\mathbf I_2\) (kΩ, mA). 개방 시험으로 확인: \(\mathbf I_1 = 0\)이면 종속 전원이 0 V라 \(z_{12} = R_c = 4\) kΩ이고, \(\mathbf I_2 = 0\)이면 \(\mathbf V_2 = \mathbf V_x\)라 \(z_{21} = R_c + r = 10\) kΩ.</div>
+        <div class="answer">\(\mathbf z = \begin{bmatrix}12 & 4\\ 10 & 7\end{bmatrix}\) kΩ — \(z_{12} \ne z_{21}\)이므로 상반이 아니다</div>
+        <div class="step"><b>검토</b> \(r = 0\)이면 앞 예제와 같은 T 회로(2, 3, 4 kΩ)가 되어 \(z_{12} = z_{21} = 4\) kΩ으로 상반이다. 종속 전원이 한쪽 방향(포트 1 → 포트 2)으로만 결합을 더했다. 이 회로망은 5절에서 다른 파라미터로 바꿔 본다.</div>
+      </details>
+    </div>
+    <p>포트 조건이 왜 필요한지는 아래 실험에서 보인다. 단자 1′과 2′이 회로망 안에서 이어지지 않은 4단자 회로망에, 바깥에서 두 아래 단자를 잇는 저항 \(R_x\)를 달면 전류 일부가 회로망을 가로질러 다른 길로 돌아온다. 그러면 1로 들어간 전류와 1′으로 나오는 전류가 달라지고, 포트 조건을 전제로 잰 z 파라미터는 더는 맞는 답을 주지 않는다. 6절의 직렬·병렬 연결에서 이 문제가 다시 나온다.</p>
+    <figure class="mini" id="mini-port">
+      <div class="mini-view"><canvas id="cv-port"></canvas></div>
+      <div class="mini-ctrl"><span class="readout" id="port-rd"></span></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>아래쪽 \(R_x\)의 손잡이를 위아래로 끌어 보라. \(R_x\)가 클 때(사실상 개방)는 두 전류계 \(I_1\), \(I_1'\)이 같고 z 파라미터로 예측한 \(V_2\)가 실제와 맞는다. \(R_x\)를 줄이면 전류가 \(R_x\)로 새어 포트 조건이 깨진다.</figcaption>
+    </figure>
+    <div class="predict" data-for="sim-zbox">
+      <p>저항만으로 된 3단자 회로망의 포트 2를 열고 포트 1에 1 mA를 흘렸더니 \(V_2 = 3\) V였다. 이번에는 포트 1을 열고 포트 2에 2 mA를 흘리면 포트 1의 전압 \(V_1\)은?</p>
+      <div class="opts"><button class="opt">1.5 V</button><button class="opt">3 V</button><button class="opt" data-correct>6 V</button><button class="opt">알 수 없다 — \(z_{11}\), \(z_{22}\)를 모른다</button></div>
+      <div class="quiz-exp">저항 회로망은 상반이라 \(z_{12} = z_{21} = 3\) V / 1 mA = 3 kΩ이다. \(V_1 = z_{12}I_2 = 3 \times 2 = 6\) V. 구동점 임피던스 \(z_{11}\), \(z_{22}\)는 필요 없다. 아래 상자 게임의 "저항만" 단계에서 확인하고, "종속 전원" 단계에서는 이 추론이 깨지는 것을 보라.</div>
+    </div>
+    <div class="sim" id="sim-zbox">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>블랙박스 게임: 개방 시험으로 z 파라미터 맞히기</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><canvas id="cv-zbox"></canvas><span class="hint">시험 전류원 옆 손잡이를 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>시험 전류를 넣는 포트(나머지는 개방)</span><div class="seg" id="zb-drive"><button data-value="1" class="on">포트 1</button><button data-value="2">포트 2</button></div></div>
+          <div class="ctrl"><span>상자 종류</span><div class="seg" id="zb-lv"><button data-value="1" class="on">저항만</button><button data-value="2">종속 전원</button></div></div>
+          <div class="ctrl"><span>내 답 (kΩ)</span><div class="zb-guess"><label><span>z<sub>11</sub></span><input type="text" inputmode="decimal" id="zb-11" autocomplete="off"></label><label><span>z<sub>12</sub></span><input type="text" inputmode="decimal" id="zb-12" autocomplete="off"></label><label><span>z<sub>21</sub></span><input type="text" inputmode="decimal" id="zb-21" autocomplete="off"></label><label><span>z<sub>22</sub></span><input type="text" inputmode="decimal" id="zb-22" autocomplete="off"></label></div></div>
+          <div class="ctrl-row"><button class="btn primary" id="zb-check" type="button">확인</button><button class="btn" id="zb-new" type="button">새 상자</button><button class="btn" id="zb-open" type="button">상자 열기</button></div>
+          <div class="zb-msg" id="zb-msg" aria-live="polite">포트 하나에 전류를 넣고 두 전압계를 읽어라.</div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">I<sub>1</sub> · V<sub>1</sub></span><span class="v" id="zb-p1">—</span></div>
+        <div class="stat"><span class="k">I<sub>2</sub> · V<sub>2</sub></span><span class="v" id="zb-p2">—</span></div>
+        <div class="stat"><span class="k">맞힌 상자</span><span class="v" id="zb-score">0</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 포트 1에 전류를 넣고 \(z_{11} = V_1/I_1\), \(z_{21} = V_2/I_1\)을, 포트를 바꿔 \(z_{12}\), \(z_{22}\)를 구하라. 전류를 두 배로 해도 비는 그대로다(선형성). ② "저항만" 상자에서는 언제나 \(z_{12} = z_{21}\)이다. ③ "종속 전원" 상자는 두 전달 임피던스가 다르고, 음수가 나오기도 한다. 2% 안이면 정답이다.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="y-params">
+    <h2>y 파라미터</h2>
+    <p>이번에는 두 포트 전압을 입력으로, 두 포트 전류를 출력으로 쓴다. 3장의 마디 해석이 세우는 방정식이 바로 이 꼴이다.</p>
+    <div class="formula">$$\mathbf I_1 = y_{11}\mathbf V_1 + y_{12}\mathbf V_2,\qquad \mathbf I_2 = y_{21}\mathbf V_1 + y_{22}\mathbf V_2$$<div class="where">\(y_{11} = \left.\dfrac{\mathbf I_1}{\mathbf V_1}\right|_{\mathbf V_2 = 0}\), \(y_{21} = \left.\dfrac{\mathbf I_2}{\mathbf V_1}\right|_{\mathbf V_2 = 0}\), \(y_{12} = \left.\dfrac{\mathbf I_1}{\mathbf V_2}\right|_{\mathbf V_1 = 0}\), \(y_{22} = \left.\dfrac{\mathbf I_2}{\mathbf V_2}\right|_{\mathbf V_1 = 0}\). 단위는 모두 S. 상대 포트를 <b>단락</b>해서 재므로 <span class="term">y 파라미터</span><span class="en">(admittance parameters)</span>를 <span class="term">단락 회로 어드미턴스 파라미터</span><span class="en">(short-circuit admittance parameters)</span>라고도 한다.</div></div>
+    <p>두 방정식은 z의 방정식을 거꾸로 푼 것이므로, 둘 다 존재하면 \(\mathbf y = \mathbf z^{-1}\)이다.</p>
+    <div class="formula">$$\mathbf y = \mathbf z^{-1} = \frac{1}{\Delta_z}\begin{bmatrix}z_{22} & -z_{12}\\ -z_{21} & z_{11}\end{bmatrix},\qquad \Delta_z = z_{11}z_{22} - z_{12}z_{21}$$<div class="where">주의: \(y_{11} \ne 1/z_{11}\)이다. \(y_{11}\)은 출력을 <b>단락</b>했을 때의 입력 어드미턴스이고 \(1/z_{11}\)은 출력을 <b>열었을</b> 때의 입력 어드미턴스다. 포트 사이에 직렬 소자 하나만 있는 회로망은 z가 없고(포트 2를 열면 포트 1 전류가 갈 곳이 없다), 병렬 소자 하나만 있는 회로망은 y가 없다(단락하면 전압을 걸 수 없다).</div></div>
+    <figure class="diagram steps" data-steps="3">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          P p1 2,0 "1" pos=t; P q1 2,3 "1′" pos=b; W 2,0 2.8,0; R Ra 2.8,0 2.8,3 2k lp=l; R Rc 2.8,0 5.2,0 1k; W 5.2,0 6,0; R Rb 5.2,0 5.2,3 4k lp=r
+          P p2 6,0 "2" pos=t; P q2 6,3 "2′" pos=b; W 2,3 6,3; GND 4,3'></div>
+        <div class="ckt" data-only="2" data-solve="dc" data-ckt='
+          V V1 0,0 0,3 1 lp=l; A A1 0,0 2,0 i=I_1; W 0,3 2,3
+          P p1 2,0 "1" pos=t; P q1 2,3 "1′" pos=b; W 2,0 2.8,0; R Ra 2.8,0 2.8,3 2k lp=l; R Rc 2.8,0 5.2,0 1k; W 5.2,0 6,0; R Rb 5.2,0 5.2,3 4k lp=r
+          P p2 6,0 "2" pos=t; P q2 6,3 "2′" pos=b; W 2,3 6,3; GND 4,3
+          W 6,0 7,0; A A2 7,3 7,0 lp=r; W 6,3 7,3; TXT 7.9,1.5 "단락" color=acc2'></div>
+        <div class="ckt" data-only="3" data-solve="dc" data-ckt='
+          W 0,0 0,3; TXT -0.9,1.5 "단락" color=acc2; A A1 0,0 2,0 i=I_1; W 0,3 2,3
+          P p1 2,0 "1" pos=t; P q1 2,3 "1′" pos=b; W 2,0 2.8,0; R Ra 2.8,0 2.8,3 2k lp=l; R Rc 2.8,0 5.2,0 1k; W 5.2,0 6,0; R Rb 5.2,0 5.2,3 4k lp=r
+          P p2 6,0 "2" pos=t; P q2 6,3 "2′" pos=b; W 2,3 6,3; GND 4,3
+          A A2 8,0 6,0 i=I_2; V V2 8,0 8,3 1 lp=r; W 6,3 8,3'></div>
+      </div>
+      <ol class="steps-cap"><li>Π 회로: 포트 1 쪽 병렬 \(R_a = 2\) kΩ, 직렬 \(R_c = 1\) kΩ, 포트 2 쪽 병렬 \(R_b = 4\) kΩ.</li><li>포트 2를 단락하고 포트 1에 1 V를 건다. \(R_a\)와 \(R_c\)가 둘 다 1 V를 받아 \(I_1 = 0.5 + 1 = 1.5\) mA, 단락선으로 돌아오는 \(R_c\)의 전류가 포트 2로 <b>나가므로</b> \(I_2 = -1\) mA. 따라서 \(y_{11} = 1.5\) mS, \(y_{21} = -1\) mS.</li><li>포트 1을 단락하고 포트 2에 1 V. 같은 논리로 \(y_{22} = 1/4 + 1/1 = 1.25\) mS, \(y_{12} = -1\) mS. 전류계가 해석기가 푼 값을 보여 준다.</li></ol>
+      <figcaption>단락 시험으로 y 파라미터 재기. 병렬 소자는 자기 포트의 \(y_{ii}\)에만, 두 포트를 잇는 직렬 소자는 네 칸 모두에 들어간다: \(y_{11} = Y_a + Y_c\), \(y_{22} = Y_b + Y_c\), \(y_{12} = y_{21} = -Y_c\).</figcaption>
+    </figure>
+    <p>단계 그림의 규칙을 거꾸로 쓰면 \(y_{12} = y_{21}\)인 회로망은 언제나 <span class="term">Π 등가 회로</span><span class="en">(Π-equivalent circuit)</span>로 바꿀 수 있다: \(Y_a = y_{11} + y_{12}\), \(Y_b = y_{22} + y_{12}\), \(Y_c = -y_{12}\). 상반이 아니면 포트 2에 전압 제어 전류원 \((y_{21} - y_{12})\mathbf V_1\)을 하나 더 단다. 더 일반적으로는 아래처럼 두 어드미턴스와 두 전압 제어 전류원으로 그린다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        P p1 0,0 "1" pos=l
+        W 0,0 3,0
+        Z y11 1.5,0 1.5,2 1 label="y_{11}" lp=l
+        G g12 3,0 3,2 1 ctrl=p2,0 label="y_{12}V_2" lp=l
+        P p2 8,0 "2" pos=r
+        W 5,0 8,0
+        G g21 5,0 5,2 1 ctrl=p1,0 label="y_{21}V_1" lp=r
+        Z y22 6.5,0 6.5,2 1 label="y_{22}" lp=r
+        P q1 0,2 "1′" pos=l
+        P q2 8,2 "2′" pos=r
+        W 0,2 8,2
+        GND 4,2'></div>
+      <figcaption>y 파라미터 등가 회로. 각 포트가 "자기 어드미턴스 ∥ 상대 포트 전압이 제어하는 전류원"이다. FET의 소신호 모형(\(g_m v_{gs}\) 전류원 ∥ \(r_o\))이 이 모양이라 FET에는 y 파라미터가 잘 맞는다.</figcaption>
+    </figure>
+    <div class="example" data-title="MOSFET 소신호 모형의 y 파라미터">
+      <p>공통 소스 MOSFET의 소신호 모형이 게이트–소스 \(C_{gs} = 100\) fF, 게이트–드레인 \(C_{gd} = 20\) fF, 전류원 \(g_mv_{gs}\)(\(g_m = 20\) mS), 출력 저항 \(r_o = 10\) kΩ로 되어 있다. 포트 1 = 게이트–소스, 포트 2 = 드레인–소스로 놓고 \(f = 1\) GHz에서 y 파라미터를 구하라. 전류 이득 \(h_{21} = y_{21}/y_{11}\)의 크기는?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 마디 두 개(게이트 \(\mathbf V_1\), 드레인 \(\mathbf V_2\))의 KCL을 쓰면 곧바로 \(\mathbf I = \mathbf y\mathbf V\) 꼴이 된다. \(C_{gd}\)는 두 포트를 잇는 직렬 소자, \(g_m\)은 \(y_{21}\)에만 들어간다.</div>
+        <div class="step"><b>풀이</b> 게이트: \(\mathbf I_1 = j\omega C_{gs}\mathbf V_1 + j\omega C_{gd}(\mathbf V_1 - \mathbf V_2)\). 드레인: \(\mathbf I_2 = g_m\mathbf V_1 + \mathbf V_2/r_o + j\omega C_{gd}(\mathbf V_2 - \mathbf V_1)\). 그러므로 \(y_{11} = j\omega(C_{gs} + C_{gd})\), \(y_{12} = -j\omega C_{gd}\), \(y_{21} = g_m - j\omega C_{gd}\), \(y_{22} = 1/r_o + j\omega C_{gd}\). \(\omega = 2\pi \times 10^9 = 6.283\times10^9\) rad/s에서 \(\omega C_{gd} = 0.126\) mS, \(\omega(C_{gs} + C_{gd}) = 0.754\) mS.</div>
+        <div class="answer">\(y_{11} = j0.754\), \(y_{12} = -j0.126\), \(y_{21} = 20 - j0.126\), \(y_{22} = 0.1 + j0.126\) (mS); \(|h_{21}| = 26.5\)</div>
+        <div class="step"><b>검토</b> \(|h_{21}| \approx g_m/\omega(C_{gs} + C_{gd})\)는 진동수에 반비례하고 \(f_T = g_m/2\pi(C_{gs} + C_{gd}) \approx 26.5\) GHz에서 1이 된다(정확히는 \(C_{gd}\)의 직접 결합 때문에 26.9 GHz). 이것이 트랜지스터의 <span class="term">전류 이득 차단 주파수</span><span class="en">(unity current-gain frequency)</span> \(f_T\)다. \(y_{12} \ne 0\)은 \(C_{gd}\)를 통한 역방향 결합으로, 밀러 효과와 고주파 발진의 원인이 된다.</div>
+      </details>
+    </div>
+    <figure class="mini" id="mini-ft">
+      <div class="mini-view"><canvas id="cv-ft"></canvas></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>g<sub>m</sub> <output id="ft-gm-out"></output></span><input type="range" id="ft-gm" min="2" max="60" step="1" value="20"></label>
+        <label class="ctrl"><span>C<sub>gs</sub> <output id="ft-c-out"></output></span><input type="range" id="ft-c" min="20" max="400" step="5" value="100"></label>
+        <span class="readout" id="ft-rd"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>위 예제의 \(|h_{21}| = |y_{21}/y_{11}|\)을 진동수에 따라 그렸다. 그래프의 점을 좌우로 끌어 진동수를 바꿔 보라. 곡선은 −20 dB/decade로 내려가 \(f_T\)에서 0 dB(이득 1)를 지난다. \(g_m\)을 키우거나 \(C_{gs}\)를 줄이면 \(f_T\)가 비례해 오른다.</figcaption>
+    </figure>
+    <div class="drill" id="drill-y" data-title="Π 회로의 y 파라미터 반복 연습"></div>
+    <div class="callout semi"><strong>\(f_T\)는 y 파라미터로 잰다</strong><p>RF 트랜지스터의 대표 성능 지표 \(f_T\)(전류 이득이 1이 되는 진동수)는 웨이퍼 위 소자의 S 파라미터를 재어 y 파라미터로 바꾼 뒤 \(|h_{21}| = |y_{21}/y_{11}|\)을 진동수에 대해 외삽해서 얻는다. 최신 FinFET·GAA 공정의 \(f_T\)는 수백 GHz다. 게이트 길이를 줄이면 \(C_{gs}\)가 줄고 \(g_m\)이 커져 \(f_T\)가 오르지만, 배선·콘택의 기생 \(C_{gd}\)와 게이트 저항이 따라 커지면 전력 이득이 1이 되는 \(f_{max}\)는 덜 오른다. 소자 엔지니어가 "y 파라미터에서 기생 성분을 뽑는다"고 할 때 하는 일이 위 예제의 식을 거꾸로 푸는 것이다: \(C_{gd} = -\text{Im}(y_{12})/\omega\), \(C_{gs} = \text{Im}(y_{11} + y_{12})/\omega\). → <a href="https://semi.euiyun.com/device/chapters/rf.html">SemiBooks 소자 › RF 소자</a> · <a href="https://semi.euiyun.com/analog/chapters/frequency.html">SemiBooks 아날로그 회로 › 주파수 응답</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="h-params">
+    <h2>h·g 파라미터와 트랜지스터 모형</h2>
+    <p>입력 전류와 출력 전압을 독립 변수로 고르면 단위가 섞인 파라미터가 나온다. 그래서 <span class="term">하이브리드 파라미터</span><span class="en">(hybrid parameters)</span>, 줄여서 <span class="term">h 파라미터</span><span class="en">(h parameters)</span>라 한다.</p>
+    <div class="formula">$$\mathbf V_1 = h_{11}\mathbf I_1 + h_{12}\mathbf V_2,\qquad \mathbf I_2 = h_{21}\mathbf I_1 + h_{22}\mathbf V_2$$<div class="where">\(h_{11} = \left.\dfrac{\mathbf V_1}{\mathbf I_1}\right|_{\mathbf V_2 = 0}\) 출력 단락 입력 임피던스(Ω), \(h_{21} = \left.\dfrac{\mathbf I_2}{\mathbf I_1}\right|_{\mathbf V_2 = 0}\) 출력 단락 순방향 전류 이득(무차원), \(h_{12} = \left.\dfrac{\mathbf V_1}{\mathbf V_2}\right|_{\mathbf I_1 = 0}\) 입력 개방 역방향 전압비(무차원), \(h_{22} = \left.\dfrac{\mathbf I_2}{\mathbf V_2}\right|_{\mathbf I_1 = 0}\) 입력 개방 출력 어드미턴스(S).</div></div>
+    <p>왜 이런 조합을 쓸까? 바이폴라 트랜지스터(BJT)는 입력(베이스–이미터)이 순방향 다이오드라 임피던스가 낮고, 출력(컬렉터–이미터)은 전류원처럼 임피던스가 높다. 낮은 임피던스 쪽은 전류로 구동하고(\(\mathbf I_1\)), 높은 임피던스 쪽은 전압으로 다루는(\(\mathbf V_2\)) 편이 실험하기 쉽다. 입력을 열어 두는 측정(\(h_{12}, h_{22}\))은 베이스 바이어스를 전류원으로 주면 되고, 출력을 단락하는 측정(\(h_{11}, h_{21}\))은 큰 커패시터로 교류만 단락하면 된다. 반대로 BJT의 입력을 열거나(z) 출력을 열면(z, ABCD) 바이어스가 무너진다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        P b 0,0 "B" pos=t
+        R hie 0,0 2,0 label="h_{ie}" i=i_b
+        E Ehre 2,0 2,2.5 1 ctrl=c,0 label="h_{re}v_{ce}" lp=r
+        F Ffe 5,0 5,2.5 1 ctrl=hie label="h_{fe}i_b" lp=l
+        R ro 6.5,0 6.5,2.5 label="1/h_{oe}" lp=r
+        W 5,0 8,0
+        P c 8,0 "C" pos=t
+        P e1 0,2.5 "E" pos=b
+        P e2 8,2.5 "E" pos=b
+        W 0,2.5 8,2.5
+        GND 3.5,2.5'></div>
+      <figcaption>공통 이미터 BJT의 h 파라미터 모형. 아래첨자 i(입력), r(역방향), f(순방향), o(출력)에 접속 방식 e(공통 이미터)를 붙여 \(h_{11} = h_{ie}\), \(h_{12} = h_{re}\), \(h_{21} = h_{fe}\), \(h_{22} = h_{oe}\)로 쓴다. 입력 쪽은 테브난(직렬), 출력 쪽은 노턴(병렬) 꼴이다.</figcaption>
+    </figure>
+    <p>대표값은 \(h_{ie}\) 수 kΩ, \(h_{re}\) \(10^{-4}\) 정도, \(h_{fe}\) 50–300, \(h_{oe}\) 수–수십 µS다. \(h_{fe}\)는 데이터시트의 소신호 전류 이득 \(\beta\)이고, 5장의 부하선 위 동작점에서 \(h_{ie} = \beta/g_m = \beta V_T/I_C\)다(\(V_T\) = 열전압 25.85 mV). \(h_{re}\)와 \(h_{oe}\)를 0으로 두면 입력 저항 \(h_{ie}\)와 전류 제어 전류원 \(h_{fe}i_b\)만 남는 단순 모형이 된다.</p>
+    <div class="tangle" id="tg-h">
+      <p>컬렉터 바이어스 전류 \(I_C =\) <span class="tn" data-var="ic" data-min="0.1" data-max="5" data-step="0.1" data-unit=" mA">1.0</span>, \(\beta = h_{fe} =\) <span class="tn" data-var="b" data-min="20" data-max="400" data-step="10" data-unit="">100</span>이면 \(g_m = I_C/V_T =\) <span class="tn-out" data-out="gm"></span>, \(h_{ie} = \beta/g_m =\) <span class="tn-out" data-out="hie"></span>. 컬렉터에 \(R_L =\) <span class="tn" data-var="rl" data-min="0.5" data-max="20" data-step="0.5" data-unit=" kΩ">4</span>을 달면 근사 전압 이득은 \(A_v \approx -h_{fe}R_L/h_{ie} =\) <span class="tn-out" data-out="av"></span>.</p>
+    </div>
+    <p>종단된 h 2포트의 성질은 정의식에 \(\mathbf V_2 = -\mathbf I_2Z_L\)(출력 쪽 부하 \(Z_L\))을 넣어 바로 얻는다. 둘째 식에서 \(\mathbf I_2(1 + h_{22}Z_L) = h_{21}\mathbf I_1\), 이를 첫 식에 넣으면</p>
+    <div class="formula">$$A_i = \frac{\mathbf I_2}{\mathbf I_1} = \frac{h_{21}}{1 + h_{22}Z_L},\qquad Z_{in} = h_{11} - \frac{h_{12}h_{21}Z_L}{1 + h_{22}Z_L},\qquad A_v = \frac{\mathbf V_2}{\mathbf V_1} = \frac{-h_{21}Z_L}{h_{11} + \Delta_hZ_L},\qquad Y_{out} = h_{22} - \frac{h_{12}h_{21}}{h_{11} + Z_s}$$<div class="where">\(\Delta_h = h_{11}h_{22} - h_{12}h_{21}\). \(Y_{out} = 1/Z_{out}\)은 입력에 내부 임피던스 \(Z_s\)인 전원을 달고(전원은 끄고) 출력에서 본 어드미턴스. \(h_{12} = 0\)이면 \(Z_{in} = h_{11}\)이 부하와 무관해진다 — 출력이 입력에 영향을 주지 않는 <span class="term">단방향</span><span class="en">(unilateral)</span> 2포트다.</div></div>
+    <div class="example" data-title="공통 이미터 증폭기의 h 파라미터 해석">
+      <p>\(h_{ie} = 2\) kΩ, \(h_{re} = 2.5\times10^{-4}\), \(h_{fe} = 100\), \(h_{oe} = 25\) µS인 트랜지스터에 내부 저항 \(R_s = 1\) kΩ인 신호원과 \(R_L = 4\) kΩ 부하를 달았다. \(A_i\), \(Z_{in}\), \(A_v\), 전체 이득 \(A_{vs} = V_2/V_s\), 출력 임피던스를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 위의 종단 공식에 차례로 넣는다. \(\Delta_h\)부터 구해 둔다.</div>
+        <div class="step"><b>풀이</b> \(\Delta_h = (2000)(25\times10^{-6}) - (2.5\times10^{-4})(100) = 0.05 - 0.025 = 0.025\). \(h_{oe}R_L = 0.1\)이므로 \(A_i = 100/1.1 = 90.9\). \(Z_{in} = 2000 - (2.5\times10^{-4})(100)(4000)/1.1 = 2000 - 90.9 = 1909\) Ω. \(A_v = -(100)(4000)/(2000 + 0.025 \times 4000) = -400000/2100 = -190.5\). 입력 분압 \(1909/(1909 + 1000) = 0.656\)이므로 \(A_{vs} = -190.5 \times 0.656 = -125\). \(Y_{out} = 25\times10^{-6} - 0.025/3000 = 16.7\) µS → \(Z_{out} = 60\) kΩ.</div>
+        <div class="answer">\(A_i = 90.9\), \(Z_{in} = 1.91\) kΩ, \(A_v = -190\), \(A_{vs} = -125\), \(Z_{out} = 60\) kΩ</div>
+        <div class="step"><b>검토</b> 단순 모형(\(h_{re} = h_{oe} = 0\))이면 \(A_v = -h_{fe}R_L/h_{ie} = -200\), \(Z_{in} = 2\) kΩ, \(Z_{out} = \infty\)다. 5% 차이다. \(h_{re}\)는 출력 전압의 일부를 입력으로 되먹여 \(Z_{in}\)을 낮추고, 신호원 저항이 있으면 출력 임피던스를 \(1/h_{oe} = 40\) kΩ보다 오히려 키운다(60 kΩ). 아래 시뮬레이터로 같은 회로를 끌어 본다.</div>
+      </details>
+    </div>
+    <div class="predict" data-for="sim-ce">
+      <p>단순 모형에서 \(|A_v| = h_{fe}R_L/h_{ie}\)는 \(R_L\)에 비례한다. 위 예제의 트랜지스터(\(h_{oe} = 25\) µS, \(h_{re} = 2.5\times10^{-4}\))에서 \(R_L\)을 1 MΩ, 10 MΩ으로 계속 키우면 \(|A_v|\)는?</p>
+      <div class="opts"><button class="opt">\(R_L\)에 비례해 끝없이 커진다</button><button class="opt" data-correct>유한한 값 \(h_{fe}/\Delta_h = 4000\) 근처로 포화한다</button><button class="opt">\(h_{fe} = 100\)에서 멈춘다</button><button class="opt">어느 값을 넘으면 오히려 0으로 떨어진다</button></div>
+      <div class="quiz-exp">\(A_v = -h_{21}Z_L/(h_{11} + \Delta_hZ_L)\)에서 \(Z_L \to \infty\)이면 \(A_v \to -h_{21}/\Delta_h = -100/0.025 = -4000\). 부하가 커지면 전류가 \(R_L\) 대신 출력 저항 \(1/h_{oe}\)로 흘러 이득이 \(h_{oe}\)와 \(h_{re}\)로 제한된다(트랜지스터의 '고유 이득'). 아래 그래프의 실선이 점선(단순 모형)에서 벗어나는 곳을 보라.</div>
+    </div>
+    <div class="sim" id="sim-ce">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>h 모형 공통 이미터 증폭기: 목표 이득 맞히기</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-ce"></canvas></div><div><canvas id="cv-ce-ch"></canvas></div></div><span class="hint">R<sub>s</sub>, h<sub>fe</sub>, R<sub>L</sub> 손잡이를 위아래로, 그래프의 점을 좌우로 끈다</span></div>
+        <div class="sim-controls">
+          <label class="check"><input type="checkbox" id="ce-simple"> h<sub>re</sub> = h<sub>oe</sub> = 0 (단순 모형)</label>
+          <div class="ctrl"><span>도전 과제</span><div class="seg" id="ce-goal"><button data-value="t" class="on">A<sub>vs</sub> 목표</button><button data-value="free">자유</button></div></div>
+          <button class="btn" id="ce-new" type="button">새 목표</button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">Z<sub>in</sub></span><span class="v" id="ce-zin">—</span></div>
+        <div class="stat"><span class="k">A<sub>v</sub> · A<sub>i</sub></span><span class="v" id="ce-av">—</span></div>
+        <div class="stat"><span class="k">A<sub>vs</sub> = V<sub>2</sub>/V<sub>s</sub></span><span class="v" id="ce-avs">—</span></div>
+        <div class="stat"><span class="k">Z<sub>out</sub></span><span class="v" id="ce-zo">—</span></div>
+        <div class="stat"><span class="k">과제</span><span class="v" id="ce-ok">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 목표 \(A_{vs}\)를 ±2% 안으로 맞혀라. \(R_L\)만으로 안 되면 \(R_s\)를 줄여 입력 분압 손실을 줄인다. ② 단순 모형을 켜고 끄며 \(R_L\)이 클수록 두 모형의 차이가 커지는 것을 보라. ③ \(R_s\)를 키우면 \(Z_{out}\)이 \(1/h_{oe} = 40\) kΩ보다 커지는 까닭을 \(Y_{out}\) 식에서 찾아라.</div>
+    </div>
+    <h3>g 파라미터</h3>
+    <p>독립 변수를 반대로 \(\mathbf V_1\), \(\mathbf I_2\)로 고르면 <span class="term">g 파라미터</span><span class="en">(inverse hybrid parameters)</span>가 된다. \(\mathbf I_1 = g_{11}\mathbf V_1 + g_{12}\mathbf I_2\), \(\mathbf V_2 = g_{21}\mathbf V_1 + g_{22}\mathbf I_2\)이고 \(\mathbf g = \mathbf h^{-1}\)이다. \(g_{21} = \mathbf V_2/\mathbf V_1|_{\mathbf I_2 = 0}\)은 출력 개방 전압 이득이라, 입력 어드미턴스 \(g_{11}\), 전압 제어 전압원 \(g_{21}\mathbf V_1\), 출력 임피던스 \(g_{22}\)로 이루어진 <b>전압 증폭기 모형</b>(5장의 유한 이득 연산 증폭기)이 곧 g 파라미터 2포트다.</p>
+    <div class="callout semi"><strong>데이터시트의 \(h_{FE}\)와 \(h_{fe}\)</strong><p>BJT 데이터시트에는 대문자 \(h_{FE}\)(직류 전류 이득 \(I_C/I_B\))와 소문자 \(h_{fe}\)(동작점에서의 소신호 \(\Delta I_C/\Delta I_B\))가 따로 나온다. 둘 다 h 파라미터의 \(h_{21}\)이고, 대소문자 구별은 이 책의 "직류는 대문자, 소신호는 소문자" 약속과 같다. \(h_{fe}\)는 컬렉터 전류와 온도에 따라 바뀌므로 회로 설계는 \(\beta\)의 큰 산포(예: 100–300)에도 이득이 흔들리지 않도록 이미터 저항 같은 음되먹임을 건다. 고주파 BJT·HBT는 \(h_{fe}\)가 진동수에 반비례해 떨어지고, 앞 절의 \(f_T\)가 \(|h_{fe}| = 1\)인 진동수다. MOSFET 설계에서는 같은 역할을 \(g_m\), \(r_o\)(곧 y 파라미터)가 맡는다. → <a href="https://semi.euiyun.com/device/chapters/bjt.html">SemiBooks 소자 › 바이폴라 트랜지스터</a> · <a href="https://semi.euiyun.com/analog/chapters/smallsignal.html">SemiBooks 아날로그 회로 › 소신호 모델과 gm/ID</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="abcd">
+    <h2>전송(ABCD) 파라미터</h2>
+    <p>신호가 여러 단을 차례로 지나는 회로(필터 사다리, 전송선, 패키지–보드–케이블)에서는 출력 쪽 변수로 입력 쪽 변수를 나타내는 편이 편하다.</p>
+    <div class="formula">$$\mathbf V_1 = A\mathbf V_2 - B\mathbf I_2,\qquad \mathbf I_1 = C\mathbf V_2 - D\mathbf I_2,\qquad \begin{bmatrix}\mathbf V_1\\ \mathbf I_1\end{bmatrix} = \begin{bmatrix}A & B\\ C & D\end{bmatrix}\begin{bmatrix}\mathbf V_2\\ -\mathbf I_2\end{bmatrix}$$<div class="where">계수가 <span class="term">전송 파라미터</span><span class="en">(transmission parameters)</span>, 흔히 <span class="term">ABCD 파라미터</span><span class="en">(ABCD parameters)</span>다. \(A = \mathbf V_1/\mathbf V_2|_{\mathbf I_2 = 0}\)(개방 전압 이득의 역수), \(B = -\mathbf V_1/\mathbf I_2|_{\mathbf V_2 = 0}\)(Ω), \(C = \mathbf I_1/\mathbf V_2|_{\mathbf I_2 = 0}\)(S), \(D = -\mathbf I_1/\mathbf I_2|_{\mathbf V_2 = 0}\)(단락 전류 이득의 역수).</div></div>
+    <p>\(-\mathbf I_2\)에 붙은 부호가 핵심이다. \(-\mathbf I_2\)는 포트 2에서 <b>나가는</b> 전류이고, 다음 단이 이어지면 그것이 다음 단의 포트 1로 <b>들어가는</b> 전류다. 그래서 앞 단의 \((\mathbf V_2, -\mathbf I_2)\)가 그대로 뒤 단의 \((\mathbf V_1, \mathbf I_1)\)이 되고, 단을 이으면 행렬을 곱하기만 하면 된다: \(\mathbf T = \mathbf T_1\mathbf T_2\mathbf T_3\cdots\)(순서는 입력에서 출력 쪽으로). 가장 기본적인 두 블록에서 시작하자.</p>
+    <figure class="diagram steps" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          P a 0,0 "1" pos=l; Z Z1 0,0 2,0 1 label="Z" color=acc; P b 2,0 "2" pos=r; P c 0,2 "1′" pos=l; P d 2,2 "2′" pos=r; W 0,2 2,2; GND 1,2'></div>
+        <div class="ckt" data-only="2" data-ckt='
+          P a 0,0 "1" pos=l; W 0,0 2,0; Z Y1 1,0 1,2 1 label="Y" lp=r color=acc; P b 2,0 "2" pos=r; P c 0,2 "1′" pos=l; P d 2,2 "2′" pos=r; W 0,2 2,2; GND 0.5,2'></div>
+        <div class="ckt" data-only="3" data-ckt='
+          P a 0,0 "1" pos=l; Z Z1 0,0 2,0 1 label="Z" color=acc; W 2,0 4,0; Z Y1 3,0 3,2 1 label="Y" lp=r color=acc2; P b 4,0 "2" pos=r; P c 0,2 "1′" pos=l; P d 4,2 "2′" pos=r; W 0,2 4,2; GND 1,2'></div>
+        <div class="ckt" data-only="4" data-ckt='
+          P a 0,0 "1" pos=l; Z Z1 0,0 2,0 1 label="Z" color=acc; W 2,0 4,0; Z Y1 3,0 3,2 1 label="Y" lp=r color=acc2; W 4,0 5.5,0; Z ZL 5.5,0 5.5,2 1 label="Z_L" lp=r; P c 0,2 "1′" pos=l; W 0,2 5.5,2; GND 1,2; ARROW -1.2,1 -0.3,1 "Z_{in}" color=acc'></div>
+      </div>
+      <ol class="steps-cap"><li>직렬 임피던스 \(Z\): 같은 전류가 지나므로 \(\mathbf I_1 = -\mathbf I_2\), 전압은 \(Z\)만큼 떨어져 \(\mathbf V_1 = \mathbf V_2 + Z(-\mathbf I_2)\). 따라서 \(\mathbf T_Z = \begin{bmatrix}1 & Z\\ 0 & 1\end{bmatrix}\).</li><li>병렬 어드미턴스 \(Y\): 전압은 같고(\(\mathbf V_1 = \mathbf V_2\)) 전류가 \(Y\mathbf V_2\)만큼 갈라진다: \(\mathbf I_1 = Y\mathbf V_2 + (-\mathbf I_2)\). 따라서 \(\mathbf T_Y = \begin{bmatrix}1 & 0\\ Y & 1\end{bmatrix}\).</li><li>L형 회로 = 직렬 \(Z\) 다음 병렬 \(Y\): \(\mathbf T = \mathbf T_Z\mathbf T_Y = \begin{bmatrix}1 + ZY & Z\\ Y & 1\end{bmatrix}\). 순서를 바꾸면 \(\mathbf T_Y\mathbf T_Z = \begin{bmatrix}1 & Z\\ Y & 1 + ZY\end{bmatrix}\)로 다르다.</li><li>부하를 달면 \(\mathbf V_2 = -\mathbf I_2Z_L\)이므로 \(Z_{in} = \dfrac{\mathbf V_1}{\mathbf I_1} = \dfrac{AZ_L + B}{CZ_L + D}\). L형 회로에 넣으면 \(Z_{in} = Z + \dfrac{1}{Y + 1/Z_L}\) — 직병렬 결합으로 얻는 답과 같다.</li></ol>
+      <figcaption>ABCD 행렬을 블록으로 쌓기. 어떤 사다리 회로든 직렬 \(Z\)와 병렬 \(Y\) 블록의 곱이다. 블록마다 \(AD - BC = 1\)이므로 곱도 언제나 \(AD - BC = 1\)이다(5절의 상반성).</figcaption>
+    </figure>
+    <div class="table-wrap"><table class="tp-table">
+      <thead><tr><th>블록</th><th>ABCD 행렬</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr><td>직렬 임피던스 \(Z\)</td><td>\(\begin{bmatrix}1 & Z\\ 0 & 1\end{bmatrix}\)</td><td>z 파라미터 없음</td></tr>
+        <tr><td>병렬 어드미턴스 \(Y\)</td><td>\(\begin{bmatrix}1 & 0\\ Y & 1\end{bmatrix}\)</td><td>y 파라미터 없음</td></tr>
+        <tr><td>이상 변압기 \(1 : n\)</td><td>\(\begin{bmatrix}1/n & 0\\ 0 & n\end{bmatrix}\)</td><td>13장, z·y 모두 없음</td></tr>
+        <tr><td>T 회로 \(Z_a, Z_c, Z_b\)</td><td>\(\begin{bmatrix}1 + Z_a/Z_c & Z_a + Z_b + Z_aZ_b/Z_c\\ 1/Z_c & 1 + Z_b/Z_c\end{bmatrix}\)</td><td>\(\mathbf T_{Z_a}\mathbf T_{1/Z_c}\mathbf T_{Z_b}\)</td></tr>
+        <tr><td>이상 전송선 \(Z_0\), 전기적 길이 \(\theta = \beta\ell\)</td><td>\(\begin{bmatrix}\cos\theta & jZ_0\sin\theta\\ j\sin\theta/Z_0 & \cos\theta\end{bmatrix}\)</td><td>\(\theta = 90^\circ\)면 \(Z_{in} = Z_0^2/Z_L\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="example" data-title="L형 정합 회로의 ABCD 행렬">
+      <p>100 MHz에서 10 Ω 부하(\(Z_L\), 포트 2)를 50 Ω으로 보이게 하려고 포트 1 쪽에 병렬 커패시터 \(C\), 그 뒤에 직렬 인덕터 \(L\)을 둔 L형 회로를 쓴다. 병렬 C의 리액턴스는 \(-25\) Ω, 직렬 L의 리액턴스는 \(+20\) Ω이다. \(L\), \(C\) 값과 ABCD 행렬, \(Z_{in}\), \(\mathbf V_2/\mathbf V_1\)을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 입력 쪽 블록부터 곱한다: \(\mathbf T = \mathbf T_Y\mathbf T_Z\), \(Y = j\omega C = j/25 = j0.04\) S, \(Z = j\omega L = j20\) Ω. 그다음 \(Z_{in} = (AZ_L + B)/(CZ_L + D)\), \(\mathbf V_2/\mathbf V_1 = Z_L/(AZ_L + B)\)(\(\mathbf V_1 = A\mathbf V_2 - B\mathbf I_2\)에 \(\mathbf I_2 = -\mathbf V_2/Z_L\)).</div>
+        <div class="step"><b>풀이</b> \(\omega = 2\pi\times10^8\): \(L = 20/\omega = 31.8\) nH, \(C = 1/(25\omega) = 63.7\) pF. \(\mathbf T = \begin{bmatrix}1 & 0\\ j0.04 & 1\end{bmatrix}\begin{bmatrix}1 & j20\\ 0 & 1\end{bmatrix} = \begin{bmatrix}1 & j20\\ j0.04 & 1 + (j0.04)(j20)\end{bmatrix} = \begin{bmatrix}1 & j20\\ j0.04 & 0.2\end{bmatrix}\). \(Z_{in} = \dfrac{10 + j20}{j0.4 + 0.2} = \dfrac{10 + j20}{0.2 + j0.4} = 50\) Ω. \(\mathbf V_2/\mathbf V_1 = 10/(10 + j20) = 0.2 - j0.4 = 0.447\angle{-63.4^\circ}\).</div>
+        <div class="answer">\(L = 31.8\) nH, \(C = 63.7\) pF, \(\mathbf T = \begin{bmatrix}1 & j20\ \Omega\\ j0.04\ \text{S} & 0.2\end{bmatrix}\), \(Z_{in} = 50\) Ω, \(\mathbf V_2/\mathbf V_1 = 0.447\angle{-63.4^\circ}\)</div>
+        <div class="step"><b>검토</b> \(AD - BC = 0.2 - (j20)(j0.04) = 0.2 + 0.8 = 1\) ✓(상반). 무손실이므로 입력 전력이 모두 부하로 가야 한다: \(P_L/P_{in} = (|\mathbf V_2|^2/10)/(|\mathbf V_1|^2/50) = 0.2 \times 5 = 1\) ✓. 전압은 0.447배로 줄지만 임피던스가 1/5이라 전력은 같다.</div>
+      </details>
+    </div>
+    <p>전송선은 직렬 인덕턴스와 병렬 커패시턴스가 연속으로 분포한 회로다(<a href="../../electromagnetics/chapters/transmission-lines.html">전자기학 › 전송선</a>). 선로를 \(N\)토막으로 나눠 토막마다 \(L/N\), \(C/N\)의 집중 소자로 바꾸면 ABCD 행렬 \(N\)개의 곱이 되고, \(N \to \infty\)의 극한이 위 표의 이상 전송선 행렬이다. 몇 토막이면 충분한지 아래에서 보자.</p>
+    <figure class="mini" id="mini-ladder">
+      <div class="mini-view"><canvas id="cv-lad"></canvas></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>토막 수 N <output id="lad-n-out"></output></span><input type="range" id="lad-n" min="1" max="40" step="1" value="4"></label>
+        <span class="readout" id="lad-rd"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>지연 1 ns, \(Z_0 = 50\) Ω인 선로(전체 \(L = 50\) nH, \(C = 20\) pF)를 \(N\)개의 대칭 T형 LC 토막으로 나눠 50 Ω 사이에 넣었다. 왼쪽은 투과 크기 \(|\mathbf V_2/\mathbf V_{2,\text{정합}}|\), 오른쪽은 위상 지연이다. 이상 선로(점선)는 모든 진동수에서 0 dB, 1 ns다. 그래프의 점을 끌어 진동수를 바꿔 보라. 사다리는 차단 진동수 \(f_c = N/\pi\tau\) 가까이에서 무너진다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="convert">
+    <h2>파라미터 변환·상반성·대칭</h2>
+    <p>여섯 표현은 같은 두 방정식을 다르게 정리한 것이므로 서로 바꿀 수 있다. 방법은 하나다. 알고 있는 표현의 두 식을 원하는 표현의 독립 변수에 대해 다시 푼다. 예를 들어 z에서 h로 가려면 \(\mathbf V_2 = z_{21}\mathbf I_1 + z_{22}\mathbf I_2\)를 \(\mathbf I_2\)에 대해 풀어 \(\mathbf I_2 = -\dfrac{z_{21}}{z_{22}}\mathbf I_1 + \dfrac{1}{z_{22}}\mathbf V_2\)(이것이 \(h_{21}\), \(h_{22}\))를 얻고, 이를 첫 식에 넣어 \(\mathbf V_1 = \dfrac{\Delta_z}{z_{22}}\mathbf I_1 + \dfrac{z_{12}}{z_{22}}\mathbf V_2\)(\(h_{11}\), \(h_{12}\))를 얻는다. 자주 쓰는 변환을 표로 모았다(\(\Delta\)는 각 행렬의 행렬식, \(\Delta_T = AD - BC\)).</p>
+    <div class="table-wrap"><table class="tp-table">
+      <thead><tr><th></th><th>z로</th><th>y로</th><th>ABCD로</th></tr></thead>
+      <tbody>
+        <tr><th>z</th><td>\(\begin{bmatrix}z_{11} & z_{12}\\ z_{21} & z_{22}\end{bmatrix}\)</td><td>\(\dfrac{1}{\Delta_y}\begin{bmatrix}y_{22} & -y_{12}\\ -y_{21} & y_{11}\end{bmatrix}\)</td><td>\(\dfrac{1}{C}\begin{bmatrix}A & \Delta_T\\ 1 & D\end{bmatrix}\)</td></tr>
+        <tr><th>y</th><td>\(\dfrac{1}{\Delta_z}\begin{bmatrix}z_{22} & -z_{12}\\ -z_{21} & z_{11}\end{bmatrix}\)</td><td>\(\begin{bmatrix}y_{11} & y_{12}\\ y_{21} & y_{22}\end{bmatrix}\)</td><td>\(\dfrac{1}{B}\begin{bmatrix}D & -\Delta_T\\ -1 & A\end{bmatrix}\)</td></tr>
+        <tr><th>h</th><td>\(\dfrac{1}{z_{22}}\begin{bmatrix}\Delta_z & z_{12}\\ -z_{21} & 1\end{bmatrix}\)</td><td>\(\dfrac{1}{y_{11}}\begin{bmatrix}1 & -y_{12}\\ y_{21} & \Delta_y\end{bmatrix}\)</td><td>\(\dfrac{1}{D}\begin{bmatrix}B & \Delta_T\\ -1 & C\end{bmatrix}\)</td></tr>
+        <tr><th>g</th><td>\(\dfrac{1}{z_{11}}\begin{bmatrix}1 & -z_{12}\\ z_{21} & \Delta_z\end{bmatrix}\)</td><td>\(\dfrac{1}{y_{22}}\begin{bmatrix}\Delta_y & y_{12}\\ -y_{21} & 1\end{bmatrix}\)</td><td>\(\dfrac{1}{A}\begin{bmatrix}C & -\Delta_T\\ 1 & B\end{bmatrix}\)</td></tr>
+        <tr><th>ABCD</th><td>\(\dfrac{1}{z_{21}}\begin{bmatrix}z_{11} & \Delta_z\\ 1 & z_{22}\end{bmatrix}\)</td><td>\(\dfrac{-1}{y_{21}}\begin{bmatrix}y_{22} & 1\\ \Delta_y & y_{11}\end{bmatrix}\)</td><td>\(\begin{bmatrix}A & B\\ C & D\end{bmatrix}\)</td></tr>
+      </tbody>
+    </table></div>
+    <p>분모가 0이면 그 표현은 없다. z에는 \(C\)가, y에는 \(B\)가, h에는 \(D\)가, ABCD에는 \(z_{21}\)(또는 \(y_{21}\))이 분모로 들어간다. 그래서 직렬 소자 하나(\(C = 0\))는 z가, 병렬 소자 하나(\(B = 0\))는 y가 없고, 출력에서 입력으로 아무것도 전달하지 않는 회로(\(z_{21} = 0\))는 ABCD가 없다.</p>
+    <div class="example" data-title="종속 전원 회로망의 변환">
+      <p>예제 18.2의 회로망 \(\mathbf z = \begin{bmatrix}12 & 4\\ 10 & 7\end{bmatrix}\) kΩ을 y, h, ABCD 파라미터로 바꾸고 \(AD - BC\)를 계산하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 행렬식 \(\Delta_z\)를 먼저 구하고 표의 z 열을 쓴다. kΩ 단위로 계산하면 y는 mS, h의 \(h_{22}\)는 mS가 된다.</div>
+        <div class="step"><b>풀이</b> \(\Delta_z = 12 \times 7 - 4 \times 10 = 44\) kΩ². \(\mathbf y = \frac{1}{44}\begin{bmatrix}7 & -4\\ -10 & 12\end{bmatrix} = \begin{bmatrix}0.159 & -0.0909\\ -0.227 & 0.273\end{bmatrix}\) mS. \(\mathbf h = \frac{1}{7}\begin{bmatrix}44 & 4\\ -10 & 1\end{bmatrix}\): \(h_{11} = 6.29\) kΩ, \(h_{12} = 0.571\), \(h_{21} = -1.43\), \(h_{22} = 0.143\) mS. \(\mathbf T = \frac{1}{10}\begin{bmatrix}12 & 44\\ 1 & 7\end{bmatrix}\): \(A = 1.2\), \(B = 4.4\) kΩ, \(C = 0.1\) mS, \(D = 0.7\).</div>
+        <div class="answer">\(AD - BC = 0.84 - 0.44 = 0.4 = z_{12}/z_{21}\) — 상반이 아니다(\(y_{12} \ne y_{21}\), \(h_{12} \ne -h_{21}\))</div>
+        <div class="step"><b>검토</b> 모든 표현에서 같은 결론이 나와야 한다. 실제로 \(y_{12} = -0.0909 \ne y_{21} = -0.227\), \(h_{12} = 0.571 \ne -h_{21} = 1.43\). 표의 식에서 \(\Delta_T = z_{12}/z_{21}\)이 바로 나온다.</div>
+      </details>
+    </div>
+    <h3>상반성과 대칭</h3>
+    <p>4장의 <span class="term">상반성</span><span class="en">(reciprocity)</span>은 2포트에서 "포트 1의 전류원이 포트 2에 만드는 개방 전압 = 포트 2의 같은 전류원이 포트 1에 만드는 개방 전압"이다. 저항·커패시터·인덕터·결합 코일·이상 변압기만으로 된 회로망은 언제나 상반이고, 종속 전원(트랜지스터)이 끼면 보통 상반이 아니다. 대칭은 더 강한 조건으로, 두 포트를 서로 바꿔 달아도 바깥에서 구별할 수 없는 회로망이다. 거울 대칭인 T·Π 회로, 감쇠기, 균일한 전송선이 그렇다.</p>
+    <div class="compare">
+      <div><h4><span class="term">상반 회로망</span><span class="en">(reciprocal network)</span></h4><p>\(z_{12} = z_{21}\), \(y_{12} = y_{21}\), \(h_{12} = -h_{21}\), \(g_{12} = -g_{21}\), \(\Delta_T = AD - BC = 1\), \(S_{12} = S_{21}\). 독립 파라미터가 셋으로 줄고 T 또는 Π 등가 회로가 있다.</p></div>
+      <div><h4><span class="term">대칭 회로망</span><span class="en">(symmetric network)</span></h4><p>상반이면서 \(z_{11} = z_{22}\), \(y_{11} = y_{22}\), \(\Delta_h = 1\), \(A = D\), \(S_{11} = S_{22}\). 독립 파라미터가 둘뿐이다.</p></div>
+    </div>
+    <div class="tangle" id="tg-recip">
+      <p>\(z_{11} = 12\), \(z_{12} = 4\), \(z_{22} = 7\) kΩ으로 두고 \(z_{21} =\) <span class="tn" data-var="z21" data-min="-20" data-max="30" data-step="1" data-unit=" kΩ">10</span>로 바꾸면 \(\Delta_T = AD - BC = z_{12}/z_{21} =\) <span class="tn-out" data-out="dt"></span>, \(h_{12} =\) <span class="tn-out" data-out="h12"></span>, \(-h_{21} =\) <span class="tn-out" data-out="h21"></span> → <span class="tn-out" data-out="rec"></span>.</p>
+    </div>
+    <figure class="mini" id="mini-conv">
+      <div class="mini-view"><canvas id="cv-conv"></canvas></div>
+      <div class="mini-ctrl">
+        <div class="ctrl"><span>회로망</span><div class="seg" id="conv-net"><button data-value="T" class="on">T 회로</button><button data-value="dep">종속 전원</button><button data-value="bjt">h 모형</button><button data-value="ser">직렬 R</button><button data-value="xf">이상 변압기</button></div></div>
+        <label class="ctrl"><span id="conv-k-lab">가변 소자</span><span><output id="conv-k-out"></output></span><input type="range" id="conv-k" min="0" max="100" step="1" value="40"></label>
+      </div>
+      <div class="conv-flags" id="conv-flags"></div>
+      <div class="conv-grid" id="conv-grid"></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>회로망을 고르고 가변 소자를 움직이면 해석기가 회로에서 직접 잰 다섯 가지 파라미터가 함께 바뀐다(저항 kΩ, 컨덕턴스 mS). 분모가 0이 되는 표현은 "없음"이 된다. 상반·대칭 판정이 어느 칸의 어떤 등식에서 나오는지 확인하라.</figcaption>
+    </figure>
+    <div class="drill" id="drill-conv" data-title="파라미터 변환 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="connect">
+    <h2>연결과 종단된 2포트</h2>
+    <p>큰 회로는 작은 2포트들을 이어 만든다. 이음 방식마다 합성이 쉬운 표현이 정해져 있다.</p>
+    <figure class="diagram">
+      <div class="conn-row">
+        <svg viewBox="0 0 260 230" role="img" aria-label="직렬 연결">
+          <g stroke="var(--text)" stroke-width="2" fill="none"><rect x="90" y="20" width="80" height="62" rx="8" class="f-acc-soft"/><rect x="90" y="128" width="80" height="62" rx="8" class="f-acc-soft"/>
+          <path d="M30 36 H90 M90 66 H70 V144 H90 M30 174 H90 M170 36 H230 M170 66 H190 V144 H170 M170 174 H230"/></g>
+          <g class="t" font-size="15"><text x="130" y="57" text-anchor="middle">Na</text><text x="130" y="165" text-anchor="middle">Nb</text><text x="20" y="110" class="t-acc">V₁</text><text x="226" y="110" text-anchor="end" class="t-acc">V₂</text>
+          <text x="130" y="220" text-anchor="middle" class="t-dim" font-size="14">직렬: z = z<tspan baseline-shift="sub" font-size="10">a</tspan> + z<tspan baseline-shift="sub" font-size="10">b</tspan></text></g>
+        </svg>
+        <svg viewBox="0 0 260 230" role="img" aria-label="병렬 연결">
+          <g stroke="var(--text)" stroke-width="2" fill="none"><rect x="90" y="20" width="80" height="62" rx="8" class="f-acc-soft"/><rect x="90" y="128" width="80" height="62" rx="8" class="f-acc-soft"/>
+          <path d="M20 36 H90 M50 36 V144 H90 M20 196 H60 V66 H90 M60 174 H90 M170 36 H240 M210 36 V144 H170 M240 196 H200 V66 H170 M200 174 H170"/></g>
+          <g class="t" font-size="15"><text x="130" y="57" text-anchor="middle">Na</text><text x="130" y="165" text-anchor="middle">Nb</text>
+          <text x="130" y="222" text-anchor="middle" class="t-dim" font-size="14">병렬: y = y<tspan baseline-shift="sub" font-size="10">a</tspan> + y<tspan baseline-shift="sub" font-size="10">b</tspan></text></g>
+        </svg>
+        <svg viewBox="0 0 260 230" role="img" aria-label="종속 연결">
+          <g stroke="var(--text)" stroke-width="2" fill="none"><rect x="40" y="70" width="70" height="70" rx="8" class="f-acc-soft"/><rect x="150" y="70" width="70" height="70" rx="8" class="f-acc-soft"/>
+          <path d="M10 86 H40 M10 124 H40 M110 86 H150 M110 124 H150 M220 86 H250 M220 124 H250"/></g>
+          <g class="t" font-size="15"><text x="75" y="110" text-anchor="middle">Na</text><text x="185" y="110" text-anchor="middle">Nb</text><text x="130" y="58" text-anchor="middle" font-size="12" class="t-acc">−I₂ᵃ = I₁ᵇ</text>
+          <text x="130" y="200" text-anchor="middle" class="t-dim" font-size="14">종속: T = T<tspan baseline-shift="sub" font-size="10">a</tspan>T<tspan baseline-shift="sub" font-size="10">b</tspan></text></g>
+        </svg>
+      </div>
+      <figcaption>세 가지 연결. 직렬 연결은 두 회로망에 같은 포트 전류가 흐르고 포트 전압이 더해지므로 z가 더해진다. 병렬 연결은 포트 전압이 같고 전류가 더해지므로 y가 더해진다. 종속 연결은 앞 단의 출력이 뒤 단의 입력이므로 ABCD가 곱해진다.</figcaption>
+    </figure>
+    <div class="formula">$$\text{직렬: }\mathbf z = \mathbf z_a + \mathbf z_b,\qquad \text{병렬: }\mathbf y = \mathbf y_a + \mathbf y_b,\qquad \text{직렬–병렬: }\mathbf h = \mathbf h_a + \mathbf h_b,\qquad \text{종속: }\mathbf T = \mathbf T_a\mathbf T_b$$<div class="where"><span class="term">직렬 연결</span><span class="en">(series connection)</span>, <span class="term">병렬 연결</span><span class="en">(parallel connection)</span>, <span class="term">종속 연결</span><span class="en">(cascade connection)</span>. 입력은 직렬·출력은 병렬로 이으면 h가, 그 반대면 g가 더해진다 — 되먹임 증폭기의 네 가지 토폴로지(전압·전류 샘플링 × 직렬·병렬 혼합)가 이 네 규칙이다.</div></div>
+    <p>직렬·병렬 합성 규칙에는 조건이 붙는다. 이어 놓은 뒤에도 <b>각 회로망의 포트 조건이 유지</b>되어야 한다. 1절의 미니 실험처럼 이음선이 전류의 새 길을 만들면 규칙이 틀린다. 공통 접지가 있는 3단자 회로망끼리의 병렬 연결과 종속 연결은 언제나 괜찮다. 3단자 회로망 두 개를 직렬로 이으면 위 회로망의 1′–2′ 공통선이 아래 회로망의 두 윗단자를 단락해 버린다. 이때는 한쪽 포트에 1:1 이상 변압기를 넣어 절연하면 규칙이 다시 성립한다. 연결 전에 이 조건을 확인하는 절차를 <span class="term">브룬 시험</span><span class="en">(Brune's test)</span>이라 한다.</p>
+    <p>종속 연결에서 행렬을 곱하는 것과 전달 함수를 곱하는 것은 다르다. 각 단의 전달 함수 \(\mathbf V_2/\mathbf V_1\)은 그 단을 <b>따로</b>(출력 개방) 잰 값이라, 뒤 단이 앞 단에 부하로 걸리는 효과를 모른다. ABCD 행렬은 \(\mathbf V\)와 \(\mathbf I\)를 함께 넘기므로 부하 효과가 저절로 들어간다.</p>
+    <div class="predict" data-for="sim-cascade">
+      <p>차단 주파수가 1 kHz인 같은 RC 저역 통과 단(직렬 R, 병렬 C) 두 개를 버퍼 없이 바로 이었다. 하나만 있을 때 1 kHz에서 −3 dB였다면 두 단을 이은 회로의 1 kHz 이득은?</p>
+      <div class="opts"><button class="opt">−3 dB — 차단 주파수는 그대로다</button><button class="opt">−6 dB — 두 단의 dB를 더한다</button><button class="opt" data-correct>약 −9.5 dB — 뒤 단이 앞 단에 부하로 걸린다</button><button class="opt">0 dB</button></div>
+      <div class="quiz-exp">\(x = \omega RC = 1\)에서 한 단의 ABCD는 \(\begin{bmatrix}1 + jx & R\\ j\omega C & 1\end{bmatrix}\)이고, 곱의 \(A = (1 + jx)^2 + jx = 1 - x^2 + 3jx = j3\). 출력 개방 이득은 \(1/|A| = 1/3\), 곧 −9.54 dB다. −6 dB는 두 단 사이에 버퍼(이상 전압 폴로어)를 넣었을 때의 값이다. 아래 조립기에서 실선(행렬 곱)과 점선(전달 함수 곱)을 비교하라.</div>
+    </div>
+    <div class="sim" id="sim-cascade">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>종속 연결 조립기: 블록을 끌어 ABCD 곱 만들기</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><canvas id="cv-cas"></canvas><span class="hint">아래 블록을 사슬로 끌어 넣고, 사슬 블록을 밖으로 끌어 빼고, 블록 위 손잡이를 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>도전 과제</span><div class="seg" id="cas-goal"><button data-value="two" class="on">1 kHz 이중 극</button><button data-value="free">자유</button></div></div>
+          <button class="btn" id="cas-reset" type="button">처음 사슬로</button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">f<sub>m</sub>에서 A · B</span><span class="v" id="cas-ab">—</span></div>
+        <div class="stat"><span class="k">C · D</span><span class="v" id="cas-cd">—</span></div>
+        <div class="stat"><span class="k">이득: 행렬 곱 / 전달 함수 곱</span><span class="v" id="cas-g">—</span></div>
+        <div class="stat"><span class="k">과제</span><span class="v" id="cas-ok">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 처음 사슬(RC 1 kΩ 두 단)에서 실선과 점선이 1 kHz에서 3.5 dB 어긋나는 것을 보라. ② 과제: 1 kHz에서 −6.0 ± 0.3 dB, 10 kHz에서 −40 ± 1 dB가 되는 두 극 저역 필터를 만들어라. 버퍼를 넣거나, 뒤 단의 임피던스를 10 kΩ으로 키우고 차단 주파수를 조금 옮기는 두 가지 길이 있다. ③ RC와 CR 블록의 순서를 바꾸면 \(\mathbf T_a\mathbf T_b \ne \mathbf T_b\mathbf T_a\)라 응답도 바뀐다.</div>
+    </div>
+    <h3>종단된 2포트</h3>
+    <p>실제로 쓰는 2포트는 입력에 내부 임피던스 \(Z_s\)인 전원 \(\mathbf V_s\), 출력에 부하 \(Z_L\)이 달린 <span class="term">종단된 2포트</span><span class="en">(terminated two-port)</span>다. 2포트의 두 식에 바깥 회로의 두 식 \(\mathbf V_1 = \mathbf V_s - Z_s\mathbf I_1\), \(\mathbf V_2 = -Z_L\mathbf I_2\)를 더하면 변수 넷, 식 넷이라 모든 것이 정해진다. 결과를 z와 ABCD로 정리하면 다음과 같다.</p>
+    <div class="formula">$$Z_{in} = z_{11} - \frac{z_{12}z_{21}}{z_{22} + Z_L} = \frac{AZ_L + B}{CZ_L + D},\qquad Z_{out} = z_{22} - \frac{z_{12}z_{21}}{z_{11} + Z_s} = \frac{DZ_s + B}{CZ_s + A}$$
+    $$A_v = \frac{\mathbf V_2}{\mathbf V_1} = \frac{z_{21}Z_L}{z_{11}Z_L + \Delta_z} = \frac{Z_L}{AZ_L + B},\qquad A_i = \frac{\mathbf I_2}{\mathbf I_1} = \frac{-z_{21}}{z_{22} + Z_L} = \frac{-1}{CZ_L + D},\qquad \frac{\mathbf V_2}{\mathbf V_s} = A_v\frac{Z_{in}}{Z_{in} + Z_s}$$<div class="where"><span class="term">입력 임피던스</span><span class="en">(input impedance)</span> \(Z_{in}\)은 부하를 단 채 포트 1에서 본 임피던스, <span class="term">출력 임피던스</span><span class="en">(output impedance)</span> \(Z_{out}\)은 전원을 끄고(\(Z_s\)만 남기고) 포트 2에서 본 임피던스다. 포트 2에서 본 테브난 등가는 \(\mathbf V_{th} = z_{21}\mathbf V_s/(z_{11} + Z_s)\), \(Z_{th} = Z_{out}\). \(A_i\)의 음수는 실제 부하 전류가 \(-\mathbf I_2\) 방향이라는 뜻이다.</div></div>
+    <div class="tangle" id="tg-term">
+      <p>예제 18.1의 T 회로(\(z_{11} = 8\), \(z_{12} = z_{21} = 6\), \(z_{22} = 10\) kΩ)의 포트 2에 \(R_L =\) <span class="tn" data-var="rl" data-min="0" data-max="200" data-step="0.5" data-unit=" kΩ">3</span>을 달면 \(Z_{in} =\) <span class="tn-out" data-out="zin"></span>, \(A_v =\) <span class="tn-out" data-out="av"></span>, \(A_i =\) <span class="tn-out" data-out="ai"></span>. \(R_L = 0\)이면 \(Z_{in} = h_{11} = 4.4\) kΩ, \(R_L \to \infty\)이면 \(Z_{in} = z_{11} = 8\) kΩ이다.</p>
+    </div>
+    <div class="example" data-title="전원과 부하로 종단된 T 회로">
+      <p>예제 18.1의 회로망에 \(V_s = 9\) V, \(R_s = 1\) kΩ인 전원과 \(R_L = 3\) kΩ 부하를 달았다. \(Z_{in}\), \(I_1\), \(V_2\), \(A_i\), 포트 2에서 본 테브난 등가를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> z 형태의 종단 공식을 쓴다. \(V_2\)는 테브난 등가로도 구해 서로 확인한다.</div>
+        <div class="step"><b>풀이</b> \(Z_{in} = 8 - 36/(10 + 3) = 8 - 2.769 = 5.231\) kΩ. \(I_1 = 9/(1 + 5.231) = 1.444\) mA, \(V_1 = 5.231 \times 1.444 = 7.556\) V. \(A_i = -6/13 = -0.4615\)이므로 \(I_2 = -0.667\) mA, \(V_2 = -R_LI_2 = 2.0\) V. 테브난: \(V_{th} = z_{21}V_s/(z_{11} + R_s) = 6 \times 9/9 = 6\) V, \(Z_{th} = 10 - 36/9 = 6\) kΩ.</div>
+        <div class="answer">\(Z_{in} = 5.23\) kΩ, \(I_1 = 1.44\) mA, \(V_2 = 2.00\) V, \(A_i = -0.462\), \(V_{th} = 6\) V, \(Z_{th} = 6\) kΩ</div>
+        <div class="step"><b>검토</b> 테브난 등가에 부하를 달면 \(V_2 = 6 \times 3/(6 + 3) = 2\) V로 같다 ✓. 직접 보면 T 회로 가운데 마디가 \(V_1 - 2I_1 = 4.667\) V이고 \(R_b\)–\(R_L\) 분압으로 \(4.667 \times 3/7 = 2\) V ✓.</div>
+      </details>
+    </div>
+    <p>무손실 2포트의 \(Z_{in} = (AZ_L + B)/(CZ_L + D)\)는 복소 평면에서 직선을 원으로 보내는 <b>뫼비우스 변환</b>이다. 부하 평면의 한 점을 움직이면 입력 평면의 점이 어떻게 따라가는지, 정합(\(Z_{in} = 50\) Ω)을 만드는 부하는 어디인지 끌어서 찾아보자.</p>
+    <div class="sim" id="sim-term">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>종단된 2포트: 부하 평면 → 입력 평면</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><canvas id="cv-term"></canvas><span class="hint">왼쪽 평면의 Z<sub>L</sub> 점을 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>2포트</span><div class="seg" id="tm-net"><button data-value="L" class="on">L형 정합(100 MHz)</button><button data-value="q">λ/4 변환기(70.7 Ω)</button><button data-value="pad">6 dB π 감쇠기</button></div></div>
+          <label class="check"><input type="checkbox" id="tm-grid" checked> 부하 평면 격자의 상 그리기</label>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">Z<sub>L</sub></span><span class="v" id="tm-zl">—</span></div>
+        <div class="stat"><span class="k">Z<sub>in</sub></span><span class="v" id="tm-zin">—</span></div>
+        <div class="stat"><span class="k">|Γ<sub>in</sub>| (50 Ω 기준)</span><span class="v" id="tm-g">—</span></div>
+        <div class="stat"><span class="k">P<sub>L</sub>/P<sub>가용</sub></span><span class="v" id="tm-p">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 각 2포트에서 \(Z_{in}\)을 오른쪽 과녁(50 Ω) 안에 넣는 \(Z_L\)을 찾아라. L형 정합은 10 Ω, λ/4 변환기는 100 Ω 근처다. ② 부하 평면의 세로선(저항 일정)과 가로선(리액턴스 일정)이 입력 평면에서 원호로 휘는 것을 보라. ③ 감쇠기에서는 \(Z_L\)을 아무리 바꿔도 \(Z_{in}\)이 50 Ω 근처에 머문다 — 감쇠기가 반사를 줄이는 '완충'으로 쓰이는 이유다. 대신 부하 전력이 1/4이다.</div>
+    </div>
+    <div class="callout semi"><strong>패키지·인터포저 모델은 2포트의 사슬이다</strong><p>칩의 신호가 범프 → 인터포저 배선 → TSV → 패키지 기판 → 볼 → 보드로 나가는 길은 2포트의 종속 연결이다. 각 구간을 RLGC 사다리나 측정·전자기 해석으로 얻은 S 파라미터 블록으로 만든 뒤 ABCD로 바꿔 곱하면 전체 채널의 삽입 손실과 반사를 얻는다(S 파라미터는 직접 곱할 수 없어서 ABCD나 T 행렬로 바꿔 곱한다). HBM처럼 인터포저 배선이 수 mm로 짧고 가늘면 RC 사다리, 고속 SerDes 채널은 손실 전송선 블록이 된다. 전력 경로는 같은 방법으로 전원망(PDN)의 임피던스를 계산한다. 블록 하나를 바꿀 때 나머지를 다시 해석하지 않아도 된다는 것이 2포트 사슬의 힘이다. → <a href="https://semi.euiyun.com/packaging/chapters/interposer.html">SemiBooks 패키징 › 2.5D와 인터포저</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="sparams">
+    <h2>S 파라미터 맛보기</h2>
+    <p>지금까지의 파라미터는 모두 포트를 <b>열거나 단락해서</b> 잰다. 수 GHz에서는 이것이 어렵다. 프로브 끝의 '개방'에는 기생 커패시턴스가, '단락'에는 기생 인덕턴스가 있고, 측정기와 소자를 잇는 케이블 길이 때문에 개방이 단락처럼 보이기도 한다. 트랜지스터는 출력을 열거나 단락하면 발진하기 쉽다. 그래서 고주파에서는 두 포트를 모두 기준 임피던스 \(Z_0\)(보통 50 Ω)로 종단한 채, 포트로 들어가는 파와 나오는 파의 비를 잰다.</p>
+    <div class="formula">$$a_k = \frac{\mathbf V_k + Z_0\mathbf I_k}{2\sqrt{Z_0}},\qquad b_k = \frac{\mathbf V_k - Z_0\mathbf I_k}{2\sqrt{Z_0}}\qquad (k = 1, 2)$$
+    $$b_1 = S_{11}a_1 + S_{12}a_2,\qquad b_2 = S_{21}a_1 + S_{22}a_2,\qquad S_{11} = \left.\frac{b_1}{a_1}\right|_{a_2 = 0},\quad S_{21} = \left.\frac{b_2}{a_1}\right|_{a_2 = 0}$$<div class="where">\(a_k\): 포트 \(k\)로 들어가는 <span class="term">입사파</span><span class="en">(incident wave)</span>, \(b_k\): 나오는 <span class="term">반사파</span><span class="en">(reflected wave)</span>(포트 2에서는 투과파). \(|a|^2/2\)가 입사 전력(최댓값 페이저 기준)이다. \(a_2 = 0\)은 포트 2에 \(Z_0\)를 달아 되돌아오는 파가 없다는 뜻이다. 네 계수가 <span class="term">S 파라미터</span><span class="en">(scattering parameters)</span>, \(Z_0\)가 <span class="term">기준 임피던스</span><span class="en">(reference impedance)</span>다.</div></div>
+    <p>포트 2가 \(Z_0\)로 종단되어 있으면 \(S_{11}\)은 포트 1에서 본 <span class="term">반사 계수</span><span class="en">(reflection coefficient)</span> \(\Gamma_{in} = (Z_{in} - Z_0)/(Z_{in} + Z_0)\)이고, \(|S_{21}|^2\)은 50 Ω 전원이 낼 수 있는 전력 가운데 50 Ω 부하에 도착하는 몫이다. 데시벨로는 \(20\log_{10}|S_{11}|\)을, 부호를 바꿔 <span class="term">반사 손실</span><span class="en">(return loss)</span>이라 하고, \(-20\log_{10}|S_{21}|\)을 <span class="term">삽입 손실</span><span class="en">(insertion loss)</span>이라 한다. 다른 파라미터와 마찬가지로 ABCD에서 바로 바꿀 수 있다.</p>
+    <div class="formula">$$S_{11} = \frac{A + B/Z_0 - CZ_0 - D}{\Delta},\quad S_{21} = \frac{2}{\Delta},\quad S_{12} = \frac{2(AD - BC)}{\Delta},\quad S_{22} = \frac{-A + B/Z_0 - CZ_0 + D}{\Delta},\qquad \Delta = A + \frac{B}{Z_0} + CZ_0 + D$$<div class="where">상반이면 \(S_{12} = S_{21}\), 대칭이면 \(S_{11} = S_{22}\). 손실 없는 회로망은 들어간 전력이 반사되거나 투과될 뿐이므로 \(|S_{11}|^2 + |S_{21}|^2 = 1\)(S 행렬이 유니터리).</div></div>
+    <figure class="diagram steps" data-steps="4">
+      <svg viewBox="0 0 800 260" role="img" aria-label="벡터 회로망 분석기로 S 파라미터를 재는 순서">
+        <defs><marker id="tp-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+        <rect x="20" y="40" width="760" height="40" rx="8" class="f-surface" stroke="var(--border)"/>
+        <text x="400" y="66" text-anchor="middle" class="t" font-size="15" style="font-weight:700">벡터 회로망 분석기(VNA) — 신호원 · 방향성 결합기 · 수신기</text>
+        <g stroke="var(--text)" stroke-width="2.2" fill="none">
+          <path d="M120 80 V150 H310 M490 150 H680 V80"/>
+          <rect x="310" y="120" width="180" height="70" rx="10" class="f-acc-soft"/>
+        </g>
+        <text x="400" y="161" text-anchor="middle" class="t" font-size="16" style="font-weight:700">DUT</text>
+        <text x="120" y="108" text-anchor="end" class="t-dim" font-size="13" dx="-8">포트 1</text>
+        <text x="680" y="108" class="t-dim" font-size="13" dx="8">포트 2</text>
+        <text x="215" y="140" text-anchor="middle" class="t-dim" font-size="12">50 Ω 케이블</text>
+        <text x="585" y="140" text-anchor="middle" class="t-dim" font-size="12">50 Ω 케이블</text>
+        <g data-step="1" stroke="var(--accent)" stroke-width="3"><path d="M150 175 H290" marker-end="url(#tp-ar2)"/></g>
+        <text data-step="1" x="220" y="200" text-anchor="middle" class="t-acc" font-size="15">a₁ (입사)</text>
+        <g data-only="1"><text x="585" y="200" text-anchor="middle" class="t-dim" font-size="13">포트 2는 50 Ω 수신기 → a₂ = 0</text></g>
+        <g data-step="2" stroke="var(--accent-2)" stroke-width="3"><path d="M290 225 H150" marker-end="url(#tp-ar2)"/></g>
+        <text data-step="2" x="220" y="250" text-anchor="middle" font-size="15" fill="var(--accent-2)">b₁ → S₁₁ = b₁/a₁</text>
+        <g data-step="3" stroke="var(--accent)" stroke-width="3"><path d="M510 175 H650" marker-end="url(#tp-ar2)"/></g>
+        <text data-step="3" x="580" y="200" text-anchor="middle" class="t-acc" font-size="15">b₂ → S₂₁ = b₂/a₁</text>
+        <g data-only="4"><text x="400" y="235" text-anchor="middle" class="t" font-size="14">신호원을 포트 2로 돌려 S₂₂, S₁₂를 잰다</text></g>
+      </svg>
+      <ol class="steps-cap"><li>신호원이 포트 1로 입사파 \(a_1\)을 보낸다. 포트 2는 50 Ω 수신기라 되돌아오는 파가 없다(\(a_2 = 0\)).</li><li>DUT의 입력 임피던스가 50 Ω과 다르면 일부가 반사되어 \(b_1\)이 돌아온다. 방향성 결합기가 입사파와 반사파를 갈라 수신기가 크기와 위상을 잰다: \(S_{11} = b_1/a_1\).</li><li>나머지는 DUT를 지나 포트 2의 수신기에 도착한다: \(S_{21} = b_2/a_1\).</li><li>신호원을 포트 2로 돌려 \(S_{22}\), \(S_{12}\)를 잰다. 측정 전에 알려진 표준(단락·개방·부하·스루)으로 케이블과 결합기의 오차를 걷어 내는 교정을 한다.</li></ol>
+      <figcaption>VNA가 S 파라미터를 재는 순서. 측정 내내 두 포트가 50 Ω으로 종단되어 있어 능동 소자도 안정하고, 케이블 길이는 위상 기준면을 옮길 뿐이다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-s">
+      <p>50 Ω 선로 사이에 직렬 저항 \(R =\) <span class="tn" data-var="r" data-min="0" data-max="500" data-step="5" data-unit=" Ω">50</span>을 넣으면 \(S_{11} = R/(R + 2Z_0) =\) <span class="tn-out" data-out="s11"></span>, \(S_{21} = 2Z_0/(R + 2Z_0) =\) <span class="tn-out" data-out="s21"></span>(<span class="tn-out" data-out="db"></span>). 저항이 흡수하는 몫 \(1 - |S_{11}|^2 - |S_{21}|^2 =\) <span class="tn-out" data-out="loss"></span>.</p>
+    </div>
+    <div class="example" data-title="6 dB π 감쇠기의 S 파라미터">
+      <p>50 Ω 계에서 병렬 150 Ω – 직렬 37.5 Ω – 병렬 150 Ω으로 된 π 감쇠기의 S 파라미터를 ABCD 행렬로 구하라. 입력 쪽에서 본 임피던스는?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(\mathbf T = \mathbf T_Y\mathbf T_Z\mathbf T_Y\)(\(Y = 1/150\) S, \(Z = 37.5\) Ω)를 곱한 뒤 S 변환식에 넣는다.</div>
+        <div class="step"><b>풀이</b> \(\mathbf T_Y\mathbf T_Z = \begin{bmatrix}1 & 37.5\\ 1/150 & 1.25\end{bmatrix}\), 여기에 \(\mathbf T_Y\)를 곱하면 \(\mathbf T = \begin{bmatrix}1.25 & 37.5\ \Omega\\ 0.015\ \text{S} & 1.25\end{bmatrix}\). \(B/Z_0 = 0.75\), \(CZ_0 = 0.75\)이므로 \(\Delta = 1.25 + 0.75 + 0.75 + 1.25 = 4\), \(S_{11} = (1.25 + 0.75 - 0.75 - 1.25)/4 = 0\), \(S_{21} = 2/4 = 0.5\). 대칭이므로 \(S_{22} = 0\), 상반이므로 \(S_{12} = 0.5\).</div>
+        <div class="answer">\(S_{11} = S_{22} = 0\), \(S_{21} = S_{12} = 0.5\) (\(-6.02\) dB); \(Z_{in} = 50\) Ω</div>
+        <div class="step"><b>검토</b> 직병렬로 확인: 출력 쪽 \(150\parallel50 = 37.5\), 직렬 37.5를 더해 75, \(75\parallel150 = 50\) Ω ✓. 전력의 1/4만 통과하고 반사는 없으므로 나머지 3/4는 저항이 흡수한다. 일반적으로 전압비 \(K\)의 π 감쇠기는 \(R_{병렬} = Z_0(K + 1)/(K - 1)\), \(R_{직렬} = Z_0(K^2 - 1)/2K\)다(\(K = 2\)이면 150 Ω, 37.5 Ω).</div>
+      </details>
+    </div>
+    <div class="predict" data-for="sim-vna">
+      <p>50 Ω 계에 직렬로 50 Ω 저항 하나를 넣었다. VNA가 보여 주는 \(|S_{21}|\)은?</p>
+      <div class="opts"><button class="opt">−6.02 dB — 전압이 반으로</button><button class="opt" data-correct>−3.52 dB</button><button class="opt">−1.25 dB</button><button class="opt">0 dB — 저항은 진동수와 무관하므로</button></div>
+      <div class="quiz-exp">\(S_{21} = 2Z_0/(R + 2Z_0) = 100/150 = 0.667\), \(20\log_{10}0.667 = -3.52\) dB. 신호원 50 Ω + 직렬 50 Ω + 부하 50 Ω의 분압으로 부하 전압이 정합일 때의 2/3다. 아래 VNA에서 "직렬 R"을 골라 확인하라.</div>
+    </div>
+    <div class="sim" id="sim-vna">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>50 Ω VNA: S<sub>11</sub>·S<sub>21</sub> 측정과 감쇠기 설계</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><canvas id="cv-vna"></canvas><span class="hint">그래프나 극좌표 위를 끌어 측정 주파수 표지를 옮긴다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>DUT</span><div class="seg" id="vn-dut"><button data-value="ser" class="on">직렬 R</button><button data-value="pad">π 감쇠기</button><button data-value="bw">본드 와이어</button><button data-value="lpf">LC 저역 필터</button></div></div>
+          <label class="ctrl"><span id="vn-a-lab">R</span><span><output id="vn-a-out"></output></span><input type="range" id="vn-a" min="0" max="1000" step="1" value="500"></label>
+          <label class="ctrl" id="vn-b-wrap"><span id="vn-b-lab">R</span><span><output id="vn-b-out"></output></span><input type="range" id="vn-b" min="0" max="1000" step="1" value="500"></label>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">표지 주파수</span><span class="v" id="vn-f">—</span></div>
+        <div class="stat"><span class="k">S<sub>11</sub></span><span class="v" id="vn-s11">—</span></div>
+        <div class="stat"><span class="k">S<sub>21</sub></span><span class="v" id="vn-s21">—</span></div>
+        <div class="stat"><span class="k">|S<sub>11</sub>|² + |S<sub>21</sub>|²</span><span class="v" id="vn-pw">—</span></div>
+        <div class="stat"><span class="k">감쇠기 과제</span><span class="v" id="vn-ok">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① "π 감쇠기"에서 두 저항을 조절해 \(|S_{21}| = -10.0 \pm 0.2\) dB, \(|S_{11}| \lt -25\) dB인 10 dB 감쇠기를 만들어라(답: 96.2 Ω, 71.2 Ω). ② "본드 와이어"의 인덕턴스를 키우면 \(S_{21}\)이 떨어지는 진동수가 내려온다 — 1 nH가 10 GHz에서 63 Ω이다. ③ "LC 저역 필터"는 무손실이라 \(|S_{11}|^2 + |S_{21}|^2 = 1\)이 모든 진동수에서 성립한다. 통과 대역에서는 \(S_{11}\)이 극좌표 중심 근처, 저지 대역에서는 단위원 위에 있다.</div>
+    </div>
+    <div class="callout semi"><strong>웨이퍼 위 RF 측정과 디임베딩</strong><p>RF 트랜지스터나 인덕터는 웨이퍼 위에서 GSG(접지–신호–접지) 프로브를 패드에 대고 VNA로 잰다. 먼저 교정 기판의 단락·개방·부하·스루 표준으로 측정 기준면을 프로브 끝까지 옮기고(SOLT 교정), 그다음 소자 옆에 함께 만든 '개방 더미'(패드만)와 '단락 더미'(패드를 금속으로 이은 것)를 재어 패드의 기생 성분을 빼낸다. 패드 커패시턴스는 소자와 병렬이므로 y 파라미터로 바꿔 빼고(\(\mathbf y_{DUT}' = \mathbf y_{meas} - \mathbf y_{open}\)), 배선 직렬 저항·인덕턴스는 z 파라미터로 바꿔 뺀다(\(\mathbf z_{DUT} = \mathbf z' - \mathbf z_{short}'\)). 이 장의 병렬 연결(y 더하기)과 직렬 연결(z 더하기)을 거꾸로 쓰는 것이다. 테스트 공정에서는 같은 원리로 로드 보드와 소켓의 S 파라미터를 측정값에서 걷어 낸다. → <a href="https://semi.euiyun.com/device/chapters/rf.html">SemiBooks 소자 › RF 소자</a> · <a href="https://semi.euiyun.com/test/chapters/mixed.html">SemiBooks 테스트 › 아날로그·혼성 신호 테스트</a></p></div>
+    <p>S 파라미터는 파의 언어라서 반사 계수, 정재파비, 스미스 차트, 전송선의 입력 임피던스와 바로 이어진다. 이 이야기는 <a href="../../electromagnetics/chapters/transmission-lines.html">전자기학 › 전송선</a>에서 계속된다. 다음 장(19장)에서는 회로 시뮬레이터가 이 장의 교류 해석을 진동수마다 어떻게 푸는지 본다.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>2포트는 포트 조건(들어간 전류 = 나온 전류)을 만족하는 단자 쌍 두 개를 가진 선형 회로망이다. 네 변수 \(\mathbf V_1, \mathbf I_1, \mathbf V_2, \mathbf I_2\)(전류는 들어가는 방향) 가운데 둘을 독립 변수로 골라 z·y·h·g·ABCD·abcd 여섯 표현을 얻는다.</li>
+      <li>z 파라미터는 상대 포트를 열고(\(z_{ij} = \mathbf V_i/\mathbf I_j\)), y 파라미터는 상대 포트를 단락하고(\(y_{ij} = \mathbf I_i/\mathbf V_j\)) 잰다. \(\mathbf y = \mathbf z^{-1}\). 상반이면 T(\(z_{11} - z_{12}\), \(z_{12}\), \(z_{22} - z_{12}\)) 또는 Π 등가 회로가 있다.</li>
+      <li>h 파라미터 \(\mathbf V_1 = h_{11}\mathbf I_1 + h_{12}\mathbf V_2\), \(\mathbf I_2 = h_{21}\mathbf I_1 + h_{22}\mathbf V_2\)는 BJT 모형(\(h_{ie}, h_{re}, h_{fe}, h_{oe}\))이다. 종단하면 \(A_i = h_{21}/(1 + h_{22}Z_L)\), \(A_v = -h_{21}Z_L/(h_{11} + \Delta_hZ_L)\).</li>
+      <li>ABCD: \(\mathbf V_1 = A\mathbf V_2 - B\mathbf I_2\), \(\mathbf I_1 = C\mathbf V_2 - D\mathbf I_2\). 직렬 \(Z\)는 \(\begin{bmatrix}1 & Z\\ 0 & 1\end{bmatrix}\), 병렬 \(Y\)는 \(\begin{bmatrix}1 & 0\\ Y & 1\end{bmatrix}\)이고 종속 연결은 행렬 곱이다. 부하 효과가 저절로 들어간다.</li>
+      <li>상반: \(z_{12} = z_{21}\), \(y_{12} = y_{21}\), \(h_{12} = -h_{21}\), \(AD - BC = 1\), \(S_{12} = S_{21}\). 대칭: 여기에 \(z_{11} = z_{22}\), \(A = D\), \(S_{11} = S_{22}\). 변환은 두 식을 다른 변수로 다시 푸는 것이고, 분모가 0이면 그 표현은 없다.</li>
+      <li>직렬 연결은 z, 병렬은 y, 직렬–병렬은 h를 더한다(포트 조건이 유지될 때만). 종단된 2포트: \(Z_{in} = (AZ_L + B)/(CZ_L + D) = z_{11} - z_{12}z_{21}/(z_{22} + Z_L)\), \(Z_{out}\)은 전원을 끄고 포트 2에서 본 값.</li>
+      <li>S 파라미터는 \(Z_0 = 50\) Ω 종단에서 입사파·반사파의 비다. \(S_{11} = \Gamma_{in}\), \(|S_{21}|^2\) = 정합 조건의 전력 전달비, 무손실이면 \(|S_{11}|^2 + |S_{21}|^2 = 1\). VNA는 교정 후 네 S 파라미터를 진동수마다 잰다.</li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="problems" id="problems">
+    <h2>연습문제</h2>
+    <p>따로 말이 없으면 3단자(공통 접지) 회로망이고, 포트 전류는 + 단자로 들어가는 방향이다. 저항 회로는 kΩ·mA·V 단위로 풀어도 된다. 답이 ±1% 이내면 정답이다.</p>
+    <div class="problem-set">
+      <div class="problem" data-level="1" data-topic="z 파라미터" data-answer="5; 2; 7" data-label="z₁₁ =; z₁₂ =; z₂₂ =" data-unit="kΩ; kΩ; kΩ">
+        <div class="prob-q"><p>포트 1 쪽 직렬 팔 \(R_a = 3\) kΩ, 포트 2 쪽 직렬 팔 \(R_b = 5\) kΩ, 가운데 병렬 가지 \(R_c = 2\) kΩ인 T 회로의 z 파라미터를 구하라.</p></div>
+        <div class="prob-sol"><p>\(z_{11} = R_a + R_c = 5\) kΩ, \(z_{12} = z_{21} = R_c = 2\) kΩ, \(z_{22} = R_b + R_c = 7\) kΩ.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="y 파라미터" data-answer="0.3; -0.1; 0.15" data-label="y₁₁ =; y₁₂ =; y₂₂ =" data-unit="S; S; S">
+        <div class="prob-q"><p>포트 1에 병렬 5 Ω, 두 포트 사이에 직렬 10 Ω, 포트 2에 병렬 20 Ω인 Π 회로의 y 파라미터를 구하라.</p></div>
+        <div class="prob-sol"><p>\(y_{11} = 1/5 + 1/10 = 0.3\) S, \(y_{12} = y_{21} = -1/10 = -0.1\) S, \(y_{22} = 1/20 + 1/10 = 0.15\) S.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="z → y" data-answer="0.136; -0.0909; 0.227" data-label="y₁₁ =; y₁₂ =; y₂₂ =" data-unit="S; S; S">
+        <div class="prob-q"><p>\(\mathbf z = \begin{bmatrix}10 & 4\\ 4 & 6\end{bmatrix}\) Ω인 회로망의 y 파라미터를 구하라.</p></div>
+        <div class="prob-sol"><p>\(\Delta_z = 60 - 16 = 44\). \(y_{11} = 6/44 = 0.136\) S, \(y_{12} = y_{21} = -4/44 = -0.0909\) S, \(y_{22} = 10/44 = 0.227\) S. \(y_{11} \ne 1/z_{11} = 0.1\) S에 주의.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="z → h" data-answer="4.43; -0.286; 0.143" data-label="h₁₁ =; h₂₁ =; h₂₂ =" data-unit="kΩ; ; mS">
+        <div class="prob-q"><p>문제 1의 T 회로의 h 파라미터 \(h_{11}\), \(h_{21}\), \(h_{22}\)를 구하라.</p></div>
+        <div class="prob-hint">\(h_{11}\)은 출력을 단락했을 때의 입력 저항이다. 직병렬로 바로 구해도 된다.</div>
+        <div class="prob-sol"><p>\(\Delta_z = 35 - 4 = 31\). \(h_{11} = \Delta_z/z_{22} = 31/7 = 4.43\) kΩ(직접: \(3 + 2\parallel5 = 3 + 1.43\)), \(h_{21} = -z_{21}/z_{22} = -2/7 = -0.286\), \(h_{22} = 1/z_{22} = 0.143\) mS. \(h_{12} = 2/7 = -h_{21}\)로 상반이다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="h 모형 증폭기" data-answer="-145; 72.7" data-label="A_v =; A_i =" data-unit="; ">
+        <div class="prob-q"><p>\(h_{ie} = 2\) kΩ, \(h_{re} = 0\), \(h_{fe} = 80\), \(h_{oe} = 25\) µS인 트랜지스터의 컬렉터에 \(R_L = 4\) kΩ을 달았다. 전압 이득 \(A_v = V_2/V_1\)과 전류 이득 \(A_i = I_2/I_1\)은?</p></div>
+        <div class="prob-sol"><p>\(h_{oe}R_L = 0.1\). \(A_i = 80/1.1 = 72.7\). \(\Delta_h = h_{ie}h_{oe} = 0.05\), \(A_v = -80 \times 4000/(2000 + 0.05 \times 4000) = -320000/2200 = -145\). 단순 모형(−160)보다 9% 작다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="ABCD 블록" data-answer="1.25; 100; 0.0025" data-label="A =; B =; C =" data-unit="; Ω; S">
+        <div class="prob-q"><p>직렬 100 Ω 다음에 병렬 400 Ω이 오는 L형 회로의 ABCD 파라미터 \(A\), \(B\), \(C\)를 구하라.</p></div>
+        <div class="prob-sol"><p>\(\mathbf T_Z\mathbf T_Y = \begin{bmatrix}1 + ZY & Z\\ Y & 1\end{bmatrix}\), \(ZY = 100/400 = 0.25\): \(A = 1.25\), \(B = 100\) Ω, \(C = 0.0025\) S, \(D = 1\).</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="종속 연결" data-answer="1.81; 225; 0.552" data-label="A =; B =; V₂/V₁ =" data-unit="; Ω; ">
+        <div class="prob-q"><p>문제 6의 L형 회로 두 개를 종속 연결했다. 전체 \(A\), \(B\)와 출력 개방 전압 이득 \(V_2/V_1\)을 구하라.</p></div>
+        <div class="prob-sol"><p>\(\mathbf T^2\): \(A = 1.25^2 + 100 \times 0.0025 = 1.8125\), \(B = 1.25 \times 100 + 100 \times 1 = 225\) Ω, \(C = 0.0025 \times 1.25 + 0.0025 = 0.005625\) S, \(D = 0.25 + 1 = 1.25\). 개방 이득 \(1/A = 0.552\). 한 단의 개방 이득 0.8을 제곱한 0.64와 다르다(부하 효과).</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="종단된 2포트" data-answer="16; 0.125" data-label="Z_in =; A_v =" data-unit="Ω; ">
+        <div class="prob-q"><p>\(\mathbf z = \begin{bmatrix}20 & 8\\ 8 & 12\end{bmatrix}\) Ω인 회로망의 포트 2에 4 Ω 부하를 달았다. 입력 임피던스와 \(A_v = V_2/V_1\)은?</p></div>
+        <div class="prob-sol"><p>\(Z_{in} = 20 - 64/(12 + 4) = 16\) Ω. \(\Delta_z = 240 - 64 = 176\), \(A_v = 8 \times 4/(20 \times 4 + 176) = 32/256 = 0.125\).</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="테브난 등가" data-answer="1; 3.33; 9.33" data-label="V₂ =; V_th =; Z_th =" data-unit="V; V; Ω">
+        <div class="prob-q"><p>문제 8의 회로망 포트 1에 \(V_s = 10\) V, 내부 저항 4 Ω인 전원을, 포트 2에 4 Ω 부하를 달았다. \(V_2\)와 포트 2에서 본 테브난 등가 \(V_{th}\), \(Z_{th}\)를 구하라.</p></div>
+        <div class="prob-sol"><p>\(V_{th} = z_{21}V_s/(z_{11} + Z_s) = 80/24 = 3.33\) V, \(Z_{th} = z_{22} - z_{12}z_{21}/(z_{11} + Z_s) = 12 - 64/24 = 9.33\) Ω. \(V_2 = 3.333 \times 4/(4 + 9.333) = 1.00\) V. 확인: \(V_2/V_s = z_{21}Z_L/[(z_{11} + Z_s)(z_{22} + Z_L) - z_{12}z_{21}] = 32/320 = 0.1\) ✓.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="상반성" data-answer="2" data-label="D =" data-unit="">
+        <div class="prob-q"><p>상반 회로망의 ABCD 파라미터 가운데 \(A = 2\), \(B = 30\) Ω, \(C = 0.1\) S를 알았다. \(D\)는? 이 회로망은 대칭인가?</p></div>
+        <div class="prob-sol"><p>\(AD - BC = 1\)에서 \(D = (1 + 30 \times 0.1)/2 = 2\). \(A = D\)이므로 대칭이다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="병렬 연결" data-answer="1; -0.667" data-label="y₁₁ =; y₁₂ =" data-unit="mS; mS">
+        <div class="prob-q"><p>세 저항이 모두 1 kΩ인 T 회로(직렬 팔 둘, 병렬 가지 하나)의 두 포트 윗단자 사이를 3 kΩ 저항이 다리처럼 잇는다(브리지 T). 병렬 연결로 보고 y 파라미터 \(y_{11}\), \(y_{12}\)를 구하라.</p></div>
+        <div class="prob-hint">T 회로의 \(\mathbf z = \begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}\) kΩ을 y로 바꾸고, 다리 저항 하나의 y(직렬 소자)를 더한다. 두 회로망 모두 공통 접지가 있는 3단자라 병렬 연결 규칙이 성립한다.</div>
+        <div class="prob-sol"><p>\(\mathbf y_T = \frac13\begin{bmatrix}2 & -1\\ -1 & 2\end{bmatrix}\) mS, \(\mathbf y_R = \frac13\begin{bmatrix}1 & -1\\ -1 & 1\end{bmatrix}\) mS. 합 \(\mathbf y = \begin{bmatrix}1 & -0.667\\ -0.667 & 1\end{bmatrix}\) mS. 대칭·상반이다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="S 파라미터" data-answer="-0.5; -6.02" data-label="S₁₁ =; |S₂₁| =" data-unit="; dB">
+        <div class="prob-q"><p>50 Ω 계에서 두 포트 사이 선로와 접지 사이에 25 Ω 저항 하나를 병렬로 달았다. \(S_{11}\)과 \(|S_{21}|\)(dB)은?</p></div>
+        <div class="prob-hint">포트 2가 50 Ω으로 종단되어 있으면 포트 1에서 본 임피던스는 \(25\parallel50\)이다.</div>
+        <div class="prob-sol"><p>\(Z_{in} = 25\parallel50 = 16.7\) Ω, \(S_{11} = (16.7 - 50)/(16.7 + 50) = -0.5\). \(S_{21} = 1 + S_{11} = 0.5\)(병렬 소자는 양쪽 전압이 같다) → \(-6.02\) dB. 공식으로는 \(S_{11} = -Z_0/(2R + Z_0)\), \(S_{21} = 2R/(2R + Z_0)\).</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="감쇠기 설계" data-answer="96.2; 71.2" data-label="R_병렬 =; R_직렬 =" data-unit="Ω; Ω">
+        <div class="prob-q"><p>50 Ω 계에서 쓸 10 dB 대칭 π 감쇠기(\(S_{11} = 0\), \(|S_{21}| = -10\) dB)의 병렬 저항과 직렬 저항을 구하라.</p></div>
+        <div class="prob-hint">전압비 \(K = 10^{10/20}\). \(R_{병렬} = Z_0(K + 1)/(K - 1)\), \(R_{직렬} = Z_0(K^2 - 1)/2K\).</div>
+        <div class="prob-sol"><p>\(K = 3.162\). \(R_{병렬} = 50 \times 4.162/2.162 = 96.2\) Ω, \(R_{직렬} = 50 \times 9/6.325 = 71.2\) Ω. 확인: \(96.2\parallel50 = 32.9\), \(+71.2 = 104.1\), \(104.1\parallel96.2 = 50.0\) Ω ✓.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="파라미터의 존재">
+        <div class="prob-q"><p>포트 1과 포트 2의 윗단자 사이에 임피던스 \(Z\) 하나만 직렬로 있고 아랫단자는 이어진 2포트에서 <b>존재하지 않는</b> 파라미터는?</p></div>
+        <div class="prob-choices"><button data-correct>z 파라미터</button><button>y 파라미터</button><button>ABCD 파라미터</button><button>h 파라미터</button></div>
+        <div class="prob-sol"><p>포트 2를 열면 포트 1에 전류를 흘릴 길이 없어 \(z_{11} = \mathbf V_1/\mathbf I_1\)이 정의되지 않는다(\(C = 0\)). \(\mathbf y = \frac1Z\begin{bmatrix}1 & -1\\ -1 & 1\end{bmatrix}\)(특이 행렬), \(\mathbf T = \begin{bmatrix}1 & Z\\ 0 & 1\end{bmatrix}\), \(\mathbf h = \begin{bmatrix}Z & 1\\ -1 & 0\end{bmatrix}\)은 있다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="상반성 판정">
+        <div class="prob-q"><p>어떤 2포트의 h 파라미터가 \(h_{12} = -h_{21}\)을 만족한다. 이 회로망에 대해 옳은 것은?</p></div>
+        <div class="prob-choices"><button>대칭이므로 \(z_{11} = z_{22}\)이다</button><button data-correct>상반이므로 \(AD - BC = 1\)이고 \(y_{12} = y_{21}\)이다</button><button>단방향이므로 \(Z_{in}\)이 부하와 무관하다</button><button>무손실이므로 \(|S_{11}|^2 + |S_{21}|^2 = 1\)이다</button></div>
+        <div class="prob-sol"><p>\(h_{12} = -h_{21}\)은 상반 조건이고 모든 표현에서 상반 등식이 함께 성립한다. 대칭은 추가로 \(\Delta_h = 1\)이 필요하고, 단방향은 \(h_{12} = 0\), 무손실은 소자 종류(R이 없음)의 문제다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="quiz-sec" id="quiz">
+    <h2>개념 확인 퀴즈</h2>
+    <div class="quiz">
+      <div class="quiz-q"><p>\(z_{11}\)을 잴 때 포트 2는 어떻게 해 두는가?</p><div class="opts">
+        <button class="opt">단락한다</button><button class="opt" data-correct>개방한다</button><button class="opt">50 Ω으로 종단한다</button><button class="opt">같은 전류원을 단다</button>
+      </div><div class="quiz-exp">z 파라미터는 \(\mathbf I_2 = 0\)에서 정의된다. 단락하고 재면 \(1/y_{11} = h_{11}\)이, 50 Ω으로 종단하면 S 파라미터의 \(Z_{in}\)이 나온다.</div></div>
+      <div class="quiz-q"><p>ABCD 파라미터의 정의에 \(\mathbf I_2\) 대신 \(-\mathbf I_2\)를 쓰는 이유는?</p><div class="opts">
+        <button class="opt">행렬식이 언제나 1이 되도록</button><button class="opt" data-correct>앞 단에서 나가는 전류가 곧 뒤 단으로 들어가는 전류라서, 종속 연결이 행렬 곱이 되도록</button><button class="opt">출력 전압의 부호를 양수로 만들려고</button><button class="opt">전력이 양수가 되도록</button>
+      </div><div class="quiz-exp">\((\mathbf V_2, -\mathbf I_2)\)가 다음 단의 \((\mathbf V_1, \mathbf I_1)\)과 같아 \(\mathbf T = \mathbf T_1\mathbf T_2\cdots\)가 된다. \(AD - BC = 1\)은 상반 회로망에서만 성립한다.</div></div>
+      <div class="quiz-q"><p>종단된 2포트에서 부하를 단락(\(Z_L = 0\))하면 입력 임피던스는 어느 파라미터와 같은가?</p><div class="opts">
+        <button class="opt">\(z_{11}\)</button><button class="opt" data-correct>\(h_{11} = 1/y_{11}\)</button><button class="opt">\(z_{22}\)</button><button class="opt">\(A/C\)</button>
+      </div><div class="quiz-exp">\(Z_{in} = (AZ_L + B)/(CZ_L + D)\)에서 \(Z_L = 0\)이면 \(B/D = h_{11}\). \(Z_L \to \infty\)이면 \(A/C = z_{11}\)이다. 실제 부하에서는 그 사이 값이 된다.</div></div>
+      <div class="quiz-q"><p>종속 전원이 없는 RLC 회로망에 대해 언제나 성립하는 것은?</p><div class="opts">
+        <button class="opt">\(z_{11} = z_{22}\)</button><button class="opt" data-correct>\(z_{12} = z_{21}\)</button><button class="opt">\(h_{12} = h_{21}\)</button><button class="opt">\(|S_{11}|^2 + |S_{21}|^2 = 1\)</button>
+      </div><div class="quiz-exp">수동 RLC 회로망은 상반이다. 대칭(\(z_{11} = z_{22}\))은 회로 모양에 따라 다르고, h의 상반 조건은 \(h_{12} = -h_{21}\), 전력 보존식은 저항이 없을 때만 성립한다.</div></div>
+      <div class="quiz-q"><p>GHz 대역의 트랜지스터를 z·y 대신 S 파라미터로 특성화하는 가장 큰 이유는?</p><div class="opts">
+        <button class="opt">S 파라미터가 행렬 곱으로 종속 연결되기 때문</button><button class="opt">S 파라미터는 진동수와 무관하기 때문</button><button class="opt" data-correct>고주파에서는 정확한 개방·단락을 만들기 어렵고 능동 소자가 발진하지만, 50 Ω 종단은 넓은 대역에서 안정하게 구현되기 때문</button><button class="opt">S 파라미터는 상반성을 가정하지 않아도 되기 때문</button>
+      </div><div class="quiz-exp">기생 성분과 케이블 길이 때문에 개방·단락이 진동수마다 달라진다. 50 Ω 종단은 반사가 없어 케이블 길이가 위상 기준만 옮긴다. 종속 연결에는 S를 ABCD(또는 T 행렬)로 바꿔 곱한다.</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id), pal = () => SB.palette();
+  const TAU = 2 * Math.PI, C = Ckt.cx, tp = Ckt.tp;
+  const font = (px, mono, bold) => (bold ? "600 " : "") + px + "px " + SB.color(mono ? "mono" : "font");
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const now = () => performance.now();
+  const n3 = (x) => Number(x.toPrecision(3));
+  const n4 = (x) => Number(x.toPrecision(4));
+  /** 유니코드 음수 기호가 붙은 유효 d자리 */
+  const nf = (x, d = 3) => { if (!isFinite(x)) return "∞"; if (Math.abs(x) < 1e-12) return "0"; const v = Number(x.toPrecision(d)); return (v < 0 ? "−" : "") + String(Math.abs(v)); };
+  const cs = (z, d = 3) => { z = C.from(z); const s = Math.max(Math.abs(z.re), Math.abs(z.im)); const re = Math.abs(z.re) < 1e-9 * s ? 0 : z.re, im = Math.abs(z.im) < 1e-9 * s ? 0 : z.im; if (!im) return nf(re, d); if (!re) return (im < 0 ? "−" : "") + "j" + nf(Math.abs(im), d); return `${nf(re, d)} ${im < 0 ? "−" : "+"} j${nf(Math.abs(im), d)}`; };
+  const cp = (z, d = 3) => `${nf(C.abs(z), d)}∠${nf(C.deg(z), 3)}°`;
+  const db = (z) => 20 * Math.log10(Math.max(1e-12, C.abs(z)));
+  const tx = (ctx, s, x, y, o = {}) => Ckt.text(ctx, s, x, y, Object.assign({ size: 12, italic: false }, o));
+  const sub = (s) => String(s).replace(/([A-Za-zμ])_\{?([A-Za-z0-9]+)\}?/g, "$1<sub>$2</sub>");
+  const handle = (ctx, x, y, col, r = 10) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const knob = (ctx, x, y, col) => {
+    ctx.save(); ctx.fillStyle = SB.color("canvas-bg"); ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 6.5); ctx.lineTo(x - 3.5, y - 2); ctx.lineTo(x + 3.5, y - 2); ctx.closePath();
+    ctx.moveTo(x, y + 6.5); ctx.lineTo(x - 3.5, y + 2); ctx.lineTo(x + 3.5, y + 2); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  const rrect = (ctx, x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
+  function place(S, box, o = {}) {
+    const b = o.bounds || S._tb || (S._tb = S.tightBounds(o.tb || {}));
+    const L0 = S.layout(box.w, box.h, { bounds: b, pad: o.pad ?? 4, maxUnit: o.maxUnit || 60 });
+    return Object.assign({}, L0, { X: (x) => box.x + L0.X(x), Y: (y) => box.y + L0.Y(y), P: (p) => [box.x + L0.X(p[0]), box.y + L0.Y(p[1])], ix: (px) => L0.ix(px - box.x), iy: (py) => L0.iy(py - box.y) });
+  }
+  const knobXY = (p) => { const g = p && p._geom; return g && g.M ? [g.M[0] - g.nx * (g.hw + 14), g.M[1] - g.ny * (g.hw + 14)] : null; };
+  const invX = (ch, o, px) => { const t = (px - ch.box.x) / ch.box.w; return o.logX ? Math.pow(10, Math.log10(o.x[0]) + t * (Math.log10(o.x[1]) - Math.log10(o.x[0]))) : o.x[0] + t * (o.x[1] - o.x[0]); };
+  const invY = (ch, o, py) => { const t = (ch.box.y + ch.box.h - py) / ch.box.h; return o.y[0] + t * (o.y[1] - o.y[0]); };
+  const inBox = (b, x, y) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+  /** 2×2 행렬 그림(칸이 null이면 "?") */
+  function drawMat(ctx, x, y, w, title, v, fresh, P) {
+    tx(ctx, title, x + w / 2, y + 8, { size: 12, color: P.dim, bold: true });
+    const top = y + 20, hh = 46, cw = (w - 16) / 2;
+    ctx.save(); ctx.strokeStyle = P.text; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x + 7, top); ctx.lineTo(x + 2, top); ctx.lineTo(x + 2, top + hh); ctx.lineTo(x + 7, top + hh);
+    ctx.moveTo(x + w - 7, top); ctx.lineTo(x + w - 2, top); ctx.lineTo(x + w - 2, top + hh); ctx.lineTo(x + w - 7, top + hh); ctx.stroke(); ctx.restore();
+    for (let k = 0; k < 4; k++) {
+      const cx = x + 8 + cw * (k % 2) + cw / 2, cy = top + 12 + 22 * Math.floor(k / 2);
+      if (fresh[k]) { ctx.save(); ctx.fillStyle = SB.color("accent-soft"); rrect(ctx, cx - cw / 2 + 2, cy - 10, cw - 4, 20, 5); ctx.fill(); ctx.restore(); }
+      ctx.font = font(12, true, fresh[k]); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = v[k] == null ? P.faint : fresh[k] ? P.accent : P.text;
+      ctx.fillText(v[k] == null ? "?" : nf(v[k], 3), cx, cy);
+    }
+  }
+
+  /* ================================================================ 머리: 블랙박스 측정으로 행렬 채우기 */
+  {
+    const NET = `P p1 2,0 "1" pos=t; P q1 2,3 "1′" pos=b; R Ra 2,0 4,0 2k; R Rb 4,0 6,0 4k; R Rc 4,0 4,3 6k lp=r; W 2,3 6,3; GND 4,3; P p2 6,0 "2" pos=t; P q2 6,3 "2′" pos=b`;
+    const A1 = { src: "V VT1 0,0 0,3 1 lp=l label=\"V_T\"; A A1 0,0 2,0; W 0,3 2,3", open: "VM Vm1 0.8,0 0.8,3; W 0.8,0 2,0; W 0.8,3 2,3", short: "A As1 1,3 1,0; W 1,0 2,0; W 1,3 2,3" };
+    const A2 = { src: "V VT2 8,0 8,3 1 lp=r label=\"V_T\"; A A2 8,0 6,0; W 8,3 6,3", open: "VM Vm2 7.2,0 7.2,3; W 6,0 7.2,0; W 6,3 7.2,3", short: "A As2 7,3 7,0; W 7,0 6,0; W 7,3 6,3" };
+    const SS = {};
+    const getS = (a, b) => SS[a + b] || (SS[a + b] = Ckt.schematic(NET + "; " + A1[a] + "; " + A2[b]));
+    const BND = [-1.6, -1.0, 9.6, 4.0];
+    const st = { a: "src", b: "open", vt: 1, dt: 0, last: -1e9, step: 0, tAuto: 0, known: {}, fresh: {}, sol: null };
+    const SEQ = [["src", "open"], ["open", "src"], ["src", "short"], ["short", "src"]];
+    const keys = { z: ["z11", "z12", "z21", "z22"], y: ["y11", "y12", "y21", "y22"], h: ["h11", "h12", "h21", "h22"], t: ["A", "B", "C", "D"] };
+    let msgTxt = "";
+    function measure() {
+      const S = getS(st.a, st.b);
+      if (S.by.VT1) S.set("VT1", st.vt); if (S.by.VT2) S.set("VT2", st.vt);
+      const s = S.circuit.dc(); st.sol = s;
+      const V1 = s.v("p1"), V2 = s.v("p2");
+      const I1 = st.a === "src" ? s.i("A1") : st.a === "short" ? s.i("As1") : 0;
+      const I2 = st.b === "src" ? s.i("A2") : st.b === "short" ? s.i("As2") : 0;
+      st.m = { V1, V2, I1, I2 };
+      const got = {};
+      if (st.a === "src" && st.b === "open") { Object.assign(got, { z11: V1 / I1 / 1e3, z21: V2 / I1 / 1e3, A: V1 / V2, C: (I1 / V2) * 1e3 }); msgTxt = "포트 2 개방(I₂ = 0) → z₁₁ = V₁/I₁, z₂₁ = V₂/I₁, A = V₁/V₂, C = I₁/V₂"; }
+      else if (st.a === "open" && st.b === "src") { Object.assign(got, { z12: V1 / I2 / 1e3, z22: V2 / I2 / 1e3, h12: V1 / V2, h22: (I2 / V2) * 1e3 }); msgTxt = "포트 1 개방(I₁ = 0) → z₁₂ = V₁/I₂, z₂₂ = V₂/I₂, h₁₂ = V₁/V₂, h₂₂ = I₂/V₂"; }
+      else if (st.a === "src" && st.b === "short") { Object.assign(got, { y11: (I1 / V1) * 1e3, y21: (I2 / V1) * 1e3, h11: V1 / I1 / 1e3, h21: I2 / I1, B: -V1 / I2 / 1e3, D: -I1 / I2 }); msgTxt = "포트 2 단락(V₂ = 0) → y₁₁, y₂₁, h₁₁ = V₁/I₁, h₂₁ = I₂/I₁, B = −V₁/I₂, D = −I₁/I₂"; }
+      else if (st.a === "short" && st.b === "src") { Object.assign(got, { y12: (I1 / V2) * 1e3, y22: (I2 / V2) * 1e3 }); msgTxt = "포트 1 단락(V₁ = 0) → y₁₂ = I₁/V₂, y₂₂ = I₂/V₂"; }
+      else msgTxt = st.a === "src" && st.b === "src" ? "두 포트 모두 전원: 측정 조건(개방·단락)이 아니라 칸을 채울 수 없다" : "시험 전원이 없다: 한쪽 포트에 전원을 달아라";
+      st.fresh = {};
+      for (const k in got) if (isFinite(got[k])) { st.known[k] = got[k]; st.fresh[k] = true; }
+    }
+    measure();
+    const cv = SB.canvas("cv-hero", (ctx, w, h, self) => {
+      const P = pal(), wide = w >= 700, S = getS(st.a, st.b);
+      const sb = wide ? { x: 4, y: 6, w: w * 0.6 - 8, h: h - 64 } : { x: 2, y: 2, w: w - 4, h: 196 };
+      const L = place(S, sb, { bounds: BND, maxUnit: 64 });
+      const [bx0, by0] = L.P([2.35, -0.75]), [bx1, by1] = L.P([5.65, 3.6]);
+      ctx.save(); ctx.fillStyle = SB.color("accent-soft"); ctx.strokeStyle = P.accent; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]); rrect(ctx, bx0, by0, bx1 - bx0, by1 - by0, 12); ctx.fill(); ctx.stroke(); ctx.restore();
+      Ckt.draw(ctx, S, L, { sol: st.sol, flow: true, flowDt: st.dt, iref: 0.3e-3 });
+      st.dt = 0;
+      const lab = { src: "전원", open: "개방", short: "단락" };
+      const [l1x, l1y] = L.P([0.3, 3.75]), [l2x, l2y] = L.P([7.6, 3.75]);
+      SB.label(ctx, "포트 1: " + lab[st.a], l1x, l1y, { size: 12, color: P.accent2, bold: true });
+      SB.label(ctx, "포트 2: " + lab[st.b], l2x, l2y, { size: 12, color: P.accent2, bold: true });
+      self._L = L;
+      self._k = [];
+      for (const nm of ["VT1", "VT2"]) if (S.by[nm]) { const k = knobXY(S.by[nm]); if (k) { knob(ctx, k[0], k[1], P.accent); self._k.push(k); } }
+      const m = st.m;
+      const ty = wide ? h - 50 : 206;
+      tx(ctx, `V₁ = ${nf(m.V1)} V · I₁ = ${nf(m.I1 * 1e3)} mA · V₂ = ${nf(m.V2)} V · I₂ = ${nf(m.I2 * 1e3)} mA`, wide ? 12 : 8, ty, { align: "left", size: wide ? 13 : 11, color: P.text });
+      tx(ctx, msgTxt, wide ? 12 : 8, ty + (wide ? 22 : 18), { align: "left", size: wide ? 12 : 10.5, color: P.accent, bold: true });
+      const mats = [["z (kΩ)", "z"], ["y (mS)", "y"], ["h (kΩ, –; –, mS)", "h"], ["ABCD (–, kΩ; mS, –)", "t"]];
+      const gx = wide ? w * 0.6 + 6 : 6, gw = wide ? w * 0.4 - 12 : w - 12, gy = wide ? 14 : 246, cwid = (gw - 12) / 2, rh = wide ? (h - 64) / 2 : 92;
+      mats.forEach(([tt, key], i) => {
+        const ks = keys[key];
+        drawMat(ctx, gx + (i % 2) * (cwid + 12), gy + Math.floor(i / 2) * rh, cwid, tt, ks.map((k) => st.known[k] ?? null), ks.map((k) => !!st.fresh[k]), P);
+      });
+    }, { aspect: 0.46, minHeight: 490, maxHeight: 500 });
+    const cyc = { src: "open", open: "short", short: "src" };
+    let drag = null;
+    const cvs = cv.canvas; cvs.style.touchAction = "none";
+    const pos = (e) => { const r = cvs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cvs.addEventListener("pointerdown", (e) => {
+      const [x, y] = pos(e); st.last = now();
+      const k = (cv._k || []).find((q) => Math.hypot(q[0] - x, q[1] - y) < 20);
+      if (k) { drag = { y0: y, v0: st.vt }; cvs.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+      const L = cv._L; if (!L) return;
+      const gx = L.ix(x), gy = L.iy(y);
+      if (gy < -1.2 || gy > 4.2) return;
+      if (gx < 1.9) st.a = cyc[st.a]; else if (gx > 6.1) st.b = cyc[st.b]; else return;
+      measure(); cv.redraw();
+    });
+    cvs.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const [, y] = pos(e); st.last = now();
+      st.vt = clamp(Math.round((drag.v0 + (drag.y0 - y) / 40) * 10) / 10, -3, 3);
+      if (Math.abs(st.vt) < 0.1) st.vt = 0.1 * Math.sign(drag.y0 - y || 1);
+      measure(); cv.redraw();
+    });
+    const end = () => { drag = null; };
+    cvs.addEventListener("pointerup", end); cvs.addEventListener("pointercancel", end);
+    SB.loop("hero", (dt) => {
+      st.dt = dt;
+      if (now() - st.last > 6000) {
+        st.tAuto += dt;
+        if (st.tAuto > 2.6) {
+          st.tAuto = 0; st.step = (st.step + 1) % SEQ.length;
+          if (st.step === 0) st.known = {};
+          [st.a, st.b] = SEQ[st.step]; st.vt = 1; measure();
+        }
+      }
+      cv.redraw();
+    });
+  }
+
+  /* ================================================================ 드래그 숫자: T 회로의 z */
+  SB.tangle("tg-zt", (v) => ({ z11: nf(v.a + v.c) + " kΩ", z12: nf(v.c) + " kΩ", z22: nf(v.b + v.c) + " kΩ", v2: nf(v.c) + " V", r: nf(v.c / (v.a + v.c)) }));
+
+  /* ================================================================ 미니: 포트 조건 */
+  {
+    const spec = `V Vs 0,0 0,3 10 lp=l; A A1 0,0 2,0; P p1 2,0 "1" pos=t; R R1 2,0 4,0 1k; R R2 4,0 6,0 1k; R R3 4,0 4,3 2k lp=r
+      P q1 2,3 "1′" pos=bl; R R4 2,3 4,3 1k lp=b; R R5 4,3 6,3 1k lp=b; P p2 6,0 "2" pos=t; P q2 6,3 "2′" pos=br
+      W 6,0 8,0; R RL 8,0 8,3 2k lp=r; W 8,3 6,3; A A1b 2,3 0,3 lp=t; GND 0,3
+      W 0,3 0,4.6 3,4.6; R Rx 3,4.6 5,4.6 1M lp=b color=acc2; W 5,4.6 8,4.6 8,3`;
+    const hn = Ckt.circuit([["R", "R1", "p1", "a", 1e3], ["R", "R2", "a", "p2", 1e3], ["R", "R3", "a", "b", 2e3], ["R", "R4", "0", "b", 1e3], ["R", "R5", "b", "q2", 1e3]]);
+    const z = Ckt.twoPort(hn, ["p1", "0"], ["p2", "q2"], { type: "z" }).map((r) => r.map((q) => q.re));
+    const RL = 2e3, dz = z[0][0] * z[1][1] - z[0][1] * z[1][0], v2p = (10 * z[1][0] * RL) / (z[0][0] * RL + dz);
+    Ckt.view("cv-port", spec, {
+      flow: true, iref: 2e-3, maxHeight: 340,
+      edit: { Rx: { min: 1, max: 1e7, log: true } },
+      onSolve: (s) => {
+        if (!s) return;
+        const i1 = s.i("A1"), i1b = s.i("A1b"), v2 = s.v("p2") - s.v("q2");
+        $("port-rd").innerHTML = `I₁ = ${nf(i1 * 1e3)} mA, I₁′ = ${nf(i1b * 1e3)} mA · V₂ 실제 ${nf(v2)} V / z 모형 예측 ${nf(v2p)} V`;
+      },
+    });
+  }
+
+  /* ================================================================ 시뮬레이터: z 블랙박스 게임 */
+  {
+    const E = [1, 1.5, 2, 2.2, 3, 3.3, 4.7, 5, 6.8, 10];
+    const r = () => pick(E);
+    const tpl = {
+      T: () => `R Ra 2,0 4,0 ${r()}k; R Rb 4,0 6,0 ${r()}k; R Rc 4,0 4,3 ${r()}k lp=r`,
+      Pi: () => `W 2,0 2.8,0; R Ra 2.8,0 2.8,3 ${r()}k lp=r; R Rc 2.8,0 5.2,0 ${r()}k; W 5.2,0 6,0; R Rb 5.2,0 5.2,3 ${r()}k lp=l`,
+      BT: () => `W 2,0 2.5,0; R Ra 2.5,0 4,0 ${r()}k; R Rb 4,0 5.5,0 ${r()}k; W 5.5,0 6,0; R Rc 4,0 4,3 ${r()}k lp=r; W 2.5,0 2.5,-1 3,-1; R Rd 3,-1 5,-1 ${r()}k; W 5,-1 5.5,-1 5.5,0`,
+      H: () => { const k = pick([2, 3, 5, 8, -3, -5]); return `R Ra 2,0 4,0 ${r()}k; R Rb 4,0 6,0 ${r()}k; R Rc 4,0 4,1.5 ${r()}k lp=r; H H1 4,1.5 4,3 ${k}k ctrl=Ra lp=r label="${k} kΩ·I_1"`; },
+      G: () => { const g = pick([0.2, 0.5, 1, 2]); return `W 2,0 2.6,0; R Ra 2.6,0 2.6,3 ${r()}k lp=r; R Rc 2.6,0 4.6,0 ${r()}k; W 4.6,0 6,0; R Rb 4.6,0 4.6,3 ${r()}k lp=r; G G1 5.5,0 5.5,3 ${g}m ctrl=p1,0 lp=r label="${g} mS·V_1"`; },
+    };
+    const BASE = `P p1 2,0 "1" pos=t; P q1 2,3 "1′" pos=b; P p2 6,0 "2" pos=t; P q2 6,3 "2′" pos=b; W 2,3 6,3; GND 4,3`;
+    const ATT = { 1: `I IT 0,3 0,0 1m lp=l label="I_T"; W 0,0 2,0; W 0,3 2,3; VM Vm1 1,0 1,3; W 6,0 7,0; W 6,3 7,3; VM Vm2 7,0 7,3`,
+                  2: `I IT 8,3 8,0 1m lp=r label="I_T"; W 8,0 6,0; W 8,3 6,3; VM Vm2 7,0 7,3; W 1,0 2,0; W 1,3 2,3; VM Vm1 1,0 1,3` };
+    const st = { lv: "1", drive: "1", I: 1e-3, box: null, open: false, score: 0, solved: false, dt: 0 };
+    function gen(lv) {
+      for (let t = 0; t < 300; t++) {
+        const net = (lv === "1" ? tpl[pick(["T", "Pi", "BT"])] : tpl[pick(["H", "G"])])();
+        const N = Ckt.schematic(BASE + "; " + net);
+        const z = Ckt.twoPort(N.circuit, ["p1", "0"], ["p2", "0"], { type: "z" });
+        if (!z) continue;
+        const zz = z.map((row) => row.map((q) => q.re / 1e3));
+        if (zz.flat().some((x) => !isFinite(x) || Math.abs(x) > 40 || Math.abs(x) < 0.2)) continue;
+        if (lv === "2" && Math.abs(zz[0][1] - zz[1][0]) < 0.15 * Math.max(Math.abs(zz[0][1]), Math.abs(zz[1][0]))) continue;
+        return { net, z: zz, S: { 1: Ckt.schematic(BASE + "; " + net + "; " + ATT[1]), 2: Ckt.schematic(BASE + "; " + net + "; " + ATT[2]) } };
+      }
+      return gen("1");
+    }
+    const msg = (t, c = "") => { const el = $("zb-msg"); el.innerHTML = t; el.className = "zb-msg " + c; };
+    let sol = null, meas = null;
+    function solve() {
+      const S = st.box.S[st.drive]; S.set("IT", st.I); sol = S.circuit.dc();
+      const V1 = sol.v("p1"), V2 = sol.v("p2"), I1 = st.drive === "1" ? st.I : 0, I2 = st.drive === "2" ? st.I : 0;
+      meas = { V1, V2, I1, I2 };
+      SB.stat("zb-p1", `${nf(I1 * 1e3)} mA · ${nf(V1)} V`);
+      SB.stat("zb-p2", `${nf(I2 * 1e3)} mA · ${nf(V2)} V`);
+    }
+    function newBox() {
+      st.box = gen(st.lv); st.open = false; st.solved = false; $("zb-open").textContent = "상자 열기";
+      ["11", "12", "21", "22"].forEach((k) => ($("zb-" + k).value = ""));
+      msg("새 상자다. 포트 하나에 전류를 넣고 두 전압계를 읽어라.");
+      solve(); cv && cv.redraw();
+    }
+    let cv = null;
+    st.box = gen("1"); solve();
+    cv = SB.canvas("cv-zbox", (ctx, w, h, self) => {
+      const P = pal(), S = st.box.S[st.drive];
+      const nar = w < 520, L = place(S, { x: 4, y: 4, w: w - 8, h: h - 8 }, { bounds: [-1.4, nar ? -2.2 : -1.6, 9.4, 3.9], maxUnit: 62 });
+      Ckt.draw(ctx, S, L, { sol, flow: true, flowDt: st.dt, iref: 1e-3, meters: !nar });
+      st.dt = 0;
+      const [bx0, by0] = L.P([2.3, nar ? -2.05 : -1.45]), [bx1, by1] = L.P([5.7, 3.45]);
+      if (!st.open) {
+        ctx.save(); ctx.fillStyle = "#1e293b"; ctx.strokeStyle = P.dim; ctx.lineWidth = 1.5; rrect(ctx, bx0, by0, bx1 - bx0, by1 - by0, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.font = font(Math.max(22, L.u * 0.7), false, true); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", (bx0 + bx1) / 2, (by0 + by1) / 2 - 6);
+        ctx.font = font(11); ctx.fillStyle = "#cbd5e1"; ctx.fillText(st.lv === "1" ? "저항만" : "종속 전원", (bx0 + bx1) / 2, by1 - 14); ctx.restore();
+      } else { ctx.save(); ctx.strokeStyle = P.accent; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; rrect(ctx, bx0, by0, bx1 - bx0, by1 - by0, 12); ctx.stroke(); ctx.restore(); }
+      if (nar && meas) { const [m1x, m1y] = L.P([1, -1.05]), [m2x, m2y] = L.P([7, -1.05]); tx(ctx, `V₁ = ${nf(meas.V1)} V`, m1x, m1y, { size: 11, color: P.accent, bold: true }); tx(ctx, `V₂ = ${nf(meas.V2)} V`, m2x, m2y, { size: 11, color: P.accent, bold: true }); }
+      const k = knobXY(S.by.IT);
+      self._k = k; if (k) knob(ctx, k[0], k[1], P.accent2);
+    }, { aspect: 0.4, minHeight: 230, maxHeight: 330 });
+    let drag = null;
+    SB.drag(cv, {
+      handles: () => (cv._k ? [{ id: "k", x: cv._k[0], y: cv._k[1], r: 14 }] : []),
+      down: (id, x, y) => { drag = { y0: y, i0: st.I }; },
+      move: (id, x, y) => { if (!drag) return; let I = Math.round((drag.i0 * 1e3 + (drag.y0 - y) / 25) * 10) / 10; I = clamp(I, -3, 3); if (Math.abs(I) < 0.1) I = 0.1; st.I = I * 1e-3; solve(); },
+      up: () => { drag = null; },
+    });
+    SB.seg("zb-drive", (v) => { st.drive = v; solve(); cv.redraw(); });
+    SB.seg("zb-lv", (v) => { st.lv = v; newBox(); });
+    $("zb-new").addEventListener("click", newBox);
+    $("zb-open").addEventListener("click", () => { st.open = !st.open; $("zb-open").textContent = st.open ? "상자 닫기" : "상자 열기"; if (st.open && !st.solved) msg(`정답: z = [${st.box.z.map((r) => r.map((x) => nf(x)).join(", ")).join("; ")}] kΩ`); cv.redraw(); });
+    $("zb-check").addEventListener("click", () => {
+      const g = ["11", "12", "21", "22"].map((k) => SB.parseNum($("zb-" + k).value));
+      if (g.some((x) => !isFinite(x))) { msg("네 칸을 모두 kΩ 단위 숫자로 채워라.", "bad"); return; }
+      const ans = [st.box.z[0][0], st.box.z[0][1], st.box.z[1][0], st.box.z[1][1]];
+      const ok = g.map((x, i) => Math.abs(x - ans[i]) <= 0.02 * Math.abs(ans[i]) + 0.005);
+      if (ok.every(Boolean)) { if (!st.solved) { st.score++; st.solved = true; SB.stat("zb-score", String(st.score)); } msg(`정답! ${Math.abs(ans[1] - ans[2]) < 1e-6 ? "z₁₂ = z₂₁ — 상반 회로망이다." : "z₁₂ ≠ z₂₁ — 종속 전원이 상반성을 깼다."} 상자를 열어 확인하라.`, "ok"); }
+      else msg(`틀린 칸: ${["z₁₁", "z₁₂", "z₂₁", "z₂₂"].filter((_, i) => !ok[i]).join(", ")}. 그 칸이 어느 포트를 열고 재는 값인지 다시 보라.`, "bad");
+    });
+    SB.loop("sim-zbox", (dt) => { st.dt = dt; cv.redraw(); });
+  }
+
+  /* ================================================================ 미니: MOSFET |h21|과 fT */
+  {
+    const Cgd = 20e-15;
+    const st = { f: 1e9 };
+    const gG = SB.range("ft-gm", (x) => x + " mS", () => { cv.redraw(); });
+    const gC = SB.range("ft-c", (x) => x + " fF", () => { cv.redraw(); });
+    const co = { x: [1e8, 1e12], y: [-20, 50], logX: true };
+    const h21 = (f, gm, Cgs) => { const w = TAU * f; return C.div(C.of(gm, -w * Cgd), C.of(0, w * (Cgs + Cgd))); };
+    let cv = null;
+    cv = SB.canvas("cv-ft", (ctx, w, h, self) => {
+      const P = pal(), gm = gG() * 1e-3, Cgs = gC() * 1e-15, fT = gm / (TAU * (Cgs + Cgd));
+      const data = Ckt.logspace(1e8, 1e12, 200).map((f) => [f, db(h21(f, gm, Cgs))]);
+      const ch = SB.chart(ctx, { x: 56, y: 14, w: w - 76, h: h - 60 }, Object.assign({}, co, {
+        xLabel: "진동수 f (Hz)", yLabel: "|h21| (dB)", yTicks: [-20, 0, 20, 40],
+        series: [{ data, color: P.accent, width: 2.6 }], hlines: [{ y: 0, color: P.dim, dash: [4, 4] }],
+        vlines: [{ x: fT, color: P.accent2, label: "fT " + Ckt.fmt(fT, "Hz") }],
+      }));
+      const y = db(h21(st.f, gm, Cgs));
+      handle(ctx, ch.X(st.f), ch.Y(clamp(y, -20, 50)), P.accent, 10);
+      self._ch = ch; self._p = [ch.X(st.f), ch.Y(clamp(y, -20, 50))];
+      $("ft-rd").textContent = `f = ${Ckt.fmt(st.f, "Hz")}: |h₂₁| = ${nf(C.abs(h21(st.f, gm, Cgs)))} · fT ≈ ${Ckt.fmt(fT, "Hz")}`;
+    }, { aspect: 0.42, minHeight: 250, maxHeight: 320 });
+    SB.drag(cv, { handles: () => (cv._p ? [{ id: "p", x: cv._p[0], y: cv._p[1], r: 14 }] : []), free: true, move: (id, x) => { if (cv._ch) st.f = clamp(invX(cv._ch, co, x), 1e8, 1e12); } });
+  }
+
+  /* ================================================================ 드릴: Π 회로의 y */
+  SB.drill("drill-y", () => {
+    const E = [1, 2, 4, 5, 10, 20];
+    const a = pick(E), b = pick(E), c = pick(E);
+    const y11 = 1 / a + 1 / c, y12 = -1 / c, y22 = 1 / b + 1 / c;
+    return {
+      q: `<p>포트 1에 병렬 \\(R_a = ${a}\\) kΩ, 두 포트 사이에 직렬 \\(R_c = ${c}\\) kΩ, 포트 2에 병렬 \\(R_b = ${b}\\) kΩ인 Π 회로의 \\(y_{11}\\), \\(y_{12}\\), \\(y_{22}\\)를 mS로 구하라.</p>`,
+      answer: [n4(y11), n4(y12), n4(y22)], label: ["y₁₁ =", "y₁₂ =", "y₂₂ ="], unit: ["mS", "mS", "mS"], tol: "1%",
+      sol: `단락 시험: \\(y_{11} = 1/R_a + 1/R_c = ${n4(1 / a)} + ${n4(1 / c)} = ${n4(y11)}\\) mS, \\(y_{12} = y_{21} = -1/R_c = ${n4(y12)}\\) mS, \\(y_{22} = 1/R_b + 1/R_c = ${n4(y22)}\\) mS.`,
+    };
+  });
+
+  /* ================================================================ 드래그 숫자: 바이어스와 h 파라미터 */
+  SB.tangle("tg-h", (v) => { const gm = v.ic / 0.02585, hie = v.b / gm; return { gm: nf(gm) + " mS", hie: nf(hie) + " kΩ", av: nf(-v.b * v.rl / hie) }; });
+
+  /* ================================================================ 시뮬레이터: h 모형 공통 이미터 증폭기 */
+  {
+    const spec = `V Vs 0,0 0,3 10m lp=l label="v_s"; R Rs 0,0 2,0 1k; P b 2,0 "B" pos=t; R hie 2,0 4,0 2k label="h_{ie}"
+      E Ehre 4,0 4,3 2.5e-4 ctrl=c,0 label="h_{re}V_2" lp=l; F hfe 6,0 6,3 100 ctrl=hie label="h_{fe}I_1" lp=l
+      R ro 8,0 8,3 40k label="1/h_{oe}" lp=r; W 6,0 10,0; P c 9,0 "C" pos=t; R RL 10,0 10,3 4k lp=r; W 0,3 10,3; GND 5,3`;
+    const st = { target: -80, goal: "t", simple: false };
+    let ch = null, V0 = null;
+    const H = (V) => ({ h11: 2000, h12: st.simple ? 0 : 2.5e-4, h21: V.S.get("hfe"), h22: st.simple ? 0 : 25e-6, Rs: V.S.get("Rs"), RL: V.S.get("RL") });
+    const calc = (p, RL) => { const dh = p.h11 * p.h22 - p.h12 * p.h21, zin = p.h11 - (p.h12 * p.h21 * RL) / (1 + p.h22 * RL), av = (-p.h21 * RL) / (p.h11 + dh * RL); return { zin, av, avs: (av * zin) / (zin + p.Rs), ai: p.h21 / (1 + p.h22 * RL) }; };
+    function upd(V) {
+      V0 = V;
+      const s = V.sol; if (!s) return;
+      const p = H(V), zin = s.v("b") / s.i("Rs"), av = s.v("c") / s.v("b"), ai = -s.i("RL") / s.i("Rs"), avs = s.v("c") / 10e-3;
+      const yo = p.h22 - (p.h12 * p.h21) / (p.h11 + p.Rs);
+      SB.stat("ce-zin", Ckt.fmt(zin, "Ω"));
+      SB.stat("ce-av", `${nf(av)} · ${nf(ai)}`);
+      SB.stat("ce-avs", nf(avs));
+      SB.stat("ce-zo", yo > 1e-12 ? Ckt.fmt(1 / yo, "Ω") : "∞");
+      SB.stat("ce-ok", st.goal === "free" ? "—" : Math.abs(avs - st.target) <= 0.02 * Math.abs(st.target) ? `목표 ${st.target} 달성 ✓` : `목표 ${st.target}`);
+      ch && ch.redraw();
+    }
+    const V = Ckt.view("cv-ce", spec, { flow: true, iref: 5e-3, maxHeight: 300, edit: { RL: { min: 100, max: 1e6, log: true }, Rs: { min: 50, max: 1e5, log: true }, hfe: { min: 20, max: 400, step: 5 } }, onChange: upd, onSolve: (s, v) => { if (s) setTimeout(() => upd(v), 0); } });
+    const co = { x: [100, 1e6], y: [0, 80], logX: true };
+    ch = SB.canvas("cv-ce-ch", (ctx, w, h, self) => {
+      if (!V0) return;
+      const P = pal(), p = H(V0), ps = Object.assign({}, p, { h12: 0, h22: 0 });
+      const fs = Ckt.logspace(100, 1e6, 160);
+      const dbv = (x) => 20 * Math.log10(Math.max(1e-6, Math.abs(x)));
+      const ex = fs.map((R) => [R, dbv(calc(p, R).avs)]), sm = fs.map((R) => [R, dbv(calc(ps, R).avs)]);
+      const box = { x: 52, y: 14, w: w - 66, h: h - 94 };
+      const c = SB.chart(ctx, box, Object.assign({}, co, {
+        xLabel: "R_L (Ω)", yLabel: "|A_vs| (dB)", yTicks: [0, 20, 40, 60, 80],
+        series: [{ data: sm, color: P.dim, width: 1.6, dash: [5, 4] }, { data: ex, color: P.accent, width: 2.6 }],
+        hlines: st.goal === "t" ? [{ y: dbv(st.target), color: P.accent2, dash: [6, 4], label: "목표 A_vs = " + st.target }] : [],
+      }));
+      const y = dbv(calc(p, p.RL).avs);
+      handle(ctx, c.X(p.RL), c.Y(clamp(y, 0, 80)), P.accent, 10);
+      self._c = c; self._p = [c.X(p.RL), c.Y(clamp(y, 0, 80))];
+      tx(ctx, "실선: h 모형 · 점선: 단순 모형", box.x + 6, box.y + 10, { align: "left", size: 11, color: P.dim });
+    }, { aspect: 0.7, minHeight: 280, maxHeight: 340 });
+    SB.drag(ch, { handles: () => (ch._p ? [{ id: "p", x: ch._p[0], y: ch._p[1], r: 14 }] : []), move: (id, x) => { if (!ch._c) return; V.set("RL", n3(clamp(invX(ch._c, co, x), 100, 1e6))); } });
+    $("ce-simple").addEventListener("change", (e) => { st.simple = e.target.checked; V.S.set("Ehre", st.simple ? 0 : 2.5e-4); V.S.set("ro", st.simple ? 1e12 : 40e3); V.update(); });
+    SB.seg("ce-goal", (v) => { st.goal = v; upd(V); });
+    $("ce-new").addEventListener("click", () => { st.target = -pick([30, 40, 50, 60, 75, 90, 110, 130, 150]); st.goal = "t"; upd(V); });
+    upd(V);
+  }
+
+  /* ================================================================ 미니: LC 사다리 → 전송선 */
+  {
+    const Z0 = 50, LT = 50e-9, CT = 20e-12, TAUD = 1e-9;
+    const st = { f: 0.5e9, res: null };
+    const freqs = Array.from({ length: 300 }, (_, i) => 5e6 + (i * (2e9 - 5e6)) / 299);
+    const s21 = (T) => C.div(C.of(2), C.add(C.add(T[0][0], C.scale(T[0][1], 1 / Z0)), C.add(C.scale(T[1][0], Z0), T[1][1])));
+    function compute(N) {
+      const L = LT / N, Cc = CT / N;
+      let ph0 = 0, prev = 0;
+      return freqs.map((f) => {
+        const w = TAU * f, Zh = C.of(0, (w * L) / 2), Y = C.of(0, w * Cc);
+        const sec = tp.cascade([[1, Zh], [0, 1]], [[1, 0], [Y, 1]], [[1, Zh], [0, 1]]);
+        let T = sec; for (let k = 1; k < N; k++) T = tp.cascade(T, sec);
+        const s = s21(T); let a = C.arg(s);
+        while (a - prev > Math.PI) a -= TAU; while (a - prev < -Math.PI) a += TAU; prev = a; ph0 = a;
+        return { f, db: db(s), tp: (-a / (TAU * f)) * 1e9 };
+      });
+    }
+    const gN = SB.range("lad-n", (x) => String(x), () => { st.res = compute(gN()); cv.redraw(); });
+    st.res = compute(gN());
+    const co1 = { x: [0, 2], y: [-40, 3] }, co2 = { x: [0, 2], y: [0, 2] };
+    const cv = SB.canvas("cv-lad", (ctx, w, h, self) => {
+      const P = pal(), N = gN(), fc = N / (Math.PI * TAUD), wide = w >= 600, res = st.res;
+      const b1 = wide ? { x: 54, y: 14, w: w / 2 - 74, h: h - 60 } : { x: 54, y: 12, w: w - 70, h: h / 2 - 50 };
+      const b2 = wide ? { x: w / 2 + 50, y: 14, w: w / 2 - 66, h: h - 60 } : { x: 54, y: h / 2 + 14, w: w - 70, h: h / 2 - 54 };
+      const vl = fc < 2e9 ? [{ x: fc / 1e9, color: P.accent2, label: "fc", dash: [4, 3] }] : [];
+      const c1 = SB.chart(ctx, b1, Object.assign({}, co1, { xLabel: "f (GHz)", yLabel: "|S21| (dB)", yTicks: [-40, -30, -20, -10, 0], series: [{ data: [[0, 0], [2, 0]], color: P.dim, dash: [5, 4], width: 1.6 }, { data: res.map((r) => [r.f / 1e9, clamp(r.db, -40, 3)]), color: P.accent, width: 2.4 }], vlines: vl }));
+      const c2 = SB.chart(ctx, b2, Object.assign({}, co2, { xLabel: "f (GHz)", yLabel: "위상 지연 (ns)", yTicks: [0, 0.5, 1, 1.5, 2], series: [{ data: [[0, 1], [2, 1]], color: P.dim, dash: [5, 4], width: 1.6 }, { data: res.map((r) => [r.f / 1e9, clamp(r.tp, 0, 2)]), color: P.accent, width: 2.4 }], vlines: vl }));
+      const k = Math.round(((st.f - 5e6) / (2e9 - 5e6)) * 299), r = res[clamp(k, 0, 299)];
+      handle(ctx, c1.X(r.f / 1e9), c1.Y(clamp(r.db, -40, 3)), P.accent, 9);
+      handle(ctx, c2.X(r.f / 1e9), c2.Y(clamp(r.tp, 0, 2)), P.accent, 9);
+      self._c = [c1, c2]; self._p = [[c1.X(r.f / 1e9), c1.Y(clamp(r.db, -40, 3))], [c2.X(r.f / 1e9), c2.Y(clamp(r.tp, 0, 2))]];
+      $("lad-rd").textContent = `fc = ${Ckt.fmt(fc, "Hz")} · ${Ckt.fmt(r.f, "Hz")}에서 |S₂₁| = ${r.db.toFixed(2)} dB, 지연 ${nf(r.tp)} ns`;
+    }, { aspect: 0.4, minHeight: 300, maxHeight: 380 });
+    SB.drag(cv, { handles: () => (cv._p ? cv._p.map((p, i) => ({ id: i, x: p[0], y: p[1], r: 14 })) : []), free: true, move: (id, x, y) => { const c = cv._c; if (!c) return; const cc = id != null ? c[id] : inBox(c[1].box, x, y) ? c[1] : c[0]; st.f = clamp(invX(cc, co1, x), 5e6, 2e9) ; } });
+  }
+
+  /* ================================================================ 드래그 숫자: 상반성 */
+  SB.tangle("tg-recip", (v) => ({ dt: v.z21 === 0 ? "∞ (ABCD 없음)" : nf(4 / v.z21), h12: nf(4 / 7), h21: nf(v.z21 / 7), rec: v.z21 === 4 ? "상반이다" : "상반이 아니다" }));
+
+  /* ================================================================ 미니: 파라미터 변환기 */
+  {
+    const NETS = {
+      T: { spec: `P p1 0,0 "1" pos=l; R Ra 0,0 2,0 2k; R Rb 2,0 4,0 4k; R Rc 2,0 2,2 6k lp=r; P p2 4,0 "2" pos=r; W 0,2 4,2; GND 2,2`, lab: "R_b", k0: 20, set: (S, k) => { S.set("Rb", Math.max(0.1, k / 5) * 1e3); return nf(Math.max(0.1, k / 5)) + " kΩ"; } },
+      dep: { spec: `P p1 0,0 "1" pos=l; R Ra 0,0 2,0 2k; R Rb 2,0 4,0 3k; P p2 4,0 "2" pos=r; R Rc 2,0 2,1.5 4k lp=r; H H1 2,1.5 2,3 6k ctrl=Ra lp=r label="rI_1"; W 0,3 4,3; GND 1,3`, lab: "r (전달 저항)", k0: 80, set: (S, k) => { const r = (k - 50) / 5; S.set("H1", r * 1e3); return nf(r) + " kΩ"; } },
+      bjt: { spec: `P p1 0,0 "1" pos=l; R hie 0,0 2,0 2k; E Ehre 2,0 2,2 2.5e-4 ctrl=p2,0 label="h_{re}V_2" lp=l; F Ffe 4,0 4,2 100 ctrl=hie label="h_{fe}I_1" lp=l; R ro 5.5,0 5.5,2 40k lp=r label="1/h_{oe}"; W 4,0 6,0; P p2 6,0 "2" pos=r; W 0,2 6,2; GND 3,2`, lab: "h_re (×10⁻⁵)", k0: 25, set: (S, k) => { S.set("Ehre", k * 1e-5); return nf(k * 1e-5); } },
+      ser: { spec: `P p1 0,0 "1" pos=l; R R1 0,0 2,0 1k; P p2 2,0 "2" pos=r; W 0,2 2,2; GND 1,2`, lab: "R", k0: 10, set: (S, k) => { const R = Math.max(0.1, k / 10); S.set("R1", R * 1e3); return nf(R) + " kΩ"; } },
+      xf: { spec: `P p1 0,0 "1" pos=l; W 0,0 1,0; XF T1 2,1 n=2; W 3,0 4,0; P p2 4,0 "2" pos=r; W 0,2 4,2; GND 0.5,2`, lab: "권선비 n", k0: 30, set: (S, k) => { const n = 0.5 + k / 20; S.set("T1", n); return nf(n); } },
+    };
+    for (const k in NETS) NETS[k].S = Ckt.schematic(NETS[k].spec);
+    const st = { net: "T" };
+    const SC = { z: [1e-3, 1e-3, 1e-3, 1e-3], y: [1e3, 1e3, 1e3, 1e3], h: [1e-3, 1, 1, 1e3], g: [1e3, 1, 1, 1e-3], abcd: [1, 1e-3, 1e3, 1] };
+    const TT = { z: "\\mathbf z\\ (\\text{k}\\Omega)", y: "\\mathbf y\\ (\\text{mS})", h: "\\mathbf h", g: "\\mathbf g", abcd: "\\mathbf T\\ (\\text{ABCD})" };
+    const kk = (x) => { if (Math.abs(x) < 1e-9) return "0"; const v = Number(x.toPrecision(3)); return String(v).replace(/e([+-]?\d+)/, (m, e) => `\\times10^{${+e}}`); };
+    let cv = null;
+    function upd() {
+      const N = NETS[st.net], S = N.S;
+      $("conv-k-out").textContent = N.set(S, gK());
+      const out = {};
+      for (const t of ["z", "y", "h", "g", "abcd"]) {
+        let m = null; try { m = Ckt.twoPort(S.circuit, ["p1", "0"], ["p2", "0"], { type: t }); } catch (e) { m = null; }
+        const v = m && m.flat().map((q, i) => q.re * SC[t][i]);
+        out[t] = v && v.every((x) => isFinite(x) && Math.abs(x) < 1e5) ? v : null;
+      }
+      $("conv-grid").innerHTML = ["z", "y", "h", "g", "abcd"].map((t) => {
+        const v = out[t];
+        return `<div><b>\\(${TT[t]}\\)</b>${v ? `$$\\begin{bmatrix}${kk(v[0])} & ${kk(v[1])}\\\\ ${kk(v[2])} & ${kk(v[3])}\\end{bmatrix}$$` : `<p style="margin:0.6rem 0;color:var(--text-dim)">없음 (분모 = 0)</p>`}</div>`;
+      }).join("");
+      SB.math($("conv-grid"));
+      const T = out.abcd, dT = T ? T[0] * T[3] - T[1] * T[2] : null;
+      let rec, sym;
+      if (T) { rec = Math.abs(dT - 1) < 1e-4; sym = rec && Math.abs(T[0] - T[3]) < 1e-4 * Math.max(1, Math.abs(T[0])); }
+      else { const h = out.h; rec = h && Math.abs(h[1] + h[2]) < 1e-6; sym = false; }
+      $("conv-flags").innerHTML = (T ? `Δ<sub>T</sub> = AD − BC = ${nf(dT, 4)} · ` : "") + `<span class="${rec ? "yes" : "no"}">${rec ? "상반 ✓" : "상반 아님"}</span> · <span class="${sym ? "yes" : "no"}">${sym ? "대칭 ✓" : "대칭 아님"}</span>`;
+      cv && cv.redraw();
+    }
+    const gK = SB.range("conv-k", (x) => "", () => upd());
+    SB.seg("conv-net", (v) => { st.net = v; $("conv-k-lab").textContent = NETS[v].lab; gK.set(NETS[v].k0, true); upd(); });
+    $("conv-k-lab").textContent = NETS.T.lab; gK.set(NETS.T.k0, true);
+    cv = SB.canvas("cv-conv", (ctx, w, h) => {
+      const S = NETS[st.net].S;
+      Ckt.draw(ctx, S, place(S, { x: 4, y: 4, w: w - 8, h: h - 8 }, { bounds: S.tightBounds(), maxUnit: 56 }), {});
+    }, { aspect: 0.3, minHeight: 170, maxHeight: 230 });
+    upd();
+  }
+
+  /* ================================================================ 드릴: z → h 또는 ABCD */
+  SB.drill("drill-conv", () => {
+    const z11 = 4 + Math.floor(Math.random() * 13), z22 = 3 + Math.floor(Math.random() * 10), z12 = 1 + Math.floor(Math.random() * (Math.min(z11, z22) - 1));
+    const z21 = Math.random() < 0.5 ? z12 : pick([-6, -3, 2, 5, 8, 10, 12, 15].filter((x) => x !== z12));
+    const dz = z11 * z22 - z12 * z21, toH = Math.random() < 0.5;
+    const Z = `\\(\\mathbf z = \\begin{bmatrix}${z11} & ${z12}\\\\ ${z21} & ${z22}\\end{bmatrix}\\) kΩ`;
+    if (toH) return { q: `<p>${Z}인 회로망의 h 파라미터 \\(h_{11}\\)(kΩ)과 \\(h_{21}\\)을 구하라.</p>`, answer: [n4(dz / z22), n4(-z21 / z22)], label: ["h₁₁ =", "h₂₁ ="], unit: ["kΩ", ""], tol: "1%", sol: `\\(\\Delta_z = ${z11}\\cdot${z22} - ${z12}\\cdot${z21 < 0 ? `(${z21})` : z21} = ${dz}\\). \\(h_{11} = \\Delta_z/z_{22} = ${n4(dz / z22)}\\) kΩ, \\(h_{21} = -z_{21}/z_{22} = ${n4(-z21 / z22)}\\).` };
+    return { q: `<p>${Z}인 회로망의 ABCD 파라미터 \\(A\\)와 \\(B\\)(kΩ)를 구하라.</p>`, answer: [n4(z11 / z21), n4(dz / z21)], label: ["A =", "B ="], unit: ["", "kΩ"], tol: "1%", sol: `\\(\\Delta_z = ${dz}\\). \\(A = z_{11}/z_{21} = ${n4(z11 / z21)}\\), \\(B = \\Delta_z/z_{21} = ${n4(dz / z21)}\\) kΩ. \\(AD - BC = z_{12}/z_{21} = ${n4(z12 / z21)}\\)${z12 === z21 ? "(상반)" : ""}.` };
+  });
+
+  /* ================================================================ 시뮬레이터: 종속 연결 조립기 */
+  {
+    const TYPES = { rc: { name: "RC 1k", R: 1e3 }, rc10: { name: "RC 10k", R: 1e4 }, cr: { name: "CR 1k", R: 1e3 }, buf: { name: "버퍼 ×1" } };
+    const PAL = ["rc", "rc10", "cr", "buf"];
+    const init = () => [{ t: "rc", fc: 1000 }, { t: "rc", fc: 1000 }];
+    const st = { chain: init(), fm: 1000, goal: "two", drag: null };
+    const blockT = (b, f) => {
+      const w = TAU * f;
+      if (b.t === "buf") return [[1, 0], [0, 0]];
+      const R = TYPES[b.t].R, Cc = 1 / (TAU * b.fc * R);
+      if (b.t === "cr") { const Z = C.inv(C.of(0, w * Cc)); return tp.cascade([[1, Z], [0, 1]], [[1, 0], [1 / R, 1]]); }
+      return tp.cascade([[1, R], [0, 1]], [[1, 0], [C.of(0, w * Cc), 1]]);
+    };
+    const total = (f) => st.chain.length ? tp.cascade(...st.chain.map((b) => blockT(b, f)), [[1, 0], [0, 1]]) : [[C.of(1), C.of(0)], [C.of(0), C.of(1)]];
+    const Hm = (f) => C.inv(total(f)[0][0]);
+    const Hp = (f) => st.chain.reduce((acc, b) => C.mul(acc, C.inv(C.from(blockT(b, f)[0][0]))), C.of(1));
+    const co = { x: [10, 1e6], y: [-80, 5], logX: true };
+    const goalOk = () => { const a = db(Hm(1e3)), b = db(Hm(1e4)); return { a, b, ok: Math.abs(a + 6) <= 0.3 && Math.abs(b + 40) <= 1 }; };
+    function upd() {
+      const T = total(st.fm).map((r) => r.map(C.from));
+      SB.stat("cas-ab", `${cs(T[0][0])} · ${cs(C.scale(T[0][1], 1e-3))} kΩ`);
+      SB.stat("cas-cd", `${cs(C.scale(T[1][0], 1e3))} mS · ${cs(T[1][1])}`);
+      SB.stat("cas-g", `${nf(db(Hm(st.fm)))} / ${nf(db(Hp(st.fm)))} dB`);
+      const g = goalOk();
+      SB.stat("cas-ok", st.goal === "free" ? "—" : g.ok ? "달성 ✓" : `1k: ${nf(g.a)} dB · 10k: ${nf(g.b)} dB`);
+    }
+    let geo = null;
+    const cv = SB.canvas("cv-cas", (ctx, w, h, self) => {
+      const P = pal(), n = st.chain.length;
+      const x0 = 56, x1 = w - 40, bw = Math.min(96, (x1 - x0 - 8) / 5 - 8), gap = 8, cy = 50, bh = 50;
+      const slotX = (i, m) => { const tw = m * bw + (m - 1) * gap; return (x0 + x1) / 2 - tw / 2 + i * (bw + gap) + bw / 2; };
+      // 사슬 띠
+      ctx.save(); ctx.strokeStyle = P.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(30, cy - 12); ctx.lineTo(x1 + 18, cy - 12); ctx.moveTo(30, cy + 20); ctx.lineTo(x1 + 18, cy + 20); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.fillStyle = SB.color("canvas-bg"); ctx.strokeStyle = P.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(26, cy + 4, 14, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+      tx(ctx, "V_s", 26, cy + 4, { size: 11 }); tx(ctx, "V_o", x1 + 22, cy - 26, { size: 11, color: P.accent });
+      for (const yy of [cy - 12, cy + 20]) { ctx.save(); ctx.fillStyle = SB.color("canvas-bg"); ctx.strokeStyle = P.text; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x1 + 20, yy, 4.5, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      const blocks = [], knobs = [], pals = [];
+      const drawBlock = (b, x, y, ghost) => {
+        ctx.save(); ctx.globalAlpha = ghost ? 0.75 : 1; ctx.fillStyle = b.t === "buf" ? SB.color("accent-soft") : P.surface || SB.color("canvas-bg"); ctx.strokeStyle = b.t === "buf" ? P.accent : P.accent2; ctx.lineWidth = 2;
+        rrect(ctx, x - bw / 2, y - bh / 2, bw, bh, 8); ctx.fill(); ctx.stroke(); ctx.restore();
+        tx(ctx, TYPES[b.t].name, x, y - 9, { size: bw < 70 ? 10 : 12, bold: true });
+        if (b.t !== "buf") tx(ctx, Ckt.fmt(b.fc, "Hz"), x, y + 10, { size: bw < 70 ? 10 : 11, color: P.dim });
+      };
+      st.chain.forEach((b, i) => {
+        const x = slotX(i, n); drawBlock(b, x, cy + 4);
+        blocks.push({ id: "c" + i, x, y: cy + 4, r: Math.min(26, bw / 2) });
+        if (b.t !== "buf") { knob(ctx, x, cy - 24, P.accent2); knobs.push({ id: "k" + i, x, y: cy - 24, r: 13 }); }
+      });
+      // 팔레트
+      const py = 118;
+      tx(ctx, "블록 상자 (끌어서 사슬에 넣기)", 12, py - 30, { align: "left", size: 11, color: P.dim });
+      PAL.forEach((t, i) => { const x = 12 + bw / 2 + i * (bw + 10); drawBlock({ t, fc: 1000 }, x, py); pals.push({ id: "p" + t, x, y: py, r: Math.min(26, bw / 2) }); });
+      if (st.drag && st.drag.b) drawBlock(st.drag.b, st.drag.x, st.drag.y, true);
+      // 그래프
+      const P2 = pal(), box = { x: 56, y: 162, w: w - 74, h: h - 162 - (w < 520 ? 104 : 82) };
+      const fs = Ckt.logspace(10, 1e6, 200);
+      const bands = st.goal === "two" ? [] : [];
+      const ch = SB.chart(ctx, box, Object.assign({}, co, {
+        xLabel: "진동수 f (Hz)", yLabel: "|V_o/V_s| (dB)", yTicks: [-80, -60, -40, -20, 0], bands,
+        series: [{ data: fs.map((f) => [f, clamp(db(Hp(f)), -80, 5)]), color: P2.accent2, width: 1.8, dash: [6, 4] }, { data: fs.map((f) => [f, clamp(db(Hm(f)), -80, 5)]), color: P2.accent, width: 2.6 }],
+        points: st.goal === "two" ? [{ x: 1e3, y: -6, color: P2.dim, r: 5, label: "−6 dB" }, { x: 1e4, y: -40, color: P2.dim, r: 5, label: "−40 dB" }] : [],
+      }));
+      const ym = clamp(db(Hm(st.fm)), -80, 5);
+      handle(ctx, ch.X(st.fm), ch.Y(ym), P2.accent, 9);
+      tx(ctx, "실선: ABCD 곱 · 점선: 블록별 전달 함수의 곱", box.x + 6, box.y + box.h - 10, { align: "left", size: 11, color: P2.dim });
+      geo = { blocks, knobs, pals, ch, mark: { id: "m", x: ch.X(st.fm), y: ch.Y(ym), r: 14 }, slotX, cy, bw, n };
+    }, { aspect: 0.62, minHeight: 466, maxHeight: 516 });
+    SB.drag(cv, {
+      handles: () => (geo ? [...geo.knobs, ...geo.blocks, ...geo.pals, geo.mark] : []),
+      down: (id, x, y) => {
+        if (id == null) return;
+        if (id[0] === "k") { const i = +id.slice(1); st.drag = { kind: "k", i, y0: y, f0: st.chain[i].fc }; }
+        else if (id[0] === "c") { const i = +id.slice(1); const b = st.chain.splice(i, 1)[0]; st.drag = { kind: "move", b, x, y }; }
+        else if (id[0] === "p") { if (st.chain.length >= 5) { st.drag = null; return; } st.drag = { kind: "new", b: { t: id.slice(1), fc: 1000 }, x, y }; }
+        else if (id === "m") st.drag = { kind: "m" };
+      },
+      move: (id, x, y) => {
+        const d = st.drag; if (!d) return;
+        if (d.kind === "k") st.chain[d.i].fc = n3(clamp(d.f0 * Math.pow(10, (d.y0 - y) / 120), 50, 2e5));
+        else if (d.kind === "m") st.fm = clamp(invX(geo.ch, co, x), 10, 1e6);
+        else { d.x = x; d.y = y; }
+        upd();
+      },
+      up: () => {
+        const d = st.drag; st.drag = null;
+        if (d && d.b) {
+          if (d.y < 95 && st.chain.length < 5) {
+            const m = st.chain.length + 1; let k = 0;
+            while (k < st.chain.length && geo.slotX(k, m) < d.x) k++;
+            st.chain.splice(k, 0, d.b);
+          }
+        }
+        upd(); cv.redraw();
+      },
+    });
+    SB.seg("cas-goal", (v) => { st.goal = v; upd(); cv.redraw(); });
+    $("cas-reset").addEventListener("click", () => { st.chain = init(); upd(); cv.redraw(); });
+    upd();
+  }
+
+  /* ================================================================ 드래그 숫자: 종단된 T 회로 */
+  SB.tangle("tg-term", (v) => { const RL = v.rl; return { zin: nf(8 - 36 / (10 + RL)) + " kΩ", av: nf((6 * RL) / (8 * RL + 44)), ai: nf(-6 / (10 + RL)) }; });
+
+  /* ================================================================ 시뮬레이터: 부하 평면 → 입력 평면 */
+  {
+    const Lm = Ckt.twoPort(Ckt.circuit([["C", "C1", "1", "0", 1 / (25 * TAU * 1e8)], ["L", "L1", "1", "2", 20 / (TAU * 1e8)]]), ["1", "0"], ["2", "0"], { type: "abcd", f: 1e8 });
+    const q0 = 50 * Math.SQRT2;
+    const NETS = { L: Lm, q: [[C.of(0), C.of(0, q0)], [C.of(0, 1 / q0), C.of(0)]], pad: [[C.of(1.25), C.of(37.5)], [C.of(0.015), C.of(1.25)]] };
+    const st = { net: "L", zl: C.of(30, 20), grid: true };
+    const T = () => NETS[st.net].map((r) => r.map(C.from));
+    const zin = (zl) => { const t = T(); return C.div(C.add(C.mul(t[0][0], zl), t[0][1]), C.add(C.mul(t[1][0], zl), t[1][1])); };
+    const co = { x: [0, 150], y: [-100, 100] };
+    function stats() {
+      const t = T(), zi = zin(st.zl), g = C.div(C.sub(zi, C.of(50)), C.add(zi, C.of(50)));
+      const I1 = C.inv(C.add(C.of(50), zi)), V1 = C.mul(zi, I1), V2 = C.mul(V1, C.div(st.zl, C.add(C.mul(t[0][0], st.zl), t[0][1])));
+      const PL = 0.5 * C.abs(V2) ** 2 * C.inv(st.zl).re, Pav = 1 / (8 * 50);
+      SB.stat("tm-zl", cs(st.zl) + " Ω"); SB.stat("tm-zin", cs(zi) + " Ω");
+      SB.stat("tm-g", nf(C.abs(g)) + (C.abs(g) < 0.03 ? " 정합 ✓" : ""));
+      SB.stat("tm-p", nf(PL / Pav));
+      return C.abs(g);
+    }
+    const cv = SB.canvas("cv-term", (ctx, w, h, self) => {
+      const P = pal(), wide = w >= 640;
+      const b1 = wide ? { x: 52, y: 26, w: w / 2 - 70, h: h - 72 } : { x: 52, y: 26, w: w - 66, h: h / 2 - 66 };
+      const b2 = wide ? { x: w / 2 + 46, y: 26, w: w / 2 - 62, h: h - 84 } : { x: 52, y: h / 2 + 22, w: w - 66, h: h / 2 - 84 };
+      const c1 = SB.chart(ctx, b1, Object.assign({}, co, { xLabel: "R_L (Ω)", yLabel: "X_L (Ω)", hlines: [{ y: 0, color: P.faint }] }));
+      const c2 = SB.chart(ctx, b2, Object.assign({}, co, { xLabel: "R_in (Ω)", yLabel: "X_in (Ω)", hlines: [{ y: 0, color: P.faint }] }));
+      tx(ctx, "부하 평면 Z_L", b1.x + b1.w / 2, b1.y - 14, { size: 13, bold: true, color: P.accent2 });
+      tx(ctx, "입력 평면 Z_in", b2.x + b2.w / 2, b2.y - 14, { size: 13, bold: true, color: P.accent });
+      const path = (c, b, pts, col, wd, dash) => {
+        ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); ctx.strokeStyle = col; ctx.lineWidth = wd; if (dash) ctx.setLineDash(dash);
+        ctx.beginPath(); let pen = false;
+        for (const z of pts) { if (!isFinite(z.re) || Math.abs(z.re) > 2000 || Math.abs(z.im) > 2000) { pen = false; continue; } const x = c.X(z.re), y = c.Y(z.im); if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y); pen = true; }
+        ctx.stroke(); ctx.restore();
+      };
+      if (st.grid) {
+        const lin = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
+        for (const R of [10, 25, 50, 100]) { const pts = lin(-400, 400, 240).map((X) => C.of(R, X)); path(c1, b1, pts, P.faint, 1); path(c2, b2, pts.map(zin), P.faint, 1.2); }
+        for (const X of [-50, 50]) { const pts = lin(0, 600, 240).map((R) => C.of(R, X)); path(c1, b1, pts, P.faint, 1, [3, 3]); path(c2, b2, pts.map(zin), P.faint, 1.2, [3, 3]); }
+        const rax = Array.from({ length: 300 }, (_, i) => C.of(Math.pow(10, -1 + (5 * i) / 299), 0));
+        path(c2, b2, rax.map(zin), P.accent2, 1.6, [6, 3]);
+      }
+      ctx.save(); ctx.strokeStyle = P.accent; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(c2.X(50), c2.Y(0), 12, 0, TAU); ctx.stroke(); ctx.restore();
+      tx(ctx, "50 Ω", c2.X(50), c2.Y(0) + 22, { size: 11, color: P.accent });
+      const zi = zin(st.zl), ok = stats() < 0.03;
+      const px = c1.X(st.zl.re), py = c1.Y(st.zl.im);
+      handle(ctx, px, py, P.accent2, 11);
+      if (zi.re >= 0 && zi.re <= 150 && Math.abs(zi.im) <= 100) { ctx.save(); ctx.fillStyle = ok ? P.ok || P.accent : P.accent; ctx.beginPath(); ctx.arc(c2.X(zi.re), c2.Y(zi.im), ok ? 9 : 7, 0, TAU); ctx.fill(); ctx.restore(); }
+      else tx(ctx, "Z_in이 화면 밖", b2.x + b2.w / 2, b2.y + 14, { size: 11, color: P.dim });
+      self._c1 = c1; self._p = [px, py];
+    }, { aspect: 0.48, minHeight: 460, maxHeight: 520 });
+    SB.drag(cv, { handles: () => (cv._p ? [{ id: "zl", x: cv._p[0], y: cv._p[1], r: 15 }] : []), move: (id, x, y) => { if (!cv._c1) return; st.zl = C.of(clamp(invX(cv._c1, co, x), 0.5, 150), clamp(invY(cv._c1, co, y), -100, 100)); } });
+    SB.seg("tm-net", (v) => { st.net = v; cv.redraw(); });
+    $("tm-grid").addEventListener("change", (e) => { st.grid = e.target.checked; cv.redraw(); });
+  }
+
+  /* ================================================================ 드래그 숫자: 직렬 R의 S 파라미터 */
+  SB.tangle("tg-s", (v) => { const s11 = v.r / (v.r + 100), s21 = 100 / (v.r + 100); return { s11: nf(s11), s21: nf(s21), db: nf(20 * Math.log10(s21)) + " dB", loss: nf(1 - s11 * s11 - s21 * s21) }; });
+
+  /* ================================================================ 시뮬레이터: 50 Ω VNA */
+  {
+    const Z0 = 50;
+    const DUT = {
+      ser: { a: { lab: "직렬 R", lo: 1, hi: 500, log: true, v0: 50, u: "Ω" }, spec: `P p1 0,0 "1" pos=l; R R1 0,0 2,0 50; P p2 2,0 "2" pos=r; W 0,1.6 2,1.6; GND 1,1.6`,
+        T: (f, a) => [[1, a], [0, 1]], set: (S, a) => S.set("R1", n3(a)) },
+      pad: { a: { lab: "병렬 R", lo: 10, hi: 500, log: true, v0: 150, u: "Ω" }, b: { lab: "직렬 R", lo: 5, hi: 300, log: true, v0: 37.5, u: "Ω" },
+        spec: `P p1 0,0 "1" pos=l; W 0,0 0.7,0; R R1 0.7,0 0.7,1.8 150 lp=l; R R2 0.7,0 2.3,0 37.5; R R3 2.3,0 2.3,1.8 150 lp=r; W 2.3,0 3,0; P p2 3,0 "2" pos=r; W 0,1.8 3,1.8; GND 1.5,1.8`,
+        T: (f, a, b) => tp.cascade([[1, 0], [1 / a, 1]], [[1, b], [0, 1]], [[1, 0], [1 / a, 1]]), set: (S, a, b) => { S.set("R1", n3(a)); S.set("R3", n3(a)); S.set("R2", n3(b)); } },
+      bw: { a: { lab: "와이어 L", lo: 0.2, hi: 3, log: false, v0: 1, u: "nH" }, b: { lab: "패드 C", lo: 0.05, hi: 1, log: false, v0: 0.3, u: "pF" },
+        spec: `P p1 0,0 "1" pos=l; W 0,0 0.7,0; C C1 0.7,0 0.7,1.8 0.3p lp=l; L L1 0.7,0 2.3,0 1n; C C2 2.3,0 2.3,1.8 0.3p lp=r; W 2.3,0 3,0; P p2 3,0 "2" pos=r; W 0,1.8 3,1.8; GND 1.5,1.8`,
+        T: (f, a, b) => { const w = TAU * f, Y = C.of(0, w * b * 1e-12); return tp.cascade([[1, 0], [Y, 1]], [[1, C.of(0, w * a * 1e-9)], [0, 1]], [[1, 0], [Y, 1]]); }, set: (S, a, b) => { S.set("L1", a * 1e-9); S.set("C1", b * 1e-12); S.set("C2", b * 1e-12); } },
+      lpf: { a: { lab: "차단 주파수", lo: 0.3, hi: 3, log: true, v0: 1, u: "GHz" }, spec: `P p1 0,0 "1" pos=l; W 0,0 0.7,0; C C1 0.7,0 0.7,1.8 3.18p lp=l; L L1 0.7,0 2.3,0 15.9n; C C2 2.3,0 2.3,1.8 3.18p lp=r; W 2.3,0 3,0; P p2 3,0 "2" pos=r; W 0,1.8 3,1.8; GND 1.5,1.8`,
+        T: (f, a) => { const w = TAU * f, wc = TAU * a * 1e9, Cc = 1 / (wc * Z0), L = (2 * Z0) / wc, Y = C.of(0, w * Cc); return tp.cascade([[1, 0], [Y, 1]], [[1, C.of(0, w * L)], [0, 1]], [[1, 0], [Y, 1]]); },
+        set: (S, a) => { const wc = TAU * a * 1e9; S.set("C1", 1 / (wc * Z0)); S.set("C2", 1 / (wc * Z0)); S.set("L1", (2 * Z0) / wc); } },
+    };
+    for (const k in DUT) DUT[k].S = Ckt.schematic(DUT[k].spec);
+    const st = { dut: "ser", fm: 1e9, a: 50, b: 37.5, res: null };
+    const toT = (t) => Math.round((1000 * (t.log ? Math.log(st._v / t.lo) / Math.log(t.hi / t.lo) : (st._v - t.lo) / (t.hi - t.lo))));
+    const fromT = (t, k) => (t.log ? t.lo * Math.pow(t.hi / t.lo, k / 1000) : t.lo + ((t.hi - t.lo) * k) / 1000);
+    const fmtv = (t, v) => nf(v, 3) + " " + t.u;
+    const freqs = Ckt.logspace(1e7, 1e10, 240);
+    function compute() {
+      const D = DUT[st.dut];
+      st.res = freqs.map((f) => { const s = tp.fromABCD(D.T(f, st.a, st.b), "s", Z0); return { f, s11: s[0][0], s21: s[1][0] }; });
+      D.set(D.S, st.a, st.b);
+    }
+    const gA = SB.range("vn-a", (k) => fmtv(DUT[st.dut].a, fromT(DUT[st.dut].a, k)), () => { st.a = fromT(DUT[st.dut].a, gA()); upd(); });
+    const gB = SB.range("vn-b", (k) => (DUT[st.dut].b ? fmtv(DUT[st.dut].b, fromT(DUT[st.dut].b, k)) : ""), () => { if (DUT[st.dut].b) st.b = fromT(DUT[st.dut].b, gB()); upd(); });
+    function setDut(k) {
+      st.dut = k; const D = DUT[k];
+      $("vn-a-lab").textContent = D.a.lab; st.a = D.a.v0; st._v = D.a.v0; gA.set(toT(D.a), true);
+      $("vn-b-wrap").style.display = D.b ? "" : "none";
+      if (D.b) { $("vn-b-lab").textContent = D.b.lab; st.b = D.b.v0; st._v = D.b.v0; gB.set(toT(D.b), true); }
+      upd();
+    }
+    let cv = null;
+    const sAt = (f) => { const D = DUT[st.dut], s = tp.fromABCD(D.T(f, st.a, st.b), "s", Z0); return { s11: s[0][0], s21: s[1][0] }; };
+    function upd() {
+      compute();
+      const s = sAt(st.fm);
+      SB.stat("vn-f", Ckt.fmt(st.fm, "Hz"));
+      SB.stat("vn-s11", `${cp(s.s11)} (${nf(db(s.s11))} dB)`);
+      SB.stat("vn-s21", `${cp(s.s21)} (${nf(db(s.s21))} dB)`);
+      SB.stat("vn-pw", nf(C.abs(s.s11) ** 2 + C.abs(s.s21) ** 2, 4));
+      if (st.dut === "pad") { const p = sAt(1e8), a = db(p.s21), r = db(p.s11); SB.stat("vn-ok", Math.abs(a + 10) <= 0.2 && r < -25 ? "10 dB 감쇠기 완성 ✓" : `S₂₁ ${nf(a)} dB · S₁₁ ${nf(r)} dB`); }
+      else SB.stat("vn-ok", "π 감쇠기를 고르세요");
+      cv && cv.redraw();
+    }
+    const co = { x: [1e7, 1e10], y: [-50, 3], logX: true };
+    cv = SB.canvas("cv-vna", (ctx, w, h, self) => {
+      if (!st.res) compute();
+      const P = pal(), wide = w >= 620, D = DUT[st.dut];
+      let pb;
+      if (wide) {
+        const db0 = { x: 6, y: 8, w: w * 0.5 - 12, h: 170 };
+        Ckt.draw(ctx, D.S, place(D.S, db0, { bounds: D.S.tightBounds(), maxUnit: 64 }), {});
+        tx(ctx, "50 Ω 포트 1 → DUT → 50 Ω 포트 2", db0.x + db0.w / 2, db0.y + db0.h + 8, { size: 11, color: P.dim });
+        pb = { x: w * 0.5, y: 4, w: w * 0.5 - 4, h: 196 };
+      } else pb = { x: 0, y: 4, w, h: 196 };
+      // 극좌표 S11
+      const R = Math.min(pb.w, pb.h) / 2 - 16, ox = pb.x + pb.w / 2, oy = pb.y + pb.h / 2;
+      ctx.save(); ctx.strokeStyle = P.dim; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(ox, oy, R, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = P.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ox, oy, R / 2, 0, TAU); ctx.moveTo(ox - R, oy); ctx.lineTo(ox + R, oy); ctx.moveTo(ox, oy - R); ctx.lineTo(ox, oy + R); ctx.stroke();
+      ctx.strokeStyle = P.accent; ctx.lineWidth = 2.2; ctx.beginPath();
+      st.res.forEach((r, i) => { const x = ox + R * r.s11.re, y = oy - R * r.s11.im; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore();
+      const sm = sAt(st.fm);
+      handle(ctx, ox + R * sm.s11.re, oy - R * sm.s11.im, P.accent, 8);
+      tx(ctx, "S₁₁ (|Γ| = 1 원)", pb.x + 8, pb.y + 12, { align: "left", size: 11, color: P.accent, bold: true });
+      tx(ctx, "|Γ| = 0.5", ox + R / 2 + 4, oy - 8, { align: "left", size: 10, color: P.dim });
+      // dB 그래프
+      const cb = { x: 56, y: pb.y + pb.h + 26, w: w - 74, h: h - (pb.y + pb.h + 26) - (wide ? 64 : 80) };
+      const ch = SB.chart(ctx, cb, Object.assign({}, co, {
+        xLabel: "진동수 f (Hz)", yLabel: "dB", yTicks: [-50, -40, -30, -20, -10, 0],
+        series: [{ data: st.res.map((r) => [r.f, clamp(db(r.s11), -50, 3)]), color: P.accent, width: 2.4 }, { data: st.res.map((r) => [r.f, clamp(db(r.s21), -50, 3)]), color: P.accent2, width: 2.4 }],
+        vlines: [{ x: st.fm, color: P.dim, dash: [4, 3] }],
+      }));
+      handle(ctx, ch.X(st.fm), ch.Y(clamp(db(sm.s21), -50, 3)), P.accent2, 9);
+      tx(ctx, "|S₁₁|", cb.x + 8, cb.y + 10, { align: "left", size: 11, color: P.accent, bold: true });
+      tx(ctx, "|S₂₁|", cb.x + 50, cb.y + 10, { align: "left", size: 11, color: P.accent2, bold: true });
+      self._ch = ch; self._pol = { ox, oy, R }; self._p = [ch.X(st.fm), ch.Y(clamp(db(sm.s21), -50, 3))];
+    }, { aspect: 0.56, minHeight: 470, maxHeight: 540 });
+    SB.drag(cv, {
+      handles: () => (cv._p ? [{ id: "m", x: cv._p[0], y: cv._p[1], r: 14 }] : []), free: true,
+      move: (id, x, y) => {
+        if (!cv._ch) return;
+        const pl = cv._pol;
+        if (id == null && pl && Math.hypot(x - pl.ox, y - pl.oy) < pl.R + 10) {
+          let best = 0, bd = Infinity; st.res.forEach((r, i) => { const d = Math.hypot(pl.ox + pl.R * r.s11.re - x, pl.oy - pl.R * r.s11.im - y); if (d < bd) { bd = d; best = i; } });
+          st.fm = st.res[best].f;
+        } else if (id != null || y > cv._ch.box.y - 20) st.fm = clamp(invX(cv._ch, co, x), 1e7, 1e10);
+        upd();
+      },
+    });
+    SB.seg("vn-dut", (v) => setDut(v));
+    setDut("ser");
+  }
+})();
+</script>
+</body>
+</html>
