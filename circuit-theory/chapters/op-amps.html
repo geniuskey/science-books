@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>연산 증폭기 회로 · 회로 이론 · SciBook</title>
+<meta name="description" content="이상 연산 증폭기의 두 규칙(가상 단락·입력 전류 0)으로 반전·비반전·전압 폴로어·가산·차동·계측 증폭기와 트랜스임피던스 증폭기를 풀고, 유한 이득과 포화, 비교기와 슈미트 트리거까지 센서 신호 처리 회로를 직접 끌며 익힌다.">
+<!-- sb:seo -->
+<link rel="canonical" href="https://science.euiyun.com/circuit-theory/chapters/op-amps.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciBook">
+<meta property="og:title" content="연산 증폭기 회로 · 회로 이론 · SciBook">
+<meta property="og:description" content="이상 연산 증폭기의 두 규칙(가상 단락·입력 전류 0)으로 반전·비반전·전압 폴로어·가산·차동·계측 증폭기와 트랜스임피던스 증폭기를 풀고, 유한 이득과 포화, 비교기와 슈미트 트리거까지 센서 신호 처리 회로를 직접 끌며 익힌다.">
+<meta property="og:url" content="https://science.euiyun.com/circuit-theory/chapters/op-amps.html">
+<meta property="og:image" content="https://science.euiyun.com/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "name": "연산 증폭기 회로 · 회로 이론 · SciBook", "headline": "05 연산 증폭기 회로", "url": "https://science.euiyun.com/circuit-theory/chapters/op-amps.html", "inLanguage": "ko", "isAccessibleForFree": true, "image": "https://science.euiyun.com/og.png", "description": "이상 연산 증폭기의 두 규칙(가상 단락·입력 전류 0)으로 반전·비반전·전압 폴로어·가산·차동·계측 증폭기와 트랜스임피던스 증폭기를 풀고, 유한 이득과 포화, 비교기와 슈미트 트리거까지 센서 신호 처리 회로를 직접 끌며 익힌다.", "publisher": {"@type": "Organization", "name": "SciBook", "url": "https://science.euiyun.com/"}, "learningResourceType": "interactive textbook chapter", "position": 5, "dateModified": "2026-12-04", "isPartOf": {"@type": "Book", "@id": "https://science.euiyun.com/circuit-theory/#book", "name": "회로 이론", "url": "https://science.euiyun.com/circuit-theory/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SciBook", "item": "https://science.euiyun.com/"}, {"@type": "ListItem", "position": 2, "name": "회로 이론", "item": "https://science.euiyun.com/circuit-theory/"}, {"@type": "ListItem", "position": 3, "name": "05 연산 증폭기 회로", "item": "https://science.euiyun.com/circuit-theory/chapters/op-amps.html"}]}]}</script>
+<!-- /sb:seo -->
+<link rel="stylesheet" href="../../engine/css/scibook.css">
+<script src="../../engine/js/scibook.js"></script>
+<script src="../course.js"></script>
+<script src="../../engine/lib/circuit.js"></script>
+<style>
+  .ckt-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 22px; align-items: end; }
+  .fig-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 24px; align-items: center; }
+  .fig-row svg { width: 100%; height: auto; }
+  .ckt-row .cap { text-align: center; font-size: 13.5px; color: var(--text-dim); margin-top: 2px; }
+  .example .ckt { max-width: 460px; margin: 6px auto 10px; }
+  .sim-view canvas + canvas, .mini-view canvas + canvas { margin-top: 4px; }
+  .game-msg { font-size: 13.5px; line-height: 1.45; }
+  .game-msg.ok { color: var(--ok); font-weight: 600; }
+  .game-msg.bad { color: var(--warn); }
+</style>
+</head>
+<body data-chapter="op-amps">
+<main class="chapter">
+  <header class="chapter-hero" data-prereq="analysis-methods circuit-theorems">
+    <div class="eyebrow">Chapter 05</div>
+    <h1>연산 증폭기 회로</h1>
+    <p class="lead">1–4장의 저항 회로는 신호를 나누고 더할 수는 있어도 키우지는 못했다. 센서가 내는 수 mV 신호를 ADC가 읽을 수 있는 수 V로 키우는 일, 센서에 부담을 주지 않고 전압만 읽어 내는 일, 두 신호의 차이만 골라내는 일은 능동 소자가 맡는다. 가장 흔히 쓰는 것이 연산 증폭기다. 칩 안에는 트랜지스터가 수십 개 들어 있지만, 회로 이론에서는 "두 입력의 전압 차를 10만 배 넘게 키우는 전압 제어 전압원" 하나로 보면 충분하다. 여기에 저항 몇 개로 음되먹임을 걸면 이득이 오직 저항비로 정해지는 정밀 증폭기가 된다. 이 장은 이상 연산 증폭기의 두 규칙(입력 전류 0, 가상 단락)으로 반전·비반전·폴로어·가산·차동·계측·트랜스임피던스 증폭기를 차례로 풀어 본다. 이어서 이득이 유한하고 출력이 전원 레일에서 잘리는 실제 소자의 한계를 따지고, 양되먹임으로 만드는 비교기와 슈미트 트리거까지 다룬다. 먼저 아래 반전 증폭기에서 \(R_f\) 손잡이를 위로 끌어 이득을 키워 보자. 어느 순간부터 출력이 ±12 V에서 잘린다.</p>
+    <div class="hero-live" id="hero"><canvas id="cv-hero"></canvas><span class="hint">R<sub>f</sub> 손잡이를 위아래로, 입력 파형 꼭대기를 끈다</span></div>
+    <ul class="objectives">
+      <li>연산 증폭기의 단자와 등가 회로(\(R_{in}\), \(R_o\), \(Av_d\))를 그리고, 개루프 전달 특성에서 선형 영역이 µV 단위로 좁은 까닭을 설명한다.</li>
+      <li>이상 연산 증폭기의 두 규칙(입력 전류 0, \(v_+ = v_-\))과 그 전제인 음되먹임을 이해하고, 마디 해석과 함께 임의의 연산 증폭기 회로를 푼다.</li>
+      <li>반전·비반전 증폭기와 전압 폴로어의 이득과 입력 저항을 구하고, 버퍼로 부하 효과를 없앤다.</li>
+      <li>가산 증폭기와 차동 증폭기를 설계하고, 저항 부정합에서 공통 모드 이득과 공통 모드 제거비(CMRR)를 계산한다.</li>
+      <li>3연산 증폭기 계측 증폭기로 브리지 센서 신호를 키우고, 트랜스임피던스 증폭기로 포토다이오드 전류를 전압으로 바꾼다.</li>
+      <li>유한한 개루프 이득이 만드는 이득 오차 \(1/(1 + A\beta)\), 출력 포화, 입력 오프셋 전압이 출력에 미치는 영향을 계산한다.</li>
+      <li>비교기와 슈미트 트리거의 문턱 전압을 구하고, 히스테리시스로 잡음에 의한 채터링을 없앤다.</li>
+    </ul>
+  </header>
+
+  <!-- ============================================================ -->
+  <section id="model">
+    <h2>연산 증폭기 모형</h2>
+    <p><span class="term">연산 증폭기</span><span class="en">(operational amplifier, op amp)</span>라는 이름은 1940년대 아날로그 계산기에서 덧셈·적분 같은 "연산"을 하던 진공관 증폭기에서 왔다. 1960년대에 μA709, μA741 같은 집적 회로로 나오면서 가장 흔한 아날로그 부품이 되었다. 겉에서 보면 단자는 다섯 개다. 두 입력 — <span class="term">반전 입력</span><span class="en">(inverting input, −)</span>과 <span class="term">비반전 입력</span><span class="en">(noninverting input, +)</span> — 과 출력 하나, 그리고 양·음 전원 단자 둘이다. 회로도에서는 보통 전원 단자를 생략하지만, 출력 전류와 출력 전압의 한계는 모두 전원에서 나온다. 모든 전압은 회로의 공통 접지(대개 양·음 전원의 중간점)를 기준으로 잰다.</p>
+    <figure class="diagram">
+      <div class="fig-row">
+      <svg viewBox="28 18 400 254" role="img" aria-label="연산 증폭기 기호와 다섯 단자">
+        <defs>
+          <marker id="oa-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--accent-2)"/></marker>
+        </defs>
+        <path d="M140 45 L140 225 L320 135 Z" fill="var(--bg-elev)" stroke="var(--text)" stroke-width="2.4"/>
+        <g stroke="var(--text)" stroke-width="2.2">
+          <line x1="40" y1="90" x2="140" y2="90"/><line x1="40" y1="180" x2="140" y2="180"/><line x1="320" y1="135" x2="410" y2="135"/>
+          <line x1="230" y1="90" x2="230" y2="32"/><line x1="230" y1="180" x2="230" y2="238"/>
+        </g>
+        <text class="t" x="152" y="97" style="font-size:24px">−</text><text class="t" x="151" y="188" style="font-size:22px">+</text>
+        <g class="t" style="font-size:13px">
+          <text x="44" y="80">v₋ 반전 입력</text><text x="44" y="170">v₊ 비반전 입력</text>
+          <text x="344" y="125">vₒ 출력</text>
+          <text x="240" y="38">+V<tspan baseline-shift="sub" font-size="9">CC</tspan> (양 전원)</text>
+          <text x="240" y="240">−V<tspan baseline-shift="sub" font-size="9">EE</tspan> (음 전원)</text>
+        </g>
+        <g stroke="var(--accent-2)" stroke-width="1.8" marker-end="url(#oa-ar)"><line x1="82" y1="100" x2="112" y2="100"/><line x1="82" y1="190" x2="112" y2="190"/></g>
+        <g class="t" style="font-size:12px;fill:var(--accent-2)"><text x="76" y="114" text-anchor="end">i₋</text><text x="76" y="204" text-anchor="end">i₊</text></g>
+        <text class="t t-acc" x="172" y="140" style="font-size:13px;font-weight:700">A·v<tspan baseline-shift="sub" font-size="9">d</tspan></text>
+        <text class="t t-dim" x="40" y="262" style="font-size:12px">v<tspan baseline-shift="sub" font-size="9">d</tspan> = v₊ − v₋ (차동 입력 전압)</text>
+      </svg>
+      <svg viewBox="490 36 296 228" role="img" aria-label="741형 8핀 패키지의 핀 배치">
+        <rect x="590" y="50" width="96" height="176" rx="4" fill="var(--bg-elev)" stroke="var(--text)" stroke-width="2"/>
+        <path d="M627 50 A11 11 0 0 0 649 50" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <g fill="var(--text-dim)">
+          <rect x="574" y="70" width="16" height="10"/><rect x="574" y="110" width="16" height="10"/><rect x="574" y="150" width="16" height="10"/><rect x="574" y="190" width="16" height="10"/>
+          <rect x="686" y="70" width="16" height="10"/><rect x="686" y="110" width="16" height="10"/><rect x="686" y="150" width="16" height="10"/><rect x="686" y="190" width="16" height="10"/>
+        </g>
+        <g class="t t-mono" style="font-size:12px"><text x="598" y="80">1</text><text x="598" y="120">2</text><text x="598" y="160">3</text><text x="598" y="200">4</text><text x="671" y="80">8</text><text x="671" y="120">7</text><text x="671" y="160">6</text><text x="671" y="200">5</text></g>
+        <g class="t" style="font-size:12px">
+          <text x="568" y="80" text-anchor="end">오프셋 조정</text><text x="568" y="120" text-anchor="end">− 입력</text><text x="568" y="160" text-anchor="end">+ 입력</text><text x="568" y="200" text-anchor="end">−V<tspan baseline-shift="sub" font-size="8">EE</tspan></text>
+          <text x="708" y="80">NC</text><text x="708" y="120">+V<tspan baseline-shift="sub" font-size="8">CC</tspan></text><text x="708" y="160">출력</text><text x="708" y="200">오프셋 조정</text>
+        </g>
+        <text class="t t-dim" x="638" y="252" text-anchor="middle" style="font-size:12px">741형 8핀 DIP (위에서 본 모습)</text>
+      </svg>
+      </div>
+      <figcaption>연산 증폭기 기호와 단자. 반전 입력(−)과 비반전 입력(+)의 전압 차 \(v_d = v_+ - v_-\)가 증폭되어 출력으로 나온다. 오른쪽은 1968년부터 표준이 된 741형 단일 연산 증폭기의 핀 배치다. 오늘날 칩 하나에 2개·4개가 든 제품이 흔하지만, 입력·출력·전원의 의미는 같다.</figcaption>
+    </figure>
+    <div class="def"><span class="def-k">연산 증폭기의 선형 모형</span>
+      <p>출력 전압은 두 입력의 전압 차에 비례한다. 비례 상수는 되먹임 없이 잰 <span class="term">개루프 이득</span><span class="en">(open-loop gain)</span> \(A\)다. 출력은 전원 범위를 넘을 수 없어 \(\pm V_{\text{sat}}\)에서 멈춘다(<span class="term">포화</span><span class="en">(saturation)</span>).</p>
+    </div>
+    <div class="formula">$$v_o = A\,v_d = A\,(v_+ - v_-)$$$$-V_{\text{sat}} \le v_o \le +V_{\text{sat}}$$<div class="where">\(A\): 개루프 이득, 보통 \(10^5\)–\(10^7\)(100–140 dB). \(V_{\text{sat}}\): 출력 포화 전압. 전원 레일보다 0.05–2 V 안쪽이다. 두 입력이 같이 오르내리는 성분(공통 모드)은 증폭하지 않는다.</div></div>
+    <p>안을 들여다보면 입력 사이에 큰 저항 \(R_{in}\)이 있고, 출력은 \(Av_d\)짜리 전압 제어 전압원(VCVS)이 작은 출력 저항 \(R_o\)를 거쳐 나오는 꼴이다. 1장의 종속 전원 하나와 저항 둘이면 연산 증폭기의 선형 동작이 전부 설명된다. 3장의 마디 해석을 그대로 쓸 수 있다는 뜻이다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        P n 0,0 "v_{−}" pos=l
+        P p 0,2 "v_{+}" pos=l
+        W 0,0 1,0
+        W 0,2 1,2
+        R Rin 1,2 1,0 label="R_{in}" v=v_d lp=r
+        E E1 3.4,1 3.4,3 1 ctrl=p,n label="Av_d"
+        R Ro 3.4,1 5.4,1 label="R_o"
+        P o 5.4,1 "v_o" pos=r
+        GND 3.4,3
+      '></div>
+      <figcaption>연산 증폭기의 등가 회로. 입력 쪽은 저항 \(R_{in}\) 하나, 출력 쪽은 VCVS \(Av_d\)와 직렬 출력 저항 \(R_o\)다. 이상 연산 증폭기는 \(A \to \infty\), \(R_{in} \to \infty\), \(R_o \to 0\)인 극한이다.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th>변수</th><th>741형(바이폴라)</th><th>정밀 CMOS</th><th>이상 연산 증폭기</th></tr></thead>
+      <tbody>
+        <tr><td>개루프 이득 \(A\)</td><td class="num">2×10⁵ (106 dB)</td><td class="num">10⁶–10⁷ (120–140 dB)</td><td class="num">∞</td></tr>
+        <tr><td>입력 저항 \(R_{in}\)</td><td class="num">2 MΩ</td><td class="num">10¹² Ω 이상</td><td class="num">∞</td></tr>
+        <tr><td>출력 저항 \(R_o\)</td><td class="num">75 Ω</td><td class="num">수십–수백 Ω</td><td class="num">0</td></tr>
+        <tr><td>전원과 출력 범위</td><td>±15 V, 출력 ±13 V 안팎</td><td>1.8–5 V 단전원, 레일에서 수십 mV 안쪽</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <p>표에서 눈여겨볼 것은 \(A\)의 크기다. 출력이 ±12 V에서 포화하고 \(A = 2\times10^5\)이면, 출력이 선형으로 움직이는 입력 차의 범위는 \(|v_d| \le 12/(2\times10^5) = 60\) µV다. 되먹임 없이 연산 증폭기에 신호를 바로 넣으면 손끝의 정전기나 배선이 주워 오는 잡음만으로도 이 범위를 넘어, 출력은 거의 언제나 한쪽 레일에 붙어 있다. 그래서 연산 증폭기는 거의 언제나 되먹임과 함께 쓴다. 되먹임 없이 쓰는 예외는 7절의 비교기다.</p>
+    <div class="tangle" id="tg-lin">
+      <p>개루프 이득이 <span class="tn" data-var="dB" data-min="60" data-max="140" data-step="1" data-unit=" dB">106</span>(\(A =\) <span class="tn-out" data-out="A"></span>)인 연산 증폭기의 출력이 ±<span class="tn" data-var="vs" data-min="1" data-max="15" data-step="0.5" data-unit=" V">12</span>에서 포화하면, 출력이 선형으로 움직이는 입력 차는 \(|v_d| \le\) <span class="tn-out" data-out="r"></span>뿐이다. <span class="tn-out" data-out="n"></span></p>
+    </div>
+    <figure class="mini" id="mini-ol">
+      <div class="mini-view"><canvas id="cv-ol"></canvas><span class="hint">곡선 위의 점을 좌우로 끈다</span></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>개루프 이득 <output id="ol-A-out"></output></span><input type="range" id="ol-A" min="80" max="126" step="1" value="106"></label>
+        <span class="readout" id="ol-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>되먹임 없는 연산 증폭기의 전달 특성 \(v_o\)–\(v_d\)(가로축 단위 µV). 옅은 띠가 선형 영역 \(|v_d| \lt V_{\text{sat}}/A\)이다. 이득을 올리면 기울기는 가팔라지고 띠는 좁아진다. 띠 밖에서는 출력이 \(\pm V_{\text{sat}}\)에 붙는다(이 책의 해석기는 포화를 tanh 곡선으로 근사한다).</figcaption>
+    </figure>
+    <div class="example" data-title="실제 연산 증폭기 모형으로 푼 반전 증폭기">
+      <p>741형 연산 증폭기(\(A = 2\times10^5\), \(R_{in} = 2\) MΩ, \(R_o = 75\) Ω)로 \(R_1 = 10\) kΩ, \(R_f = 100\) kΩ인 반전 증폭기(3절)를 만들었다. 비반전 입력은 접지, 입력 \(v_s\)는 \(R_1\)을 거쳐 반전 입력으로 들어가고 \(R_f\)는 반전 입력과 출력을 잇는다. 등가 회로로 폐루프 이득 \(v_o/v_s\)를 구해 이상값 \(-R_f/R_1 = -10\)과 비교하고, \(v_s = 1\) V일 때 반전 입력 전압 \(v_-\)를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 연산 증폭기를 그림의 등가 회로로 바꾸면 미지 마디는 \(v_1 = v_-\)와 \(v_o\) 둘이다. \(v_+ = 0\)이므로 \(v_d = -v_1\). 두 마디에 KCL을 쓴다.</div>
+        <div class="step"><b>풀이</b> 반전 입력 마디: \(\dfrac{v_1 - v_s}{R_1} + \dfrac{v_1}{R_{in}} + \dfrac{v_1 - v_o}{R_f} = 0\). 출력 마디: \(\dfrac{v_o - A(-v_1)}{R_o} + \dfrac{v_o - v_1}{R_f} = 0\). 둘째 식에서 \(v_o\left(\dfrac{1}{75} + \dfrac{1}{10^5}\right) = -v_1\left(\dfrac{2\times10^5}{75} - \dfrac{1}{10^5}\right)\), 곧 \(v_o = -199\,850\,v_1\). 첫째 식에 넣으면 \(v_1(1.105\times10^{-4} + 1.9985) = 10^{-4}\,v_s\) → \(v_1 = 5.0035\times10^{-5}\,v_s\), \(v_o = -9.99945\,v_s\).</div>
+        <div class="answer">\(v_o/v_s = -9.9994\) (이상값과 0.006 % 차이), \(v_s = 1\) V이면 \(v_- = 50.0\) µV</div>
+        <div class="step"><b>검토</b> \(v_-\)가 50 µV밖에 되지 않는다. \(v_+ = 0\)이니 두 입력 전압이 거의 같다는 뜻이고, 이것이 2절 가상 단락의 근거다. \(R_{in}\)과 \(R_o\)를 빼고 \(A\)만 남긴 식 \(-10/(1 + 11/A)\)도 \(-9.99945\)라서, 이 회로에서 \(R_{in}\)과 \(R_o\)의 영향은 무시할 만하다. 해석기 <code>OA {A: 2e5, Rin: 2e6, Ro: 75}</code>로도 같은 값이 나온다.</div>
+      </details>
+    </div>
+    <div class="callout semi"><strong>칩 속의 연산 증폭기</strong><p>ADC·LDO·센서 리드아웃 같은 칩 안의 아날로그 블록에도 연산 증폭기가 수십 개씩 들어 있다. 대개 차동 쌍 입력단 + 공통 소스 출력단 + 밀러 보상 커패시터로 된 2단 OTA(operational transconductance amplifier)다. 이득은 단마다 \(g_mr_o\) 정도라 두 단을 합쳐 \(10^3\)–\(10^5\)(60–100 dB)쯤 된다. 칩 안의 부하는 대부분 커패시터라 출력 버퍼를 생략해 \(R_o\)가 수십 kΩ–수 MΩ으로 크다. 그래도 이 장의 해석은 그대로 통한다. 되먹임이 \(R_o\)의 영향까지 루프 이득만큼 줄여 주기 때문이다. 2단 구조를 정하는 손 설계와 루프 이득이 정확도를 사는 원리는 → <a href="https://semi.euiyun.com/analog/chapters/opamp.html">SemiBooks 아날로그 회로 › 연산 증폭기 설계</a> · <a href="https://semi.euiyun.com/analog/chapters/feedback.html">SemiBooks 아날로그 회로 › 피드백</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="ideal">
+    <h2>이상 연산 증폭기와 두 규칙</h2>
+    <p>예제에서 보았듯 \(A\)가 크고 \(R_{in}\)이 크면 결과가 \(A\), \(R_{in}\), \(R_o\)의 정확한 값과 거의 무관하다. 그렇다면 처음부터 극한을 잡아 <span class="term">이상 연산 증폭기</span><span class="en">(ideal op amp)</span> — \(A \to \infty\), \(R_{in} \to \infty\), \(R_o \to 0\) — 로 풀어도 된다. 이 극한에서 두 가지 규칙이 나온다.</p>
+    <div class="def"><span class="def-k">이상 연산 증폭기의 두 규칙 (음되먹임이 걸려 있을 때)</span>
+      <p><b>규칙 1 — 입력 전류 0:</b> \(i_+ = i_- = 0\). \(R_{in} \to \infty\)이므로 입력 단자로는 전류가 들어가지 않는다.<br><b>규칙 2 — 가상 단락:</b> \(v_+ = v_-\). 출력이 유한하고 \(A \to \infty\)이면 \(v_d = v_o/A \to 0\)이다.</p>
+    </div>
+    <p>규칙 2를 <span class="term">가상 단락</span><span class="en">(virtual short)</span>이라 부른다. 두 입력의 전압은 같지만 그 사이로 전류는 흐르지 않는다는 점에서 진짜 단락과 다르다. 비반전 입력이 접지되어 있으면 반전 입력도 0 V에 묶이는데, 이를 <span class="term">가상 접지</span><span class="en">(virtual ground)</span>라 한다. 출력 단자의 전류는 규칙에 없다. 이상 연산 증폭기의 출력은 이상 전압원처럼 회로가 요구하는 만큼 전류를 내거나 받아들인다.</p>
+    <p>규칙 2에는 전제가 있다. 출력 일부를 반전 입력으로 되돌리는 <span class="term">음되먹임</span><span class="en">(negative feedback)</span>이 걸려 있어야 한다(부궤환이라고도 한다). 출력이 원하는 값보다 커지면 반전 입력도 올라가 \(v_d\)가 줄고, 출력이 다시 내려온다. 이렇게 스스로 바로잡는 균형점이 \(v_d \approx 0\)이다. 출력을 비반전 입력으로 되돌리는 <span class="term">양되먹임</span><span class="en">(positive feedback)</span>이면 출력이 조금 커질 때 \(v_d\)도 커져 출력이 더 커진다. 어긋남이 눈덩이처럼 불어 출력은 레일에 붙는다. 이때도 규칙을 기계적으로 적용하면 "해"가 나오지만, 그 해는 공 하나가 언덕 꼭대기에 서 있는 것처럼 불안정해서 실제로는 머물지 않는다.</p>
+    <p>되먹임의 구조를 식으로 보자. 출력의 \(\beta\)배가 반전 입력으로 돌아오고 입력 \(v_{in}\)이 비반전 입력에 걸려 있으면 \(v_o = A(v_{in} - \beta v_o)\)이다.</p>
+    <div class="formula">$$\frac{v_o}{v_{in}} = \frac{A}{1 + A\beta}\ \xrightarrow{\ A\beta\ \gg\ 1\ }\ \frac{1}{\beta}$$$$v_d = \frac{v_o}{A} = \frac{v_{in}}{1 + A\beta}$$<div class="where">\(\beta\): <span class="term">되먹임 계수</span><span class="en">(feedback factor)</span>, 출력에서 입력으로 돌아가는 비율. \(A\beta\): <span class="term">루프 이득</span><span class="en">(loop gain)</span>. 루프 이득이 크면 <span class="term">폐루프 이득</span><span class="en">(closed-loop gain)</span>은 \(A\)와 무관하게 저항비 \(1/\beta\)로 정해지고, \(v_d\)는 \(1/(1 + A\beta)\)배로 줄어든다. 6절에서 유한한 \(A\)의 오차를 이 식으로 계산한다.</div></div>
+    <p>이상 연산 증폭기 회로는 다음 순서로 푼다. ① 음되먹임이 걸려 있는지 확인한다. ② 비반전 입력의 전압을 구하고 \(v_- = v_+\)로 놓는다. ③ 반전 입력 마디에 KCL을 쓰되, 연산 증폭기로 들어가는 전류는 0이다. ④ 연산 증폭기 <b>출력 마디에는 KCL을 쓰지 않는다</b>. 출력 전류는 미지수일 뿐 조건이 아니다. 출력 전류를 묻는다면 \(v_o\)를 다 구한 뒤에 계산한다. 아래 단계 그림은 반전 증폭기를 이 순서로 푼 것이다.</p>
+    <figure class="diagram steps" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          V Vi 0,1 0,3 0.5 label="v_{in} = 0.5 V"
+          R R1 0,1 2,1 10k i=i
+          W 2,1 2,0
+          R Rf 2,0 5,0 40k
+          OA U1 3,1.5
+          W 4,1.5 5,1.5
+          W 5,0 5,1.5
+          N out 5,1.5 "v_o" pos=r
+          N n 2,1 "v_{−}" pos=bl
+          W 2,2 2,3
+          W 0,3 2,3
+          GND 1,3
+        '></div>
+        <div class="ckt" data-only="2" data-solve="dc" data-show-v="n" data-hl="U1" data-ckt='
+          V Vi 0,1 0,3 0.5 label="v_{in} = 0.5 V"
+          R R1 0,1 2,1 10k
+          W 2,1 2,0
+          R Rf 2,0 5,0 40k
+          OA U1 3,1.5
+          W 4,1.5 5,1.5
+          W 5,0 5,1.5
+          N out 5,1.5 "v_o" pos=r
+          N n 2,1 "v_{−}" pos=bl
+          W 2,2 2,3
+          W 0,3 2,3
+          GND 1,3
+        '></div>
+        <div class="ckt" data-only="3" data-solve="dc" data-show-i="R1" data-hl="R1" data-ckt='
+          V Vi 0,1 0,3 0.5 label="v_{in} = 0.5 V"
+          R R1 0,1 2,1 10k ipos=b
+          W 2,1 2,0
+          R Rf 2,0 5,0 40k
+          OA U1 3,1.5
+          W 4,1.5 5,1.5
+          W 5,0 5,1.5
+          N out 5,1.5 "v_o" pos=r
+          N n 2,1 "v_{−}" pos=bl
+          W 2,2 2,3
+          W 0,3 2,3
+          GND 1,3
+        '></div>
+        <div class="ckt" data-only="4" data-solve="dc" data-show-i="R1,Rf" data-show-v="out" data-hl="Rf" data-ckt='
+          V Vi 0,1 0,3 0.5 label="v_{in} = 0.5 V"
+          R R1 0,1 2,1 10k ipos=b
+          W 2,1 2,0
+          R Rf 2,0 5,0 40k ipos=b
+          OA U1 3,1.5
+          W 4,1.5 5,1.5
+          W 5,0 5,1.5
+          N out 5,1.5 "v_o" pos=r
+          N n 2,1 "v_{−}" pos=bl
+          W 2,2 2,3
+          W 0,3 2,3
+          GND 1,3
+        '></div>
+      </div>
+      <ol class="steps-cap">
+        <li>반전 증폭기. \(R_f\)가 출력을 반전 입력으로 되돌리므로 음되먹임이다. 비반전 입력은 접지되어 있다.</li>
+        <li>가상 단락: \(v_- = v_+ = 0\). 반전 입력은 가상 접지다(해석기가 푼 값도 0 V).</li>
+        <li>\(R_1\) 양 끝 전압은 \(v_{in} - 0\)이므로 \(i = v_{in}/R_1 = 0.5/10\text{k} = 50\) µA.</li>
+        <li>입력 전류가 0이니 같은 50 µA가 모두 \(R_f\)로 간다. \(v_o = 0 - iR_f = -50\ \mu\text{A}\times40\ \text{k}\Omega = -2\) V. 곧 \(v_o = -(R_f/R_1)v_{in}\).</li>
+      </ol>
+      <figcaption>이상 연산 증폭기의 두 규칙으로 반전 증폭기를 푸는 네 단계. 출력 마디에는 KCL을 쓰지 않았다. 연산 증폭기가 \(R_f\)의 50 µA를 받아들이도록 출력을 −2 V로 맞춘다.</figcaption>
+    </figure>
+    <div class="predict" data-for="mini-fb">
+      <p>위 반전 증폭기(\(R_1 = 10\) kΩ, \(R_f = 20\) kΩ, 입력 1 V)에서 실수로 연산 증폭기의 + 와 − 입력을 바꿔 연결했다. 이제 \(R_1\)·\(R_f\)의 연결점이 비반전 입력에, 반전 입력이 접지에 걸린다. 출력은?</p>
+      <div class="opts"><button class="opt">그대로 −2 V</button><button class="opt">부호만 바뀌어 +2 V</button><button class="opt" data-correct>한쪽 레일(+12 V)에 붙어 버린다</button><button class="opt">0 V</button></div>
+      <div class="quiz-exp">규칙 2를 기계적으로 쓰면 바꾼 회로도 \(v_o = -2\) V라는 "해"가 나온다. 그러나 이제 출력이 비반전 입력으로 돌아가는 양되먹임이라 그 해는 불안정하다. 입력이 걸리는 순간 비반전 입력이 +0.67 V가 되어 출력이 오르기 시작하고, 오를수록 더 빨리 올라 +12 V에 붙는다. 아래 미니 실험에서 두 연결을 번갈아 재생해 보라.</div>
+    </div>
+    <figure class="mini" id="mini-fb">
+      <div class="mini-view"><canvas id="cv-fb"></canvas></div>
+      <div class="mini-ctrl">
+        <div class="ctrl"><span>연결</span><div class="seg" id="fb-mode"><button data-value="neg" class="on">음되먹임(정상)</button><button data-value="pos">+·− 바꿈</button></div></div>
+        <button class="btn" id="fb-play" type="button"></button>
+        <span class="readout" id="fb-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>입력이 0에서 1 V로 뛸 때 출력의 시간 변화. 연산 증폭기의 출력은 순간적으로 변하지 못한다(여기서는 이득 대역폭 곱 1 MHz짜리 1극 모형). 음되먹임이면 \(v_d\)가 0으로 줄며 출력이 −2 V에 자리 잡는다. 입력 단자를 바꾸면 \(v_d\)가 오히려 커지며 출력이 레일로 달아난다.</figcaption>
+    </figure>
+    <div class="example" data-title="T형 되먹임으로 큰 이득 만들기">
+      <p>반전 증폭기로 이득 −1000을 얻으려면 \(R_1 = 10\) kΩ일 때 \(R_f = 10\) MΩ이 필요하다. 이렇게 큰 저항은 정밀도가 나쁘고 누설·잡음에 약하다. 대신 아래처럼 T형 되먹임을 쓴다. \(R_1 = 10\) kΩ, \(R_2 = R_4 = 100\) kΩ, \(R_3 = 1\) kΩ, \(v_{in} = 5\) mV일 때 \(v_o\)와 이득을 구하라.</p>
+      <div class="ckt" data-ckt='
+        V Vi 0,1 0,3 label="v_{in}"
+        R R1 0,1 2,1 label="R_1"
+        W 2,1 2,0
+        R R2 2,0 4,0 label="R_2"
+        R R3 4,0 4,-1.6 label="R_3" lp=r
+        GND 4,-1.6
+        R R4 4,0 6,0 label="R_4"
+        N x 4,0 "x" pos=b
+        OA U1 3,1.5
+        W 4,1.5 6,1.5
+        W 6,0 6,1.5
+        P o 6,1.5 "v_o" pos=r
+        W 2,2 2,3
+        W 0,3 2,3
+        GND 1,3
+      '></div>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 음되먹임이 걸려 있으니 반전 입력은 가상 접지다. 입력 전류가 0이므로 \(R_1\)의 전류가 그대로 \(R_2\)로 간다. 마디 \(x\)에는 KCL을 쓴다(연산 증폭기 출력 마디가 아니므로 써도 된다).</div>
+        <div class="step"><b>풀이</b> \(i_1 = v_{in}/R_1 = 5\text{ mV}/10\text{ k}\Omega = 0.5\) µA. \(v_x = 0 - i_1R_2 = -0.5\ \mu\text{A}\times100\ \text{k}\Omega = -50\) mV. 마디 \(x\)의 KCL(나가는 전류 = 들어오는 전류): \(i_1 = \dfrac{v_x}{R_3} + \dfrac{v_x - v_o}{R_4}\) → \(0.5\ \mu\text{A} = -50\ \mu\text{A} + \dfrac{-0.05 - v_o}{100\ \text{k}\Omega}\) → \(-0.05 - v_o = 5.05\) → \(v_o = -5.10\) V. 일반식으로 쓰면 \(\dfrac{v_o}{v_{in}} = -\dfrac{R_2 + R_4 + R_2R_4/R_3}{R_1} = -\dfrac{100\text{k} + 100\text{k} + 10\text{M}}{10\text{k}} = -1020\).</div>
+        <div class="answer">\(v_o = -5.10\) V, 이득 \(-1020\)</div>
+        <div class="step"><b>검토</b> 가장 큰 저항이 100 kΩ인데도 \(R_f = 10.2\) MΩ인 반전 증폭기와 이득이 같다. \(R_3\)이 \(R_2\)의 전류를 101배로 키워 \(R_4\)로 보내는 셈이다. 이득을 \(R_3\) 하나로 조정할 수 있다는 장점도 있다.</div>
+      </details>
+    </div>
+    <div class="callout tip"><strong>정답처럼 보이는 함정: 출력 마디의 KCL</strong><p>연산 증폭기 출력 마디에 "들어오는 전류 = 나가는 전류"를 쓰면서 연산 증폭기 출력 전류를 빼먹으면, 식이 하나 더 생겨 엉뚱한 답이 나온다. 이상 연산 증폭기 회로의 미지수는 반전·비반전 입력 마디의 전압과 \(v_o\)이고, 쓸 식은 "입력 마디의 KCL"과 "\(v_+ = v_-\)"다. 3장의 수정 마디 해석(MNA)도 똑같이 한다. 연산 증폭기 출력 전류를 미지수로 하나 더 두고, 출력 마디의 KCL 대신 \(v_+ - v_- = 0\)을 식으로 쓴다.</p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="basic-amps">
+    <h2>반전·비반전 증폭기와 전압 폴로어</h2>
+    <p>앞 절의 단계 그림이 <span class="term">반전 증폭기</span><span class="en">(inverting amplifier)</span>다. 이득은 \(-R_f/R_1\)로 저항비만으로 정해지고, 음의 부호는 출력이 입력과 반대 위상이라는 뜻이다. 입력 신호원에서 보면 \(R_1\)의 다른 쪽 끝이 가상 접지라 입력 저항이 \(R_1\)이다. 이득을 크게 하려고 \(R_1\)을 줄이면 입력 저항도 줄어 신호원에 부담을 준다.</p>
+    <p>입력을 비반전 입력에 넣고 \(R_f\)·\(R_1\) 분압기로 출력 일부를 반전 입력에 되돌리면 <span class="term">비반전 증폭기</span><span class="en">(noninverting amplifier)</span>가 된다. 가상 단락으로 \(v_- = v_{in}\)이고, 반전 입력에 전류가 들어가지 않으니 \(v_-\)는 \(v_o\)를 \(R_f\)·\(R_1\)으로 나눈 값이다. \(v_{in} = v_oR_1/(R_1 + R_f)\)에서 이득이 나온다. 신호원이 보는 것은 전류가 흐르지 않는 비반전 입력뿐이라 입력 저항은 무한대다. 여기서 \(R_f = 0\), \(R_1 = \infty\)로 두면 출력이 반전 입력에 바로 이어진 <span class="term">전압 폴로어</span><span class="en">(voltage follower)</span>가 된다. 이득은 1이다.</p>
+    <div class="formula">$$\begin{aligned}\text{반전: }\ & v_o = -\frac{R_f}{R_1}v_{in}\\ \text{비반전: }\ & v_o = \left(1 + \frac{R_f}{R_1}\right)v_{in}\\ \text{폴로어: }\ & v_o = v_{in}\end{aligned}$$<div class="where">입력 저항은 반전 증폭기가 \(R_{in} = R_1\), 비반전 증폭기와 폴로어가 \(R_{in} = \infty\)다. 세 회로 모두 이상 연산 증폭기의 출력 저항이 0이라, 출력 전압이 부하와 무관하다. 비반전 증폭기의 이득은 1 이상만 만들 수 있다. 두 증폭기의 되먹임 계수는 같은 \(\beta = R_1/(R_1 + R_f)\)이다.</div></div>
+    <figure class="diagram">
+      <div class="ckt-row">
+        <div><div class="ckt" data-ckt='
+          V Vi 0,1 0,3 label="v_{in}"
+          R R1 0,1 2,1 label="R_1"
+          W 2,1 2,0
+          R Rf 2,0 5,0 label="R_f"
+          OA U1 3,1.5
+          W 4,1.5 5,1.5
+          W 5,0 5,1.5
+          P o 5,1.5 "v_o" pos=r
+          W 2,2 2,3
+          W 0,3 2,3
+          GND 1,3
+        '></div><div class="cap">반전 증폭기 \(-R_f/R_1\)</div></div>
+        <div><div class="ckt" data-ckt='
+          V Vi 0,1 0,3 label="v_{in}"
+          W 0,1 2,1
+          OA U1 3,1.5 flip
+          W 4,1.5 5,1.5
+          P o 5,1.5 "v_o" pos=r
+          W 2,2 2,2.6
+          R Rf 2,2.6 5,2.6 label="R_f"
+          W 5,2.6 5,1.5
+          R R1 2,2.6 2,4 label="R_1" lp=l
+          W 0,3 0,4 2,4
+          GND 1,4
+        '></div><div class="cap">비반전 증폭기 \(1 + R_f/R_1\)</div></div>
+        <div><div class="ckt" data-ckt='
+          V Vi 0,1 0,3 label="v_{in}"
+          W 0,1 2,1
+          OA U1 3,1.5 flip
+          W 4,1.5 5,1.5
+          P o 5,1.5 "v_o" pos=r
+          W 2,2 2,2.6 4.5,2.6 4.5,1.5
+          GND 0,3
+        '></div><div class="cap">전압 폴로어 \(1\)</div></div>
+      </div>
+      <figcaption>세 가지 기본 증폭기. 반전 증폭기는 입력이 \(R_1\)을 거쳐 가상 접지로, 비반전 증폭기와 폴로어는 입력이 전류가 흐르지 않는 비반전 입력으로 들어간다. 폴로어는 \(R_f = 0\)인 비반전 증폭기다.</figcaption>
+    </figure>
+    <p>폴로어는 아무것도 증폭하지 않는데 왜 쓸까? 2장에서 본 <b>부하 효과</b> 때문이다. 테브난 등가 \(V_{th}\), \(R_{th}\)인 신호원(센서, 분압기)에 부하 \(R_L\)을 바로 달면 부하 전압은 \(V_{th}R_L/(R_{th} + R_L)\)로 줄어든다. 사이에 폴로어를 넣으면 신호원은 전류를 내지 않아 \(V_{th}\)를 그대로 넘기고, 부하가 요구하는 전류는 연산 증폭기가 전원에서 끌어와 댄다. 이렇게 앞단과 뒷단을 떼어 놓는 회로를 <span class="term">버퍼</span><span class="en">(buffer)</span>라 한다. 4장의 말로는 출력 저항이 \(R_{th}\)인 신호원을 출력 저항이 0인 신호원으로 바꾸는 장치다.</p>
+    <figure class="mini" id="mini-buf">
+      <div class="mini-view"><canvas id="cv-buf"></canvas><span class="hint">스위치를 누르고, R<sub>L</sub>을 위아래로 끈다</span></div>
+      <div class="mini-ctrl">
+        <div class="ctrl"><span>연결</span><div class="seg" id="buf-mode"><button data-value="a" class="on">직접</button><button data-value="b">폴로어 거쳐</button></div></div>
+        <span class="readout" id="buf-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>출력 저항 47 kΩ인 센서(\(V_{th} = 1.2\) V)를 부하 \(R_L\)에 연결한다. 직접 연결하면 \(R_L\)이 작을수록 전압이 무너지고, 폴로어를 거치면 \(R_L\)과 상관없이 1.2 V가 나온다. 흐르는 점(전류)이 어디서 오는지 보라. 폴로어를 거치면 센서 쪽 전류가 0이다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-gain">
+      <p>\(R_f =\) <span class="tn" data-var="Rf" data-min="1" data-max="220" data-step="1" data-unit=" kΩ">47</span>, \(R_1 =\) <span class="tn" data-var="R1" data-min="1" data-max="100" data-step="1" data-unit=" kΩ">10</span>, 입력 <span class="tn" data-var="vi" data-min="-3" data-max="3" data-step="0.05" data-unit=" V">0.50</span>이면 비반전 증폭기는 이득 <span class="tn-out" data-out="Gn"></span>, 출력 <span class="tn-out" data-out="vn"></span>이고, 같은 저항의 반전 증폭기는 이득 <span class="tn-out" data-out="Gi"></span>, 출력 <span class="tn-out" data-out="oi"></span>이다. <span class="tn-out" data-out="note"></span></p>
+    </div>
+    <div class="sim" id="sim-gain">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>목표 이득 만들기: E12 저항으로 1 % 안에</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-gain-i"></canvas><canvas id="cv-gain-n"></canvas><span class="hint">저항을 위아래로 끌어 E12 값을 고른다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>회로</span><div class="seg" id="gain-top"><button data-value="i" class="on">반전</button><button data-value="n">비반전</button></div></div>
+          <div class="ctrl"><span>목표</span><div id="gain-goal" class="game-msg">—</div></div>
+          <button class="btn primary" id="gain-new" type="button">새 목표</button>
+          <div class="game-msg" id="gain-msg"></div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">현재 이득</span><span class="v" id="gain-G">—</span></div>
+        <div class="stat"><span class="k">목표와 차이</span><span class="v" id="gain-err">—</span></div>
+        <div class="stat"><span class="k">입력 저항</span><span class="v" id="gain-rin">—</span></div>
+        <div class="stat"><span class="k">맞힌 목표</span><span class="v" id="gain-score">0</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 목표 이득의 부호를 보고 회로를 먼저 고른다(음수면 반전). ② 저항은 E12 계열(1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2 × 10ⁿ)로만 바뀐다. 같은 비를 주는 조합이 여럿이면 입력 저항이 큰 쪽(반전이면 \(R_1\)이 큰 쪽)을 골라라. ③ 비반전 증폭기로는 이득 1보다 작은 값을 만들 수 없음을 확인하라. 출력이 ±12 V를 넘으면 포화한다(입력 0.1 V).</div>
+    </div>
+    <div class="example" data-title="센서 출력 저항과 첫 단의 선택">
+      <p>출력 전압 1.2 V, 출력 저항 47 kΩ인 센서(테브난 등가)의 신호를 입력 저항이 10 kΩ인 다음 단에 넘기려 한다. (a) 직접 연결, (b) 전압 폴로어를 거쳐, (c) \(R_1 = 10\) kΩ, \(R_f = 20\) kΩ인 반전 증폭기를 거쳐, (d) \(R_1 = R_f = 10\) kΩ인 비반전 증폭기를 거쳐 연결할 때 다음 단이 받는 전압을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 연산 증폭기 출력은 이상 전압원이라 다음 단의 10 kΩ은 출력 전압에 영향이 없다. 문제는 센서의 47 kΩ이 연산 증폭기 입력과 어떻게 만나느냐다.</div>
+        <div class="step"><b>풀이</b> (a) 분압: \(1.2\times10/(47 + 10) = 0.211\) V. (b) 폴로어 입력 전류가 0이라 \(R_{th}\)에 전압 강하가 없다: 1.20 V. (c) 센서의 47 kΩ이 \(R_1\)과 직렬로 들어가 이득이 \(-R_f/(R_{th} + R_1) = -20/57\)이 된다: \(v_o = -0.351\times1.2 = -0.421\) V(설계값 −2.4 V의 18 %). (d) 비반전 입력 전류도 0이라 \(v_+ = 1.2\) V, \(v_o = 2\times1.2 = 2.40\) V.</div>
+        <div class="answer">(a) 0.211 V, (b) 1.20 V, (c) −0.421 V, (d) 2.40 V</div>
+        <div class="step"><b>검토</b> 출력 저항이 큰 센서 앞에서는 입력 저항이 무한대인 회로(폴로어, 비반전 증폭기)를 첫 단으로 둔다. 반전 증폭기로 쓰려면 \(R_1 \gg R_{th}\)이어야 한다. 아래 미니 실험에서 \(R_L\)을 10 kΩ으로 맞추면 (a)와 (b)를 직접 확인할 수 있다.</div>
+      </details>
+    </div>
+    <div class="drill" id="drill-gain" data-title="반전·비반전 증폭기 출력 반복 연습"></div>
+    <div class="callout semi"><strong>픽셀의 소스 폴로어와 ADC 앞의 버퍼</strong><p>CMOS 이미지 센서의 픽셀마다 들어 있는 트랜지스터 하나짜리 소스 폴로어는 이 절의 전압 폴로어와 같은 일을 한다. 수 fF짜리 플로팅 확산 노드에 모인 광전하 전압을 건드리지 않고, 수 pF짜리 긴 컬럼 선을 구동할 수 있게 넘겨 준다. 이득은 1보다 조금 작은(0.8–0.9) 대신 입력 저항이 사실상 무한대다. 칩 밖에서는 SAR ADC 입력의 샘플링 커패시터가 순간적으로 큰 전류를 당기므로, 센서와 ADC 사이에 폴로어형 구동 증폭기를 두어 신호원이 흔들리지 않게 한다. → <a href="https://semi.euiyun.com/sensor/chapters/readout.html">SemiBooks 이미지 센서 › 픽셀 회로와 리드아웃</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="sum-diff">
+    <h2>가산 증폭기와 차동 증폭기</h2>
+    <p>반전 증폭기의 가상 접지에 입력 저항을 여러 개 달면 <span class="term">가산 증폭기</span><span class="en">(summing amplifier)</span>가 된다. 반전 입력이 0 V에 묶여 있으므로 입력 \(k\)의 전류는 다른 입력과 상관없이 \(v_k/R_k\)다. 입력 단자에 전류가 들어가지 않으니 이 전류들이 모두 합쳐져 \(R_f\)로 간다.</p>
+    <div class="formula">$$v_o = -R_f\left(\frac{v_1}{R_1} + \frac{v_2}{R_2} + \cdots + \frac{v_n}{R_n}\right)$$<div class="where">입력마다 무게 \(R_f/R_k\)를 따로 정할 수 있다. 모두 같으면(\(R_k = R_f\)) 부호를 바꾼 합, \(R_f = R/n\)이면 평균이다. 입력끼리 서로 영향을 주지 않는 것이 가상 접지 덕이다. 저항을 그냥 이어 붙인 수동 합산기는 한 입력이 다른 입력의 전류를 바꾼다.</div></div>
+    <p>음향 믹서는 채널마다 페이더(\(R_k\))가 있는 가산 증폭기다. 무게를 1, 1/2, 1/4, 1/8로 주고 입력을 디지털 비트(0 또는 5 V)로 넣으면 2진 가중 저항형 DAC가 된다. 센서 신호에서 일정한 오프셋을 빼는 레벨 이동에도 쓴다. 기준 전압 하나를 입력으로 더하면 된다.</p>
+    <figure class="mini" id="mini-mix">
+      <div class="mini-view"><canvas id="cv-mix"></canvas><canvas id="cv-mix-w"></canvas><span class="hint">저항을 위아래로 끌어 채널 무게를 바꾼다</span></div>
+      <div class="mini-ctrl">
+        <span class="readout" id="mix-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>세 입력(서로 다른 주파수의 사인파)을 섞는 믹서. 아래 그래프의 가는 선은 각 채널의 기여 \(-R_fv_k/R_k\), 굵은 선은 출력이다. \(R_f\)를 키우면 전체 음량이, \(R_k\)를 키우면 그 채널만 작아진다. 출력이 ±12 V를 넘으면 잘린다.</figcaption>
+    </figure>
+    <div class="example" data-title="가중 가산기와 연산 증폭기의 출력 전류">
+      <p>\(v_o = -(4v_1 + v_2 + 0.5v_3)\)를 만드는 가산 증폭기를 \(R_f = 40\) kΩ으로 설계하라. \(v_1 = 0.5\) V, \(v_2 = -1\) V, \(v_3 = 2\) V이고 출력에 2 kΩ 부하가 달려 있을 때 \(v_o\)와 연산 증폭기 출력 단자에서 나오는 전류를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 무게 \(R_f/R_k\)에서 저항을 정한다. 출력 전류는 \(v_o\)를 구한 다음 출력 마디에서 따로 계산한다.</div>
+        <div class="step"><b>풀이</b> \(R_1 = 40/4 = 10\) kΩ, \(R_2 = 40\) kΩ, \(R_3 = 40/0.5 = 80\) kΩ. 입력 전류 \(0.5/10\text{k} = 50\) µA, \(-1/40\text{k} = -25\) µA, \(2/80\text{k} = 25\) µA, 합 50 µA가 \(R_f\)를 지나 출력 쪽으로 흐른다. \(v_o = -40\text{ k}\Omega\times50\ \mu\text{A} = -2\) V. 부하 전류는 \(v_o/R_L = -1\) mA(접지에서 출력 쪽으로 1 mA). 출력 마디로 들어오는 전류는 \(R_f\)의 50 µA와 부하의 1 mA이므로, 연산 증폭기는 출력 단자로 1.05 mA를 받아들인다.</div>
+        <div class="answer">\(R_1 = 10\) kΩ, \(R_2 = 40\) kΩ, \(R_3 = 80\) kΩ; \(v_o = -2\) V; 출력 단자 전류 \(-1.05\) mA(연산 증폭기가 1.05 mA를 흡수)</div>
+        <div class="step"><b>검토</b> 출력 전류는 되먹임 전류와 부하 전류의 합이라 \(R_f\)가 작을수록, 부하가 무거울수록 커진다. 범용 연산 증폭기의 출력 전류 한계는 수–수십 mA다.</div>
+      </details>
+    </div>
+    <p>두 입력의 <b>차이</b>만 키우려면 두 입력을 모두 쓴다. 반전 입력에는 \(v_1\)이 \(R_1\)을 거쳐 들어가고 \(R_2\)가 되먹임을 건다. 비반전 입력에는 \(v_2\)가 \(R_3\)·\(R_4\) 분압기를 거쳐 들어간다. 이것이 <span class="term">차동 증폭기</span><span class="en">(difference amplifier)</span>다. 회로가 선형이므로 4장의 중첩으로 푼다. \(v_2 = 0\)이면 반전 증폭기, \(v_1 = 0\)이면 분압기 뒤의 비반전 증폭기다.</p>
+    <div class="formula">$$\begin{aligned} v_o &= -\frac{R_2}{R_1}v_1\\ &\quad + \frac{R_4}{R_3 + R_4}\left(1 + \frac{R_2}{R_1}\right)v_2\end{aligned}$$$$\xrightarrow{\ R_4/R_3\ =\ R_2/R_1\ }\quad v_o = \frac{R_2}{R_1}(v_2 - v_1)$$<div class="where">저항비가 맞으면 출력은 두 입력의 차에만 비례한다. 입력 저항은 같지 않다. \(v_2\) 쪽은 \(R_3 + R_4\)이고, \(v_1\) 쪽은 \(v_-\)가 \(v_2\)를 따라 움직이므로 \(v_1\)과 \(v_2\)에 따라 달라진다.</div></div>
+    <figure class="diagram">
+      <div class="ckt-row">
+        <div><div class="ckt" data-ckt='
+          P a 0,0 "v_1" pos=l
+          P b 0,1 "v_2" pos=l
+          P c 0,2 "v_3" pos=l
+          R R1 0,0 2,0 label="R_1"
+          R R2 0,1 2,1 label="R_2"
+          R R3 0,2 2,2 label="R_3"
+          W 2,0 2,2
+          W 2,1 3,1
+          OA U1 4,1.5
+          W 3,2 3,2.8
+          GND 3,2.8
+          W 2,0 2,-0.8
+          R Rf 2,-0.8 4.6,-0.8 label="R_f"
+          W 4.6,-0.8 5.4,-0.8 5.4,1.5
+          W 5,1.5 5.4,1.5
+          P o 5.4,1.5 "v_o" pos=r
+        '></div><div class="cap">가산 증폭기</div></div>
+        <div><div class="ckt" data-ckt='
+          P a 0.4,1 "v_1" pos=l
+          R R1 0.4,1 2.4,1 label="R_1"
+          W 2.4,1 3,1
+          W 2.4,1 2.4,0
+          R R2 2.4,0 5.4,0 label="R_2"
+          OA U1 4,1.5
+          W 5,1.5 5.4,1.5
+          W 5.4,0 5.4,1.5
+          P o 5.4,1.5 "v_o" pos=r
+          P b 0.4,2 "v_2" pos=l
+          R R3 0.4,2 2.4,2 label="R_3" lp=b
+          W 2.4,2 3,2
+          R R4 2.4,2 2.4,3.6 label="R_4" lp=r
+          GND 2.4,3.6
+        '></div><div class="cap">차동 증폭기</div></div>
+      </div>
+      <figcaption>가산 증폭기(왼쪽)는 가상 접지에서 입력 전류를 모으고, 차동 증폭기(오른쪽)는 두 입력을 반대 부호로 받는다. 차동 증폭기의 이득 \(R_2/R_1\)은 \(R_4/R_3 = R_2/R_1\)일 때만 정확하다.</figcaption>
+    </figure>
+    <p>두 입력을 <span class="term">차동 모드 전압</span><span class="en">(differential-mode voltage)</span> \(v_{dm} = v_2 - v_1\)과 <span class="term">공통 모드 전압</span><span class="en">(common-mode voltage)</span> \(v_{cm} = (v_1 + v_2)/2\)로 나누어 보자. \(v_1 = v_{cm} - v_{dm}/2\), \(v_2 = v_{cm} + v_{dm}/2\)이므로 출력은 \(v_o = A_{dm}v_{dm} + A_{cm}v_{cm}\)으로 쓸 수 있다. 센서 신호는 대개 작은 \(v_{dm}\)이고, 접지 전위 차·전원 잡음·60 Hz 유도는 두 선에 똑같이 실리는 큰 \(v_{cm}\)이다. 좋은 차동 증폭기는 \(A_{cm} = 0\)이다. 저항비가 조금 어긋나면 \(A_{cm}\)이 생기는데, 그 정도를 <span class="term">공통 모드 제거비</span><span class="en">(common-mode rejection ratio, CMRR)</span>로 나타낸다.</p>
+    <div class="formula">$$\text{CMRR} = \left|\frac{A_{dm}}{A_{cm}}\right|$$$$\text{CMRR}_{\text{dB}} = 20\log_{10}\left|\frac{A_{dm}}{A_{cm}}\right|$$$$\text{CMRR} \approx \frac{1 + G}{\varepsilon}\quad\text{또는}\quad \frac{1 + G}{4t}$$<div class="where">\(G = R_2/R_1\). 근사식의 앞쪽은 저항 하나가 \(\varepsilon\)만큼 어긋날 때, 뒤쪽은 허용 오차 \(t\)인 저항 네 개가 가장 나쁘게 어긋날 때다. \(R_4 = GR_3(1 + \varepsilon)\)이면 \(A_{cm} = G\varepsilon/(1 + G + G\varepsilon) \approx G\varepsilon/(1 + G)\). 허용 오차 \(t\)인 저항 네 개가 가장 나쁘게 어긋나면 \(\varepsilon \approx 4t\)다. 이득이 클수록 CMRR이 좋아진다. 연산 증폭기 자체의 CMRR(보통 80–120 dB)은 여기서는 무한대로 본다.</div></div>
+    <div class="tangle" id="tg-cmrr">
+      <p>차동 이득 \(G =\) <span class="tn" data-var="G" data-min="1" data-max="100" data-step="1">10</span>인 차동 증폭기를 허용 오차 <span class="tn" data-var="t" data-min="0.01" data-max="5" data-step="0.01" data-unit=" %">1.00</span> 저항 네 개로 만들면 최악의 CMRR은 <span class="tn-out" data-out="c"></span>다. 공통 모드 전압 <span class="tn" data-var="vcm" data-min="0.1" data-max="10" data-step="0.1" data-unit=" V">2.5</span>가 출력에 최대 <span class="tn-out" data-out="e"></span>로 새어 나온다(입력 환산 <span class="tn-out" data-out="ei"></span>).</p>
+    </div>
+    <div class="sim" id="sim-diff">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>차동 증폭기와 저항 부정합</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-diff"></canvas><canvas id="cv-diff-w"></canvas><span class="hint">R<sub>2</sub>·R<sub>4</sub>를 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>R<sub>4</sub> 부정합</span><div class="seg" id="diff-mis"><button data-value="0" class="on">0</button><button data-value="0.001">+0.1 %</button><button data-value="0.01">+1 %</button><button data-value="0.05">+5 %</button></div></div>
+          <label class="ctrl"><span>공통 모드 잡음 진폭 <output id="diff-cm-out"></output></span><input type="range" id="diff-cm" min="0" max="2" step="0.05" value="1"></label>
+          <button class="btn" id="diff-rand" type="button">1 % 저항 4개 무작위</button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">A<sub>dm</sub></span><span class="v" id="diff-ad">—</span></div>
+        <div class="stat"><span class="k">A<sub>cm</sub></span><span class="v" id="diff-ac">—</span></div>
+        <div class="stat"><span class="k">CMRR</span><span class="v" id="diff-cmrr">—</span></div>
+        <div class="stat"><span class="k">출력 오차(최대)</span><span class="v" id="diff-e">—</span></div>
+      </div>
+      <div class="sim-note">입력: 직류 2.5 V + 빠른 공통 모드 잡음 위에 실린 20 mV짜리 느린 차동 신호. 해볼 것: ① 부정합 0에서는 잡음 진폭을 2 V로 올려도 출력(굵은 선)이 이상 출력(점선)과 겹친다. ② +1 %로 바꾸고 CMRR이 \((1 + G)/\varepsilon = 1100\)(약 61 dB) 근처인지 확인하라. 출력이 2.5 V 직류 때문에 어긋나고 잡음 리플까지 실린다. ③ \(R_4\)를 끌어 다시 CMRR을 최대로 만들어 보라. \(R_2\)도 함께 어긋나 있으면 \(R_4/R_3 = R_2/R_1\)이 되는 \(R_4\)를 찾아야 한다.</div>
+    </div>
+    <div class="example" data-title="1 % 어긋난 저항 하나의 CMRR">
+      <p>\(R_1 = R_3 = 10\) kΩ, \(R_2 = 100\) kΩ인 차동 증폭기에서 \(R_4\)가 공칭 100 kΩ보다 1 % 큰 101 kΩ이다. \(A_{dm}\), \(A_{cm}\), CMRR을 구하라. 공통 모드 2.5 V 위에 차동 신호 10 mV(\(v_1 = 2.495\) V, \(v_2 = 2.505\) V)가 실려 있으면 출력은 얼마이며 이상값과 얼마나 다른가?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 일반식 \(v_o = -Gv_1 + kv_2(1 + G)\), \(k = R_4/(R_3 + R_4)\)에 \(v_1 = v_{cm} - v_{dm}/2\), \(v_2 = v_{cm} + v_{dm}/2\)를 넣어 \(v_{cm}\)과 \(v_{dm}\)의 계수를 모은다.</div>
+        <div class="step"><b>풀이</b> \(G = 10\), \(k = 101/111 = 0.909910\), \(k(1 + G) = 10.009009\). \(A_{cm} = k(1 + G) - G = 0.009009\), \(A_{dm} = \tfrac12[k(1 + G) + G] = 10.0045\). CMRR \(= 10.0045/0.009009 = 1110\) → \(20\log 1110 = 60.9\) dB. 출력 \(v_o = 10.0045\times0.01 + 0.009009\times2.5 = 0.1000 + 0.0225 = 0.1226\) V.</div>
+        <div class="answer">\(A_{dm} = 10.00\), \(A_{cm} = 0.00901\), CMRR \(= 1110\) (60.9 dB); \(v_o = 0.123\) V로 이상값 0.100 V보다 22.6 mV(23 %) 크다</div>
+        <div class="step"><b>검토</b> 근사식 \((1 + G)/\varepsilon = 11/0.01 = 1100\)과 맞는다. CMRR 61 dB는 그럴듯해 보이지만, 공통 모드가 신호보다 250배 크면 출력 오차가 23 %가 된다. 해결책은 정밀 저항(0.01 %), 같은 칩 안에서 레이저로 맞춘 저항 배열, 또는 다음 절의 계측 증폭기다.</div>
+      </details>
+    </div>
+    <div class="drill" id="drill-sd" data-title="가산·차동 증폭기 출력 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="inamp-tia">
+    <h2>계측 증폭기와 트랜스임피던스 증폭기</h2>
+    <p>차동 증폭기를 센서 브리지에 바로 달면 세 가지가 아쉽다. 입력 저항이 유한하고 양쪽이 달라서 브리지를 불균형하게 누른다. 이득을 바꾸려면 저항 두 개(\(R_2\)와 \(R_4\))를 짝 맞춰 바꿔야 한다. 그리고 CMRR이 저항 정합에 매달린다. <span class="term">계측 증폭기</span><span class="en">(instrumentation amplifier, in-amp)</span>는 차동 증폭기 앞에 비반전 증폭기 두 개를 엇갈려 붙여 이 셋을 한꺼번에 해결한다.</p>
+    <figure class="diagram steps" data-steps="3">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-solve="dc" data-show-v="in1,in2,o1,o2" data-dim="R1a,R1b,R2a,R2b,U3" data-ckt='
+          V V1 0,0 0,1.4 2.49 label="v_1"
+          GND 0,1.4
+          V V2 0,5 0,6.4 2.51 label="v_2"
+          GND 0,6.4
+          N in1 0,0 hide
+          N in2 0,5 hide
+          W 0,0 1,0
+          W 0,5 1,5
+          OA U1 2,0.5 flip
+          OA U2 2,4.5
+          W 3,0.5 3.5,0.5
+          R Rt 3.5,0.5 3.5,2 10k label="R"
+          W 1,1 1,2 3.5,2
+          R Rb 3.5,3 3.5,4.5 10k label="R"
+          W 1,4 1,3 3.5,3
+          W 3,4.5 3.5,4.5
+          N o1 3.5,0.5 "v_{o1}" pos=tr
+          N o2 3.5,4.5 "v_{o2}" pos=br
+          W 3.5,0.5 4.4,0.5 4.4,2
+          R R1a 4.4,2 6,2 10k label="R_1"
+          W 3.5,4.5 4.4,4.5 4.4,3
+          R R1b 4.4,3 5.4,3 10k label="R_1" lp=b
+          W 5.4,3 6,3
+          R R2b 5.7,3 5.7,4.4 10k label="R_2" lp=r
+          GND 5.7,4.4
+          OA U3 7,2.5
+          W 6,2 6,1.2
+          R R2a 6,1.2 8.4,1.2 10k label="R_2"
+          W 8.4,1.2 8.4,2.5
+          W 8,2.5 8.4,2.5
+          N o 8.4,2.5 "v_o" pos=r
+        '></div>
+        <div class="ckt" data-only="2" data-solve="dc" data-show-v="o1,o2" data-hl="RG" data-dim="R1a,R1b,R2a,R2b,U3" data-ckt='
+          V V1 0,0 0,1.4 2.49 label="v_1"
+          GND 0,1.4
+          V V2 0,5 0,6.4 2.51 label="v_2"
+          GND 0,6.4
+          W 0,0 1,0
+          W 0,5 1,5
+          OA U1 2,0.5 flip
+          OA U2 2,4.5
+          W 3,0.5 3.5,0.5
+          R Rt 3.5,0.5 3.5,2 10k label="R"
+          R RG 3.5,2 3.5,3 1k label="R_G" lp=r
+          W 1,1 1,2 3.5,2
+          R Rb 3.5,3 3.5,4.5 10k label="R"
+          W 1,4 1,3 3.5,3
+          W 3,4.5 3.5,4.5
+          N o1 3.5,0.5 "v_{o1}" pos=tr
+          N o2 3.5,4.5 "v_{o2}" pos=br
+          W 3.5,0.5 4.4,0.5 4.4,2
+          R R1a 4.4,2 6,2 10k label="R_1"
+          W 3.5,4.5 4.4,4.5 4.4,3
+          R R1b 4.4,3 5.4,3 10k label="R_1" lp=b
+          W 5.4,3 6,3
+          R R2b 5.7,3 5.7,4.4 10k label="R_2" lp=r
+          GND 5.7,4.4
+          OA U3 7,2.5
+          W 6,2 6,1.2
+          R R2a 6,1.2 8.4,1.2 10k label="R_2"
+          W 8.4,1.2 8.4,2.5
+          W 8,2.5 8.4,2.5
+          N o 8.4,2.5 "v_o" pos=r
+        '></div>
+        <div class="ckt" data-only="3" data-solve="dc" data-show-v="o1,o2,o" data-hl="U3" data-ckt='
+          V V1 0,0 0,1.4 2.49 label="v_1"
+          GND 0,1.4
+          V V2 0,5 0,6.4 2.51 label="v_2"
+          GND 0,6.4
+          W 0,0 1,0
+          W 0,5 1,5
+          OA U1 2,0.5 flip
+          OA U2 2,4.5
+          W 3,0.5 3.5,0.5
+          R Rt 3.5,0.5 3.5,2 10k label="R"
+          R RG 3.5,2 3.5,3 1k label="R_G" lp=r
+          W 1,1 1,2 3.5,2
+          R Rb 3.5,3 3.5,4.5 10k label="R"
+          W 1,4 1,3 3.5,3
+          W 3,4.5 3.5,4.5
+          N o1 3.5,0.5 "v_{o1}" pos=tr
+          N o2 3.5,4.5 "v_{o2}" pos=br
+          W 3.5,0.5 4.4,0.5 4.4,2
+          R R1a 4.4,2 6,2 10k label="R_1"
+          W 3.5,4.5 4.4,4.5 4.4,3
+          R R1b 4.4,3 5.4,3 10k label="R_1" lp=b
+          W 5.4,3 6,3
+          R R2b 5.7,3 5.7,4.4 10k label="R_2" lp=r
+          GND 5.7,4.4
+          OA U3 7,2.5
+          W 6,2 6,1.2
+          R R2a 6,1.2 8.4,1.2 10k label="R_2"
+          W 8.4,1.2 8.4,2.5
+          W 8,2.5 8.4,2.5
+          N o 8.4,2.5 "v_o" pos=r
+        '></div>
+      </div>
+      <ol class="steps-cap">
+        <li>두 입력을 각각 비반전 입력으로 받는다. \(R_G\)가 없으면 \(R\)에 전류가 흐르지 않아 둘 다 폴로어다: \(v_{o1} = v_1 = 2.49\) V, \(v_{o2} = v_2 = 2.51\) V. 입력 저항은 무한대다(둘째 단은 아직 흐리게 둔다).</li>
+        <li>두 반전 입력 사이에 \(R_G\)를 단다. 가상 단락 때문에 \(R_G\) 양 끝이 \(v_1\), \(v_2\)이고 전류 \((v_2 - v_1)/R_G = 20\) µA가 \(R\)–\(R_G\)–\(R\)를 모두 지난다. 그래서 \(v_{o2} - v_{o1} = (1 + 2R/R_G)(v_2 - v_1) = 21\times20\) mV \(= 0.42\) V(\(v_{o1} = 2.29\) V, \(v_{o2} = 2.71\) V). 공통 모드 2.5 V는 이득 1로 그대로 지나간다.</li>
+        <li>차동 증폭기(이득 \(R_2/R_1 = 1\))가 차이만 골라 하나의 출력으로 만든다: \(v_o = 0.420\) V. 공통 모드는 1단에서 키워지지 않았으므로 CMRR이 1단 이득만큼 좋아진다.</li>
+      </ol>
+      <figcaption>3연산 증폭기 계측 증폭기를 세 단계로 쌓는다. 전체 이득 \(G = (1 + 2R/R_G)(R_2/R_1)\)를 저항 \(R_G\) 하나로 바꿀 수 있다. 상용 계측 증폭기 IC는 \(R\), \(R_1\), \(R_2\)를 칩 안에 정밀하게 맞춰 두고 \(R_G\)만 밖에 단다.</figcaption>
+    </figure>
+    <div class="formula">$$v_o = \left(1 + \frac{2R}{R_G}\right)\frac{R_2}{R_1}\,(v_2 - v_1)$$<div class="where">1단: 차동 이득 \(1 + 2R/R_G\), 공통 모드 이득 1. 2단: 차동 증폭기 \(R_2/R_1\). 입력 저항은 두 입력 모두 무한대(실제로는 GΩ 이상).</div></div>
+    <div class="example" data-title="스트레인 게이지 브리지와 계측 증폭기">
+      <p>350 Ω 스트레인 게이지 네 개로 만든 휘트스톤 브리지(2장)를 5 V로 여기했다. 게이지 하나만 늘어나 저항이 0.1 %(0.35 Ω) 커졌다. 브리지의 차동 출력 \(v_{dm}\)과 공통 모드 전압을 구하라. \(R = 50\) kΩ, \(R_2/R_1 = 1\)인 계측 증폭기로 출력을 2.5 V 가까이 만들려면 \(R_G\)는 얼마인가? 표준값 49.9 Ω을 쓰면 출력은?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 두 분압기의 출력을 각각 구한다. 이득은 \(G = 1 + 2R/R_G\)에서 \(R_G\)를 푼다.</div>
+        <div class="step"><b>풀이</b> 변하지 않은 쪽 \(v_1 = 2.5\) V, 늘어난 게이지가 아래쪽에 있는 쪽 \(v_2 = 5\times\dfrac{350.35}{700.35} = 2.501249\) V. \(v_{dm} = 1.249\) mV(근사식 \(V_{ex}(\Delta R/R)/4 = 1.25\) mV), \(v_{cm} = 2.5006\) V. 필요한 이득 \(2.5/1.249\text{ mV} = 2001\) → \(2R/R_G = 2000\) → \(R_G = 100\text{ k}/2000 = 50.0\) Ω. 49.9 Ω이면 \(G = 1 + 100\,000/49.9 = 2005\), \(v_o = 2005\times1.249\text{ mV} = 2.505\) V. 1단 출력은 \(v_{o1} = 1.248\) V, \(v_{o2} = 3.753\) V로 ±12 V 안에 있다.</div>
+        <div class="answer">\(v_{dm} = 1.25\) mV, \(v_{cm} = 2.50\) V; \(R_G = 50.0\) Ω; 49.9 Ω이면 \(G = 2005\), \(v_o = 2.51\) V</div>
+        <div class="step"><b>검토</b> 공통 모드 2.5 V는 신호의 2000배다. 앞 절의 차동 증폭기 하나로 이득 2000을 만들면 저항 1 % 부정합만으로 \(A_{cm} \approx 0.01\), 출력 오차 25 mV가 생긴다. 계측 증폭기는 1단에서 차동 신호만 2000배로 키우고 공통 모드는 그대로 두므로, 2단 저항이 어긋나도 그 영향이 신호에 비해 2000배 작다.</div>
+      </details>
+    </div>
+    <p>센서가 전압 대신 <b>전류</b>를 내는 경우도 많다. 포토다이오드는 빛의 세기에 비례하는 광전류를, 전류 출력형 가스 센서와 전기화학 센서는 반응 속도에 비례하는 전류를 낸다. 전류를 전압으로 바꾸는 가장 쉬운 방법은 저항에 흘려 보내는 것이다. 그러나 그러면 센서 양단에 전압이 생기고, 포토다이오드는 그 전압에 순방향으로 바이어스되어 광전류 일부가 다이오드 자신으로 새어 버린다. 반전 증폭기에서 \(R_1\)을 빼고 전류원을 가상 접지에 바로 연결하면 센서 양단 전압이 0으로 묶인 채 모든 전류가 \(R_f\)로 간다. 이것이 <span class="term">트랜스임피던스 증폭기</span><span class="en">(transimpedance amplifier, TIA)</span>다.</p>
+    <div class="formula">$$v_o = -i_sR_f,\qquad \frac{v_o}{i_s} = -R_f$$<div class="where">\(i_s\): 가상 접지로 들어가는 센서 전류. 이득의 단위가 옴이라 트랜스임피던스(전달 임피던스)라 부른다. 포토다이오드를 캐소드가 가상 접지 쪽에 오도록 달면 광전류가 가상 접지에서 빠져나가 출력이 양이 된다(\(v_o = +i_{ph}R_f\)). 실제 회로는 포토다이오드 정전 용량 때문에 \(R_f\)에 작은 커패시터를 병렬로 달아 안정성을 확보한다(14장).</div></div>
+    <div class="tangle" id="tg-tia">
+      <p>응답도 <span class="tn" data-var="R" data-min="0.1" data-max="1" data-step="0.01" data-unit=" A/W">0.50</span>인 포토다이오드에 빛 <span class="tn" data-var="P" data-min="0.1" data-max="200" data-step="0.1" data-unit=" µW">20.0</span>가 들어오면 광전류는 <span class="tn-out" data-out="i"></span>이고, \(R_f =\) <span class="tn" data-var="Rf" data-min="1" data-max="2000" data-step="1" data-unit=" kΩ">100</span>인 TIA의 출력은 <span class="tn-out" data-out="v"></span>이다. <span class="tn-out" data-out="note"></span></p>
+    </div>
+    <figure class="mini" id="mini-tia">
+      <div class="mini-view"><canvas id="cv-tia"></canvas><canvas id="cv-tia-g"></canvas><span class="hint">i<sub>ph</sub>와 R<sub>f</sub>를 위아래로 끈다</span></div>
+      <div class="mini-ctrl"><span class="readout" id="tia-r"></span></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>포토다이오드(전류원 \(i_{ph}\) + 다이오드 PD)를 TIA에 연결했다. 아래 그래프의 굵은 선은 TIA 출력, 점선은 같은 저항 \(R_f\)를 포토다이오드에 직접 단 경우다. 저항만 달면 0.3–0.4 V에서 다이오드가 켜져 출력이 눌리지만, TIA는 다이오드를 0 V에 묶어 두어 ±12 V 레일까지 직선이다.</figcaption>
+    </figure>
+    <div class="callout semi"><strong>누설 전류 측정과 PMU</strong><p>웨이퍼 테스트의 DC 측정은 대부분 연산 증폭기 되먹임 루프로 한다. 테스터의 PMU(parametric measurement unit)는 "전압을 걸고 전류를 재는"(FVMI) 모드에서 연산 증폭기로 핀 전압을 설정값에 묶는다. 이때 핀 전압을 재는 감지선을 따로 두어 케이블 전압 강하까지 되먹임으로 지운다. 핀으로 흐르는 전류는 루프 안의 감지 저항 양단 전압으로 읽는데, 원리가 이 절의 TIA다. 입력 누설 \(I_{IL}\)·\(I_{IH}\)나 IDDQ처럼 nA–µA 전류를 재려면 감지 저항을 MΩ 단위로 바꾸는 전류 범위 전환이 필요하다. 큰 저항과 배선 정전 용량이 만드는 시정수(7장) 때문에 측정마다 정착 시간을 기다려야 한다. → <a href="https://semi.euiyun.com/test/chapters/dc.html">SemiBooks 테스트 › DC·파라메트릭 테스트</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="nonideal">
+    <h2>유한 이득·포화·오프셋</h2>
+    <p>이상 연산 증폭기는 출발점일 뿐이다. 실제 설계에서는 세 가지 한계를 늘 확인한다. 개루프 이득이 유한해서 생기는 이득 오차, 출력이 전원 범위를 넘지 못하는 포화, 입력에 숨어 있는 작은 직류 전압(오프셋)이다. 주파수에 따른 한계 — 개루프 이득이 주파수에 반비례해 줄어드는 <span class="term">이득 대역폭 곱</span><span class="en">(gain-bandwidth product, GBW)</span>과 출력이 변할 수 있는 최대 속도인 <span class="term">슬루율</span><span class="en">(slew rate)</span> — 은 14장에서 다룬다.</p>
+    <h3>유한한 개루프 이득</h3>
+    <p>2절의 되먹임 식을 정확히 쓰면, 비반전 증폭기(\(\beta = R_1/(R_1 + R_f)\))의 이득은 \(A/(1 + A\beta)\)다. 반전 증폭기도 같은 \(\beta\)로 계산하면 이상 이득에 같은 보정 인자가 곱해진다.</p>
+    <div class="formula">$$G = G_{\text{ideal}}\cdot\frac{1}{1 + \dfrac{1}{A\beta}}$$$$\varepsilon_G = 1 - \frac{G}{G_{\text{ideal}}} = \frac{1}{1 + A\beta} \approx \frac{1}{A\beta}$$<div class="where">\(\varepsilon_G\): 이득 오차, \(\beta = R_1/(R_1 + R_f)\). \(G_{\text{ideal}}\): 비반전이면 \(1/\beta = 1 + R_f/R_1\), 반전이면 \(-R_f/R_1\). \(1/\beta\)를 <span class="term">잡음 이득</span><span class="en">(noise gain)</span>이라 한다. 오차는 "루프 이득의 역수"다. 같은 연산 증폭기라도 이득을 크게 설계할수록 \(\beta\)가 작아져 오차가 커진다.</div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>개루프 이득 \(A\)</th><th>이상 이득 10일 때 실제 이득</th><th>이상 이득 100</th><th>이상 이득 1000</th></tr></thead>
+      <tbody>
+        <tr><td class="num">10³ (60 dB)</td><td class="num">9.90 (1.0 %)</td><td class="num">90.9 (9.1 %)</td><td class="num">500 (50 %)</td></tr>
+        <tr><td class="num">10⁴ (80 dB)</td><td class="num">9.990 (0.1 %)</td><td class="num">99.0 (1.0 %)</td><td class="num">909 (9.1 %)</td></tr>
+        <tr><td class="num">10⁵ (100 dB)</td><td class="num">9.9990</td><td class="num">99.90 (0.1 %)</td><td class="num">990 (1.0 %)</td></tr>
+        <tr><td class="num">10⁶ (120 dB)</td><td class="num">9.99990</td><td class="num">99.990</td><td class="num">999 (0.1 %)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="predict" data-for="sim-finite">
+      <p>개루프 이득 \(A = 1000\)인 연산 증폭기로 이상 이득이 100인 비반전 증폭기를 만들었다. 실제 이득은 대략?</p>
+      <div class="opts"><button class="opt">100 — 저항비가 이득을 정하니까</button><button class="opt">99</button><button class="opt" data-correct>91</button><button class="opt">50</button></div>
+      <div class="quiz-exp">\(A\beta = 1000/100 = 10\)이라 \(G = 100/(1 + 1/10) = 90.9\)다. 루프 이득 10은 "크다"고 하기 어렵다. 아래에서 이상 이득 100을 고르고 \(A\)를 1000 근처로 끌어 확인하라. \(A\)가 이상 이득보다 작으면 곡선이 \(A\) 선(개루프)으로 붙는다.</div>
+    </div>
+    <div class="sim" id="sim-finite">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>유한한 개루프 이득과 이득 오차</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-fin-s"></canvas><canvas id="cv-fin"></canvas><span class="hint">그래프의 점을 좌우로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>이상 이득 1 + R<sub>f</sub>/R<sub>1</sub></span><div class="seg" id="fin-G"><button data-value="2">2</button><button data-value="10">10</button><button data-value="100" class="on">100</button><button data-value="1000">1000</button></div></div>
+          <label class="ctrl"><span>개루프 이득 A <output id="fin-A-out"></output></span><input type="range" id="fin-A" min="1" max="6.5" step="0.01" value="4"></label>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">실제 이득</span><span class="v" id="fin-g">—</span></div>
+        <div class="stat"><span class="k">이득 오차</span><span class="v" id="fin-e">—</span></div>
+        <div class="stat"><span class="k">루프 이득 Aβ</span><span class="v" id="fin-t">—</span></div>
+        <div class="stat"><span class="k">v<sub>d</sub> (v<sub>o</sub> ≈ 1 V)</span><span class="v" id="fin-vd">—</span></div>
+      </div>
+      <div class="sim-note">위 회로도의 값은 해석기가 유한 이득 모형(<code>OA {A}</code>)으로 푼 결과이고, 입력은 출력이 약 1 V가 되도록 \(1/G_{\text{ideal}}\) V로 두었다. 해볼 것: ① 이상 이득을 바꾸며 오차 1 %가 되는 \(A\)가 \(100\times G_{\text{ideal}}\)인지 확인하라. ② \(v_+\)와 \(v_-\)의 차가 \(A\)에 반비례해 줄어드는 모습 — 가상 단락은 \(A\)가 유한하면 "거의 단락"이다. ③ 이상 이득 1000이면 \(A = 10^5\)에서도 오차가 1 %다. 큰 이득은 여러 단으로 나누는 이유다.</div>
+    </div>
+    <div class="drill" id="drill-fin" data-title="유한 이득의 이득 오차 반복 연습"></div>
+    <h3>출력 포화와 레일 투 레일</h3>
+    <p>출력은 \(-V_{\text{sat}}\)와 \(+V_{\text{sat}}\) 사이에서만 움직인다. 이득 \(G\)인 증폭기는 입력이 \(|v_{in}| \lt V_{\text{sat}}/|G|\)일 때만 선형이고, 그보다 크면 머리 장면의 파형처럼 꼭대기가 잘린다. 잘리는 동안에는 되먹임이 끊겨 가상 단락도 깨진다. 머리 장면에서 이득을 키우면 반전 입력 전압이 수십 µV에서 수백 mV로 뛰는 것을 볼 수 있다. 바이폴라 출력단은 레일에서 1–2 V 안쪽까지만 가지만, 출력단을 CMOS 공통 소스로 만든 <span class="term">레일 투 레일</span><span class="en">(rail-to-rail)</span> 연산 증폭기는 전원 레일에서 수십 mV 안쪽까지 간다. 3.3 V 단전원 시스템에서는 이 차이가 신호 범위의 절반을 좌우한다. 입력 쪽에도 선형으로 동작하는 공통 모드 범위가 따로 있으니 데이터시트에서 함께 확인한다. 출력 전류도 보통 수십 mA로 제한된다.</p>
+    <h3>입력 오프셋 전압과 바이어스 전류</h3>
+    <p>입력 차동 쌍의 두 트랜지스터는 아무리 똑같이 만들어도 조금 다르다. 그래서 두 입력을 같은 전압에 묶어도 출력이 0이 되지 않는다. 출력을 0으로 만들려고 입력 사이에 걸어야 하는 전압이 <span class="term">입력 오프셋 전압</span><span class="en">(input offset voltage)</span> \(V_{OS}\)이고, 정밀 소자는 수 µV, 범용 소자는 수 mV다. 모형으로는 이상 연산 증폭기의 비반전 입력에 직렬로 직류 전원 \(V_{OS}\)를 넣는다. 그러면 반전이든 비반전이든 출력에 잡음 이득만큼 나타난다.</p>
+    <div class="formula">$$v_{o,\text{offset}} = \left(1 + \frac{R_f}{R_1}\right)V_{OS} = \frac{V_{OS}}{\beta}$$<div class="where">반전 증폭기라도 \(V_{OS}\)는 비반전 입력에 있으므로 \(R_f/R_1\)이 아니라 \(1 + R_f/R_1\)배다. 입력으로 흘러드는 작은 직류 전류 — <span class="term">입력 바이어스 전류</span><span class="en">(input bias current)</span> \(I_B\) — 는 \(R_f\)에 \(I_BR_f\)의 오차를 만든다. 비반전 입력에 \(R_1 \parallel R_f\)를 직렬로 넣으면 두 입력의 바이어스 전류가 같은 크기의 전압 강하를 만들어 상쇄된다.</div></div>
+    <div class="example" data-title="유한 이득과 오프셋이 만드는 오차">
+      <p>이상 이득이 100인 비반전 증폭기(\(R_1 = 1\) kΩ, \(R_f = 99\) kΩ)가 있다. (a) \(A = 10^4\), (b) \(A = 10^5\)일 때 실제 이득과 이득 오차를 구하라. (c) \(A = 10^4\)에서 \(v_o = 5\) V이면 \(v_d\)는? (d) 연산 증폭기의 입력 오프셋 전압이 2 mV이면, 입력을 접지했을 때 출력은?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(\beta = 1/100\). 이득은 \(G = (1/\beta)/(1 + 1/(A\beta))\), \(v_d = v_o/A\), 오프셋은 \(V_{OS}/\beta\).</div>
+        <div class="step"><b>풀이</b> (a) \(A\beta = 100\): \(G = 100/1.01 = 99.01\), 오차 \(1/101 = 0.990\) %. (b) \(A\beta = 1000\): \(G = 100/1.001 = 99.90\), 오차 0.0999 %. (c) \(v_d = 5/10^4 = 0.5\) mV. (d) \(v_o = 100\times2\text{ mV} = 0.2\) V.</div>
+        <div class="answer">(a) 99.01, 0.99 % (b) 99.90, 0.10 % (c) 0.5 mV (d) 0.2 V</div>
+        <div class="step"><b>검토</b> 해석기(<code>OA {A: 1e4}</code>)도 99.0099를 낸다. (d)의 0.2 V는 입력 기준으로 2 mV지만, 10 mV짜리 센서 신호에는 20 %의 오차다. 신호가 작을수록 \(V_{OS}\)가 작은 정밀 소자나 자동 영점(초퍼) 연산 증폭기가 필요하다.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="comparator">
+    <h2>비교기와 슈미트 트리거</h2>
+    <p>되먹임 없이 연산 증폭기를 쓰면 1절의 전달 특성 그대로 출력이 거의 언제나 한쪽 레일에 붙는다. 이 성질을 거꾸로 이용한 것이 <span class="term">비교기</span><span class="en">(comparator)</span>다. 한 입력에 기준 전압 \(V_{\text{ref}}\)를, 다른 입력에 신호를 넣으면 출력은 "신호가 기준보다 큰가"에 대한 1비트 답(\(+V_{\text{sat}}\) 또는 \(-V_{\text{sat}}\))이 된다. 온도 경보, 과전류 차단, 영점 교차 검출, ADC의 판단 회로가 모두 비교기다. 되먹임이 없으니 이상 연산 증폭기의 규칙 2는 쓰지 않는다. 전용 비교기 IC는 보상 커패시터가 없어 훨씬 빠르고, 출력이 논리 레벨에 맞춰져 있다.</p>
+    <p>문제는 잡음이다. 신호가 기준 근처를 천천히 지나가면 그 위에 실린 작은 잡음이 기준을 여러 번 넘나들고, 출력이 몇 번씩 뒤집힌다. 이를 <span class="term">채터링</span><span class="en">(chattering)</span>이라 한다. 디지털 회로가 이 출력을 받으면 사건이 한 번 일어났는데도 여러 번으로 센다.</p>
+    <p>해결책은 출력 일부를 비반전 입력으로 되돌리는 양되먹임이다. 그러면 기준 전압이 출력 상태에 따라 바뀐다. 출력이 높을 때는 문턱이 위로, 낮을 때는 아래로 옮겨진다. 출력이 한 번 뒤집히면 문턱이 반대쪽으로 물러나므로, 잡음이 문턱 간격보다 작으면 다시 넘지 못한다. 이 회로가 <span class="term">슈미트 트리거</span><span class="en">(Schmitt trigger)</span>이고, 문턱이 두 개로 갈라진 성질을 <span class="term">히스테리시스</span><span class="en">(hysteresis)</span>라 한다.</p>
+    <figure class="diagram">
+      <div class="ckt-row">
+        <div><div class="ckt" data-ckt='
+          P i 0,1 "v_{in}" pos=l
+          W 0,1 2,1
+          OA U1 3,1.5
+          W 4,1.5 5,1.5
+          P o 5,1.5 "v_o" pos=r
+          V Vr 2,2 2,3.4 label="V_{ref}" lp=l
+          GND 2,3.4
+        '></div><div class="cap">비교기 (\(v_{in} \gt V_{\text{ref}}\)이면 \(-V_{\text{sat}}\))</div></div>
+        <div><div class="ckt" data-ckt='
+          P i 0,1 "v_{in}" pos=l
+          W 0,1 2,1
+          OA U1 3,1.5
+          W 4,1.5 5.2,1.5
+          P o 5.2,1.5 "v_o" pos=r
+          W 2,2 2,3
+          R R1 2,3 4.6,3 label="R_1"
+          W 4.6,3 4.6,1.5
+          R R2 2,3 2,4.4 label="R_2" lp=l
+          V Vr 2,4.4 2,5.6 label="V_{ref}" lp=l
+          GND 2,5.6
+        '></div><div class="cap">반전 슈미트 트리거</div></div>
+      </div>
+      <figcaption>비교기와 반전 슈미트 트리거. 슈미트 트리거는 \(R_1\)이 출력을 비반전 입력으로 되돌리는 양되먹임이다. 비반전 입력 전압 \(v_+ = (R_1V_{\text{ref}} + R_2v_o)/(R_1 + R_2)\)가 문턱이 되며, \(v_o = \pm V_{\text{sat}}\)에 따라 두 값을 갖는다.</figcaption>
+    </figure>
+    <div class="formula">$$V_{TH} = \frac{R_1V_{\text{ref}} + R_2V_{\text{sat}}}{R_1 + R_2}$$$$V_{TL} = \frac{R_1V_{\text{ref}} - R_2V_{\text{sat}}}{R_1 + R_2}$$$$V_H = V_{TH} - V_{TL} = \frac{2R_2}{R_1 + R_2}V_{\text{sat}}$$<div class="where">반전 슈미트 트리거(출력 \(\pm V_{\text{sat}}\)). \(V_{TH}\), \(V_{TL}\): 위·아래 <span class="term">문턱 전압</span><span class="en">(threshold voltage)</span>. \(V_H\): 히스테리시스 폭. 입력이 \(V_{TH}\)를 넘어 올라가면 출력이 \(-V_{\text{sat}}\)로, \(V_{TL}\) 아래로 내려가면 \(+V_{\text{sat}}\)로 바뀐다. 입력을 비반전 쪽에 넣는 비반전 슈미트 트리거(반전 입력 접지, 입력 → \(R_1\) → \(v_+\) → \(R_2\) → 출력)는 문턱이 \(\pm(R_1/R_2)V_{\text{sat}}\)다.</div></div>
+    <figure class="diagram steps" data-steps="4">
+      <svg viewBox="0 0 800 300" role="img" aria-label="반전 슈미트 트리거의 이력 곡선이 네 단계로 그려지는 모습">
+        <defs><marker id="hy-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--accent)"/></marker></defs>
+        <g stroke="var(--axis)" stroke-width="1.4"><line x1="120" y1="150" x2="690" y2="150"/><line x1="400" y1="36" x2="400" y2="264"/></g>
+        <g class="t" style="font-size:13px"><text x="696" y="155">v<tspan baseline-shift="sub" font-size="9">in</tspan></text><text x="408" y="40">v<tspan baseline-shift="sub" font-size="9">o</tspan></text>
+          <text x="392" y="50" text-anchor="end">+V<tspan baseline-shift="sub" font-size="9">sat</tspan></text><text x="392" y="250" text-anchor="end">−V<tspan baseline-shift="sub" font-size="9">sat</tspan></text></g>
+        <g stroke="var(--text-faint)" stroke-dasharray="4 4"><line x1="300" y1="40" x2="300" y2="262"/><line x1="500" y1="40" x2="500" y2="262"/></g>
+        <g class="t" style="font-size:13px"><text x="500" y="282" text-anchor="middle">V<tspan baseline-shift="sub" font-size="9">TH</tspan></text><text x="300" y="282" text-anchor="middle">V<tspan baseline-shift="sub" font-size="9">TL</tspan></text></g>
+        <path d="M140 60 L500 60" stroke="var(--accent)" stroke-width="3" fill="none" marker-end="url(#hy-ar)"/>
+        <text class="t" x="150" y="48" style="font-size:13px">출력 높음 → 문턱 = V<tspan baseline-shift="sub" font-size="9">TH</tspan></text>
+        <g data-step="2">
+          <path d="M500 60 L500 240" stroke="var(--accent)" stroke-width="3" fill="none" marker-end="url(#hy-ar)"/>
+          <path d="M500 240 L670 240" stroke="var(--accent)" stroke-width="3" fill="none"/>
+          <text class="t" x="512" y="120" style="font-size:13px">v<tspan baseline-shift="sub" font-size="9">in</tspan> &gt; V<tspan baseline-shift="sub" font-size="9">TH</tspan>: 뒤집힘</text>
+          <text class="t" x="512" y="138" style="font-size:13px">이제 문턱 = V<tspan baseline-shift="sub" font-size="9">TL</tspan></text>
+        </g>
+        <g data-step="3">
+          <path d="M670 240 L300 240" stroke="var(--accent-2)" stroke-width="3" fill="none" marker-end="url(#hy-ar)"/>
+          <text class="t" x="560" y="228" style="font-size:13px;fill:var(--accent-2)">← 입력이 내려와도</text>
+          <text class="t" x="560" y="262" style="font-size:13px;fill:var(--accent-2)">V<tspan baseline-shift="sub" font-size="9">TL</tspan>까지는 그대로</text>
+        </g>
+        <g data-step="4">
+          <rect x="300" y="60" width="200" height="180" fill="var(--accent-soft)"/>
+          <path d="M300 240 L300 60" stroke="var(--accent-2)" stroke-width="3" fill="none" marker-end="url(#hy-ar)"/>
+          <path d="M300 60 L140 60" stroke="var(--accent-2)" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+          <path d="M310 100 L490 100" stroke="var(--text-dim)" stroke-width="1.4" marker-start="url(#hy-ar)" marker-end="url(#hy-ar)"/>
+          <text class="t" x="400" y="92" text-anchor="middle" style="font-size:13px;font-weight:700">V<tspan baseline-shift="sub" font-size="9">H</tspan> = V<tspan baseline-shift="sub" font-size="9">TH</tspan> − V<tspan baseline-shift="sub" font-size="9">TL</tspan></text>
+          <text class="t t-dim" x="150" y="210" style="font-size:12px">이 띠 안의 잡음은</text>
+          <text class="t t-dim" x="150" y="226" style="font-size:12px">출력을 바꾸지 못한다</text>
+        </g>
+      </svg>
+      <ol class="steps-cap">
+        <li>입력이 낮을 때 출력은 \(+V_{\text{sat}}\)이고, 양되먹임 때문에 비반전 입력(문턱)은 위쪽 값 \(V_{TH}\)에 있다. 입력이 올라가도 \(V_{TH}\)까지는 그대로다.</li>
+        <li>입력이 \(V_{TH}\)를 넘으면 출력이 \(-V_{\text{sat}}\)로 뒤집힌다. 그 순간 문턱도 \(V_{TL}\)로 내려가 \(v_d\)가 더 음이 된다. 양되먹임이 전환을 가속해 출력이 단숨에 넘어간다.</li>
+        <li>입력이 다시 내려와도 \(V_{TH}\)에서는 아무 일도 없다. 문턱은 이미 \(V_{TL}\)에 있다.</li>
+        <li>입력이 \(V_{TL}\) 아래로 내려가야 출력이 \(+V_{\text{sat}}\)로 돌아온다. 오가는 길이 다른 고리 — 이력 곡선 — 가 완성된다.</li>
+      </ol>
+      <figcaption>반전 슈미트 트리거의 입출력 특성이 이력 곡선(히스테리시스 고리)을 그리는 과정. 같은 입력에서 출력이 지나온 길에 따라 다르다. 자석의 자화나 온도 조절기의 켜짐·꺼짐 온도 차와 같은 원리다.</figcaption>
+    </figure>
+    <div class="predict" data-for="sim-schmitt">
+      <p>진폭 1.5 V의 느린 사인파에 표준 편차 0.1 V의 잡음이 섞여 있다. 히스테리시스가 없는 비교기(문턱 0 V)에 넣으면, 한 주기 동안 출력이 뒤집히는 횟수는?</p>
+      <div class="opts"><button class="opt">정확히 2번</button><button class="opt" data-correct>2번보다 많다 — 0 V 근처마다 여러 번</button><button class="opt">1번</button><button class="opt">0번 — 잡음이 평균 0이니까</button></div>
+      <div class="quiz-exp">신호가 0 V를 지나는 동안(기울기가 유한하니 잠깐이나마) 잡음이 문턱을 여러 번 넘나든다. 아래 시뮬레이터에서 히스테리시스 폭을 0으로 두면 전환 횟수가 4번(두 주기)보다 많다. 폭을 잡음의 봉우리–봉우리 값(약 6σ)보다 넓히면 채터링이 확실히 사라진다. 실제로 필요한 최소 폭은 신호가 문턱을 지나는 동안 잡음이 얼마나 출렁이느냐에 달려 있어 대개 이보다 좁다.</div>
+    </div>
+    <div class="sim" id="sim-schmitt">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>채터링 없애기: 가장 좁은 히스테리시스 찾기</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-sch"></canvas><span class="hint">아래 이력 곡선의 문턱 손잡이를 좌우로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>입력 파형</span><div class="seg" id="sch-wave"><button data-value="sin" class="on">사인</button><button data-value="tri">삼각</button></div></div>
+          <label class="ctrl"><span>잡음 σ <output id="sch-n-out"></output></span><input type="range" id="sch-n" min="0" max="0.25" step="0.01" value="0.1"></label>
+          <label class="ctrl"><span>히스테리시스 폭 V<sub>H</sub> <output id="sch-w-out"></output></span><input type="range" id="sch-w" min="0" max="3.2" step="0.02" value="0"></label>
+          <button class="btn" id="sch-new" type="button">새 잡음</button>
+          <div class="game-msg" id="sch-msg"></div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">문턱 V<sub>TH</sub> / V<sub>TL</sub></span><span class="v" id="sch-th">—</span></div>
+        <div class="stat"><span class="k">R<sub>1</sub> (R<sub>2</sub> = 10 kΩ)</span><span class="v" id="sch-r1">—</span></div>
+        <div class="stat"><span class="k">출력 전환(2주기)</span><span class="v" id="sch-n-tr">—</span></div>
+        <div class="stat"><span class="k">찾은 최소 폭</span><span class="v" id="sch-best">—</span></div>
+      </div>
+      <div class="sim-note">회로: 반전 슈미트 트리거(\(V_{\text{ref}} = 0\), \(\pm V_{\text{sat}} = \pm5\) V). 해석기가 입력을 따라가며 직전 해에서 출발해 다음 해를 찾으므로(같은 입력에 해가 둘인 구간에서 지나온 쪽을 유지) 이력 곡선이 저절로 나온다. 해볼 것: ① 폭 0(비교기)에서 전환 횟수를 세어 보라. ② 채터링이 사라지는 가장 좁은 폭을 찾아라 — 목표: 전환이 정확히 4번이면서 폭이 필요한 최소값에 가깝게. ③ 폭을 3 V 넘게 키우면 문턱이 신호 꼭대기 밖으로 나가 출력이 아예 바뀌지 않는다. 좁을수록 반응이 빠르고(출력이 바뀌는 시점이 신호의 0점에 가깝다), 넓을수록 잡음에 강하다.</div>
+    </div>
+    <div class="example" data-title="기준 전압이 있는 슈미트 트리거 설계">
+      <p>출력이 ±12 V에서 포화하는 연산 증폭기로 반전 슈미트 트리거를 만든다. 입력이 3.0 V를 넘으면 출력이 낮아지고, 2.0 V 아래로 내려가야 다시 높아지게 하려 한다. \(R_2 = 10\) kΩ일 때 \(R_1\)과 \(V_{\text{ref}}\)를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 문턱 공식 두 개를 빼면 폭이, 더하면 중심이 나온다. 폭에서 \(R_1/R_2\)를, 중심에서 \(V_{\text{ref}}\)를 정한다.</div>
+        <div class="step"><b>풀이</b> 폭: \(V_H = \dfrac{2R_2}{R_1 + R_2}\times12 = 1\) → \(\dfrac{R_2}{R_1 + R_2} = \dfrac1{24}\) → \(R_1 = 23R_2 = 230\) kΩ. 중심: \(\dfrac{V_{TH} + V_{TL}}{2} = \dfrac{R_1}{R_1 + R_2}V_{\text{ref}} = \dfrac{23}{24}V_{\text{ref}} = 2.5\) → \(V_{\text{ref}} = 2.609\) V.</div>
+        <div class="answer">\(R_1 = 230\) kΩ, \(V_{\text{ref}} = 2.61\) V (\(V_{TH} = 3.00\) V, \(V_{TL} = 2.00\) V)</div>
+        <div class="step"><b>검토</b> \(V_{TH} = (230\times2.609 + 10\times12)/240 = 3.00\) V, \(V_{TL} = (600 - 120)/240 = 2.00\) V. 해석기로 입력을 1 V에서 4 V까지 올렸다 내리면 출력이 3.001 V와 1.999 V에서 뒤집힌다(포화 모형의 유한한 \(A\) 때문에 1 mV 차이). 230 kΩ은 E24 값(220 kΩ)이 아니라 E96 등급(232 kΩ)으로 맞추면 폭이 0.99 V가 된다.</div>
+      </details>
+    </div>
+    <div class="callout semi"><strong>ADC 속의 비교기와 오프셋</strong><p>ADC는 결국 비교기의 집합이다. 플래시 ADC는 \(2^N - 1\)개의 비교기가 저항 사다리의 기준 전압과 입력을 동시에 비교하고, SAR ADC는 비교기 하나가 이진 탐색으로 비트를 하나씩 정한다. 이런 비교기는 슈미트 트리거처럼 양되먹임(교차 결합 래치)으로 작은 차이를 순식간에 레일까지 키운다. 다만 히스테리시스는 피하고, 매 판단 전에 래치를 초기화(리셋)해 앞 결과를 지운다. 문제는 입력 오프셋이다. 비교기의 \(V_{OS}\)가 1 LSB(10비트, 1 V 범위면 약 1 mV)를 넘으면 코드가 빠지거나 겹친다. 트랜지스터 부정합이 만드는 오프셋은 면적을 키우거나 오프셋 보정으로 줄인다. → <a href="https://semi.euiyun.com/analog/chapters/adc.html">SemiBooks 아날로그 회로 › 데이터 변환기: DAC와 ADC</a> · <a href="https://semi.euiyun.com/analog/chapters/mismatch.html">SemiBooks 아날로그 회로 › 부정합과 레이아웃</a></p></div>
+    <p>양되먹임에 RC 회로를 더하면 출력이 두 상태를 스스로 오가는 이완 발진기가 된다. 커패시터 전압이 두 문턱 사이를 오르내리며 출력을 뒤집는다. 7장에서 1차 회로의 시간 응답으로 그 주기를 계산한다.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>연산 증폭기는 \(v_o = A(v_+ - v_-)\)인 고이득 차동 증폭기다(\(A = 10^5\)–\(10^7\), 큰 \(R_{in}\), 작은 \(R_o\)). 출력은 \(\pm V_{\text{sat}}\)에서 포화하므로 되먹임 없이 선형으로 움직이는 입력 범위는 \(V_{\text{sat}}/A\), 곧 수십 µV다.</li>
+      <li>이상 연산 증폭기(\(A, R_{in} \to \infty\), \(R_o \to 0\))의 두 규칙: 입력 전류 \(i_\pm = 0\), 가상 단락 \(v_+ = v_-\). 규칙 2는 음되먹임이 걸려 있을 때만 쓴다. 입력 마디에 KCL을 쓰고, 출력 마디에는 쓰지 않는다. 폐루프 이득은 \(A/(1 + A\beta) \to 1/\beta\).</li>
+      <li>반전 증폭기 \(-R_f/R_1\)(입력 저항 \(R_1\)), 비반전 증폭기 \(1 + R_f/R_1\)(입력 저항 ∞), 전압 폴로어 1. 폴로어는 신호원의 출력 저항을 0으로 바꾸는 버퍼라 부하 효과를 없앤다.</li>
+      <li>가산 증폭기 \(v_o = -R_f\sum v_k/R_k\)(가상 접지 덕에 입력끼리 독립). 차동 증폭기는 \(R_4/R_3 = R_2/R_1\)일 때 \(v_o = (R_2/R_1)(v_2 - v_1)\). 저항 부정합은 공통 모드 이득을 만들며 CMRR \(= |A_{dm}/A_{cm}| \approx (1 + G)/\varepsilon\), 허용 오차 \(t\)면 최악 \((1 + G)/(4t)\).</li>
+      <li>3연산 증폭기 계측 증폭기: \(v_o = (1 + 2R/R_G)(R_2/R_1)(v_2 - v_1)\), 두 입력 모두 입력 저항 ∞, 이득은 \(R_G\) 하나로 정하고 1단이 공통 모드를 키우지 않아 CMRR이 좋다. 트랜스임피던스 증폭기: \(v_o = -i_sR_f\), 센서 양단을 0 V로 묶어 포토다이오드 응답을 선형으로 만든다.</li>
+      <li>유한 이득: \(G = G_{\text{ideal}}/(1 + 1/(A\beta))\), 이득 오차 \(\approx 1/(A\beta)\), \(\beta = R_1/(R_1 + R_f)\). 출력은 \(\pm V_{\text{sat}}\)에서 잘리고 그동안 가상 단락이 깨진다. 입력 오프셋 \(V_{OS}\)는 출력에 \((1 + R_f/R_1)V_{OS}\)로 나타난다.</li>
+      <li>비교기는 되먹임 없는 연산 증폭기로 신호와 기준을 비교한다. 잡음은 채터링을 만든다. 양되먹임 슈미트 트리거는 문턱을 \(V_{TH}\), \(V_{TL}\) 둘로 나눠(폭 \(V_H = 2R_2V_{\text{sat}}/(R_1 + R_2)\)) 잡음의 봉우리–봉우리 값보다 넓은 이력으로 채터링을 없앤다.</li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="problems" id="problems">
+    <h2>연습문제</h2>
+    <p>따로 말이 없으면 연산 증폭기는 이상적이고 출력은 ±12 V 안에서 움직인다. 답이 ±1 % 이내면 정답이다.</p>
+    <div class="problem-set">
+      <div class="problem" data-level="1" data-topic="개루프 선형 범위" data-answer="65" data-label="|v_d| ≤" data-unit="µV">
+        <div class="prob-q"><p>개루프 이득이 \(2\times10^5\)이고 출력이 ±13 V에서 포화하는 연산 증폭기를 되먹임 없이 쓴다. 출력이 포화하지 않으려면 \(|v_d|\)가 얼마 이하여야 하나?</p></div>
+        <div class="prob-sol"><p>\(|v_d| \le V_{\text{sat}}/A = 13/(2\times10^5) = 6.5\times10^{-5}\) V \(= 65\) µV.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="반전 증폭기" data-answer="-3; 4.7" data-label="v_o =; R_in =" data-unit="V; kΩ">
+        <div class="prob-q"><p>\(R_1 = 4.7\) kΩ, \(R_f = 47\) kΩ인 반전 증폭기에 0.3 V를 넣었다. 출력과 입력 저항은?</p></div>
+        <div class="prob-sol"><p>\(v_o = -(47/4.7)(0.3) = -3\) V. 반전 입력이 가상 접지라 신호원은 \(R_1\)만 본다: \(R_{in} = 4.7\) kΩ.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="증폭기 종속 연결" data-answer="1; -3.3" data-label="v_{o1} =; v_o =" data-unit="V; V">
+        <div class="prob-q"><p>비반전 증폭기(\(R_1 = 1\) kΩ, \(R_f = 4\) kΩ) 뒤에 반전 증폭기(\(R_1 = 10\) kΩ, \(R_f = 33\) kΩ)를 이었다. 입력이 0.2 V일 때 첫 단 출력 \(v_{o1}\)과 최종 출력은?</p></div>
+        <div class="prob-hint">연산 증폭기 출력은 이상 전압원이라 둘째 단의 입력 저항이 첫 단 출력을 바꾸지 않는다. 이득을 곱하면 된다.</div>
+        <div class="prob-sol"><p>\(v_{o1} = (1 + 4/1)(0.2) = 1\) V. \(v_o = -(33/10)(1) = -3.3\) V. 전체 이득 \(5\times(-3.3) = -16.5\).</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="2진 가중 DAC" data-answer="-4.06; 0.313" data-label="v_o =; LSB =" data-unit="V; V">
+        <div class="prob-q"><p>4비트 2진 가중 DAC를 가산 증폭기로 만들었다. \(R_f = 5\) kΩ, 비트 \(b_3, b_2, b_1, b_0\)의 입력 저항은 각각 10, 20, 40, 80 kΩ이고 논리 1은 5 V, 0은 0 V다. 입력 코드 1101의 출력 전압과, 코드가 1 바뀔 때의 출력 변화(LSB 크기)는?</p></div>
+        <div class="prob-sol"><p>\(v_o = -5\text{k}\left(\dfrac{5}{10\text{k}} + \dfrac{5}{20\text{k}} + \dfrac{0}{40\text{k}} + \dfrac{5}{80\text{k}}\right) = -(2.5 + 1.25 + 0 + 0.3125) = -4.0625\) V. LSB \(= 5\text{k}\times5/80\text{k} = 0.3125\) V. 출력은 코드 \(\times\)(−0.3125 V)이고, 1101 = 13이라 \(-4.0625\) V다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="일반 차동 증폭기" data-answer="1; -2" data-label="(1 V, 2 V)일 때 v_o =; (2 V, 2 V)일 때 v_o =" data-unit="V; V">
+        <div class="prob-q"><p>차동 증폭기에서 \(R_1 = 10\) kΩ, \(R_2 = 30\) kΩ, \(R_3 = R_4 = 20\) kΩ이다(저항비가 맞지 않음). \((v_1, v_2) = (1\text{ V}, 2\text{ V})\)일 때와 \((2\text{ V}, 2\text{ V})\)일 때의 출력은?</p></div>
+        <div class="prob-hint">\(v_o = -(R_2/R_1)v_1 + \dfrac{R_4}{R_3 + R_4}(1 + R_2/R_1)v_2\).</div>
+        <div class="prob-sol"><p>\(v_o = -3v_1 + 0.5\times4\times v_2 = -3v_1 + 2v_2\). (1, 2): \(-3 + 4 = 1\) V. (2, 2): \(-6 + 4 = -2\) V. 두 입력이 같아도 출력이 0이 아니다 — 저항비가 맞지 않아 공통 모드 이득이 \(-1\)이다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="CMRR" data-answer="72.5" data-label="CMRR =" data-unit="dB">
+        <div class="prob-q"><p>\(R_1 = R_3 = 5\) kΩ, \(R_2 = 100\) kΩ인 차동 증폭기(\(G = 20\))에서 \(R_4\)가 100.5 kΩ(0.5 % 큼)이다. CMRR을 dB로 구하라.</p></div>
+        <div class="prob-sol"><p>\(k = R_4/(R_3 + R_4) = 100.5/105.5 = 0.952607\), \(k(1 + G) = 20.00474\). \(A_{cm} = 20.00474 - 20 = 0.004739\), \(A_{dm} = (20.00474 + 20)/2 = 20.00237\). CMRR \(= 4221\) → 72.5 dB. 근사식 \((1 + G)/\varepsilon = 21/0.005 = 4200\)(72.5 dB)과 같다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="계측 증폭기" data-answer="82; 0.164" data-label="G =; v_o =" data-unit="; V">
+        <div class="prob-q"><p>3연산 증폭기 계측 증폭기에서 \(R = 20\) kΩ, \(R_G = 1\) kΩ, 둘째 단 \(R_2/R_1 = 2\)이다. 전체 이득과, \(v_1 = 2.501\) V, \(v_2 = 2.503\) V일 때의 출력은?</p></div>
+        <div class="prob-sol"><p>\(G = (1 + 2\times20/1)\times2 = 41\times2 = 82\). \(v_o = 82\times(2.503 - 2.501) = 82\times2\text{ mV} = 0.164\) V. 공통 모드 2.5 V는 출력에 나타나지 않는다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="트랜스임피던스 증폭기" data-answer="2.5; 12" data-label="|v_o| =; 최대 전류 =" data-unit="V; µA">
+        <div class="prob-q"><p>\(R_f = 1\) MΩ인 TIA에 포토다이오드 광전류 2.5 µA가 흐른다. 출력 전압의 크기는? 출력이 ±12 V에서 포화한다면 선형으로 잴 수 있는 최대 광전류는?</p></div>
+        <div class="prob-sol"><p>\(|v_o| = i R_f = 2.5\ \mu\text{A}\times1\ \text{M}\Omega = 2.5\) V. 최대 \(12\text{ V}/1\text{ M}\Omega = 12\) µA. 더 큰 빛을 재려면 \(R_f\)를 줄인다(범위 전환).</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="유한 이득" data-answer="-99; 99" data-label="G =; v_− =" data-unit="; µV">
+        <div class="prob-q"><p>개루프 이득 \(A = 10^4\)인 연산 증폭기로 \(R_1 = 1\) kΩ, \(R_f = 100\) kΩ인 반전 증폭기를 만들었다. 실제 폐루프 이득과, 입력이 10 mV일 때 반전 입력 전압 \(v_-\)는?</p></div>
+        <div class="prob-hint">\(\beta = R_1/(R_1 + R_f)\), \(G = -(R_f/R_1)/(1 + 1/(A\beta))\), \(v_- = -v_o/A\)(비반전 입력이 접지).</div>
+        <div class="prob-sol"><p>\(\beta = 1/101\), \(A\beta = 99.0\). \(G = -100/(1 + 1/99.0) = -100/1.0101 = -99.0\). \(v_o = -0.990\) V, \(v_d = v_o/A = -99\) µV이므로 \(v_- = v_+ - v_d = +99\) µV. 해석기 결과도 \(G = -99.0001\), \(v_- = 99.0\) µV다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="필요한 개루프 이득" data-answer="9.99e5" data-label="A ≥" data-unit="">
+        <div class="prob-q"><p>이상 이득 1000인 비반전 증폭기의 이득 오차를 0.1 % 이하로 하려면 개루프 이득이 최소 얼마여야 하나?</p></div>
+        <div class="prob-sol"><p>\(1/(1 + A\beta) \le 0.001\) → \(A\beta \ge 999\), \(\beta = 1/1000\)이므로 \(A \ge 9.99\times10^5\)(약 120 dB). 이득 1000을 두 단(31.6 × 31.6)으로 나누면 단마다 \(A \ge 3.16\times10^4\)로 충분하다(두 단 오차의 합이 0.1 %가 되도록 단마다 0.05 %면 \(A \ge 6.3\times10^4\)).</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="입력 오프셋" data-answer="152; 152" data-label="비반전: v_o =; 반전: v_o =" data-unit="mV; mV">
+        <div class="prob-q"><p>입력 오프셋 전압이 1.5 mV인 연산 증폭기로 \(R_1 = 1\) kΩ, \(R_f = 100\) kΩ인 비반전 증폭기와 반전 증폭기를 각각 만들었다. 신호 입력을 접지했을 때 각 출력의 오프셋 크기는?</p></div>
+        <div class="prob-hint">\(V_{OS}\)를 비반전 입력에 직렬로 넣은 직류 전원으로 본다. 두 회로 모두 그 전원이 보는 것은 비반전 증폭기다.</div>
+        <div class="prob-sol"><p>두 경우 모두 \(v_o = (1 + R_f/R_1)V_{OS} = 101\times1.5\text{ mV} = 151.5\) mV. 반전 증폭기의 신호 이득은 −100이지만 오프셋 이득(잡음 이득)은 101이다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="비반전 슈미트 트리거" data-answer="1.2; 2.4" data-label="V_TH =; V_H =" data-unit="V; V">
+        <div class="prob-q"><p>반전 입력을 접지하고, 입력은 \(R_1 = 10\) kΩ을 거쳐 비반전 입력으로, 비반전 입력과 출력 사이에는 \(R_2 = 100\) kΩ을 단 비반전 슈미트 트리거가 있다. 출력은 ±12 V다. 위 문턱 \(V_{TH}\)와 히스테리시스 폭은?</p></div>
+        <div class="prob-hint">출력이 바뀌는 순간 \(v_+ = 0\)이다. 중첩으로 \(v_+ = (R_2v_{in} + R_1v_o)/(R_1 + R_2)\).</div>
+        <div class="prob-sol"><p>\(v_+ = 0\) → \(v_{in} = -(R_1/R_2)v_o\). 출력이 \(-12\) V일 때 위로 넘어가는 문턱 \(V_{TH} = (10/100)(12) = 1.2\) V, 출력이 +12 V일 때 \(V_{TL} = -1.2\) V. 폭 2.4 V. 해석기로 입력을 −3 V↔3 V로 훑어도 ±1.200 V에서 뒤집힌다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="반전 슈미트 트리거" data-answer="2; -0.182" data-label="V_TH =; V_TL =" data-unit="V; V">
+        <div class="prob-q"><p>반전 슈미트 트리거에서 \(R_1 = 100\) kΩ(출력 → 비반전 입력), \(R_2 = 10\) kΩ(비반전 입력 → \(V_{\text{ref}}\)), \(V_{\text{ref}} = 1\) V, 출력은 ±12 V다. 두 문턱 전압은?</p></div>
+        <div class="prob-sol"><p>\(V_{TH} = (100\times1 + 10\times12)/110 = 220/110 = 2.00\) V, \(V_{TL} = (100 - 120)/110 = -0.182\) V. 중심이 \(V_{\text{ref}}\)가 아니라 \(R_1V_{\text{ref}}/(R_1 + R_2) = 0.909\) V임에 주의하라.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="가상 단락의 조건">
+        <div class="prob-q"><p>이상 연산 증폭기의 규칙 \(v_+ = v_-\)를 쓰면 <b>안 되는</b> 회로는?</p></div>
+        <div class="prob-choices"><button>반전 증폭기</button><button>전압 폴로어</button><button data-correct>되먹임 없이 쓰는 비교기</button><button>계측 증폭기</button></div>
+        <div class="prob-sol"><p>가상 단락은 음되먹임이 출력을 \(v_d \approx 0\)인 곳에 붙잡아 둘 때만 성립한다. 비교기는 되먹임이 없어 \(v_d\)가 신호 그대로이고, 출력은 \(\pm V_{\text{sat}}\) 중 하나다. 슈미트 트리거(양되먹임)도 마찬가지다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="첫 단 고르기">
+        <div class="prob-q"><p>출력 저항이 100 kΩ인 센서의 개방 전압을 정확히 키우고 싶다. 첫 단으로 가장 알맞은 것은?</p></div>
+        <div class="prob-choices"><button>\(R_1 = 10\) kΩ, \(R_f = 100\) kΩ인 반전 증폭기</button><button data-correct>\(R_1 = 10\) kΩ, \(R_f = 90\) kΩ인 비반전 증폭기</button><button>저항이 모두 10 kΩ인 차동 증폭기</button><button>10 kΩ·10 kΩ 분압기</button></div>
+        <div class="prob-sol"><p>비반전 증폭기는 입력 전류가 0이라 센서의 100 kΩ에 전압 강하가 없고 이득 10이 그대로 나온다. 반전 증폭기는 이득이 \(-100/(100 + 10) = -0.91\)로 무너진다. 차동 증폭기와 분압기도 입력 저항이 10–20 kΩ이라 센서를 누른다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="quiz-sec" id="quiz">
+    <h2>개념 확인 퀴즈</h2>
+    <div class="quiz">
+      <div class="quiz-q"><p>가상 단락에 대한 설명으로 옳은 것은?</p><div class="opts">
+        <button class="opt">두 입력이 칩 안에서 도선으로 이어져 있다</button><button class="opt" data-correct>음되먹임 때문에 \(v_+ \approx v_-\)이지만, 두 입력 사이로 전류는 흐르지 않는다</button><button class="opt">두 입력 전압이 같아 연산 증폭기 출력도 0이다</button><button class="opt">입력 전류가 두 입력 사이로 자유롭게 흐른다</button>
+      </div><div class="quiz-exp">\(v_d = v_o/A\)가 아주 작을 뿐 0은 아니고, \(R_{in}\)이 커서 전류도 흐르지 않는다. 출력은 \(v_d\)의 \(A\)배이므로 얼마든지 클 수 있다.</div></div>
+      <div class="quiz-q"><p>반전 증폭기에서 \(R_f\)를 두 배로 하면(포화하지 않는 범위에서)?</p><div class="opts">
+        <button class="opt">이득과 입력 저항이 모두 두 배</button><button class="opt" data-correct>이득은 두 배, 입력 저항은 그대로</button><button class="opt">이득은 그대로, 입력 저항이 두 배</button><button class="opt">이득의 부호가 바뀐다</button>
+      </div><div class="quiz-exp">이득 \(-R_f/R_1\), 입력 저항 \(R_1\). 입력 저항을 키우려면 \(R_1\)을 키워야 하고, 그러면 같은 이득에 더 큰 \(R_f\)가 필요하다. T형 되먹임이나 비반전 증폭기로 이 딜레마를 피한다.</div></div>
+      <div class="quiz-q"><p>가산 증폭기에서 한 입력 전압을 바꿔도 다른 입력의 전류가 변하지 않는 이유는?</p><div class="opts">
+        <button class="opt">입력 저항들이 모두 같아서</button><button class="opt">연산 증폭기의 출력 저항이 0이라서</button><button class="opt" data-correct>반전 입력이 가상 접지(0 V)에 묶여 있어 각 입력 전류가 \(v_k/R_k\)로만 정해져서</button><button class="opt">입력끼리 다이오드로 분리되어 있어서</button>
+      </div><div class="quiz-exp">모든 입력 저항의 한쪽 끝이 0 V에 고정되어 있으니 각 전류는 자기 입력 전압에만 달려 있다. 연산 증폭기가 출력을 조절해 그 합을 \(R_f\)로 받아 낸다.</div></div>
+      <div class="quiz-q"><p>차동 증폭기의 CMRR이 80 dB라는 말의 뜻은?</p><div class="opts">
+        <button class="opt">공통 모드 이득이 80이다</button><button class="opt" data-correct>차동 이득이 공통 모드 이득의 \(10^4\)배다</button><button class="opt">공통 모드 전압이 80 dB 커졌다</button><button class="opt">차동 이득이 80 dB다</button>
+      </div><div class="quiz-exp">\(20\log_{10}(A_{dm}/A_{cm}) = 80\) → 비가 \(10^4\). 차동 이득 10이면 공통 모드 1 V가 출력에 1 mV로 샌다. 입력으로 환산하면 공통 모드 1 V가 차동 신호 0.1 mV처럼 보인다.</div></div>
+      <div class="quiz-q"><p>슈미트 트리거가 잡음에 의한 채터링을 없애는 원리는?</p><div class="opts">
+        <button class="opt">입력의 잡음을 걸러 내는 필터가 들어 있다</button><button class="opt">음되먹임으로 출력을 0 V 근처에 묶는다</button><button class="opt" data-correct>양되먹임으로 출력이 바뀌는 순간 문턱이 반대쪽으로 옮겨져, 잡음이 그 간격보다 작으면 다시 넘지 못한다</button><button class="opt">출력이 바뀌지 않도록 전원을 잠시 끊는다</button>
+      </div><div class="quiz-exp">문턱이 출력 상태에 따라 \(V_{TH}\)와 \(V_{TL}\)로 갈린다. 히스테리시스 폭이 잡음의 봉우리–봉우리 값보다 넓으면 전환은 한 번씩만 일어난다. 대가로 출력이 바뀌는 시점이 폭의 절반만큼 늦는다.</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const pal = () => SB.palette();
+  const TAU = 2 * Math.PI;
+  const font = (px, mono) => px + "px " + SB.color(mono ? "mono" : "font");
+  const F = (x, u, d) => Ckt.fmt(x, u, d);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  /** 2.0×10⁵ 꼴(10⁻²–10³ 사이는 그냥 수) */
+  const sci = (x, d = 1) => {
+    if (!isFinite(x) || x === 0) return String(x);
+    const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+    if (e >= -2 && e <= 3) return String(Number(x.toPrecision(d + 1)));
+    return `${(x / Math.pow(10, e)).toFixed(d)}×10${String(e).split("").map((c) => SUP[c]).join("")}`;
+  };
+  /** 유효숫자 d자리, 음수 부호는 − */
+  const num = (x, d = 3) => (isFinite(x) ? String(Number(x.toPrecision(d))).replace("-", "−") : "—");
+  const tx = (x, d = 4) => Ckt.num(x, d);
+  const kO = (r) => F(r, "Ω");
+  /** TeX 지수 표기: 2\times10^{4} */
+  const tsci = (x) => { const e = Math.floor(Math.log10(x) + 1e-9), m = x / Math.pow(10, e); return (Math.abs(m - 1) < 1e-9 ? "" : `${Number(m.toPrecision(3))}\\times`) + `10^{${e}}`; };
+  /** 흰 원 손잡이(vert: true 위아래 화살표, false 좌우 화살표) */
+  function handle(ctx, x, y, col, r = 12, vert) {
+    r = Math.max(12, r);
+    ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+    if (vert != null) {
+      ctx.fillStyle = col; const a = r * 0.42; ctx.beginPath();
+      if (vert) { ctx.moveTo(x, y - a - 3); ctx.lineTo(x - a, y - 1.5); ctx.lineTo(x + a, y - 1.5); ctx.closePath(); ctx.moveTo(x, y + a + 3); ctx.lineTo(x - a, y + 1.5); ctx.lineTo(x + a, y + 1.5); ctx.closePath(); }
+      else { ctx.moveTo(x - a - 3, y); ctx.lineTo(x - 1.5, y - a); ctx.lineTo(x - 1.5, y + a); ctx.closePath(); ctx.moveTo(x + a + 3, y); ctx.lineTo(x + 1.5, y - a); ctx.lineTo(x + 1.5, y + a); ctx.closePath(); }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  const dot = (ctx, x, y, col, r = 4.5) => { ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore(); };
+  /** 상자 안에 회로도 그리기 */
+  function drawIn(ctx, S, box, o = {}) {
+    if (!S._tb) S._tb = S.tightBounds({ sol: o.sol });
+    ctx.save(); ctx.translate(box.x, box.y);
+    const L = S.layout(box.w, box.h, { bounds: S._tb, pad: o.pad ?? 4, maxUnit: o.maxUnit || 64 });
+    Ckt.draw(ctx, S, L, o);
+    ctx.restore();
+    return { L, ox: box.x, oy: box.y, P: (q) => { const p = L.P(q); return [p[0] + box.x, p[1] + box.y]; } };
+  }
+  /** 저항 옆 손잡이 위치(화면 좌표) */
+  function knobAt(S, name, D, off = 15) {
+    const g = S.by[name] && S.by[name]._geom;
+    if (!g || !g.M) return null;
+    return [D.ox + g.M[0] - g.nx * (g.hw + off), D.oy + g.M[1] - g.ny * (g.hw + off)];
+  }
+  const invX = (c, o, px) => { const t = (px - c.box.x) / c.box.w; return o.logX ? Math.pow(10, Math.log10(o.x[0]) + t * (Math.log10(o.x[1]) - Math.log10(o.x[0]))) : o.x[0] + t * (o.x[1] - o.x[0]); };
+  const invY = (c, o, py) => { const t = (c.box.y + c.box.h - py) / c.box.h; return o.y[0] + t * (o.y[1] - o.y[0]); };
+  /** 범례 한 줄 */
+  function legend(ctx, items, x, y) {
+    ctx.save(); ctx.font = font(11.5); ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    let cx = x;
+    for (const [c, t, dash] of items) {
+      ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 16, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c; ctx.fillText(t, cx + 20, y); cx += 30 + ctx.measureText(t).width;
+    }
+    ctx.restore();
+  }
+  /** 글자(아래첨자 R_{f} 허용). o.max: 이 폭을 넘으면 글자를 줄인다 */
+  const text = (ctx, t, x, y, o = {}) => {
+    let size = o.size || 12.5;
+    if (o.max) { ctx.save(); ctx.font = (o.bold ? "600 " : "") + font(size); const w = ctx.measureText(t.replace(/[_{}]/g, "")).width; ctx.restore(); if (w > o.max) size = Math.max(9, (size * o.max) / w); }
+    Ckt.text(ctx, t, x, y, { size, color: o.color || pal().text, align: o.align || "left", baseline: o.base || "alphabetic", bold: o.bold, italic: false });
+  };
+
+  /* ================================================================ 머리: 반전 증폭기와 포화 */
+  {
+    const S = Ckt.schematic(`
+      V Vi 0,1 0,3 sin=0,1,0.5 label="v_{in}"
+      N vi 0,1 hide
+      R R1 0,1 2,1 1k
+      W 2,1 2,0
+      R Rf 2,0 5,0 4.7k
+      OA U1 3,1.5 vsat=12
+      W 4,1.5 5,1.5
+      W 5,0 5,1.5
+      R RL 5,1.5 5,3 10k lp=r
+      N n 2,1 "v_{−}" pos=bl
+      N out 5,1.5 "v_o" pos=tr
+      W 2,2 2,3
+      W 0,3 5,3
+      GND 2,3
+    `);
+    const ck = S.circuit, T = 2;
+    const st = { amp: 1, t: 0.3, sol: null, x: null, dt: 0, wave: null, kp: null, ah: null, chart: null };
+    const setSrc = () => S.set("Vi", { sin: [0, st.amp, 1 / T] });
+    function wave() {
+      const N = 180, a = { vi: [], vo: [] }; let prev = null, vn = 0, vo = 0;
+      for (let k = 0; k <= N; k++) {
+        const t = (2 * T * k) / N, s = ck.dc({ t, x0: prev && prev.x });
+        if (!s) continue;
+        prev = s; a.vi.push([t, s.v("vi")]); a.vo.push([t, s.v("out")]);
+        vn = Math.max(vn, Math.abs(s.v("n"))); vo = Math.max(vo, Math.abs(s.v("out")));
+      }
+      a.vnMax = vn; a.voMax = vo; st.wave = a;
+    }
+    function solveNow() { const s = ck.dc({ t: st.t, x0: st.x }); if (s) { st.sol = s; st.x = s.x; } }
+    setSrc(); wave(); solveNow();
+    const cv = SB.canvas("cv-hero", (ctx, w, h) => {
+      const P = pal(), narrow = w < 640;
+      const sb = narrow ? { x: 6, y: 4, w: w - 12, h: Math.round(h * 0.42) } : { x: 10, y: 14, w: Math.round(w * 0.47), h: h - 28 };
+      const D = drawIn(ctx, S, sb, { sol: st.sol, flow: true, flowDt: st.dt, colorV: true, iref: 1.2e-3, maxUnit: 84 });
+      st.dt = 0;
+      const kp = knobAt(S, "Rf", D); st.kp = kp;
+      if (kp) handle(ctx, kp[0], kp[1], P.accent, 12, true);
+      const box = narrow ? { x: 44, y: sb.y + sb.h + 66, w: w - 58, h: h - sb.h - 112 } : { x: sb.x + sb.w + 60, y: 40, w: w - sb.x - sb.w - 84, h: h - 124 };
+      const o = { x: [0, 2 * T], y: [-15, 15] }, W = st.wave, G = -S.get("Rf") / S.get("R1"), clip = W.voMax > 11.4;
+      const c = SB.chart(ctx, box, Object.assign({}, o, {
+        xTicks: [], yTicks: [-12, -6, 0, 6, 12], yLabel: "전압 (V)",
+        hbands: clip ? [{ y0: 11.4, y1: 15, color: SB.color("accent-soft") }, { y0: -15, y1: -11.4, color: SB.color("accent-soft") }] : [],
+        series: [{ data: W.vi, color: P.accent2, width: 2 }, { data: W.vo, color: P.accent, width: 2.8 }],
+        hlines: [{ y: 12, color: P.warn, label: "+Vsat" }, { y: -12, color: P.warn, label: "−Vsat" }],
+      }));
+      st.chart = { c, o };
+      const tt = st.t % (2 * T), X = c.X(tt);
+      SB.dashLine(ctx, X, box.y, X, box.y + box.h, P.faint, [3, 3]);
+      if (st.sol) { dot(ctx, X, c.Y(st.sol.v("vi")), P.accent2, 4.5); dot(ctx, X, c.Y(st.sol.v("out")), P.accent, 5.5); }
+      const ah = [c.X(T / 4), c.Y(st.amp)]; st.ah = ah;
+      handle(ctx, ah[0], ah[1], P.accent2, 12, true);
+      legend(ctx, [[P.accent2, "입력"], [P.accent, "출력"]], box.x, box.y - 16);
+      const tX = narrow ? 12 : box.x - 40, tW = narrow ? w - 20 : w - tX - 8;
+      text(ctx, `이득 −R_{f}/R_{1} = ${num(G, 3)} · 입력 진폭 ${num(st.amp, 3)} V`, tX, narrow ? box.y - 44 : box.y + box.h + 24, { bold: true, color: P.accent, max: tW });
+      text(ctx, clip ? `포화! 출력이 ±12 V에서 잘림 · v_{−} 최대 ${F(W.vnMax, "V")}(가상 접지 깨짐)` : `출력 진폭 ${num(W.voMax, 3)} V · v_{−} 최대 ${F(W.vnMax, "V")}(가상 접지)`, tX, narrow ? box.y - 27 : box.y + box.h + 44, { size: 12, color: clip ? P.warn : P.dim, max: tW });
+    }, { aspect: 0.46, minHeight: 440, maxHeight: 480 });
+    let d0 = null;
+    SB.drag(cv, {
+      handles: () => [st.kp && { id: "rf", x: st.kp[0], y: st.kp[1], r: 15 }, st.ah && { id: "amp", x: st.ah[0], y: st.ah[1], r: 15 }].filter(Boolean),
+      down: (id, x, y) => { d0 = { y, R: S.get("Rf") }; },
+      move: (id, x, y) => {
+        if (id === "rf" && d0) { const R = clamp(d0.R * Math.pow(10, (d0.y - y) / 120), 1e3, 1e5); S.set("Rf", Number(R.toPrecision(2))); wave(); }
+        else if (id === "amp" && st.chart) { st.amp = Number(clamp(invY(st.chart.c, st.chart.o, y), 0.1, 5).toFixed(2)); setSrc(); wave(); }
+        else return;
+        solveNow();
+      },
+    });
+    SB.loop("hero", (dt) => { st.t += dt; st.dt = dt; solveNow(); cv.redraw(); });
+  }
+
+  /* ================================================================ 드래그 숫자: 선형 범위 */
+  SB.tangle("tg-lin", (v) => {
+    const A = Math.pow(10, v.dB / 20), r = v.vs / A;
+    return { A: sci(A, 1), r: F(r, "V"), n: r < 1e-3 ? "손끝 정전기나 배선이 주워 오는 잡음만으로도 넘는 크기다." : "개루프 이득이 작은 편이라 범위가 mV 단위로 넓어졌다." };
+  });
+
+  /* ================================================================ 미니: 개루프 전달 특성 */
+  {
+    const ck = Ckt.circuit([["V", "Vd", "p", "0", 0], ["OA", "U1", "p", "0", "o", { A: 2e5, vsat: 12 }]]);
+    const o = { x: [-300, 300], y: [-15, 15] };
+    let vdu = 30;
+    const sweep = () => { const out = []; let prev = null; for (let i = 0; i <= 240; i++) { const x = -300 + (600 * i) / 240; ck.set("Vd", x * 1e-6); const s = ck.dc({ x0: prev && prev.x }); if (s) { prev = s; out.push([x, s.v("o")]); } } return out; };
+    const at = (u) => { ck.set("Vd", u * 1e-6); const s = ck.dc(); return s ? s.v("o") : NaN; };
+    const gA = SB.range("ol-A", (v) => `${sci(Math.pow(10, v / 20), 1)} (${v} dB)`, () => cv.redraw());
+    const cv = SB.canvas("cv-ol", (ctx, w, h, self) => {
+      const P = pal(), A = Math.pow(10, gA() / 20), half = (12 / A) * 1e6;
+      ck.set("U1", { A });
+      const c = SB.chart(ctx, { x: 56, y: 14, w: w - 72, h: h - 86 }, Object.assign({}, o, {
+        xLabel: "차동 입력 v₊ − v₋ (µV)", yLabel: "출력 (V)", yTicks: [-12, -6, 0, 6, 12], xTicks: [-300, -200, -100, 0, 100, 200, 300],
+        bands: [{ x0: Math.max(-300, -half), x1: Math.min(300, half), color: SB.color("accent-soft") }],
+        series: [{ data: sweep(), color: P.accent, width: 2.6 }],
+        hlines: [{ y: 12, color: P.warn, label: "+Vsat" }, { y: -12, color: P.warn, label: "−Vsat" }],
+      }));
+      const y = at(vdu), X = c.X(vdu), Y = c.Y(y);
+      SB.dashLine(ctx, X, Y, X, c.Y(0), P.dim, [3, 3]);
+      handle(ctx, X, Y, P.accent, 12, false);
+      self._c = c; self._h = [X, Y];
+      SB.stat("ol-r", `v<sub>d</sub> = ${num(vdu, 3)} µV → v<sub>o</sub> = ${num(y, 3)} V (${Math.abs(vdu) < half ? "선형" : "포화"}) · 선형 범위 ±${num(half, 3)} µV`);
+    }, { aspect: 0.5, minHeight: 260, maxHeight: 340 });
+    SB.drag(cv, { handles: () => (cv._h ? [{ id: "p", x: cv._h[0], y: cv._h[1], r: 14 }] : []), free: true, move: (id, x) => { if (cv._c) vdu = Math.round(clamp(invX(cv._c, o, x), -300, 300)); } });
+  }
+
+  /* ================================================================ 미니: 음되먹임과 양되먹임의 시간 응답 */
+  {
+    const spec = (flip) => `
+      V Vi 0,1 0,3 label="v_{in}"
+      R R1 0,1 2,1 10k
+      W 2,1 2,0
+      R Rf 2,0 5,0 20k
+      OA U1 3,1.5${flip ? " flip" : ""}
+      W 4,1.5 5,1.5
+      W 5,0 5,1.5
+      N out 5,1.5 "v_o" pos=r
+      W 2,2 2,3
+      W 0,3 2,3
+      GND 1,3`;
+    const SS = { neg: Ckt.schematic(spec(false)), pos: Ckt.schematic(spec(true)) };
+    const R1 = 10e3, Rf = 20e3, wt = TAU * 1e6, A = 1e5, wp = wt / A, Tend = 4e-6, t0 = 0.4e-6;
+    /** 1극 연산 증폭기: dv_o/dt = ω_t v_d − ω_p v_o, 출력은 ±12 V로 제한 */
+    const run = (mode) => {
+      const out = [], dt = 1e-9; let vo = 0;
+      for (let k = 0; k <= Tend / dt + 0.5; k++) {
+        const t = k * dt, vin = t >= t0 ? 1 : 0, vn = (vin * Rf + vo * R1) / (R1 + Rf), vd = mode === "neg" ? -vn : vn;
+        if (k % 10 === 0) out.push([t * 1e6, vin, vo, vd]);
+        vo = clamp(vo + dt * (wt * vd - wp * vo), -12, 12);
+      }
+      return out;
+    };
+    const TR = { neg: run("neg"), pos: run("pos") };
+    let mode = "neg", tc = 0, hold = 0;
+    SB.seg("fb-mode", (v) => { mode = v; tc = 0; hold = 0; cv.redraw(); });
+    const cv = SB.canvas("cv-fb", (ctx, w, h) => {
+      const P = pal(), narrow = w < 560, S = SS[mode];
+      const sb = narrow ? { x: 4, y: 4, w: w - 8, h: Math.round(h * 0.38) } : { x: 6, y: 10, w: Math.round(w * 0.38), h: h - 20 };
+      drawIn(ctx, S, sb, { maxUnit: 52, hl: mode === "pos" ? ["U1"] : [] });
+      const box = narrow ? { x: 46, y: sb.y + sb.h + 30, w: w - 60, h: h - sb.h - 82 } : { x: sb.x + sb.w + 56, y: 30, w: w - sb.x - sb.w - 72, h: h - 76 };
+      const tr = TR[mode], shown = tr.filter((p) => p[0] <= tc + 1e-9);
+      SB.chart(ctx, box, {
+        x: [0, 4], y: [-14, 14], yTicks: [-12, -6, -2, 0, 6, 12], xLabel: "시간 (µs)",
+        series: [{ data: shown.map((p) => [p[0], p[1]]), color: P.accent2, width: 2 }, { data: shown.map((p) => [p[0], p[2]]), color: P.accent, width: 2.8 }],
+        hlines: [{ y: -2, color: P.dim, label: "이상 해석의 답 −2 V" }, { y: 12, color: P.warn }, { y: -12, color: P.warn }],
+      });
+      legend(ctx, [[P.accent2, "입력"], [P.accent, "출력"]], box.x, box.y - 14);
+      const last = shown[shown.length - 1] || tr[0];
+      SB.stat("fb-r", `t = ${tc.toFixed(2)} µs · v<sub>o</sub> = ${num(last[2], 3)} V · v<sub>d</sub> = ${F(last[3], "V")}`);
+    }, { aspect: 0.42, minHeight: 320, maxHeight: 380 });
+    const loop = SB.loop("mini-fb", (dt) => { if (tc < 4) tc = Math.min(4, tc + dt * 1.4); else if ((hold += dt) > 1.6) { tc = 0; hold = 0; } cv.redraw(); });
+    SB.play("fb-play", loop);
+  }
+
+  /* ================================================================ 드래그 숫자: 반전·비반전 이득 */
+  SB.tangle("tg-gain", (v) => {
+    const Gn = 1 + v.Rf / v.R1, Gi = -v.Rf / v.R1, on = Gn * v.vi, oi = Gi * v.vi;
+    const out = (x) => (Math.abs(x) > 12 ? `${x > 0 ? "+" : "−"}12 V(포화)` : `${num(x, 3)} V`);
+    return { Gn: num(Gn, 3), vn: out(on), Gi: num(Gi, 3), oi: out(oi), note: Math.abs(on) > 12 || Math.abs(oi) > 12 ? "±12 V를 넘는 출력은 레일에서 잘린다." : "" };
+  });
+
+  /* ================================================================ 시뮬레이터: 목표 이득 만들기 */
+  {
+    const specI = `
+      V Vi 0,1 0,3 0.1 label="v_{in}=0.1 V"
+      R R1 0,1 2,1 10k show=both
+      W 2,1 2,0
+      R Rf 2,0 5,0 47k show=both
+      OA U1 3,1.5 vsat=12
+      W 4,1.5 5,1.5
+      W 5,0 5,1.5
+      N out 5,1.5 "v_o" pos=r
+      W 2,2 2,3
+      W 0,3 2,3
+      GND 1,3`;
+    const specN = `
+      V Vi 0,1 0,3 0.1 label="v_{in}=0.1 V"
+      W 0,1 2,1
+      OA U1 3,1.5 flip vsat=12
+      W 4,1.5 5,1.5
+      N out 5,1.5 "v_o" pos=r
+      W 2,2 2,2.6
+      R Rf 2,2.6 5,2.6 47k show=both lp=b
+      W 5,2.6 5,1.5
+      R R1 2,2.6 2,4 10k show=both lp=l
+      W 0,3 0,4 2,4
+      GND 1,4`;
+    const ed = { R1: { min: 100, max: 1e6, log: true, snap: "E12" }, Rf: { min: 100, max: 1e6, log: true, snap: "E12" } };
+    let top = "i", goal = null, score = 0, solved = false;
+    const V = {};
+    const msg = (t, cls) => { const m = $("gain-msg"); m.innerHTML = t; m.className = "game-msg " + (cls || ""); };
+    function upd() {
+      const v = V[top]; if (!v || !v.sol) return;
+      const vo = v.sol.v("out"), Gm = vo / 0.1, R1 = v.S.get("R1"), sat = Math.abs(vo) > 11.8;
+      SB.stat("gain-G", sat ? `${num(Gm, 3)} (포화)` : num(Gm, 4));
+      SB.stat("gain-rin", top === "i" ? kO(R1) : "∞");
+      if (!goal) return;
+      const err = (Math.abs(Gm) - Math.abs(goal)) / Math.abs(goal);
+      SB.stat("gain-err", Math.sign(Gm) !== Math.sign(goal) ? "부호 반대" : `${err >= 0 ? "+" : "−"}${Math.abs(err * 100).toFixed(2)} %`);
+      if (Math.sign(Gm) !== Math.sign(goal)) return msg(goal < 0 ? "목표가 음수다 — 반전 증폭기로 바꿔라." : "목표가 양수다 — 비반전 증폭기로 바꿔라.", "bad");
+      if (sat) return msg("출력이 ±12 V에서 포화했다. 이득이 너무 크다.", "bad");
+      if (Math.abs(err) <= 0.01) {
+        if (!solved) { solved = true; score++; SB.stat("gain-score", String(score)); }
+        return msg(`성공! 오차 ${Math.abs(err * 100).toFixed(2)} %${top === "i" && R1 < 1e4 ? " · 입력 저항을 10 kΩ 이상으로 키울 수 있나?" : ""} ‘새 목표’로 계속.`, "ok");
+      }
+      msg(`이득 크기가 목표보다 ${Math.abs(err * 100).toFixed(1)} % ${err < 0 ? "작다" : "크다"}. ${Math.abs(err) < 0.05 ? "거의 다 왔다." : err < 0 ? "R<sub>f</sub>를 키우거나 R<sub>1</sub>을 줄여라." : "R<sub>f</sub>를 줄이거나 R<sub>1</sub>을 키워라."}`);
+    }
+    function newGoal() {
+      const E = Ckt.E(12); let G = 0;
+      do {
+        const inv = Math.random() < 0.5, R1 = Number((pick(E) * pick([1e3, 1e4])).toPrecision(2)), Rf = Number((pick(E) * pick([1e3, 1e4, 1e5])).toPrecision(2));
+        G = inv ? -Rf / R1 : 1 + Rf / R1;
+      } while (Math.abs(G) < 1.5 || Math.abs(G) > 50 || (goal != null && Math.abs(G - goal) < 0.05));
+      goal = Number(G.toPrecision(3)); solved = false;
+      $("gain-goal").innerHTML = `G = <b>${num(goal, 3)}</b> (±1 %)`;
+      msg("저항을 끌어 목표 이득을 만들어라.");
+      upd();
+    }
+    const mk = (id, spec) => Ckt.view(id, spec, { edit: ed, showV: ["out"], onChange: upd, maxHeight: 300 });
+    V.i = mk("cv-gain-i", specI); V.n = mk("cv-gain-n", specN);
+    const show = () => { $("cv-gain-i").style.display = top === "i" ? "" : "none"; $("cv-gain-n").style.display = top === "n" ? "" : "none"; V[top].redraw(); upd(); };
+    SB.seg("gain-top", (v) => { top = v; show(); });
+    $("gain-new").addEventListener("click", newGoal);
+    show(); newGoal();
+  }
+
+  /* ================================================================ 미니: 버퍼와 부하 효과 */
+  {
+    let gM = null;
+    const upd = (V) => {
+      const s = V.sol; if (!s) return;
+      const vL = s.v("L"), pos = V.S.get("S1");
+      SB.stat("buf-r", `v<sub>L</sub> = ${num(vL, 3)} V (V<sub>th</sub>의 ${(vL / 1.2 * 100).toFixed(1)} %) · R<sub>L</sub> = ${kO(V.S.get("RL"))} · 센서 전류 ${Math.abs(s.i("Rs")) < 1e-9 ? "≈ 0" : F(Math.abs(s.i("Rs")), "A")}`);
+      if (gM) gM.set(pos, false);
+    };
+    const V = Ckt.view("cv-buf", `
+      V Vs 0,1 0,3 1.2 label="V_{th}"
+      R Rs 0,1 2,1 47k label="R_{th}=47 kΩ"
+      N a 2,1 hide
+      W 2,1 3,1
+      OA U1 4,1.5 flip
+      W 3,2 3,2.5 5.5,2.5 5.5,1.5
+      W 5,1.5 6,1.5
+      W 2,1 2,0.2 6,0.2 6,0.9
+      SPDT S1 6.6,1.5 6,0.9 6,1.5 pos=a
+      W 6.6,1.5 7.4,1.5
+      R RL 7.4,1.5 7.4,3 10k show=both lp=r
+      N L 7.4,1.5 "v_L" pos=tr
+      W 0,3 7.4,3
+      GND 3.5,3
+    `, { flow: true, iref: 6e-5, showV: ["L"], edit: { RL: { min: 100, max: 1e6, log: true } }, onChange: (v) => upd(v), maxHeight: 320 });
+    gM = SB.seg("buf-mode", (v) => V.set("S1", v));
+    upd(V);
+  }
+
+  /* ================================================================ 드릴: 반전·비반전 증폭기 */
+  SB.drill("drill-gain", () => {
+    const inv = Math.random() < 0.5;
+    const R1 = pick([1, 2.2, 3.3, 4.7, 10, 22]), Rf = pick([10, 22, 33, 47, 68, 100, 150, 220]), vin = pick([-0.8, -0.5, -0.3, -0.2, 0.1, 0.15, 0.25, 0.4, 0.6, 1.2]);
+    const G = inv ? -Rf / R1 : 1 + Rf / R1, lin = G * vin, vo = clamp(lin, -12, 12), sat = Math.abs(lin) > 12;
+    return {
+      q: `<p>출력이 ±12 V에서 포화하는 연산 증폭기로 ${inv ? "반전" : "비반전"} 증폭기를 만들었다. \\(R_1 = ${R1}\\) kΩ, \\(R_f = ${Rf}\\) kΩ, \\(v_{in} = ${vin}\\) V일 때 출력 \\(v_o\\)는?</p>`,
+      answer: Number(vo.toPrecision(4)), label: "v_o =", unit: "V", tol: "1%",
+      sol: `${inv ? `\\(G = -R_f/R_1 = -${Rf}/${R1} = ${tx(G)}\\)` : `\\(G = 1 + R_f/R_1 = 1 + ${Rf}/${R1} = ${tx(G)}\\)`}. 선형이라면 \\(v_o = ${tx(G)}\\times(${vin}) = ${tx(lin)}\\) V. ${sat ? `이는 ±12 V를 넘으므로 출력은 레일에서 잘려 \\(v_o = ${vo > 0 ? "+" : "-"}12\\) V(포화).` : "±12 V 안이므로 그대로다."}`,
+    };
+  });
+
+  /* ================================================================ 미니: 믹서(가산 증폭기) */
+  {
+    const src = [[1, 0.5], [0.6, 1.5], [0.4, 3.5]];   // [진폭, 진동수(화면 Hz)]
+    const TW = 4;
+    let wd = null, wv = null;
+    const V = Ckt.view("cv-mix", `
+      V V1 0,1 0,5.4 sin=0,1,0.5 label="v_1"
+      V V2 1.2,2.5 1.2,5.4 sin=0,0.6,1.5 label="v_2"
+      V V3 2.4,4 2.4,5.4 sin=0,0.4,3.5 label="v_3"
+      R R1 0,1 4,1 10k show=both
+      R R2 1.2,2.5 4,2.5 10k show=both
+      R R3 2.4,4 4,4 10k show=both
+      W 4,1 4,4
+      W 4,2.5 5,2.5
+      OA U1 6,3 vsat=12
+      W 5,3.5 5,5.4
+      W 0,5.4 5,5.4
+      GND 3.4,5.4
+      W 4,1 4,0
+      R Rf 4,0 7.4,0 10k show=both
+      W 7.4,0 7.4,3
+      W 7,3 7.4,3
+      N out 7.4,3 "v_o" pos=r
+    `, {
+      analysis: (ck, v) => ck.dc({ t: v.t || 0 }), flow: true, iref: 2.5e-4, maxHeight: 360, margin: 0.3,
+      edit: { R1: { min: 1e3, max: 1e5, log: true }, R2: { min: 1e3, max: 1e5, log: true }, R3: { min: 1e3, max: 1e5, log: true }, Rf: { min: 1e3, max: 1e5, log: true } },
+      onChange: () => { calc(); if (wv) wv.redraw(); },
+      onFrame: (dt, v) => { v.t = ((v.t || 0) + dt * 0.5) % TW; v.solve(); if (wv) wv.redraw(); },
+    });
+    V.t = 0;
+    function calc() {
+      const ck = V.S.circuit, Rf = V.S.get("Rf"), Rk = ["R1", "R2", "R3"].map((n) => V.S.get(n)), N = 240;
+      const parts = [[], [], []], out = []; let prev = null, mx = 0;
+      for (let i = 0; i <= N; i++) {
+        const t = (TW * i) / N;
+        src.forEach(([a, f], k) => parts[k].push([t, (-Rf / Rk[k]) * a * Math.sin(TAU * f * t)]));
+        const s = ck.dc({ t, x0: prev && prev.x }); if (s) { prev = s; out.push([t, s.v("out")]); mx = Math.max(mx, Math.abs(s.v("out"))); }
+      }
+      wd = { parts, out, mx, w: Rk.map((r) => Rf / r) };
+      SB.stat("mix-r", `무게 R<sub>f</sub>/R<sub>k</sub> = ${wd.w.map((x) => num(x, 2)).join(", ")} · 출력 최대 ${num(mx, 3)} V${mx > 11.5 ? " (포화)" : ""}`);
+    }
+    calc();
+    wv = SB.canvas("cv-mix-w", (ctx, w, h) => {
+      if (!wd) return;
+      const P = pal(), lim = Math.max(3, Math.min(14, Math.ceil(wd.mx + 0.5)));
+      const c = SB.chart(ctx, { x: 48, y: 22, w: w - 62, h: h - 34 }, {
+        x: [0, TW], y: [-lim, lim], xTicks: [], yTicks: [-lim, 0, lim].map((x) => Math.round(x)),
+        series: [{ data: wd.parts[0], color: P.accent2, width: 1.3 }, { data: wd.parts[1], color: P.ok, width: 1.3 }, { data: wd.parts[2], color: P.dim, width: 1.3 }, { data: wd.out, color: P.accent, width: 2.6 }],
+        hlines: lim >= 12 ? [{ y: 12, color: P.warn }, { y: -12, color: P.warn }] : [],
+      });
+      const t = V.t || 0; SB.dashLine(ctx, c.X(t), 22, c.X(t), h - 12, P.faint, [3, 3]);
+      legend(ctx, [[P.accent2, "채널 1"], [P.ok, "채널 2"], [P.dim, "채널 3"], [P.accent, "출력"]], 52, 10);
+    }, { aspect: 0.26, minHeight: 150, maxHeight: 200 });
+  }
+
+  /* ================================================================ 드래그 숫자: CMRR */
+  SB.tangle("tg-cmrr", (v) => {
+    const c = (1 + v.G) / ((4 * v.t) / 100), e = (v.G / c) * v.vcm;
+    return { c: `${num(c, 3)} (${(20 * Math.log10(c)).toFixed(1)} dB)`, e: F(e, "V"), ei: F(e / v.G, "V") };
+  });
+
+  /* ================================================================ 시뮬레이터: 차동 증폭기와 부정합 */
+  {
+    const fD = 0.25, fC = 2.5, vdA = 0.02, TW = 8, G = 10;
+    let cmA = 1, wd = null, wv = null;
+    const vcm = (t) => 2.5 + cmA * Math.sin(TAU * fC * t), vdm = (t) => vdA * Math.sin(TAU * fD * t);
+    const V = Ckt.view("cv-diff", `
+      V V1 0,1 0,3.5 label="v_1"
+      R R1 0,1 2.4,1 10k show=both
+      W 2.4,1 3,1
+      W 2.4,1 2.4,0
+      R R2 2.4,0 5.4,0 100k show=both
+      OA U1 4,1.5
+      W 5,1.5 5.4,1.5
+      W 5.4,0 5.4,1.5
+      N out 5.4,1.5 "v_o" pos=r
+      V V2 1.2,2 1.2,3.5 label="v_2" lp=l
+      R R3 1.2,2 2.4,2 10k show=both lp=t
+      W 2.4,2 3,2
+      R R4 2.4,2 2.4,3.5 100k show=both lp=r
+      W 0,3.5 2.4,3.5
+      GND 1.8,3.5
+    `, {
+      analysis: (ck, v) => ck.dc({ t: v.t || 0 }), flow: true, iref: 3e-4, maxHeight: 290, margin: 0.3,
+      edit: { R2: { min: 9e4, max: 1.1e5, log: false, step: 100 }, R4: { min: 9e4, max: 1.1e5, log: false, step: 100 } },
+      onChange: () => { calc(); if (wv) wv.redraw(); },
+      onFrame: (dt, v) => { v.t = ((v.t || 0) + dt * 0.5) % TW; v.solve(); if (wv) wv.redraw(); },
+    });
+    const ck = V.S.circuit;
+    const setSrc = () => { V.S.set("V1", { fn: (t) => vcm(t) - vdm(t) / 2 }); V.S.set("V2", { fn: (t) => vcm(t) + vdm(t) / 2 }); };
+    V.t = 0; setSrc();
+    function metrics() {
+      ck.set("V1", 1); ck.set("V2", 1); const acm = ck.dc().v("out");
+      ck.set("V1", -0.5); ck.set("V2", 0.5); const adm = ck.dc().v("out");
+      setSrc(); return { acm, adm };
+    }
+    function calc() {
+      const m = metrics(), N = 400, vo = [], id = [], v1 = [], v2 = []; let e = 0;
+      for (let i = 0; i <= N; i++) {
+        const t = (TW * i) / N, s = ck.dc({ t }); if (!s) continue;
+        const o = s.v("out"), ideal = G * vdm(t);
+        vo.push([t, o]); id.push([t, ideal]); v1.push([t, vcm(t) - vdm(t) / 2]); v2.push([t, vcm(t) + vdm(t) / 2]); e = Math.max(e, Math.abs(o - ideal));
+      }
+      wd = { vo, id, v1, v2 };
+      const cm = Math.abs(m.adm / m.acm);
+      SB.stat("diff-ad", num(m.adm, 4)); SB.stat("diff-ac", Math.abs(m.acm) < 1e-7 ? "≈ 0" : num(m.acm, 3));
+      SB.stat("diff-cmrr", !isFinite(cm) || cm > 1e7 ? "∞ (정합)" : `${num(cm, 3)} (${(20 * Math.log10(cm)).toFixed(1)} dB)`);
+      SB.stat("diff-e", e < 1e-9 ? "≈ 0" : F(e, "V"));
+      V.solve(); V.redraw();
+    }
+    wv = SB.canvas("cv-diff-w", (ctx, w, h) => {
+      if (!wd) return;
+      const P = pal(), hh = (h - 30) / 2;
+      const c1 = SB.chart(ctx, { x: 52, y: 20, w: w - 66, h: hh - 18 }, { x: [0, TW], y: [0, 5], xTicks: [], yTicks: [0, 2.5, 5], series: [{ data: wd.v1, color: P.accent2, width: 1.4 }, { data: wd.v2, color: P.blue || P.dim, width: 1.4, dash: [4, 3] }] });
+      const c2 = SB.chart(ctx, { x: 52, y: hh + 22, w: w - 66, h: hh - 12 }, { x: [0, TW], y: [-0.5, 0.5], xTicks: [], yTicks: [-0.4, 0, 0.4], series: [{ data: wd.id, color: P.dim, width: 1.6, dash: [5, 4] }, { data: wd.vo, color: P.accent, width: 2.6 }] });
+      const t = V.t || 0; [c1, c2].forEach((c) => SB.dashLine(ctx, c.X(t), c.box.y, c.X(t), c.box.y + c.box.h, P.faint, [3, 3]));
+      legend(ctx, [[P.accent2, "v₁"], [P.blue || P.dim, "v₂", [4, 3]]], 56, 9);
+      legend(ctx, [[P.accent, "출력"], [P.dim, "이상 출력 10(v₂ − v₁)", [5, 4]]], 56, hh + 12);
+    }, { aspect: 0.5, minHeight: 240, maxHeight: 300 });
+    const setR = (r) => { for (const k in r) V.S.set(k, r[k]); V.update(); };
+    SB.seg("diff-mis", (v) => setR({ R1: 1e4, R2: 1e5, R3: 1e4, R4: Number((1e5 * (1 + Number(v))).toPrecision(6)) }));
+    SB.range("diff-cm", (v) => v.toFixed(2) + " V", (v) => { cmA = v; setSrc(); calc(); if (wv) wv.redraw(); });
+    $("diff-rand").addEventListener("click", () => { const r = (x) => Number((x * (1 + 0.01 * (2 * Math.random() - 1))).toPrecision(5)); setR({ R1: r(1e4), R2: r(1e5), R3: r(1e4), R4: r(1e5) }); });
+    calc(); wv.redraw();
+  }
+
+  /* ================================================================ 드릴: 가산·차동 증폭기 */
+  SB.drill("drill-sd", () => {
+    if (Math.random() < 0.5) {
+      let Rf, R, v, vo;
+      do {
+        Rf = pick([10, 20, 30, 40, 50, 100]); const n = pick([2, 3]); R = []; v = [];
+        for (let k = 0; k < n; k++) { R.push(pick([5, 10, 20, 25, 40, 50, 100])); v.push(pick([-1.5, -1, -0.5, -0.2, 0.2, 0.3, 0.5, 1, 2])); }
+        vo = -Rf * v.reduce((s, x, k) => s + x / R[k], 0);
+      } while (Math.abs(vo) > 11.5 || Math.abs(vo) < 0.05);
+      const list = R.map((r, k) => `\\(R_${k + 1} = ${r}\\) kΩ(\\(v_${k + 1} = ${v[k]}\\) V)`).join(", ");
+      return {
+        q: `<p>가산 증폭기에서 \\(R_f = ${Rf}\\) kΩ이고 입력은 ${list}이다. 출력 \\(v_o\\)는?</p>`,
+        answer: Number(vo.toPrecision(4)), label: "v_o =", unit: "V", tol: "1%",
+        sol: `\\(v_o = -R_f\\sum v_k/R_k = -${Rf}\\left(${R.map((r, k) => `\\frac{${v[k]}}{${r}}`).join(" + ")}\\right) = ${tx(vo)}\\) V`,
+      };
+    }
+    let R1, Gd, v1, v2, vo;
+    do { R1 = pick([1, 2, 5, 10, 20]); Gd = pick([2, 3, 5, 10, 20]); v1 = pick([0.5, 1, 1.2, 1.5, 2, 2.5, 3]); v2 = Number((v1 + pick([-0.4, -0.2, -0.1, -0.05, 0.05, 0.1, 0.2, 0.3])).toFixed(2)); vo = Gd * (v2 - v1); } while (Math.abs(vo) > 11.5 || Math.abs(vo) < 0.05);
+    return {
+      q: `<p>차동 증폭기에서 \\(R_1 = R_3 = ${R1}\\) kΩ, \\(R_2 = R_4 = ${R1 * Gd}\\) kΩ이다. \\(v_1 = ${v1}\\) V, \\(v_2 = ${v2}\\) V일 때 출력 \\(v_o\\)는?</p>`,
+      answer: Number(vo.toPrecision(4)), label: "v_o =", unit: "V", tol: "1%",
+      sol: `저항비가 맞으므로 \\(v_o = (R_2/R_1)(v_2 - v_1) = ${Gd}\\times(${v2} - ${v1}) = ${tx(vo)}\\) V. 공통 모드 \\(${tx((v1 + v2) / 2)}\\) V는 출력에 나타나지 않는다.`,
+    };
+  });
+
+  /* ================================================================ 드래그 숫자: TIA */
+  SB.tangle("tg-tia", (v) => {
+    const i = v.R * v.P * 1e-6, vo = i * v.Rf * 1e3;
+    return { i: F(i, "A"), v: vo > 12 ? "12 V(포화)" : F(vo, "V"), note: vo > 12 ? `R<sub>f</sub>를 ${kO(12 / i)} 이하로 줄여야 한다.` : "" };
+  });
+
+  /* ================================================================ 미니: 포토다이오드 TIA */
+  {
+    let g = null;
+    const ckR = Ckt.circuit([["I", "Ip", "0", "a", 0], ["D", "D1", "a", "0", { Is: 1e-12 }], ["R", "R", "a", "0", 2e5]]);
+    const ckT = Ckt.circuit([["I", "Ip", "n", "0", 0], ["R", "Rf", "n", "o", 2e5], ["OA", "U1", "0", "n", "o", { vsat: 12 }]]);
+    const V = Ckt.view("cv-tia", `
+      I Iph 0.6,1 0.6,2.6 2u label="i_{ph}" lp=l
+      D D1 1.8,2.6 1.8,1 label="PD" lp=r
+      W 0.6,1 3,1
+      W 0.6,2.6 3,2.6
+      OA U1 4,1.5 vsat=12
+      W 3,1 3,0
+      R Rf 3,0 6,0 200k show=both
+      W 6,0 6,1.5
+      W 5,1.5 6,1.5
+      N out 6,1.5 "v_o" pos=r
+      N n 3,1 "v_{−}" pos=bl
+      W 3,2 3,2.6
+      GND 2.4,2.6
+    `, {
+      flow: true, iref: 2e-5, showV: ["out"], maxHeight: 280,
+      edit: { Iph: { min: 0, max: 2e-5, step: 5e-7, log: false }, Rf: { min: 1e4, max: 1e7, log: true } },
+      onChange: () => { if (g) g.redraw(); },
+    });
+    g = SB.canvas("cv-tia-g", (ctx, w, h) => {
+      const P = pal(), Rf = V.S.get("Rf"), ip = Number(Ckt.parseVal(V.S.get("Iph"))) || 0;
+      ckR.set("R", Rf); ckT.set("Rf", Rf);
+      const tia = [], res = []; let pr = null, pt = null;
+      for (let k = 0; k <= 80; k++) {
+        const i = (20e-6 * k) / 80;
+        ckR.set("Ip", i); const a = ckR.dc({ x0: pr && pr.x }); if (a) { pr = a; res.push([i * 1e6, a.v("a")]); }
+        ckT.set("Ip", i); const b = ckT.dc({ x0: pt && pt.x }); if (b) { pt = b; tia.push([i * 1e6, b.v("o")]); }
+      }
+      const c = SB.chart(ctx, { x: 50, y: 22, w: w - 66, h: h - 94 }, {
+        x: [0, 20], y: [0, 13], yTicks: [0, 4, 8, 12], xLabel: "광전류 (µA)", yLabel: "출력 (V)",
+        series: [{ data: res, color: P.accent2, width: 2, dash: [5, 4] }, { data: tia, color: P.accent, width: 2.8 }],
+        hlines: [{ y: 12, color: P.warn, label: "+Vsat" }],
+      });
+      ckR.set("Ip", ip); const a = ckR.dc(); const vo = V.sol ? V.sol.v("out") : NaN;
+      if (a) dot(ctx, c.X(ip * 1e6), c.Y(a.v("a")), P.accent2, 5);
+      if (isFinite(vo)) dot(ctx, c.X(ip * 1e6), c.Y(vo), P.accent, 6);
+      legend(ctx, [[P.accent, "TIA 출력"], [P.accent2, "저항만 단 경우", [5, 4]]], 54, 10);
+      SB.stat("tia-r", `i<sub>ph</sub> = ${F(ip, "A")} · TIA ${F(vo, "V")} (v<sub>−</sub> = ${F(V.sol ? V.sol.v("n") : NaN, "V")}) · 저항만 ${a ? F(a.v("a"), "V") : "—"}`);
+    }, { aspect: 0.45, minHeight: 220, maxHeight: 280 });
+  }
+
+  /* ================================================================ 시뮬레이터: 유한 이득 */
+  {
+    let G0 = 100, lgA = 4;
+    const V = Ckt.view("cv-fin-s", `
+      V Vi 0,1 0,3 0.01 label="v_{in}"
+      W 0,1 2,1
+      N p 2,1 "v_{+}" pos=tl
+      OA U1 3,1.5 flip A=1e4
+      W 4,1.5 5,1.5
+      N out 5,1.5 "v_o" pos=r
+      N n 2,2 "v_{−}" pos=bl
+      W 2,2 2,2.6
+      R Rf 2,2.6 5,2.6 99k show=both lp=b
+      W 5,2.6 5,1.5
+      R R1 2,2.6 2,4 1k show=both lp=l
+      W 0,3 0,4 2,4
+      GND 1,4
+    `, { showV: ["p", "n", "out"], maxHeight: 250, margin: 0.45 });
+    const o = { x: [10, 1e7], y: [0.5, 2e4], logX: true, logY: true };
+    const gA = SB.range("fin-A", (v) => `${sci(Math.pow(10, v), 1)} (${Math.round(20 * v)} dB)`, (v) => { lgA = v; apply(); });
+    SB.seg("fin-G", (v) => { G0 = Number(v); apply(); });
+    const cv = SB.canvas("cv-fin", (ctx, w, h, self) => {
+      const P = pal(), A = Math.pow(10, lgA), b = 1 / G0;
+      const act = [], ol = [];
+      for (let k = 0; k <= 120; k++) { const a = Math.pow(10, 1 + (6 * k) / 120); act.push([a, a / (1 + a * b)]); ol.push([a, a]); }
+      const c = SB.chart(ctx, { x: 58, y: 14, w: w - 74, h: h - 86 }, Object.assign({}, o, {
+        xLabel: "개루프 이득 A", yLabel: "폐루프 이득",
+        xFmt: (v) => sci(v, 0).replace("1.×", "").replace(/^1×/, ""), yFmt: (v) => (v >= 1000 ? sci(v, 0).replace(/^1×/, "") : String(v)),
+        bands: [{ x0: Math.min(1e7, 100 * G0), x1: 1e7, color: SB.color("accent-soft") }],
+        series: [{ data: ol, color: P.dim, width: 1.4, dash: [5, 4] }, { data: act, color: P.accent, width: 2.8 }],
+        hlines: [{ y: G0, color: P.accent2, label: `이상 이득 1/β = ${G0}` }],
+      }));
+      const G = A / (1 + A * b), X = c.X(A), Y = c.Y(G);
+      handle(ctx, X, Y, P.accent, 12, false);
+      const la = clamp(G0 * 3, 30, 3e3); text(ctx, "개루프 이득 A", c.X(la) - 4, c.Y(la * 4), { size: 11.5, color: P.dim, align: "right" });
+      text(ctx, "오차 < 1 %", c.X(Math.min(5e6, 100 * G0)) + 6, c.box.y + c.box.h - 8, { size: 11.5, color: P.accent });
+      self._c = c; self._h = [X, Y];
+    }, { aspect: 0.55, minHeight: 250, maxHeight: 330 });
+    function apply() {
+      const A = Math.pow(10, lgA);
+      V.S.set("R1", 1e3); V.S.set("Rf", (G0 - 1) * 1e3); V.S.set("Vi", Number((1 / G0).toPrecision(4))); V.S.circuit.set("U1", { A });
+      V.update(); cv.redraw();
+      const s = V.sol; if (!s) return;
+      const G = s.v("out") * G0, err = 1 - G / G0, T = A / G0;
+      SB.stat("fin-g", num(G, 5)); SB.stat("fin-e", err > 0.0995 ? `${(err * 100).toFixed(1)} %` : `${num(err * 100, 2)} %`);
+      SB.stat("fin-t", `${num(T, 3)} (${(20 * Math.log10(T)).toFixed(0)} dB)`); SB.stat("fin-vd", F(s.v("p") - s.v("n"), "V"));
+    }
+    SB.drag(cv, { handles: () => (cv._h ? [{ id: "a", x: cv._h[0], y: cv._h[1], r: 14 }] : []), free: true, move: (id, x) => { if (!cv._c) return; lgA = clamp(Math.log10(invX(cv._c, o, x)), 1, 6.5); gA.set(lgA, true); apply(); } });
+    apply();
+  }
+
+  /* ================================================================ 드릴: 유한 이득 */
+  SB.drill("drill-fin", () => {
+    let inv, r, A, b;
+    do { inv = Math.random() < 0.5; r = pick(inv ? [10, 20, 50, 100, 200] : [9, 19, 49, 99, 199, 999]); A = pick([2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 1e6]); b = 1 / (1 + r); } while (A * b < 5);
+    const Gi = inv ? -r : 1 + r, e = 100 / (1 + A * b), vd = 1e6 / A, Ga = Gi / (1 + 1 / (A * b));
+    return {
+      q: `<p>개루프 이득 \\(A = ${tsci(A)}\\)인 연산 증폭기로 ${inv ? `반전 증폭기(\\(R_f/R_1 = ${r}\\))` : `비반전 증폭기(\\(R_f/R_1 = ${r}\\))`}를 만들었다. 이득 오차(%)와, \\(|v_o| = 1\\) V일 때 \\(|v_d|\\)(µV)를 구하라.</p>`,
+      answer: [Number(e.toPrecision(4)), Number(vd.toPrecision(4))], label: ["오차 =", "|v_d| ="], unit: ["%", "µV"], tol: "1%",
+      sol: `\\(\\beta = 1/(1 + R_f/R_1) = 1/${1 + r}\\), \\(A\\beta = ${tx(A * b)}\\). 오차 \\(= 1/(1 + A\\beta) = ${tx(e / 100)} = ${tx(e)}\\) %. 실제 이득 \\(${tx(Gi)}/(1 + 1/(A\\beta)) = ${tx(Ga)}\\). \\(|v_d| = |v_o|/A = ${tx(vd)}\\) µV.`,
+    };
+  });
+
+  /* ================================================================ 시뮬레이터: 비교기와 슈미트 트리거 */
+  {
+    const ck = Ckt.circuit([["V", "Vin", "in", "0", 0], ["R", "R1", "o", "p", 1e12], ["R", "R2", "p", "0", 1e4], ["OA", "U1", "p", "in", "o", { vsat: 5 }]]);
+    const N = 1600, AMP = 1.5, VS = 5;
+    let seed = 11, noise = [], wave = "sin", Wd = 0, sig = 0.1, res = null, wmin = null, best = null;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const randn = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(TAU * rnd());
+    function makeNoise() { const raw = []; let z = 0; for (let k = 0; k < N; k++) { z = 0.55 * z + 0.45 * randn(); raw.push(z); } const sd = Math.sqrt(raw.reduce((s, x) => s + x * x, 0) / N); noise = raw.map((x) => x / sd); }
+    const base = (k) => { const f = ((2 * k) / N) % 1; return wave === "sin" ? -AMP * Math.cos(TAU * f) : AMP * (4 * Math.min(f, 1 - f) - 1); };
+    const r1Of = (W) => { const b = W / (2 * VS); return b > 1e-6 ? (1e4 * (1 - b)) / b : 1e12; };
+    function run(W, keep) {
+      ck.set("R1", r1Of(W)); ck.set("Vin", -3);
+      let prev = ck.dc(), last = prev ? prev.v("o") : VS, tr = 0;
+      const vi = [], vo = [];
+      for (let k = 0; k < N; k++) {
+        const v = base(k) + sig * noise[k]; ck.set("Vin", v);
+        const s = ck.dc({ x0: prev && prev.x }); if (s) prev = s;
+        const o = prev.v("o"); if (Math.sign(o) !== Math.sign(last)) tr++; last = o;
+        if (keep) { vi.push(v); vo.push(o); }
+      }
+      return { tr, vi, vo };
+    }
+    function findMin() {
+      if (run(3.0).tr > 4) { wmin = null; return; }
+      let lo = 0, hi = 3.0;
+      if (run(0).tr <= 4) hi = 0;
+      for (let it = 0; it < 11 && hi > 0; it++) { const m = (lo + hi) / 2; if (run(m).tr > 4) lo = m; else hi = m; }
+      wmin = run(hi).tr === 4 ? hi : null;
+    }
+    const gN = SB.range("sch-n", (v) => v.toFixed(2) + " V", (v) => { sig = v; best = null; findMin(); update(); });
+    const gW = SB.range("sch-w", (v) => v.toFixed(2) + " V", (v) => { Wd = v; update(); });
+    SB.seg("sch-wave", (v) => { wave = v; best = null; findMin(); update(); });
+    $("sch-new").addEventListener("click", () => { seed = 1 + Math.floor(Math.random() * 1e6); makeNoise(); best = null; findMin(); update(); });
+    const msg = (t, cls) => { const m = $("sch-msg"); m.innerHTML = t; m.className = "game-msg " + (cls || ""); };
+    function update() {
+      res = run(Wd, true);
+      const th = Wd / 2, R1 = r1Of(Wd);
+      SB.stat("sch-th", Wd < 1e-6 ? "0 V (비교기)" : `±${num(th, 3)} V`);
+      SB.stat("sch-r1", Wd < 1e-6 ? "∞ (되먹임 없음)" : kO(R1));
+      SB.stat("sch-n-tr", `${res.tr}번${res.tr > 4 ? " (채터링)" : res.tr === 4 ? " ✓" : ""}`);
+      if (res.tr > 4) msg(`채터링 ${res.tr - 4}번 더. 폭을 넓혀라.`, "bad");
+      else if (res.tr < 4) msg("문턱이 신호 꼭대기 밖으로 나가 출력이 제때 바뀌지 않는다. 폭을 줄여라.", "bad");
+      else if (wmin != null && Wd <= wmin + 0.1) { if (best == null || Wd < best) best = Wd; msg(`성공! 채터링 없이 거의 최소 폭(${num(Wd, 2)} V)이다.`, "ok"); }
+      else msg(`채터링은 사라졌다. ${wmin != null && Wd > wmin + 0.5 ? "아직 꽤 넓다. 폭을 더 좁혀 보라." : "거의 다 왔다. 조금만 더 좁혀 보라."}`);
+      SB.stat("sch-best", best == null ? "—" : `${num(best, 2)} V`);
+      cv.redraw();
+    }
+    const cv = SB.canvas("cv-sch", (ctx, w, h, self) => {
+      if (!res) return;
+      const P = pal(), H1 = Math.round(h * 0.3), H2 = Math.round(h * 0.16), th = Wd / 2;
+      const tt = Array.from({ length: N }, (_, k) => (2 * k) / N);
+      const c1 = SB.chart(ctx, { x: 46, y: 20, w: w - 60, h: H1 }, {
+        x: [0, 2], y: [-2.5, 2.5], xTicks: [], yTicks: [-2, 0, 2],
+        series: [{ data: res.vi.map((v, k) => [tt[k], v]), color: P.accent2, width: 1.4 }],
+        hlines: th > 0 ? [{ y: th, color: P.warn, label: "위 문턱" }, { y: -th, color: P.warn, label: "아래 문턱" }] : [{ y: 0, color: P.warn, label: "문턱 0 V" }],
+      });
+      legend(ctx, [[P.accent2, "입력(신호 + 잡음)"], [P.accent, "출력"]], 50, 9);
+      const c2 = SB.chart(ctx, { x: 46, y: 26 + H1, w: w - 60, h: H2 }, { x: [0, 2], y: [-6, 6], xTicks: [], yTicks: [-5, 5], series: [{ data: res.vo.map((v, k) => [tt[k], v]), color: P.accent, width: 2.2 }] });
+      const lw = Math.min(w - 60, 420), lx = (w - lw) / 2 + 10, ly = 26 + H1 + H2 + 34;
+      const lo = { x: [-2.4, 2.4], y: [-6.5, 6.5] };
+      const c3 = SB.chart(ctx, { x: lx, y: ly, w: lw - 20, h: h - ly - 80 }, Object.assign({}, lo, { xLabel: "입력 (V)", yLabel: "출력 (V)", yTicks: [-5, 0, 5], xTicks: [-2, -1, 0, 1, 2], bands: th > 0 ? [{ x0: -th, x1: th, color: SB.color("accent-soft") }] : [], series: [{ data: res.vi.map((v, k) => [v, res.vo[k]]), color: P.accent, width: 1.6 }] }));
+      const hx = c3.X(Math.max(th, 0.0001)), hx2 = c3.X(-th), hy = c3.Y(0);
+      handle(ctx, hx, hy, P.warn, 12, false); if (th > 0.02) handle(ctx, hx2, hy, P.warn, 12, false);
+      self._c3 = c3; self._lo = lo; self._h = [[hx, hy], [hx2, hy]];
+      void c2;
+    }, { aspect: 0.95, minHeight: 520, maxHeight: 620 });
+    SB.drag(cv, {
+      handles: () => (cv._h ? cv._h.map((p, i) => ({ id: "h" + i, x: p[0], y: p[1], r: 15 })) : []),
+      move: (id, x) => { if (!cv._c3) return; Wd = Number(clamp(2 * Math.abs(invX(cv._c3, cv._lo, x)), 0, 3.2).toFixed(2)); gW.set(Wd, true); update(); },
+    });
+    makeNoise(); findMin(); update();
+    void gN;
+  }
+})();
+</script>
+</body>
+</html>
