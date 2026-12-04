@@ -1298,7 +1298,7 @@
   }
   Ckt.arrow = arrowLine;
   /**
-   * 페이저도. items: [{z, label, color, from(복소, 시작점), width, dash}]
+   * 페이저도. items: [{z, label, color, from(복소, 시작점), width, dash, labelOffset(px, 기본 12; 끌기 손잡이가 있으면 24쯤)}]
    * o: {scale: 최대 크기(없으면 자동), rot: 회전각(rad, 모든 페이저에 e^{jθ}), proj: 실수축 투영선, circles: 눈금 원 수, origin:[px,py]}
    * 반환 {X(z), Y(z), sc, ox, oy, toZ(px,py)}
    */
@@ -1323,7 +1323,7 @@
       const f = C.mul(C.from(it.from || 0), R), t = tip(it), col = it.color || pal.acc;
       if (o.proj) { ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(X(t), Y(t)); ctx.lineTo(X(t), oy); ctx.stroke(); ctx.restore(); }
       arrowLine(ctx, X(f), Y(f), X(t), Y(t), { color: col, width: it.width || 2.4, dash: it.dash });
-      if (it.label) { const a = Math.atan2(Y(t) - Y(f), X(t) - X(f)); richText(ctx, it.label, X(t) + 12 * Math.cos(a), Y(t) + 12 * Math.sin(a), { color: col, size: 13, align: "center", pal, halo: pal.bg }); }
+      if (it.label) { const a = Math.atan2(Y(t) - Y(f), X(t) - X(f)); const lo = it.labelOffset ?? o.labelOffset ?? 12; richText(ctx, it.label, X(t) + lo * Math.cos(a), Y(t) + lo * Math.sin(a), { color: col, size: 13, align: "center", pal, halo: pal.bg }); }
     }
     ctx.restore();
     return { X, Y, sc, ox, oy, toZ: (px, py) => C.of((px - ox) / sc, (oy - py) / sc) };
