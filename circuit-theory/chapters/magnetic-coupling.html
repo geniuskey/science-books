@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>자기 결합 회로와 변압기 · 회로 이론 · SciBook</title>
+<meta name="description" content="상호 인덕턴스와 점 규약, 결합 계수와 결합 코일의 에너지, 결합 코일의 페이저 해석과 T 등가 회로, 선형 변압기와 반사 임피던스, 이상 변압기와 임피던스 정합, 실제 변압기의 자화·누설 인덕턴스 — 코일을 끌어 결합을 바꾸고 무선 충전 링크와 게이트 구동 변압기를 직접 돌려 본다.">
+<!-- sb:seo -->
+<link rel="canonical" href="https://science.euiyun.com/circuit-theory/chapters/magnetic-coupling.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciBook">
+<meta property="og:title" content="자기 결합 회로와 변압기 · 회로 이론 · SciBook">
+<meta property="og:description" content="상호 인덕턴스와 점 규약, 결합 계수와 결합 코일의 에너지, 결합 코일의 페이저 해석과 T 등가 회로, 선형 변압기와 반사 임피던스, 이상 변압기와 임피던스 정합, 실제 변압기의 자화·누설 인덕턴스 — 코일을 끌어 결합을 바꾸고 무선 충전 링크와 게이트 구동 변압기를 직접 돌려 본다.">
+<meta property="og:url" content="https://science.euiyun.com/circuit-theory/chapters/magnetic-coupling.html">
+<meta property="og:image" content="https://science.euiyun.com/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "name": "자기 결합 회로와 변압기 · 회로 이론 · SciBook", "headline": "13 자기 결합 회로와 변압기", "url": "https://science.euiyun.com/circuit-theory/chapters/magnetic-coupling.html", "inLanguage": "ko", "isAccessibleForFree": true, "image": "https://science.euiyun.com/og.png", "description": "상호 인덕턴스와 점 규약, 결합 계수와 결합 코일의 에너지, 결합 코일의 페이저 해석과 T 등가 회로, 선형 변압기와 반사 임피던스, 이상 변압기와 임피던스 정합, 실제 변압기의 자화·누설 인덕턴스 — 코일을 끌어 결합을 바꾸고 무선 충전 링크와 게이트 구동 변압기를 직접 돌려 본다.", "publisher": {"@type": "Organization", "name": "SciBook", "url": "https://science.euiyun.com/"}, "learningResourceType": "interactive textbook chapter", "position": 13, "dateModified": "2026-12-04", "isPartOf": {"@type": "Book", "@id": "https://science.euiyun.com/circuit-theory/#book", "name": "회로 이론", "url": "https://science.euiyun.com/circuit-theory/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SciBook", "item": "https://science.euiyun.com/"}, {"@type": "ListItem", "position": 2, "name": "회로 이론", "item": "https://science.euiyun.com/circuit-theory/"}, {"@type": "ListItem", "position": 3, "name": "13 자기 결합 회로와 변압기", "item": "https://science.euiyun.com/circuit-theory/chapters/magnetic-coupling.html"}]}]}</script>
+<!-- /sb:seo -->
+<link rel="stylesheet" href="../../engine/css/scibook.css">
+<script src="../../engine/js/scibook.js"></script>
+<script src="../course.js"></script>
+<script src="../../engine/lib/circuit.js"></script>
+<style>
+  .mat-box { overflow-x: auto; margin: 0.4rem 0 0.2rem; padding: 0.2rem 0.4rem; font-size: 0.92em; }
+  .mat-box .katex-display { margin: 0.3rem 0; }
+  .mat-note { font-size: 0.9em; color: var(--text-dim); margin: 0.2rem 0.4rem 0.4rem; }
+  .btn-line { display: flex; flex-wrap: wrap; gap: 8px; }
+  .goal-box { font-size: 15px; line-height: 1.6; padding: 10px 16px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--accent-2) 8%, transparent); }
+  .goal-box b { color: var(--accent-2); }
+  .eq-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 16px; margin: 4px 0; }
+  .eq-line .sg { min-width: 40px; font: 700 17px var(--mono); padding: 2px 8px; }
+  .eq-line .sg.ok { border-color: var(--accent); color: var(--accent); }
+  .eq-line .sg.no { border-color: var(--accent-2); color: var(--accent-2); }
+  .dot-fb { font-size: 14px; line-height: 1.6; color: var(--text-dim); }
+  .ckt-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; justify-content: center; }
+  .ckt-pair > .ckt { flex: 1 1 280px; min-width: 0; max-width: 420px; }
+  .fig-mc .core { fill: color-mix(in srgb, var(--text-faint) 22%, transparent); stroke: var(--text-dim); stroke-width: 1.4; }
+  .fig-mc .wind { stroke: var(--accent-2); stroke-width: 4; stroke-linecap: round; fill: none; }
+  .fig-mc .lead { stroke: var(--text); stroke-width: 1.8; fill: none; }
+  .fig-mc .flx { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  .fig-mc .lk { stroke: var(--text-dim); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+</style>
+</head>
+<body data-chapter="magnetic-coupling">
+<main class="chapter">
+  <header class="chapter-hero" data-prereq="capacitors-inductors ac-analysis ac-power">
+    <div class="eyebrow">Chapter 13</div>
+    <h1>자기 결합 회로와 변압기</h1>
+    <p class="lead">지금까지의 소자는 모두 도선으로만 서로 영향을 주었다. 이 장의 소자는 도선 없이 공간의 자속으로 이어진다. 한 코일의 전류가 만든 자속이 옆 코일을 꿰뚫으면, 그 전류가 변할 때 옆 코일에 전압이 생긴다. 이것이 <span class="term">상호 인덕턴스</span><span class="en">(mutual inductance)</span>다. 이 효과 하나로 변압기가 전압을 바꾸고, 회로를 전기적으로 끊어(절연) 놓고도 신호와 전력을 넘기며, 스마트폰은 케이블 없이 충전된다. 반도체 공장에서는 154 kV를 220 V로 낮추는 배전 변압기, 수백 V로 떠 있는 전력 스위치의 게이트를 움직이는 절연 변압기, 칩 위의 코어리스 변압기 절연기가 모두 같은 회로 방정식을 따른다. 이 장에서는 상호 인덕턴스와 점 규약, 결합 계수와 에너지, 결합 코일의 페이저 해석과 T 등가 회로, 선형 변압기와 반사 임피던스, 이상 변압기와 임피던스 정합, 그리고 실제 변압기의 자화·누설 인덕턴스를 차례로 다룬다. 먼저 아래 그림의 주황 코일을 끌어 보자. 초록 코일의 교류 전류가 만든 자기력선 가운데 주황 코일을 꿰뚫는 몫(강조색 선)이 결합 계수 \(k\)이고, 주황 코일의 전압 \(v_2\)는 그만큼 커진다.</p>
+    <div class="hero-live" id="hero"><canvas id="cv-hero"></canvas><span class="hint">주황 코일을 끌어 옮기고, 오른쪽 끝의 흰 점을 돌려 기울인다</span></div>
+    <ul class="objectives">
+      <li>자속 쇄교로 자기·상호 인덕턴스를 정의하고, 점 규약으로 \(v_1 = L_1\,di_1/dt \pm M\,di_2/dt\)의 부호를 정한다. 권선 방향이나 직류 킥 실험으로 점을 찍는다.</li>
+      <li>결합 계수 \(k = M/\sqrt{L_1L_2}\)가 1을 넘을 수 없음을 에너지 \(w = \tfrac12L_1i_1^2 + \tfrac12L_2i_2^2 \pm Mi_1i_2 \ge 0\)으로 보이고, 직렬·병렬 결합 코일의 등가 인덕턴스로 \(M\)을 잰다.</li>
+      <li>결합 코일 회로를 페이저 영역에서 \(j\omega M\) 항을 넣어 메시 해석하고, 공통 단자가 있으면 T 등가 회로(\(L_1 - M\), \(L_2 - M\), \(M\))로 바꿔 푼다.</li>
+      <li>선형 변압기의 입력 임피던스 \(\mathbf Z_{in} = \mathbf Z_{11} + \omega^2M^2/\mathbf Z_{22}\)를 구하고, 반사 임피던스가 리액턴스의 부호를 뒤집는다는 것을 설명한다. 직렬 공진 무선 전력 링크의 효율을 계산한다.</li>
+      <li>이상 변압기의 \(\mathbf V_2 = n\mathbf V_1\), \(\mathbf I_2 = \mathbf I_1/n\), \(\mathbf Z_{in} = \mathbf Z_L/n^2\)를 점 규약과 함께 쓰고, 회로를 1차·2차로 옮겨(환산) 푼다. 최대 전력을 위한 권선비 \(n = \sqrt{R_L/R_s}\)를 고른다.</li>
+      <li>실제 변압기를 권선 저항·누설 인덕턴스·자화 인덕턴스·철손 저항과 이상 변압기로 모형화하고, 개방·단락 측정으로 값을 구하며, 저역·고역 한계와 볼트-초 균형을 설명한다.</li>
+    </ul>
+  </header>
+
+  <!-- ============================================================ -->
+  <section id="mutual">
+    <h2>상호 인덕턴스와 점 규약</h2>
+    <p>6장에서 인덕터의 전압을 \(v = L\,di/dt\)로 썼다. 그 뒤에는 패러데이 법칙이 있다. \(N\)번 감긴 코일을 자속 \(\phi\)가 꿰뚫으면 <span class="term">자속 쇄교</span><span class="en">(flux linkage)</span> \(\lambda = N\phi\)가 생기고, 코일 양단 전압은 \(v = d\lambda/dt\)다. 자속이 코일 자신의 전류 \(i\)에 비례하면 \(\lambda = Li\)이고, 이 비례 상수가 <span class="term">자기 인덕턴스</span><span class="en">(self-inductance)</span> \(L\)이다.</p>
+    <p>코일이 둘이면 사정이 달라진다. 코일 1의 전류 \(i_1\)이 만든 자속 \(\phi_{11}\) 가운데 일부 \(\phi_{21}\)은 코일 2까지 꿰뚫고, 나머지 \(\phi_{L1}\)은 코일 1만 감싸고 돌아온다. 앞의 것을 상호 자속, 뒤의 것을 <span class="term">누설 자속</span><span class="en">(leakage flux)</span>이라 한다. \(i_1\)이 변하면 \(\phi_{21}\)도 변해, 전류가 흐르지 않는 코일 2에도 전압 \(v_2 = N_2\,d\phi_{21}/dt\)가 생긴다.</p>
+    <figure class="diagram fig-mc">
+      <svg viewBox="0 0 800 300" role="img" aria-label="코일 1의 자속이 상호 자속과 누설 자속으로 나뉘어 코일 2를 일부만 꿰뚫는 그림">
+        <defs>
+          <marker id="mc-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--accent)"/></marker>
+          <marker id="mc-ard" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--text-dim)"/></marker>
+          <marker id="mc-ari" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--accent-2)"/></marker>
+        </defs>
+        <path class="flx" d="M120,138 L600,138 C730,138 730,30 380,30 C40,30 40,138 120,138" marker-mid="url(#mc-ar)"/>
+        <path class="flx" d="M120,162 L600,162 C730,162 730,270 380,270 C40,270 40,162 120,162"/>
+        <path class="lk" d="M120,128 L300,128 C390,128 390,70 230,70 C80,70 80,128 120,128"/>
+        <path class="lk" d="M120,172 L300,172 C390,172 390,230 230,230 C80,230 80,172 120,172"/>
+        <line x1="355" y1="138" x2="372" y2="138" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#mc-ar)"/>
+        <line x1="250" y1="128" x2="266" y2="128" stroke="var(--text-dim)" stroke-width="1.6" marker-end="url(#mc-ard)"/>
+        <rect x="130" y="112" width="160" height="76" rx="6" fill="color-mix(in srgb, var(--accent) 10%, transparent)" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="450" y="104" width="150" height="92" rx="6" fill="color-mix(in srgb, var(--accent-2) 10%, transparent)" stroke="var(--accent-2)" stroke-width="1.6"/>
+        <g stroke="var(--accent)" stroke-width="3"><line x1="148" y1="112" x2="160" y2="188"/><line x1="172" y1="112" x2="184" y2="188"/><line x1="196" y1="112" x2="208" y2="188"/><line x1="220" y1="112" x2="232" y2="188"/><line x1="244" y1="112" x2="256" y2="188"/><line x1="268" y1="112" x2="280" y2="188"/></g>
+        <g stroke="var(--accent-2)" stroke-width="3"><line x1="468" y1="104" x2="480" y2="196"/><line x1="496" y1="104" x2="508" y2="196"/><line x1="524" y1="104" x2="536" y2="196"/><line x1="552" y1="104" x2="564" y2="196"/><line x1="580" y1="104" x2="592" y2="196"/></g>
+        <path class="lead" d="M148,112 L148,84 M280,188 L280,214"/>
+        <line x1="148" y1="98" x2="148" y2="90" stroke="var(--accent-2)" stroke-width="2" marker-end="url(#mc-ari)" transform="rotate(180 148 94)"/>
+        <text class="t" x="118" y="92" text-anchor="end">i₁ →</text>
+        <path class="lead" d="M468,104 L468,80 L700,80 M592,196 L592,226 L700,226"/>
+        <circle cx="700" cy="80" r="4" fill="var(--surface)" stroke="var(--text)"/><circle cx="700" cy="226" r="4" fill="var(--surface)" stroke="var(--text)"/>
+        <text class="t" x="712" y="86">+</text><text class="t" x="712" y="232">−</text><text class="t" x="722" y="158">v₂</text>
+        <text class="t t-acc" x="380" y="22" text-anchor="middle" style="font-weight:700">상호 자속 φ₂₁ (두 코일을 모두 꿰뚫음)</text>
+        <text class="t t-dim" x="232" y="62" text-anchor="middle">누설 자속 φ<tspan baseline-shift="sub" font-size="10">L1</tspan></text>
+        <text class="t" x="210" y="208" text-anchor="middle" style="fill:var(--accent)">코일 1 (N₁)</text>
+        <text class="t" x="525" y="216" text-anchor="middle" style="fill:var(--accent-2)">코일 2 (N₂)</text>
+        <text class="t t-dim" x="380" y="292" text-anchor="middle">φ₁₁ = φ<tspan baseline-shift="sub" font-size="10">L1</tspan> + φ₂₁,  v₂ = N₂ dφ₂₁/dt = M di₁/dt</text>
+      </svg>
+      <figcaption>코일 1의 전류 \(i_1\)이 만든 자속 \(\phi_{11}\)은 코일 2를 꿰뚫는 상호 자속 \(\phi_{21}\)(실선)과 코일 1만 감싸는 누설 자속 \(\phi_{L1}\)(점선)으로 나뉜다. 코일 2의 단자 전압은 \(\phi_{21}\)의 변화율에만 달려 있다. 장 머리 그림에서 강조색 선이 \(\phi_{21}\)이다.</figcaption>
+    </figure>
+    <div class="def"><span class="def-k">상호 인덕턴스</span>
+      <p>코일 1의 전류가 코일 2에 만드는 자속 쇄교를 그 전류로 나눈 값 \(M_{21} = N_2\phi_{21}/i_1\)(단위 H). 반대로 \(M_{12} = N_1\phi_{12}/i_2\). 선형 매질에서는 늘 \(M_{12} = M_{21} = M\)이다(2절에서 에너지로 증명한다). 그래서 두 코일의 단자 전압은</p>
+    </div>
+    <div class="formula">$$v_1 = L_1\frac{di_1}{dt} \pm M\frac{di_2}{dt},\qquad v_2 = \pm M\frac{di_1}{dt} + L_2\frac{di_2}{dt}$$<div class="where">\(L_1\), \(L_2\): 각 코일의 자기 인덕턴스. \(v_k\)와 \(i_k\)는 코일마다 수동 부호 규약(전류가 + 단자로 들어감)을 따른다고 할 때의 식이다. 앞의 항을 <span class="term">자기 유도 전압</span><span class="en">(self-induced voltage)</span>, \(M\) 항을 <span class="term">상호 유도 전압</span><span class="en">(mutually induced voltage)</span>이라 한다. \(M\) 항의 부호는 두 코일이 감긴 방향에 달려 있고, 회로도에서는 이것을 점으로 표시한다.</div></div>
+    <p>회로도의 인덕터 기호에는 권선 방향이 보이지 않는다. 그래서 두 코일의 한쪽 끝에 점을 하나씩 찍어 감긴 방향을 대신 알려 준다. 이것이 <span class="term">점 규약</span><span class="en">(dot convention)</span>이다.</p>
+    <div class="def"><span class="def-k">점 규약</span>
+      <p>두 코일의 점 단자로 전류가 함께 들어가면 두 전류가 만드는 자속이 서로 돕는다. 이것을 계산 규칙으로 바꾸면: <b>한 코일의 점 단자로 들어가는 전류는, 다른 코일에 점 단자 쪽이 +인 상호 유도 전압 \(M\,di/dt\)를 만든다.</b> 전류가 점 단자에서 <em>나오면</em> 상호 유도 전압은 점 단자 쪽이 −다.</p>
+    </div>
+    <p>실제 부호를 정하는 순서는 둘이다. ① 자기 항: \(v_k\)의 + 단자로 \(i_k\)가 들어가면 \(+L_k\,di_k/dt\), 나오면 \(-\). ② 상호 항: \(i_j\)가 점으로 들어가면 "점 쪽이 +"인 전압, 나오면 "점 쪽이 −"인 전압이 생긴다. 이것을 \(v_k\)의 극성과 견주어 같으면 \(+M\), 반대면 \(-M\). 가장 흔한 경우 — 두 전류가 모두 점으로 들어가고 두 전압의 +가 모두 점에 있는 경우 — 는 네 항이 모두 + 다.</p>
+    <div class="predict" data-for="sim-dot">
+      <p>코일 1에서는 전류 \(i_1\)이 점 단자로 들어가고, 코일 2에서는 \(i_2\)가 점이 <em>없는</em> 단자로 들어간다. 두 전압 모두 전류가 들어가는 단자를 +로 잡았다(수동 부호 규약). \(v_1\)의 식은?</p>
+      <div class="opts"><button class="opt">\(v_1 = L_1\,di_1/dt + M\,di_2/dt\)</button><button class="opt" data-correct>\(v_1 = L_1\,di_1/dt - M\,di_2/dt\)</button><button class="opt">\(v_1 = -L_1\,di_1/dt + M\,di_2/dt\)</button><button class="opt">\(v_1 = -L_1\,di_1/dt - M\,di_2/dt\)</button></div>
+      <div class="quiz-exp">자기 항은 수동 부호 규약이라 +. \(i_2\)는 코일 2의 점 단자에서 <em>나오므로</em> 코일 1에 "점 쪽이 −"인 상호 전압을 만든다. \(v_1\)의 +는 점 쪽에 있으니 극성이 반대 → \(-M\,di_2/dt\). 아래 게임에서 같은 판단을 여러 배치로 연습한다.</div>
+    </div>
+    <div class="sim" id="sim-dot">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>점 규약 게임: 네 항의 부호 맞히기</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-dot"></canvas></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>부호를 눌러 + / − 를 바꾼다</span>
+            <div class="eq-line">\(v_1 =\) <button class="btn sg" id="dot-s0" type="button">+</button> \(L_1\dfrac{di_1}{dt}\) <button class="btn sg" id="dot-s1" type="button">+</button> \(M\dfrac{di_2}{dt}\)</div>
+            <div class="eq-line">\(v_2 =\) <button class="btn sg" id="dot-s2" type="button">+</button> \(M\dfrac{di_1}{dt}\) <button class="btn sg" id="dot-s3" type="button">+</button> \(L_2\dfrac{di_2}{dt}\)</div>
+          </div>
+          <div class="ctrl"><span>문제</span><div class="btn-line"><button class="btn primary" id="dot-check" type="button">확인</button><button class="btn" id="dot-next" type="button">새 배치</button></div></div>
+          <div class="dot-fb" id="dot-fb">점의 위치, 전류 화살표, 전압의 +/−가 무작위로 바뀐다.</div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">판정</span><span class="v" id="dot-res">—</span></div>
+        <div class="stat"><span class="k">점수</span><span class="v" id="dot-score">0 / 0</span></div>
+        <div class="stat"><span class="k">연속 정답</span><span class="v" id="dot-streak">0</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 자기 항 두 개는 점과 상관없다 — 전압의 +와 전류 화살표만 본다. ② 상호 항은 "전류가 점으로 들어가는가"와 "다른 코일 전압의 +가 점에 있는가"를 곱한다(둘 다 예 또는 둘 다 아니오면 +). ③ 다섯 문제를 연속으로 맞혀 보라.</div>
+    </div>
+    <h3>점은 어떻게 찍는가</h3>
+    <p>권선이 보이면 오른손 법칙으로 점을 정한다. 한 코일의 한 단자로 전류를 넣었을 때 철심 속 자속의 방향을 구하고, 다른 코일에서 <em>같은 방향</em>의 자속을 만드는 전류가 들어가는 단자를 찾으면 그 두 단자가 점 단자다. 아래 단계 그림을 따라가 보자.</p>
+    <figure class="diagram steps fig-mc" data-steps="3">
+      <svg viewBox="0 0 800 300" role="img" aria-label="철심에 감긴 두 코일의 권선 방향으로 점 단자를 정하는 세 단계">
+        <defs>
+          <marker id="mw-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--accent)"/></marker>
+          <marker id="mw-ari" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--accent-2)"/></marker>
+        </defs>
+        <path class="core" fill-rule="evenodd" d="M230,40 H570 V260 H230 Z M300,105 H500 V195 H300 Z"/>
+        <g class="wind"><line x1="220" y1="92" x2="310" y2="104"/><line x1="220" y1="116" x2="310" y2="128"/><line x1="220" y1="140" x2="310" y2="152"/><line x1="220" y1="164" x2="310" y2="176"/><line x1="220" y1="188" x2="310" y2="200"/></g>
+        <g class="wind"><line x1="490" y1="92" x2="580" y2="104"/><line x1="490" y1="116" x2="580" y2="128"/><line x1="490" y1="140" x2="580" y2="152"/><line x1="490" y1="164" x2="580" y2="176"/><line x1="490" y1="188" x2="580" y2="200"/></g>
+        <path class="lead" d="M220,92 L130,92 M310,200 L310,224 L130,224 M490,92 L490,76 L670,76 M580,200 L670,200"/>
+        <circle cx="130" cy="92" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="1.6"/><circle cx="130" cy="224" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="1.6"/>
+        <circle cx="670" cy="76" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="1.6"/><circle cx="670" cy="200" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="1.6"/>
+        <text class="t" x="112" y="97" text-anchor="end" style="font-weight:700">A</text><text class="t" x="112" y="229" text-anchor="end" style="font-weight:700">B</text>
+        <text class="t" x="688" y="81" style="font-weight:700">C</text><text class="t" x="688" y="205" style="font-weight:700">D</text>
+        <text class="t t-dim" x="265" y="276" text-anchor="middle">코일 1</text><text class="t t-dim" x="535" y="276" text-anchor="middle">코일 2</text>
+        <text class="t t-dim" x="400" y="30" text-anchor="middle">앞면에 보이는 도선(굵은 선)이 어느 쪽으로 기울었는지 본다</text>
+        <g data-step="1">
+          <line x1="150" y1="80" x2="196" y2="80" stroke="var(--accent-2)" stroke-width="2.2" marker-end="url(#mw-ari)"/><text class="t" x="172" y="70" text-anchor="middle" style="fill:var(--accent-2)">i</text>
+          <line x1="265" y1="232" x2="265" y2="212" stroke="var(--accent)" stroke-width="3" marker-end="url(#mw-ar)"/>
+          <text class="t t-acc" x="200" y="252" text-anchor="end">φ ↑</text>
+        </g>
+        <g data-step="2">
+          <path d="M265,70 Q265,58 300,58 L500,58 Q535,58 535,70" fill="none" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#mw-ar)"/>
+          <path d="M535,232 Q535,244 500,244 L300,244 Q265,244 265,236" fill="none" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#mw-ar)"/>
+          <line x1="548" y1="208" x2="548" y2="226" stroke="var(--accent)" stroke-width="3" marker-end="url(#mw-ar)"/>
+          <text class="t t-acc" x="400" y="226" text-anchor="middle">철심을 따라 시계 방향</text>
+        </g>
+        <g data-step="3">
+          <line x1="650" y1="214" x2="604" y2="214" stroke="var(--accent-2)" stroke-width="2.2" marker-end="url(#mw-ari)"/><text class="t" x="628" y="232" text-anchor="middle" style="fill:var(--accent-2)">i</text>
+          <circle cx="130" cy="74" r="6" fill="var(--text)"/><circle cx="670" cy="218" r="6" fill="var(--text)"/>
+          <text class="t" x="760" y="140" text-anchor="end" style="font-weight:700">점: A와 D</text>
+        </g>
+      </svg>
+      <ol class="steps-cap"><li>단자 A로 전류를 넣는다. 앞면 도선에서 전류가 왼쪽에서 오른쪽으로 흐르므로 오른손 법칙(네 손가락 = 전류, 엄지 = 자속)에 따라 왼쪽 다리의 자속은 위로 향한다.</li><li>자속은 철심을 따라 시계 방향으로 돌아 오른쪽 다리에서는 아래로 흐른다.</li><li>코일 2도 같은 방향으로 감겼다. C로 넣은 전류는 오른쪽 다리에 위 방향 자속을 만들어 방해하므로, 아래 방향 자속을 만드는 단자는 D다. 점은 A와 D에 찍는다.</li></ol>
+      <figcaption>권선 방향으로 점 단자를 정하는 법. 두 코일이 같은 방향으로 감겨 있어도 철심 안에서 자속이 도는 방향 때문에 점은 대각선 단자(A와 D)에 온다. 그림만 보고 "위끼리"라고 짐작하면 틀린다.</figcaption>
+    </figure>
+    <p>권선이 보이지 않는 완성품은 실험으로 점을 찍는다. 코일 1의 한 단자 A에 전지 +를 잇고 스위치를 닫으면 \(i_1\)이 A로 들어가며 늘어난다(\(di_1/dt > 0\)). 이때 코일 2에 연결한 직류 전압계의 바늘이 잠깐 + 쪽으로 튀면, 전압계 + 리드가 닿은 단자가 A와 짝인 점 단자다. 바늘이 − 쪽으로 튀면 반대쪽 단자가 점이다. 스위치를 닫는 순간에만 바늘이 움직이는 까닭은 상호 유도 전압이 \(di_1/dt\)에 비례하기 때문이다.</p>
+    <figure class="mini" id="mini-kick">
+      <div class="mini-view"><canvas id="cv-kick"></canvas></div>
+      <div class="mini-ctrl">
+        <div class="btn-line"><button class="btn primary" id="kick-sw" type="button">스위치 닫기</button><button class="btn" id="kick-top" type="button">점은 위 단자</button><button class="btn" id="kick-bot" type="button">점은 아래 단자</button><button class="btn" id="kick-new" type="button">새 코일</button></div>
+        <span class="readout" id="kick-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>점이 숨겨진 코일 쌍(9 V, \(R = 10\) Ω, \(L_1 = L_2 = 10\) mH, \(k = 0.9\)). 스위치를 닫으면 \(i_1 = 0.9(1 - e^{-t/1\,\text{ms}})\) A가 점 단자 A로 들어가고, 코일 2에는 \(\pm M\,di_1/dt = \pm8.1e^{-t/1\,\text{ms}}\) V가 잠깐 생긴다(화면은 1 ms를 1초로 늘려 보여 준다). 바늘이 튀는 방향을 보고 코일 2의 점이 어느 단자인지 맞혀 보라.</figcaption>
+    </figure>
+    <div class="example" data-title="점 규약으로 단자 전압 쓰기">
+      <p>\(L_1 = 40\) mH, \(L_2 = 90\) mH, \(M = 30\) mH인 결합 코일에서 \(i_1(t) = 3(1 - e^{-20t})\) A가 코일 1의 점 단자로 들어가고, \(i_2(t) = 2e^{-20t}\) A가 코일 2의 점이 없는 단자로 들어간다(\(t \ge 0\)). 두 전압은 각자 전류가 들어가는 단자를 +로 잡는다. \(v_1(t)\), \(v_2(t)\)와 결합 계수를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 자기 항은 수동 부호 규약이라 둘 다 +. \(i_2\)가 점에서 나오는 방향이므로 상호 항은 둘 다 −(\(i_1\)은 점으로 들어가지만 \(v_2\)의 +가 점이 없는 쪽이다).</div>
+        <div class="step"><b>풀이</b> \(di_1/dt = 60e^{-20t}\) A/s, \(di_2/dt = -40e^{-20t}\) A/s.<br>
+        \(v_1 = L_1\,di_1/dt - M\,di_2/dt = 0.04(60e^{-20t}) - 0.03(-40e^{-20t}) = (2.4 + 1.2)e^{-20t} = 3.6e^{-20t}\) V.<br>
+        \(v_2 = -M\,di_1/dt + L_2\,di_2/dt = -0.03(60e^{-20t}) + 0.09(-40e^{-20t}) = -5.4e^{-20t}\) V.<br>
+        \(k = M/\sqrt{L_1L_2} = 0.03/\sqrt{0.04\times0.09} = 0.03/0.06 = 0.5\).</div>
+        <div class="answer">\(v_1 = 3.6e^{-20t}\) V, \(v_2 = -5.4e^{-20t}\) V, \(k = 0.5\)</div>
+        <div class="step"><b>검토</b> \(i_2\)는 줄어들고 있어(\(di_2/dt \lt 0\)) 상호 항 \(-M\,di_2/dt\)가 \(v_1\)을 오히려 키웠다. 부호를 하나만 틀려도 \(v_1 = 1.2e^{-20t}\) V가 되어 결과가 세 배 차이 난다.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="energy">
+    <h2>결합 계수와 결합 코일의 에너지</h2>
+    <p>두 코일이 얼마나 단단히 묶였는지는 \(M\) 자체보다 \(L_1\), \(L_2\)에 견준 비로 말한다.</p>
+    <div class="formula">$$k = \frac{M}{\sqrt{L_1L_2}},\qquad 0 \le k \le 1$$<div class="where">\(k\): <span class="term">결합 계수</span><span class="en">(coupling coefficient)</span>. 코일 1의 자속 중 코일 2를 꿰뚫는 비율 \(\phi_{21}/\phi_{11}\)과 그 반대 비율의 기하 평균이다. 보통 \(k \lt 0.5\)를 <span class="term">느슨한 결합</span><span class="en">(loosely coupled)</span>, \(k \gt 0.5\)를 단단한 결합(tightly coupled)이라 한다. 공심 코일은 대개 0.01–0.5, 페라이트·규소강 철심 변압기는 0.99 이상이다.</div></div>
+    <p>왜 \(k\)가 1을 넘을 수 없는지는 에너지가 알려 준다. 처음에 두 전류가 0이라 하자. ① \(i_2 = 0\)으로 두고 \(i_1\)을 0에서 \(I_1\)까지 올리면 코일 1에 \(\tfrac12L_1I_1^2\)이 저장된다(코일 2는 전류가 없어 전력을 받지 않는다). ② \(i_1 = I_1\)을 유지하며 \(i_2\)를 0에서 \(I_2\)까지 올린다. 코일 2에는 \(\tfrac12L_2I_2^2\)이 들어가고, 코일 1에는 \(i_1\)이 일정한데도 상호 유도 전압 \(M_{12}\,di_2/dt\)가 걸리므로 전원이 \(\int I_1M_{12}\,di_2 = M_{12}I_1I_2\)를 더 내야 한다(두 전류가 모두 점으로 들어가는 경우).</p>
+    <div class="formula">$$w = \tfrac12L_1i_1^2 + \tfrac12L_2i_2^2 \pm Mi_1i_2$$<div class="where">두 전류가 모두 점으로 들어가거나 모두 나오면 +, 하나만 점으로 들어가면 −. 순서를 바꿔 \(i_2\)를 먼저 올리면 마지막 항이 \(M_{21}I_1I_2\)가 되는데, 저장 에너지는 최종 상태만의 함수이므로 \(M_{12} = M_{21}\)이다. 이것이 상호 인덕턴스의 <span class="term">상반성</span><span class="en">(reciprocity)</span>이다.</div></div>
+    <div class="tangle" id="tg-energy">
+      <p>\(L_1 =\) <span class="tn" data-var="L1" data-min="1" data-max="200" data-step="1" data-unit=" mH">40</span>, \(L_2 =\) <span class="tn" data-var="L2" data-min="1" data-max="200" data-step="1" data-unit=" mH">90</span>, \(k =\) <span class="tn" data-var="k" data-min="0" data-max="1" data-step="0.01">0.5</span>이면 \(M =\) <span class="tn-out" data-out="M"></span>. 점으로 들어가는 전류 \(i_1 =\) <span class="tn" data-var="i1" data-min="-5" data-max="5" data-step="0.1" data-unit=" A">2</span>, \(i_2 =\) <span class="tn" data-var="i2" data-min="-5" data-max="5" data-step="0.1" data-unit=" A">3</span>(음수는 점에서 나오는 전류)에서 에너지는 \(w =\) <span class="tn-out" data-out="w"></span>, 그중 상호 항은 <span class="tn-out" data-out="wm"></span>이다.</p>
+    </div>
+    <p>저장 에너지는 음수가 될 수 없다(수동 소자는 넣은 것보다 많이 꺼낼 수 없다). 상호 항이 음인 경우(\(-Mi_1i_2\))가 가장 위험하므로 이것을 보자. \(i_1\)을 고정하고 \(i_2\)로 \(w\)를 최소로 만들면 \(i_2 = Mi_1/L_2\)에서</p>
+    <div class="formula">$$w_{\min} = \tfrac12\left(L_1 - \frac{M^2}{L_2}\right)i_1^2 = \tfrac12L_1(1 - k^2)\,i_1^2 \ \ge 0 \quad\Longrightarrow\quad M \le \sqrt{L_1L_2},\ \ k \le 1$$<div class="where">\(L_1(1 - k^2)\)은 7절에서 다시 만난다. 2차를 단락했을 때 1차에서 보이는 인덕턴스, 곧 누설 인덕턴스다.</div></div>
+    <div class="predict" data-for="mini-energy">
+      <p>\(i_1 = 1\) A를 고정하고 \(i_2\)를 바꿔 가며 결합 코일의 에너지를 최소로 만들었다. \(k\)를 0.9에서 0.99로 올리면 그 최솟값은?</p>
+      <div class="opts"><button class="opt">커진다</button><button class="opt" data-correct>0에 가까워진다</button><button class="opt">음수가 된다</button><button class="opt">\(k\)와 상관없이 \(\tfrac12L_1\)이다</button></div>
+      <div class="quiz-exp">\(w_{\min} = \tfrac12L_1(1 - k^2)i_1^2\)이므로 \(k = 0.9\)이면 \(0.19\times\tfrac12L_1\), \(k = 0.99\)이면 \(0.02\times\tfrac12L_1\)이다. \(k = 1\)이면 두 전류의 자속이 정확히 상쇄되어 에너지가 0이 될 수 있다. 1보다 크면 음수 — 불가능하다. 아래에서 \(k\)를 1 너머로 밀어 확인하라.</div>
+    </div>
+    <figure class="mini" id="mini-energy">
+      <div class="mini-view"><canvas id="cv-energy"></canvas><span class="hint">곡선 위 흰 점을 끈다</span></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>결합 계수 k <output id="en-k-out"></output></span><input type="range" id="en-k" min="0" max="1.3" step="0.01" value="0.9"></label>
+        <div class="ctrl"><span>i₂의 방향</span><div class="seg" id="en-dir"><button data-value="1">점으로 들어감</button><button data-value="-1" class="on">점에서 나옴</button></div></div>
+        <span class="readout" id="en-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>\(L_1 = 40\) mH, \(L_2 = 90\) mH, \(i_1 = 1\) A에서 \(i_2\)에 따른 저장 에너지 \(w\). 상호 항이 음이면 포물선의 바닥이 \(\tfrac12L_1(1 - k^2)\)까지 내려온다. \(k \gt 1\)(어두운 영역)로 밀면 바닥이 0 아래로 내려간다 — 물리적으로 있을 수 없는 코일이다.</figcaption>
+    </figure>
+    <h3>직렬·병렬 결합 코일</h3>
+    <p>두 결합 코일을 직렬로 이으면 같은 전류가 둘을 지난다. 전류가 두 점으로 모두 들어가면 <span class="term">가극성 직렬</span><span class="en">(series-aiding)</span>, 한쪽 점으로만 들어가면 <span class="term">감극성 직렬</span><span class="en">(series-opposing)</span>이다. \(v = L_1\,di/dt \pm M\,di/dt + L_2\,di/dt \pm M\,di/dt\)에서</p>
+    <div class="formula">$$L_{\text{aid}} = L_1 + L_2 + 2M,\qquad L_{\text{opp}} = L_1 + L_2 - 2M,\qquad M = \frac{L_{\text{aid}} - L_{\text{opp}}}{4}$$<div class="where">LCR 미터로 두 연결의 인덕턴스를 재면 \(M\)이 나온다. 병렬 연결(점이 같은 쪽)은 \(L_{eq} = (L_1L_2 - M^2)/(L_1 + L_2 - 2M)\), 점이 반대쪽이면 분모가 \(L_1 + L_2 + 2M\)이다(연습문제 5).</div></div>
+    <div class="tangle" id="tg-series">
+      <p>\(L_1 =\) <span class="tn" data-var="L1" data-min="1" data-max="100" data-step="1" data-unit=" mH">10</span>와 \(L_2 =\) <span class="tn" data-var="L2" data-min="1" data-max="100" data-step="1" data-unit=" mH">10</span>을 결합 계수 \(k =\) <span class="tn" data-var="k" data-min="0" data-max="1" data-step="0.01">0.99</span>로 감았다. 가극성 직렬이면 <span class="tn-out" data-out="La"></span>, 감극성 직렬이면 <span class="tn-out" data-out="Lo"></span>다.</p>
+    </div>
+    <p>\(L_1 = L_2\), \(k \approx 1\)인 감극성 직렬은 인덕턴스가 거의 0이다. 두 가닥을 나란히 감은 <span class="term">비유도 권선</span><span class="en">(bifilar winding)</span>은 이 원리로 정밀 저항의 인덕턴스를 없앤다. 반대로 USB·이더넷 신호선의 <span class="term">공통 모드 초크</span><span class="en">(common-mode choke)</span>는 두 신호선을 한 철심에 감아, 서로 반대로 흐르는 신호 전류(차동 모드)에는 거의 0의 인덕턴스를, 같은 방향으로 흐르는 잡음 전류(공통 모드)에는 \(L_1 + L_2 + 2M \approx 4L\)의 큰 인덕턴스를 보인다.</p>
+    <div class="example" data-title="결합 코일의 에너지와 k ≤ 1">
+      <p>\(L_1 = 40\) mH, \(L_2 = 90\) mH, \(k = 0.5\)인 코일에 \(i_1 = 2\) A, \(i_2 = 3\) A가 흐른다. (a) 두 전류가 모두 점으로 들어갈 때와 (b) \(i_2\)만 점에서 나올 때의 저장 에너지를 구하라. (c) \(i_1 = 2\) A에서 \(i_2\)를 조절해 만들 수 있는 최소 에너지는?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(M = k\sqrt{L_1L_2}\)를 먼저 구하고 \(w = \tfrac12L_1i_1^2 + \tfrac12L_2i_2^2 \pm Mi_1i_2\)에 넣는다. (c)는 \(w_{\min} = \tfrac12L_1(1 - k^2)i_1^2\).</div>
+        <div class="step"><b>풀이</b> \(M = 0.5\sqrt{0.04\times0.09} = 30\) mH. 자기 항 \(\tfrac12(0.04)(4) + \tfrac12(0.09)(9) = 0.080 + 0.405 = 0.485\) J, 상호 항 \(Mi_1i_2 = 0.03\times6 = 0.180\) J.<br>(a) \(w = 0.485 + 0.180 = 0.665\) J. (b) \(w = 0.485 - 0.180 = 0.305\) J.<br>(c) \(i_2 = Mi_1/L_2 = 0.667\) A(점에서 나오는 방향)에서 \(w_{\min} = \tfrac12(0.04)(1 - 0.25)(4) = 0.060\) J.</div>
+        <div class="answer">(a) 0.665 J (b) 0.305 J (c) 0.060 J</div>
+        <div class="step"><b>검토</b> (c)를 직접 넣어 확인: \(0.08 + \tfrac12(0.09)(0.667)^2 - 0.03(2)(0.667) = 0.08 + 0.020 - 0.040 = 0.060\) J ✓. \(k\)가 1이라면 최솟값이 0이 된다.</div>
+      </details>
+    </div>
+    <div class="example" data-title="LCR 미터로 M과 k 재기">
+      <p>미지의 결합 코일 쌍을 LCR 미터로 쟀다. 코일 1만: 0.40 H. 두 코일 직렬, 한 연결: 1.40 H. 한 코일의 단자를 바꿔 다시 직렬: 0.60 H. \(L_2\), \(M\), \(k\)를 구하고, 1.40 H일 때 점의 관계를 말하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 큰 값이 가극성 직렬이다. \(M = (L_{\text{aid}} - L_{\text{opp}})/4\), \(L_2 = L_{\text{aid}} - L_1 - 2M\).</div>
+        <div class="step"><b>풀이</b> \(M = (1.40 - 0.60)/4 = 0.20\) H. \(L_2 = 1.40 - 0.40 - 0.40 = 0.60\) H. \(k = 0.20/\sqrt{0.40\times0.60} = 0.20/0.490 = 0.408\).</div>
+        <div class="answer">\(L_2 = 0.60\) H, \(M = 0.20\) H, \(k = 0.408\). 1.40 H 연결에서는 전류가 두 점 단자로 모두 들어간다.</div>
+        <div class="step"><b>검토</b> 감극성으로 확인: \(0.40 + 0.60 - 0.40 = 0.60\) H ✓. 두 측정이 \(L_1 + L_2 = 1.00\) H를 중심으로 \(\pm2M\)만큼 벌어진다는 점도 맞다.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="coupled-ac">
+    <h2>결합 코일의 페이저 해석과 T 등가 회로</h2>
+    <p>정현파 정상 상태에서는 \(d/dt \to j\omega\)이므로 결합 코일의 식이 페이저 대수가 된다. 이 장의 페이저는 12장과 같이 <b>실횻값 페이저</b>다(\(|\mathbf V| = V_{\text{rms}}\)). 전압비·전류비·임피던스는 최댓값 페이저로 써도 같고, 전력은 \(P = \text{Re}\{\mathbf V\mathbf I^*\}\)로 ½이 붙지 않는다.</p>
+    <div class="formula">$$\mathbf V_1 = j\omega L_1\mathbf I_1 \pm j\omega M\mathbf I_2,\qquad \mathbf V_2 = \pm j\omega M\mathbf I_1 + j\omega L_2\mathbf I_2$$<div class="where">\(j\omega M\): 상호 리액턴스(Ω). 부호는 시간 영역과 같은 점 규약으로 정한다. 회로도로는 각 코일을 "자기 임피던스 \(j\omega L_k\)와 직렬인 전류 제어 전압원 \(\pm j\omega M\mathbf I_j\)"로 바꿔 그릴 수 있다(아래 그림).</div></div>
+    <figure class="diagram"><div class="ckt" data-ckt='
+      P p1 0,0 "1"
+      W 0,0 1,0
+      Z Z1 1,0 1,1.5 label="jωL_1" i=I_1 lp=r
+      E E1 1,1.5 1,3 1 ctrl=q1,0 label="jωM I_2" lp=r
+      W 1,3 0,3
+      P p1b 0,3 "1′"
+      P p2 6,0 "2"
+      W 6,0 5,0
+      Z Z2 5,0 5,1.5 label="jωL_2" i=I_2 lp=l
+      E E2 5,1.5 5,3 1 ctrl=q1,0 label="jωM I_1" lp=l
+      W 5,3 6,3
+      P p2b 6,3 "2′"
+      TXT 0.3,1.5 "V_1"
+      TXT 5.7,1.5 "V_2"
+      GND 0,3
+      GND 6,3
+      N q1 1,0 hide
+    '></div><figcaption>두 전류가 모두 점(위 단자)으로 들어가는 결합 코일의 종속 전원 모형. 코일 사이에는 도선이 없고 결합은 두 전압원 \(j\omega M\mathbf I_2\), \(j\omega M\mathbf I_1\)으로만 나타난다. 점 하나가 반대쪽에 있으면 두 전원의 부호가 함께 바뀐다.</figcaption></figure>
+    <p>메시 해석은 10장과 같다. 다만 결합 코일이 있는 메시의 KVL에 상호 유도 전압을 하나 더 쓴다. 메시 전류가 코일을 지나는 방향과 점의 관계로 부호를 정하므로, 메시 전류마다 "이 코일의 점으로 들어가는가"를 표시해 두면 실수가 준다. 행렬로 쓰면 상호 리액턴스는 비대각 원소에 \(\pm j\omega M\)으로 더해지고, 수동 회로이므로 행렬은 여전히 대칭이다.</p>
+    <figure class="diagram steps" data-steps="3"><div class="ckt-stack">
+      <div class="ckt" data-only="1" data-ckt='
+        P t1 0,0 "1"
+        W 0,0 1,0
+        L L1 1,0 1,2 label="L_1"
+        L L2 3,0 3,2 label="L_2"
+        K K1 L1 L2 label="M"
+        W 3,0 4,0
+        P t2 4,0 "2"
+        W 0,2 4,2
+        GND 2,2
+      '></div>
+      <div class="ckt" data-only="2" data-hl="La,Lb,Lc" data-ckt='
+        P t1 0,0 "1"
+        L La 0,0 2,0 label="L_1 − M"
+        L Lb 2,0 4,0 label="L_2 − M"
+        L Lc 2,0 2,2 label="M" lp=r
+        P t2 4,0 "2"
+        W 0,2 4,2
+        GND 2,2
+      '></div>
+      <div class="ckt" data-only="3" data-hl="La,Lb,Lc" data-ckt='
+        P t1 0,0 "1"
+        L La 0,0 2,0 label="L_1 + M"
+        L Lb 2,0 4,0 label="L_2 + M"
+        L Lc 2,0 2,2 label="−M" lp=r
+        P t2 4,0 "2"
+        W 0,2 4,2
+        GND 2,2
+      '></div>
+    </div>
+      <ol class="steps-cap"><li>공통 단자(아래)를 가진 결합 코일. 두 점이 모두 공통 단자의 반대쪽(위)에 있다.</li><li>T 등가 회로: \(\mathbf V_1 = j\omega(L_1 - M)\mathbf I_1 + j\omega M(\mathbf I_1 + \mathbf I_2) = j\omega L_1\mathbf I_1 + j\omega M\mathbf I_2\)로 원래 식과 같다. 결합이 도선으로 바뀌었다.</li><li>점 하나가 공통 단자 쪽에 있으면 \(M \to -M\): 가운데 가지가 \(-M\)(음의 인덕턴스)이 된다. 계산용 모형이라 음수여도 괜찮다.</li></ol>
+      <figcaption>결합 코일의 T 등가 회로. 두 코일이 한 단자를 공유할 때만 쓸 수 있다. 비슷하게 Π 등가 회로도 있다: \(L_A = (L_1L_2 - M^2)/(L_2 - M)\), \(L_B = (L_1L_2 - M^2)/(L_1 - M)\), \(L_C = (L_1L_2 - M^2)/M\).</figcaption>
+    </figure>
+    <div class="example" data-title="결합 코일이 있는 두 메시 회로">
+      <p>아래 시뮬레이터의 회로에서 \(\mathbf V_s = 20\angle0^\circ\) V(실횻값), \(\omega = 1000\) rad/s, \(R_1 = 4\) Ω, \(L_1 = 10\) mH, \(L_2 = 8\) mH, \(M = 4\) mH, \(C = 125\) µF, \(R_L = 6\) Ω이다. \(L_1\)의 점은 왼쪽(\(R_1\) 쪽), \(L_2\)의 점은 오른쪽(\(R_L\) 쪽) 끝에 있다. 메시 전류 \(\mathbf I_1\), \(\mathbf I_2\)(시계 방향)와 \(R_L\)의 전력을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 리액턴스: \(j\omega L_1 = j10\), \(j\omega L_2 = j8\), \(j\omega M = j4\), \(1/j\omega C = -j8\) Ω. \(\mathbf I_1\)은 \(L_1\)의 점으로 들어가고 \(\mathbf I_2\)는 \(L_2\)를 왼쪽→오른쪽으로 지나 점에서 <em>나온다</em> → 상호 항은 \(-j4\).</div>
+        <div class="step"><b>풀이</b> 메시 1: \(-20 + 4\mathbf I_1 + j10\mathbf I_1 - j4\mathbf I_2 - j8(\mathbf I_1 - \mathbf I_2) = 0\). 메시 2: \(j8\mathbf I_2 - j4\mathbf I_1 + 6\mathbf I_2 - j8(\mathbf I_2 - \mathbf I_1) = 0\).
+        $$\begin{bmatrix}4 + j2 & j4\\ j4 & 6\end{bmatrix}\begin{bmatrix}\mathbf I_1\\ \mathbf I_2\end{bmatrix} = \begin{bmatrix}20\\ 0\end{bmatrix},\quad \Delta = 6(4 + j2) - (j4)^2 = 40 + j12$$
+        \(\mathbf I_1 = 120/(40 + j12) = 2.75 - j0.826 = 2.87\angle{-16.7^\circ}\) A, \(\mathbf I_2 = -j80/(40 + j12) = -0.550 - j1.83 = 1.92\angle{-106.7^\circ}\) A. \(P_L = |\mathbf I_2|^2R_L = 3.67\times6 = 22.0\) W.</div>
+        <div class="answer">\(\mathbf I_1 = 2.87\angle{-16.7^\circ}\) A, \(\mathbf I_2 = 1.92\angle{-106.7^\circ}\) A, \(P_L = 22.0\) W</div>
+        <div class="step"><b>검토</b> T 등가 회로로 다시 풀면 \(L_1 - M = 6\) mH, \(L_2 - M = 4\) mH, 가운데 가지는 \(M = 4\) mH와 \(C\)의 직렬(\(j4 - j8 = -j4\))이다. 메시 1의 자기 임피던스 \(4 + j6 - j4 = 4 + j2\), 상호 임피던스 \(-(-j4) = j4\) — 같은 행렬이 나온다 ✓. 전원 전력 \(\text{Re}\{20\mathbf I_1^*\} = 55.0\) W \(= |\mathbf I_1|^2(4) + 22.0\) W ✓.</div>
+      </details>
+    </div>
+    <div class="sim" id="sim-mesh">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>결합 코일 메시 해석과 T 등가 회로</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-mesh"></canvas></div><div><canvas id="cv-mesh-t"></canvas></div></div><span class="hint">왼쪽 회로의 손잡이를 위아래로 끌어 값을 바꾼다</span></div>
+        <div class="sim-controls">
+          <label class="ctrl"><span>결합 계수 k <output id="ms-k-out"></output></span><input type="range" id="ms-k" min="0" max="0.99" step="0.001" value="0.447"></label>
+          <div class="ctrl"><span>L<sub>2</sub>의 점</span><div class="seg" id="ms-dot"><button data-value="b" class="on">오른쪽(R<sub>L</sub> 쪽)</button><button data-value="a">왼쪽(공통 마디 쪽)</button></div></div>
+        </div>
+      </div>
+      <div class="mat-box" id="ms-mat"></div>
+      <div class="mat-note" id="ms-note"></div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">I<sub>1</sub> (결합 코일)</span><span class="v" id="ms-i1">—</span></div>
+        <div class="stat"><span class="k">I<sub>2</sub> (결합 코일)</span><span class="v" id="ms-i2">—</span></div>
+        <div class="stat"><span class="k">T 등가로 푼 I<sub>1</sub>, I<sub>2</sub></span><span class="v" id="ms-t">—</span></div>
+        <div class="stat"><span class="k">P<sub>L</sub></span><span class="v" id="ms-p">—</span></div>
+      </div>
+      <div class="sim-note">\(\mathbf V_s = 20\angle0^\circ\) V(실횻값), \(\omega = 1000\) rad/s. 기본값이 예제 13.4다. 해볼 것: ① 점의 위치를 바꾸면 행렬의 비대각 원소가 \(j8 - j\omega M\)에서 \(j8 + j\omega M\)으로 바뀌고, 오른쪽 T 등가의 가운데 가지가 \(+M\)에서 \(-M\)으로 바뀐다. ② \(k = 0\)이면 결합 코일이 그냥 두 인덕터다. ③ \(C\)를 끌어 가운데 가지의 \(j\omega M - j/\omega C\)가 0이 되게 하면(점 오른쪽) 두 메시가 끊어지고 \(\mathbf I_2\)가 0이 된다 — 몇 µF에서인지 예측해 보라.</div>
+    </div>
+    <div class="drill" id="drill-mesh" data-title="선형 변압기 메시 해석 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="linear-xfmr">
+    <h2>선형 변압기와 반사 임피던스</h2>
+    <p>두 코일이 도선으로는 전혀 이어지지 않고 자기 결합만으로 1차(전원 쪽)와 2차(부하 쪽)를 잇는 소자를 <span class="term">변압기</span><span class="en">(transformer)</span>라 한다. 공기·플라스틱처럼 투자율이 일정한 심에 감아 \(L_1\), \(L_2\), \(M\)이 전류와 무관하면 <span class="term">선형 변압기</span><span class="en">(linear transformer)</span>다. 1차 코일 쪽을 <span class="term">1차 권선</span><span class="en">(primary winding)</span>, 부하 쪽을 <span class="term">2차 권선</span><span class="en">(secondary winding)</span>이라 한다.</p>
+    <p>1차에 전원 \(\mathbf V_s\)와 저항 \(R_1\), 2차에 권선 저항 \(R_2\)와 부하 \(\mathbf Z_L\)이 있고, 두 점이 모두 위에 있다고 하자. \(\mathbf I_1\)은 1차 점으로 들어가고 \(\mathbf I_2\)는 2차 점에서 나와 부하로 흐른다고 잡으면</p>
+    <div class="formula">$$\mathbf V_s = (R_1 + j\omega L_1)\mathbf I_1 - j\omega M\mathbf I_2,\qquad 0 = -j\omega M\mathbf I_1 + (R_2 + j\omega L_2 + \mathbf Z_L)\mathbf I_2$$
+    $$\mathbf I_2 = \frac{j\omega M}{\mathbf Z_{22}}\mathbf I_1,\qquad \mathbf Z_{in} = \frac{\mathbf V_s}{\mathbf I_1} = \mathbf Z_{11} + \underbrace{\frac{\omega^2M^2}{\mathbf Z_{22}}}_{\mathbf Z_r}$$<div class="where">\(\mathbf Z_{11} = R_1 + j\omega L_1\): 1차 메시의 자기 임피던스. \(\mathbf Z_{22} = R_2 + j\omega L_2 + \mathbf Z_L\): 2차 메시의 자기 임피던스. \(\mathbf Z_r\): <span class="term">반사 임피던스</span><span class="en">(reflected impedance)</span> — 2차 회로 전체가 1차에 보이는 몫. \(M\)이 제곱으로 들어가므로 <b>점의 위치와 무관하다</b>(점은 \(\mathbf I_2\)의 부호만 바꾼다).</div></div>
+    <p>반사 임피던스는 \(\mathbf Z_r = \omega^2M^2\,\mathbf Z_{22}^*/|\mathbf Z_{22}|^2\)이다. 실수부는 늘 양수라 2차의 손실과 부하 전력이 1차에서 저항으로 보이고, 허수부는 \(\mathbf Z_{22}\)의 리액턴스와 <b>부호가 반대</b>다. 2차가 유도성이면 1차에는 용량성으로 비쳐 1차의 인덕턴스를 줄인다. 금속판을 코일 가까이 대면 맴돌이 전류(한 바퀴짜리 단락 2차) 때문에 코일 인덕턴스가 줄어드는 이유가 이것이다.</p>
+    <div class="predict" data-for="sim-refl">
+      <p>2차를 단락했다(\(\mathbf Z_L = 0\), \(R_2 = 0\)). 1차 단자에서 재는 인덕턴스는?</p>
+      <div class="opts"><button class="opt">\(L_1\) 그대로 — 2차에는 전원이 없으니까</button><button class="opt">\(L_1 + M\)</button><button class="opt" data-correct>\(L_1(1 - k^2)\)로 줄어든다</button><button class="opt">0 — 단락이 그대로 비친다</button></div>
+      <div class="quiz-exp">\(\mathbf Z_{22} = j\omega L_2\)이면 \(\mathbf Z_r = \omega^2M^2/(j\omega L_2) = -j\omega M^2/L_2\). \(\mathbf Z_{in} = j\omega(L_1 - M^2/L_2) = j\omega L_1(1 - k^2)\). 2절의 \(w_{\min}\)과 같은 값이고, 7절에서 누설 인덕턴스를 재는 방법이 된다. 아래에서 \(\mathbf Z_L\) 점을 원점으로 끌어 확인하라.</div>
+    </div>
+    <div class="sim" id="sim-refl">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>반사 임피던스: 부하를 끌어 1차 임피던스를 과녁에 맞히기</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-rf-l"></canvas><span class="hint">흰 점(Z<sub>L</sub>)을 끈다</span></div><div><canvas id="cv-rf-r"></canvas></div></div></div>
+        <div class="sim-controls">
+          <label class="ctrl"><span>결합 계수 k <output id="rf-k-out"></output></span><input type="range" id="rf-k" min="0.1" max="0.99" step="0.01" value="0.7"></label>
+          <div class="ctrl"><span>과녁</span><div class="btn-line"><button class="btn" id="rf-next" type="button">과녁 바꾸기</button></div></div>
+        </div>
+      </div>
+      <div class="goal-box" id="rf-goal">—</div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">Z<sub>22</sub></span><span class="v" id="rf-z22">—</span></div>
+        <div class="stat"><span class="k">Z<sub>r</sub> = ω²M²/Z<sub>22</sub></span><span class="v" id="rf-zr">—</span></div>
+        <div class="stat"><span class="k">Z<sub>in</sub></span><span class="v" id="rf-zin">—</span></div>
+        <div class="stat"><span class="k">P<sub>L</sub> · 효율</span><span class="v" id="rf-p">—</span></div>
+        <div class="stat"><span class="k">점수</span><span class="v" id="rf-score">0</span></div>
+      </div>
+      <div class="sim-note">\(\omega = 1000\) rad/s, \(L_1 = L_2 = 20\) mH(\(j20\) Ω), \(R_1 = 2\) Ω, \(R_2 = 1\) Ω, \(\mathbf V_s = 10\angle0^\circ\) V(실횻값). 왼쪽은 2차 평면(\(\mathbf Z_L\), \(\mathbf Z_{22}\)), 오른쪽은 1차 평면(\(\mathbf Z_r\), \(\mathbf Z_{in}\)). 해볼 것: ① \(\mathbf Z_L\)을 위로(유도성) 끌면 \(\mathbf Z_r\)은 아래로(용량성) 간다. ② \(X_L = -20\) Ω(\(j\omega L_2\)를 상쇄)에서 \(\mathbf Z_r\)이 가장 큰 순저항이 된다. ③ 과녁(순저항)은 부하에 용량성 리액턴스를 넣어야 맞는다. 플라스마 장비의 정합기가 ICP 코일 앞에서 하는 일이 이것이다.</div>
+    </div>
+    <div class="tangle" id="tg-refl">
+      <p>\(\omega = 1000\) rad/s, \(L_1 = L_2 = 20\) mH, \(k =\) <span class="tn" data-var="k" data-min="0.05" data-max="0.99" data-step="0.01">0.7</span>, 2차 부하 저항 \(R_L =\) <span class="tn" data-var="R" data-min="1" data-max="200" data-step="1" data-unit=" Ω">20</span>(\(R_2 = 0\))이면 \(\mathbf Z_r =\) <span class="tn-out" data-out="zr"></span> Ω, 1차 인덕턴스는 겉보기로 <span class="tn-out" data-out="leq"></span>로 줄어든다.</p>
+    </div>
+    <div class="example" data-title="선형 변압기의 입력 임피던스와 전력">
+      <p>선형 변압기에서 \(\mathbf V_s = 120\angle0^\circ\) V(실횻값), \(R_1 = 2\) Ω, \(\omega L_1 = 20\) Ω, \(\omega L_2 = 50\) Ω, \(\omega M = 30\) Ω, \(R_2 = 0\), \(\mathbf Z_L = 40\) Ω이다(두 점이 모두 위). \(k\), \(\mathbf Z_{in}\), \(\mathbf I_1\), \(\mathbf I_2\), 부하 전력과 효율을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(\mathbf Z_{22}\)를 구해 반사 임피던스를 더하고, \(\mathbf I_2 = j\omega M\mathbf I_1/\mathbf Z_{22}\).</div>
+        <div class="step"><b>풀이</b> \(k = 30/\sqrt{20\times50} = 0.949\). \(\mathbf Z_{22} = 40 + j50\) Ω, \(\mathbf Z_r = 900/(40 + j50) = 900(40 - j50)/4100 = 8.78 - j10.98\) Ω. \(\mathbf Z_{in} = 2 + j20 + 8.78 - j10.98 = 10.78 + j9.02 = 14.1\angle39.9^\circ\) Ω.<br>
+        \(\mathbf I_1 = 120/\mathbf Z_{in} = 8.54\angle{-39.9^\circ}\) A. \(\mathbf I_2 = \dfrac{j30}{40 + j50}\mathbf I_1 = (0.468\angle38.7^\circ)(8.54\angle{-39.9^\circ}) = 4.00\angle{-1.3^\circ}\) A.<br>
+        \(P_L = |\mathbf I_2|^2(40) = 640\) W, \(P_{in} = \text{Re}\{120\,\mathbf I_1^*\} = 120(8.54)\cos39.9^\circ = 785\) W, \(\eta = 81.4\,\%\).</div>
+        <div class="answer">\(k = 0.949\), \(\mathbf Z_{in} = 10.8 + j9.02\) Ω, \(\mathbf I_1 = 8.54\angle{-39.9^\circ}\) A, \(\mathbf I_2 = 4.00\angle{-1.3^\circ}\) A, \(P_L = 640\) W, \(\eta = 81.4\,\%\)</div>
+        <div class="step"><b>검토</b> 손실은 \(R_1\)뿐: \(8.54^2\times2 = 146\) W, \(640 + 146 = 786\) W ✓. 반사 저항 8.78 Ω에 흐르는 전력 \(8.54^2\times8.78 = 640\) W가 정확히 부하 전력이다 — 반사 임피던스의 실수부가 2차로 넘어간 전력을 대표한다.</div>
+      </details>
+    </div>
+    <h3>무선 전력 전송: 공진으로 반사 임피던스 키우기</h3>
+    <p>스마트폰 무선 충전기와 전기차 충전 패드는 공심 결합 코일이다. 코일 사이가 떨어져 \(k\)가 0.05–0.3밖에 안 되고, 결합이 약하면 \(j\omega L_2\)가 반사 임피던스를 리액턴스 쪽으로 돌려 전력이 넘어가지 않는다. 그래서 양쪽 코일에 직렬 커패시터를 달아 동작 진동수에서 \(j\omega L - j/\omega C = 0\)으로 만든다(<span class="term">직렬–직렬 보상</span><span class="en">(series–series compensation)</span>). 공진에서 \(\mathbf Z_{22} = R_2 + R_L\)이 순저항이 되어</p>
+    <div class="formula">$$\mathbf Z_r = \frac{\omega_0^2M^2}{R_2 + R_L},\qquad \eta = \frac{\mathbf Z_r}{R_1 + \mathbf Z_r}\cdot\frac{R_L}{R_2 + R_L}$$<div class="where">\(\omega_0 = 1/\sqrt{L_1C_1} = 1/\sqrt{L_2C_2}\). 반사 저항이 1차 권선 저항보다 훨씬 클수록 효율이 높다. 코일의 품질 인자 \(Q = \omega_0L/R\)로 쓰면 최대 효율은 \(k^2Q_1Q_2\) 하나로 정해진다(\(kQ\)가 링크의 성능 지수). 14장에서 공진과 \(Q\)를 자세히 다룬다.</div></div>
+    <div class="sim" id="sim-wpt">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>직렬 공진 무선 전력 링크: 간격과 진동수</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-wpt-c"></canvas><span class="hint">위 패드를 위아래로 끈다</span></div><div><canvas id="cv-wpt-g"></canvas><span class="hint">세로선을 좌우로 끈다</span></div></div></div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">간격 · k</span><span class="v" id="wpt-k">—</span></div>
+        <div class="stat"><span class="k">진동수 f</span><span class="v" id="wpt-f">—</span></div>
+        <div class="stat"><span class="k">부하 전력 P<sub>L</sub></span><span class="v" id="wpt-p">—</span></div>
+        <div class="stat"><span class="k">링크 효율 η</span><span class="v" id="wpt-e">—</span></div>
+      </div>
+      <div class="sim-note">\(L_1 = L_2 = 100\) µH, \(C_1 = C_2 = 25.3\) nF(\(f_0 = 100\) kHz), 권선 저항 0.5 Ω(\(Q = 126\)), 전원 10 V(실횻값)·내부 저항 5 Ω, 부하 5 Ω. 그래프의 초록 곡선은 \(P_L\)을 전원이 낼 수 있는 최대 전력(5 W)으로 나눈 값, 주황 곡선은 링크 효율. 해볼 것: ① 패드를 멀리 떼면 효율과 전력이 함께 떨어진다. ② 패드를 아주 가까이 붙이면(\(k \gt 0.09\)) 100 kHz에서 오히려 전력이 줄고 봉우리가 둘로 갈라진다(주파수 분리) — 반사 저항이 전원 저항보다 커져 정합이 깨지기 때문이다. ③ 가까운 간격에서 진동수를 끌어 갈라진 봉우리에 맞춰 보라.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="ideal-xfmr">
+    <h2>이상 변압기</h2>
+    <p>규소강이나 페라이트 철심에 감은 전력·신호 변압기는 세 가지 이상화가 잘 맞는다. ① 결합이 완전하다(\(k = 1\), 누설 자속 없음). ② 철심 투자율이 매우 커서 \(L_1\), \(L_2\)가 사실상 무한대다(자화 전류 없음). ③ 권선 저항과 철손이 없다. 이 셋을 만족하는 변압기를 <span class="term">이상 변압기</span><span class="en">(ideal transformer)</span>라 한다. 같은 철심에 감긴 두 코일은 자속 \(\phi\)를 함께 쓰므로 \(v_1 = N_1\,d\phi/dt\), \(v_2 = N_2\,d\phi/dt\), 곧 전압비가 감은 수의 비다.</p>
+    <div class="formula">$$\frac{\mathbf V_2}{\mathbf V_1} = \frac{N_2}{N_1} = n,\qquad \frac{\mathbf I_2}{\mathbf I_1} = \frac{N_1}{N_2} = \frac1n,\qquad \mathbf V_1\mathbf I_1^* = \mathbf V_2\mathbf I_2^*$$<div class="where">\(n = N_2/N_1\): <span class="term">권선비</span><span class="en">(turns ratio)</span>. 이 식은 두 전압의 +가 모두 점에 있고, \(\mathbf I_1\)은 1차 점으로 <em>들어가며</em> \(\mathbf I_2\)는 2차 점에서 <em>나올</em> 때의 것이다. 전압 하나의 +가 점 반대쪽이면 \(\mathbf V_2 = -n\mathbf V_1\), 전류 하나의 방향이 반대면 \(\mathbf I_2 = -\mathbf I_1/n\). \(n \gt 1\)은 <span class="term">승압 변압기</span><span class="en">(step-up transformer)</span>, \(n \lt 1\)은 <span class="term">강압 변압기</span><span class="en">(step-down transformer)</span>, \(n = 1\)은 <span class="term">절연 변압기</span><span class="en">(isolation transformer)</span>다.</div></div>
+    <figure class="diagram"><div class="ckt-pair">
+      <div class="ckt" data-ckt='
+        XF T1 2,1 label="N_1 : N_2"
+        W 0,0 1,0
+        W 3,0 4,0
+        W 0,2 1,2
+        W 3,2 4,2
+        P a1 0,0 ""
+        P b1 0,2 ""
+        P a2 4,0 ""
+        P b2 4,2 ""
+        ARROW 0.1,0 0.9,0 "I_1" head
+        ARROW 3.1,0 3.9,0 "I_2" head
+        TXT 0,0.55 "+"
+        TXT 0,1.45 "−"
+        TXT 0.15,1 "V_1"
+        TXT 4,0.55 "+"
+        TXT 4,1.45 "−"
+        TXT 3.85,1 "V_2"
+        TXT 2,2.6 "V_2 = nV_1,  I_2 = I_1/n"
+        GND 0,2
+        GND 4,2
+      '></div>
+      <div class="ckt" data-ckt='
+        XF T2 2,1 label="N_1 : N_2" dot2=b
+        W 0,0 1,0
+        W 3,0 4,0
+        W 0,2 1,2
+        W 3,2 4,2
+        P a1 0,0 ""
+        P b1 0,2 ""
+        P a2 4,0 ""
+        P b2 4,2 ""
+        ARROW 0.1,0 0.9,0 "I_1" head
+        ARROW 3.1,0 3.9,0 "I_2" head
+        TXT 0,0.55 "+"
+        TXT 0,1.45 "−"
+        TXT 0.15,1 "V_1"
+        TXT 4,0.55 "+"
+        TXT 4,1.45 "−"
+        TXT 3.85,1 "V_2"
+        TXT 2,2.6 "V_2 = −nV_1,  I_2 = −I_1/n"
+        GND 0,2
+        GND 4,2
+      '></div>
+    </div><figcaption>이상 변압기의 극성. 왼쪽은 두 점이 같은 쪽(위)이라 \(\mathbf V_2\)가 \(\mathbf V_1\)과 같은 위상, 오른쪽은 2차 점이 아래라 위상이 180° 뒤집힌다. 두 경우 모두 들어간 복소 전력이 그대로 나온다. 세로 두 줄은 철심 표시다.</figcaption></figure>
+    <p>전력이 그대로 넘어가므로 전압을 \(n\)배로 올리면 전류는 \(1/n\)로 줄어든다. 송전선이 154 kV, 345 kV의 높은 전압을 쓰는 이유다. 같은 전력이면 전류가 작아 선로 손실 \(I^2R\)이 줄어든다. 또 2차에 부하 \(\mathbf Z_L\)을 달면 1차에서는</p>
+    <div class="formula">$$\mathbf Z_{in} = \frac{\mathbf V_1}{\mathbf I_1} = \frac{\mathbf V_2/n}{n\mathbf I_2} = \frac{\mathbf Z_L}{n^2}$$<div class="where">임피던스는 권선비의 <b>제곱</b>으로 바뀐다. 이것이 6절 임피던스 정합의 바탕이다. 점의 위치는 \(\mathbf Z_{in}\)에 영향을 주지 않는다(부호가 두 번 바뀐다).</div></div>
+    <p>선형 변압기에서 이상 변압기로 가는 길을 직접 보자. 결합 코일에 부하 \(R_L\)을 달면 \(\mathbf Z_{in} = j\omega L_1 + \omega^2M^2/(R_L + j\omega L_2)\)이다. \(k = 1\)(\(M^2 = L_1L_2\))과 \(L_2/L_1 = n^2\)을 넣고 정리하면 \(\mathbf Z_{in} = (R_L/n^2) \parallel j\omega L_1\) — 이상 변압기에 1차 인덕턴스 \(L_1\)이 병렬로 붙은 꼴이 된다. \(\omega L_1 \gg R_L/n^2\)이면 \(L_1\) 가지는 열린 회로나 다름없다.</p>
+    <figure class="mini" id="mini-ideal">
+      <div class="mini-view"><canvas id="cv-ideal"></canvas></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>결합 계수 k <output id="id-k-out"></output></span><input type="range" id="id-k" min="0" max="3.5" step="0.01" value="1.3"></label>
+        <label class="ctrl"><span>1차 리액턴스 ωL₁ <output id="id-l-out"></output></span><input type="range" id="id-l" min="-1" max="3" step="0.01" value="0.3"></label>
+        <span class="readout" id="id-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>권선비 \(n = 2\)(\(L_2 = 4L_1\)), \(R_L = 40\) Ω(이상 변압기라면 1차에서 \(R_L/n^2 = 10\) Ω). 가로축은 \(\omega L_1/(R_L/n^2)\). 초록: 1차 입력 임피던스 크기 \(|\mathbf Z_{in}|/10\,\Omega\), 주황: 전압비 \(|\mathbf V_2/(n\mathbf V_1)|\). 둘 다 1에 붙어야 이상 변압기다. \(L_1\)이 작으면 자화 가지가 전류를 빼앗고, \(k \lt 1\)인데 \(L_1\)을 너무 키우면 누설 리액턴스 \(\omega L_1(1 - k^2)\)이 커져 다시 벗어난다 — "\(k \to 1\)과 \(L \to \infty\)"가 함께 필요하다.</figcaption>
+    </figure>
+    <h3>회로를 1차·2차로 옮기기</h3>
+    <p>이상 변압기가 있는 회로는 한쪽 회로를 변압기 너머로 옮겨(<span class="term">환산</span><span class="en">(referring, reflecting)</span>) 변압기를 없앤 뒤 푼다. 2차를 1차로 옮길 때는 임피던스를 \(n^2\)으로 나누고, 전압원을 \(n\)으로 나누고, 전류원에 \(n\)을 곱한다. 1차를 2차로 옮길 때는 반대다. 점이 반대쪽이면 옮긴 전원의 부호를 바꾼다.</p>
+    <figure class="diagram steps" data-steps="3"><div class="ckt-stack">
+      <div class="ckt" data-only="1" data-ckt='
+        V Vs 0,0 0,2 label="V_s" lp=l
+        Z Zs 0,0 2,0 label="Z_s"
+        XF T1 3,1 label="1 : n"
+        W 4,0 5,0
+        Z ZL 5,0 5,2 label="Z_L" lp=r
+        W 4,2 5,2
+        W 0,2 2,2
+        GND 1,2
+        GND 4.5,2
+      '></div>
+      <div class="ckt" data-only="2" data-hl="Zr" data-ckt='
+        V Vs 0,0 0,2 label="V_s" lp=l
+        Z Zs 0,0 2,0 label="Z_s"
+        Z Zr 2,0 2,2 label="Z_L / n^2" lp=r
+        W 0,2 2,2
+        GND 1,2
+      '></div>
+      <div class="ckt" data-only="3" data-hl="Vt,Zt" data-ckt='
+        V Vt 0,0 0,2 label="nV_s" lp=l
+        Z Zt 0,0 2,0 label="n^2 Z_s"
+        Z ZL 2,0 2,2 label="Z_L" lp=r
+        W 0,2 2,2
+        GND 1,2
+      '></div>
+    </div>
+      <ol class="steps-cap"><li>전원 \(\mathbf V_s\)와 내부 임피던스 \(\mathbf Z_s\), 권선비 \(1 : n\)인 이상 변압기, 부하 \(\mathbf Z_L\).</li><li>2차를 1차로: 부하가 \(\mathbf Z_L/n^2\)로 보인다. \(\mathbf I_1 = \mathbf V_s/(\mathbf Z_s + \mathbf Z_L/n^2)\)를 구한 뒤 \(\mathbf I_2 = \mathbf I_1/n\).</li><li>1차를 2차로(2차에서 본 테브난 등가): \(\mathbf V_{th} = n\mathbf V_s\), \(\mathbf Z_{th} = n^2\mathbf Z_s\). 어느 쪽으로 옮겨도 부하 전류는 같다.</li></ol>
+      <figcaption>이상 변압기를 사이에 둔 회로를 한쪽으로 옮기는 두 방법. 변압기는 전압을 \(n\)배, 임피던스를 \(n^2\)배로 바꾸는 "확대경"이다.</figcaption>
+    </figure>
+    <div class="example" data-title="강압 변압기 회로">
+      <p>\(\mathbf V_s = 120\angle0^\circ\) V(실횻값), 내부 임피던스 \(\mathbf Z_s = 4 + j3\) Ω인 전원이 4 : 1 강압 이상 변압기(\(n = 1/4\), 점은 같은 쪽)의 1차에 연결되고, 2차에 \(\mathbf Z_L = 0.5 + j0.25\) Ω이 달렸다. \(\mathbf I_1\), \(\mathbf V_2\), \(\mathbf I_2\)와 부하의 복소 전력을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 부하를 1차로 옮겨 \(\mathbf Z_L/n^2 = 16\mathbf Z_L\)로 바꾸고 1차 전류를 구한다.</div>
+        <div class="step"><b>풀이</b> \(\mathbf Z_{in} = 16(0.5 + j0.25) = 8 + j4\) Ω. \(\mathbf I_1 = 120/(12 + j7) = 8.64\angle{-30.3^\circ}\) A. \(\mathbf V_1 = \mathbf I_1\mathbf Z_{in} = (8.64\angle{-30.3^\circ})(8.94\angle26.6^\circ) = 77.3\angle{-3.7^\circ}\) V.<br>
+        \(\mathbf V_2 = n\mathbf V_1 = 19.3\angle{-3.7^\circ}\) V, \(\mathbf I_2 = \mathbf I_1/n = 34.6\angle{-30.3^\circ}\) A. \(\mathbf S_L = \mathbf V_2\mathbf I_2^* = 597 + j298\) VA.</div>
+        <div class="answer">\(\mathbf I_1 = 8.64\angle{-30.3^\circ}\) A, \(\mathbf V_2 = 19.3\angle{-3.7^\circ}\) V, \(\mathbf I_2 = 34.6\angle{-30.3^\circ}\) A, \(\mathbf S_L = 597 + j298\) VA</div>
+        <div class="step"><b>검토</b> 1차 쪽 \(\mathbf V_1\mathbf I_1^* = 597 + j298\) VA로 같다 ✓. \(|\mathbf I_2|^2\text{Re}\,\mathbf Z_L = 34.6^2\times0.5 = 597\) W ✓. 2차 전압은 1차의 1/4, 전류는 4배다.</div>
+      </details>
+    </div>
+    <div class="tangle" id="tg-ideal">
+      <p>\(N_1 =\) <span class="tn" data-var="N1" data-min="10" data-max="2000" data-step="10">1100</span>회, \(N_2 =\) <span class="tn" data-var="N2" data-min="10" data-max="2000" data-step="10">100</span>회인 이상 변압기 1차에 <span class="tn" data-var="V1" data-min="1" data-max="400" data-step="1" data-unit=" V">220</span>(실횻값)를 걸고 2차에 <span class="tn" data-var="R" data-min="1" data-max="100" data-step="1" data-unit=" Ω">4</span>를 달면 \(V_2 =\) <span class="tn-out" data-out="V2"></span>, \(I_2 =\) <span class="tn-out" data-out="I2"></span>, \(I_1 =\) <span class="tn-out" data-out="I1"></span>, 1차에서 본 저항은 <span class="tn-out" data-out="Rin"></span>이다.</p>
+    </div>
+    <div class="drill" id="drill-xf" data-title="이상 변압기 회로 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="matching">
+    <h2>임피던스 정합과 절연</h2>
+    <p>4장에서 저항 \(R_s\)인 전원이 부하에 최대 전력을 주는 조건은 \(R_L = R_s\)였다(교류에서는 11장의 켤레 정합 \(\mathbf Z_L = \mathbf Z_s^*\)). 부하를 마음대로 바꿀 수 없을 때 — 스피커는 8 Ω, 플라스마는 수 Ω, 안테나는 300 Ω — 사이에 이상 변압기를 넣으면 부하가 \(R_L/n^2\)로 보이므로 권선비로 정합할 수 있다. 이것이 <span class="term">임피던스 정합</span><span class="en">(impedance matching)</span>이다.</p>
+    <div class="formula">$$\frac{R_L}{n^2} = R_s\quad\Longrightarrow\quad n = \frac{N_2}{N_1} = \sqrt{\frac{R_L}{R_s}},\qquad P_{\max} = \frac{V_s^2}{4R_s}$$<div class="where">\(V_s\): 전원 개방 전압(실횻값). 이상 변압기는 손실이 없으므로 1차의 \(R_L/n^2\)에 들어간 전력이 모두 부하로 간다. 정합에서 벗어난 비율 \(r = (R_L/n^2)/R_s\)이면 \(P/P_{\max} = 4r/(1 + r)^2\).</div></div>
+    <div class="tangle" id="tg-match">
+      <p>내부 저항 <span class="tn" data-var="Rs" data-min="1" data-max="5000" data-step="1" data-unit=" Ω">800</span>인 증폭기로 <span class="tn" data-var="RL" data-min="1" data-max="500" data-step="1" data-unit=" Ω">8</span> 부하를 구동한다. 정합 권선비는 \(n =\) <span class="tn-out" data-out="n"></span>(\(N_1 : N_2 =\) <span class="tn-out" data-out="r"></span>)이고, 변압기 없이 직결하면 최대 전력의 <span class="tn-out" data-out="f"></span>만 받는다.</p>
+    </div>
+    <div class="sim" id="sim-match">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>권선비 고르기 게임: 부하에 최대 전력 보내기</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-match"></canvas></div><div><canvas id="cv-match-g"></canvas><span class="hint">흰 점을 좌우로 끌어 권선비를 바꾼다</span></div></div></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>문제</span><div class="btn-line"><button class="btn primary" id="mt-check" type="button">확인</button><button class="btn" id="mt-next" type="button">새 문제</button></div></div>
+          <label class="check"><input type="checkbox" id="mt-curve"> 전력 곡선 보기(힌트)</label>
+        </div>
+      </div>
+      <div class="goal-box" id="mt-goal">—</div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">권선비 N<sub>1</sub> : N<sub>2</sub></span><span class="v" id="mt-n">—</span></div>
+        <div class="stat"><span class="k">1차에서 본 R<sub>L</sub>/n²</span><span class="v" id="mt-zin">—</span></div>
+        <div class="stat"><span class="k">P<sub>L</sub> / P<sub>max</sub></span><span class="v" id="mt-p">—</span></div>
+        <div class="stat"><span class="k">점수</span><span class="v" id="mt-score">0 / 0</span></div>
+      </div>
+      <div class="sim-note">전원은 10 V(실횻값), 1 kHz. 해볼 것: ① 곡선을 끈 채로 \(n = \sqrt{R_L/R_s}\)를 먼저 계산하고 점을 옮겨 확인을 눌러라(최대 전력의 98 % 이상이면 정답). ② \(n\)이 정합값의 2배 또는 1/2이어도 \(P/P_{\max} = 0.64\)로 같다 — 가로축이 로그라 곡선이 대칭이다. ③ 300 Ω 안테나 문제처럼 \(R_L \gt R_s\)이면 승압(\(n \gt 1\))이 필요하다.</div>
+    </div>
+    <div class="example" data-title="스피커 정합 변압기">
+      <p>출력 저항 800 Ω, 개방 전압 20 V(실횻값)인 증폭단으로 8 Ω 스피커를 울린다. (a) 직결했을 때 스피커 전력, (b) 정합 변압기의 권선비와 그때의 전력, (c) 손에 있는 8 : 1 변압기를 쓰면 몇 %를 얻는가?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> (a)는 분압. (b)는 \(n = \sqrt{R_L/R_s}\), \(P_{\max} = V_s^2/4R_s\). (c)는 \(R_L/n^2\)을 구해 1차 회로로 계산한다.</div>
+        <div class="step"><b>풀이</b> (a) \(I = 20/808 = 24.8\) mA, \(P = (0.0248)^2\times8 = 4.90\) mW.<br>(b) \(n = \sqrt{8/800} = 0.1\) → \(N_1 : N_2 = 10 : 1\). \(P_{\max} = 400/3200 = 0.125\) W.<br>(c) \(n = 1/8\): \(R_L/n^2 = 512\) Ω. \(P = (20/1312)^2\times512 = 0.119\) W \(= 95.2\,\%\) of \(P_{\max}\).</div>
+        <div class="answer">(a) 4.90 mW (b) 10 : 1, 125 mW (25.5배) (c) 119 mW, 최대의 95.2 %</div>
+        <div class="step"><b>검토</b> (c)를 공식으로: \(r = 512/800 = 0.64\), \(4r/(1 + r)^2 = 2.56/2.69 = 0.952\) ✓. 정합은 꼭 정확할 필요가 없다 — 25 % 벗어나도 5 %만 잃는다.</div>
+      </details>
+    </div>
+    <h3>절연: 도선 없이 넘기기</h3>
+    <p>변압기의 1차와 2차 사이에는 도체 경로가 없다. 그래서 두 회로의 기준 전위(접지)가 달라도 되고, 한쪽의 고장 전류가 다른 쪽으로 흐르지 않는다. 이것을 <span class="term">갈바닉 절연</span><span class="en">(galvanic isolation)</span>이라 한다. 의료 장비·계측기·전원의 안전 규격, 두 장비의 접지 전위차가 신호선을 타고 도는 <span class="term">접지 루프</span><span class="en">(ground loop)</span>를 끊는 신호 변압기가 모두 이 성질을 쓴다. 변압기는 두 권선 사이의 <em>차</em>전압만 넘기고, 2차 전체가 1차에 대해 떠 있는 <span class="term">공통 모드 전압</span><span class="en">(common-mode voltage)</span>은 넘기지 않는다. 다만 두 권선 사이의 기생 정전 용량 \(C_{iso}\)를 통해 \(C_{iso}\,dv_{cm}/dt\)의 전류가 새므로, 공통 모드 전압이 빨리 변하는 곳에서는 \(C_{iso}\)를 작게 만든다.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 800 280" role="img" aria-label="절연 변압기로 접지 기준 제어기에서 수백 볼트로 떠 있는 하이 사이드 스위치의 게이트를 구동하는 그림">
+        <defs><marker id="iso-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--accent-2)"/></marker></defs>
+        <rect x="30" y="70" width="150" height="110" rx="8" fill="color-mix(in srgb, var(--accent) 8%, transparent)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text class="t" x="105" y="112" text-anchor="middle" style="font-weight:700">제어기·드라이버</text>
+        <text class="t t-dim" x="105" y="136" text-anchor="middle">0 V 접지 기준</text>
+        <path class="s-line" d="M180,100 H300 M180,160 H300" stroke="var(--text)" stroke-width="1.8" fill="none"/>
+        <path d="M300,90 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20 a10,10 0 0 1 0,20" fill="none" stroke="var(--accent)" stroke-width="2.4" transform="translate(0,0)"/>
+        <path d="M360,90 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20 a10,10 0 0 0 0,20" fill="none" stroke="var(--accent-2)" stroke-width="2.4"/>
+        <line x1="326" y1="84" x2="326" y2="176" stroke="var(--text)" stroke-width="2"/><line x1="334" y1="84" x2="334" y2="176" stroke="var(--text)" stroke-width="2"/>
+        <line x1="330" y1="30" x2="330" y2="250" stroke="var(--text-dim)" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <text class="t t-dim" x="330" y="22" text-anchor="middle">절연 장벽</text>
+        <path d="M300,100 H290 M300,160 H290 M360,100 H370 M360,160 H370" stroke="var(--text)" stroke-width="1.8"/>
+        <path d="M370,100 H470 M370,160 H470" stroke="var(--text)" stroke-width="1.8" fill="none"/>
+        <rect x="470" y="70" width="140" height="110" rx="8" fill="color-mix(in srgb, var(--accent-2) 8%, transparent)" stroke="var(--accent-2)" stroke-width="1.6"/>
+        <text class="t" x="540" y="112" text-anchor="middle" style="font-weight:700">하이 사이드 게이트</text>
+        <text class="t t-dim" x="540" y="136" text-anchor="middle">스위치 마디 기준</text>
+        <path d="M610,110 H690 M702,96 V50 M702,184 V240 M610,160 H650 V214 H702" stroke="var(--text)" stroke-width="1.8" fill="none"/>
+        <rect x="690" y="96" width="24" height="88" rx="4" fill="var(--surface)" stroke="var(--text)" stroke-width="1.6"/>
+        <text class="t t-dim" x="650" y="102" text-anchor="middle">G</text>
+        <text class="t" x="712" y="56">+400 V 버스</text>
+        <text class="t" x="722" y="146">MOSFET</text>
+        <text class="t" x="712" y="232">스위치 마디</text><text class="t" x="712" y="252" style="fill:var(--accent-2)">0 ↔ 400 V</text>
+        <line x1="300" y1="210" x2="360" y2="210" stroke="var(--text-dim)" stroke-width="1.6"/>
+        <line x1="322" y1="198" x2="322" y2="222" stroke="var(--text-dim)" stroke-width="2"/><line x1="338" y1="198" x2="338" y2="222" stroke="var(--text-dim)" stroke-width="2"/>
+        <path d="M300,210 V170 M360,210 V170" stroke="var(--text-dim)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text class="t t-dim" x="330" y="244" text-anchor="middle">C_iso (권선 사이 기생 용량)</text>
+        <line x1="420" y1="230" x2="420" y2="186" stroke="var(--accent-2)" stroke-width="1.8" marker-end="url(#iso-ar)"/>
+        <text class="t" x="430" y="222" style="fill:var(--accent-2)">공통 모드 dv/dt</text>
+        <text class="t t-dim" x="200" y="62" text-anchor="middle">게이트 펄스(차전압)만 넘어간다</text>
+      </svg>
+      <figcaption>게이트 구동 절연 변압기. 하이 사이드 스위치의 게이트–소스 전압은 스위치 마디를 기준으로 하는데, 그 마디가 수십 ns 만에 0 V와 400 V 사이를 오간다. 변압기는 게이트 펄스(차전압)만 넘기고 400 V 공통 모드 전압은 막지만, \(C_{iso}\)를 통해 \(C_{iso}\,dv/dt\)의 공통 모드 전류가 1차로 샌다.</figcaption>
+    </figure>
+    <p>절연이 필요 없으면 한 권선의 일부를 탭으로 뽑아 1차·2차를 겸하는 <span class="term">단권 변압기</span><span class="en">(autotransformer)</span>를 쓴다. 같은 크기로 더 많은 전력을 다루지만 1차와 2차가 도선으로 이어져 절연이 없다. 실험실의 가변 전압 조정기(슬라이닥)가 그 예다.</p>
+    <div class="callout semi"><strong>게이트 구동 절연과 칩 위 코어리스 변압기</strong><p>하프 브리지의 위쪽 MOSFET·IGBT는 소스가 스위치 마디에 붙어 있어 게이트 신호를 접지 기준으로 줄 수 없다. 펄스 변압기로 게이트 펄스를 넘기는 방식은 구조가 단순하지만 듀티가 바뀌면 출력 진폭이 바뀐다(7절의 볼트-초 균형). 요즘 SiC·GaN 게이트 드라이버 IC는 칩 위에 마이크로미터 두께 폴리이미드·SiO₂ 절연층을 사이에 둔 <span class="term">코어리스 변압기</span><span class="en">(coreless transformer)</span>를 만들어, 수백 MHz로 변조한 신호를 \(k\)가 0.3–0.6쯤인 두 평면 코일로 넘긴다. 이 절연기의 장벽 용량은 1 pF 안팎인데, SiC 스위치 마디가 100 V/ns로 움직이면 그 1 pF에도 \(10^{-12}\times10^{11} = 0.1\) A의 공통 모드 전류가 흐른다. 이 전류를 견디는 능력이 공통 모드 과도 내성(CMTI, kV/µs)이다. 절연 바이어스 전원용 변압기도 장벽 용량이 작은 것을 고른다. → <a href="https://semi.euiyun.com/power/chapters/gatedrive.html">SemiBooks 전력 반도체 › 게이트 구동과 보호</a></p></div>
+    <div class="callout semi"><strong>플라스마 장비의 RF 정합기</strong><p>식각·증착 장비의 13.56 MHz RF 발전기는 50 Ω 부하를 위해 설계되었는데, ICP 코일과 플라스마는 수 Ω의 저항에 큰 유도성 리액턴스가 붙은 부하다. ICP는 그 자체가 "플라스마가 한 바퀴짜리 2차 코일"인 변압기라, 플라스마 저항이 반사 임피던스로 코일에 비친다. 정합기는 가변 진공 커패시터 두 개로 이 반사 임피던스와 코일 리액턴스를 합친 부하를 50 Ω 순저항으로 바꾼다 — 4절 반사 임피던스 시뮬레이터의 과녁 맞히기가 정확히 이것이다. 점화 전후로 플라스마 저항이 크게 변하므로 정합기는 반사 전력을 보며 커패시터를 계속 돌린다. 전자기학 쪽 설명은 <a href="../../electromagnetics/chapters/induction.html">전자기학 › 전자기 유도(변압기와 ICP)</a>에 있다. → <a href="https://semi.euiyun.com/infra/chapters/power.html">SemiBooks 팹 인프라 › 전력과 전력 품질</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="real-xfmr">
+    <h2>실제 변압기의 등가 회로</h2>
+    <p>실제 변압기는 세 이상화가 모두 조금씩 깨진다. 권선에는 저항 \(R_1\), \(R_2\)가 있고(구리손), 자속 일부가 새어 <span class="term">누설 인덕턴스</span><span class="en">(leakage inductance)</span> \(L_{l1}\), \(L_{l2}\)가 생기며, 철심을 자화하는 데 전류가 들어 <span class="term">자화 인덕턴스</span><span class="en">(magnetizing inductance)</span> \(L_m\)이 1차에 병렬로 붙고, 히스테리시스와 맴돌이 전류에 의한 <span class="term">철손</span><span class="en">(core loss)</span>이 병렬 저항 \(R_c\)로 나타난다. 이것들을 이상 변압기 바깥에 붙이면 실제 변압기의 등가 회로가 된다.</p>
+    <figure class="diagram"><div class="ckt" data-ckt='
+      P t1 0,0 "1"
+      R R1 0,0 1.5,0 label="R_1"
+      L Ll1 1.5,0 3,0 label="L_{l1}"
+      W 3,0 5,0
+      R Rc 3.5,0 3.5,3 label="R_c" lp=l
+      L Lm 4.5,0 4.5,3 label="L_m" lp=r
+      XF T1 6,1.5 h=1.5 label="N_1 : N_2"
+      L Ll2 7,0 8.5,0 label="L_{l2}"
+      R R2 8.5,0 10,0 label="R_2"
+      P t2 10,0 "2"
+      W 0,3 5,3
+      W 7,3 10,3
+      GND 0,3
+      GND 10,3
+    '></div><figcaption>실제 변압기의 등가 회로. 직렬 가지(\(R_1\), \(L_{l1}\), \(L_{l2}\), \(R_2\))는 부하 전류가 지나며 전압을 떨어뜨리고, 병렬 가지(\(R_c \parallel L_m\))는 부하와 상관없이 자화 전류와 철손을 낸다. 가운데는 이상 변압기다.</figcaption></figure>
+    <p>이 모형은 결합 코일(\(L_1\), \(L_2\), \(M\))과 정확히 같다. 권선비 \(a = N_1/N_2\)를 무엇으로 잡든 \(L_{l1} = L_1 - aM\), \(L_{l2} = L_2 - M/a\), \(L_m = aM\)로 놓으면 단자 식이 일치한다. 흔한 두 선택은 ① \(a = \sqrt{L_1/L_2}\): \(L_{l1} = (1 - k)L_1\), \(L_{l2} = (1 - k)L_2\), \(L_m = kL_1\) ② \(a = M/L_2\): 누설을 모두 1차로 모아 \(L_l = (1 - k^2)L_1\), \(L_m = k^2L_1\). ②는 측정과 바로 이어진다 — 2차를 <b>열고</b> 1차에서 재면 \(L_1\), 2차를 <b>단락하고</b> 재면 \(L_1(1 - k^2)\)이다(4절의 예측 문제).</p>
+    <div class="example" data-title="개방·단락 측정으로 누설과 자화 인덕턴스 구하기">
+      <p>게이트 구동용 펄스 변압기의 1차를 LCR 미터(100 kHz)로 쟀다. 2차 개방: 1.20 mH, 2차 단락: 24 µH. 결합 계수, 1차로 모은 누설 인덕턴스와 자화 인덕턴스를 구하라. 2차 개방 인덕턴스가 12 µH라면 \(M\)과 실효 권선비는?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(L_{oc} = L_1\), \(L_{sc} = L_1(1 - k^2)\)에서 \(k = \sqrt{1 - L_{sc}/L_{oc}}\). 모형 ②로 \(L_l = L_{sc}\), \(L_m = L_{oc} - L_{sc}\).</div>
+        <div class="step"><b>풀이</b> \(k = \sqrt{1 - 0.024/1.20} = \sqrt{0.98} = 0.990\). \(L_l = 24\) µH, \(L_m = 1.20 - 0.024 = 1.176\) mH. \(M = k\sqrt{L_1L_2} = 0.990\sqrt{1.2\times10^{-3}\times12\times10^{-6}} = 0.990\times120\ \mu\text{H} = 119\) µH. \(n = \sqrt{L_2/L_1} = 0.1\)(\(N_1 : N_2 \approx 10 : 1\)).</div>
+        <div class="answer">\(k = 0.990\), \(L_l = 24\) µH(1차 환산), \(L_m = 1.18\) mH, \(M = 119\) µH, \(N_1 : N_2 \approx 10 : 1\)</div>
+        <div class="step"><b>검토</b> \(k = 0.99\)인데도 누설이 2 %나 되는 것은 \(1 - k^2 \approx 2(1 - k)\)이기 때문이다. 단락 측정에서는 권선 저항이 상대적으로 커지므로 \(R_s\)–\(L_s\) 직렬 모드로 읽는다.</div>
+      </details>
+    </div>
+    <h3>대역폭: 자화 인덕턴스와 누설 인덕턴스</h3>
+    <p>신호·펄스 변압기의 쓸 수 있는 진동수 범위는 두 인덕턴스가 정한다. 낮은 진동수에서는 \(j\omega L_m\)이 작아져 전원 전류를 빼앗으므로 출력이 떨어지고(차단 진동수 \(f_L \approx (R_s \parallel R_L')/2\pi L_m\)), 높은 진동수에서는 \(j\omega L_l\)이 커져 직렬로 전압을 먹는다(\(f_H \approx (R_s + R_L')/2\pi L_l\)). 그 사이가 이상 변압기처럼 동작하는 중간 대역이다. 결국 변압기는 직류를 넘기지 못한다 — \(v = d\lambda/dt\)이므로 일정한 자속 쇄교는 전압을 만들지 않는다.</p>
+    <div class="sim" id="sim-real">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>펄스 변압기의 주파수 응답: 모서리 끌기</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-real"></canvas><span class="hint">두 모서리의 흰 점을 좌우로 끈다</span></div>
+        <div class="sim-controls">
+          <label class="check"><input type="checkbox" id="re-cw"> 권선 정전 용량 C<sub>w</sub> = 20 pF 넣기</label>
+          <div class="ctrl"><span>과녁: 10 kHz–5 MHz를 −3 dB 안에</span><div class="btn-line"><button class="btn" id="re-reset" type="button">처음 값</button></div></div>
+        </div>
+      </div>
+      <div class="goal-box" id="re-goal">—</div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">L<sub>m</sub> · f<sub>L</sub></span><span class="v" id="re-lm">—</span></div>
+        <div class="stat"><span class="k">L<sub>l</sub> · f<sub>H</sub></span><span class="v" id="re-ll">—</span></div>
+        <div class="stat"><span class="k">결합 계수 k = √(L<sub>m</sub>/L<sub>1</sub>)</span><span class="v" id="re-k">—</span></div>
+        <div class="stat"><span class="k">중간 대역 이득</span><span class="v" id="re-g">—</span></div>
+      </div>
+      <div class="sim-note">1 : 1 펄스 변압기, 전원 저항 \(R_s = 10\) Ω, 부하 \(R_L = 50\) Ω. 모형은 \(R_s\) → \(L_m\)(병렬) → \(L_l\)(직렬) → \(C_w \parallel R_L\). 해볼 것: ① 왼쪽 모서리를 왼쪽으로 끌면 \(L_m\)이 커진다 — 더 많이 감거나 투자율 높은 철심이 필요하다. ② 오른쪽 모서리를 오른쪽으로 끌면 누설이 줄고 \(k\)가 1에 다가간다. ③ \(C_w\)를 넣으면 \(L_l\)과 공진해 높은 쪽에 봉우리가 생긴다. 과녁을 맞히는 \(k\)는 몇인가?</div>
+    </div>
+    <p>펄스 변압기로 게이트를 구동할 때는 한 가지가 더 문제다. 자화 인덕턴스에는 \(i_m = \frac1{L_m}\int v_1\,dt\)의 전류가 흘러, 1차 전압의 한 주기 평균이 0이 아니면 매 주기 \(i_m\)이 조금씩 쌓인다. 정상 상태에서는 \(L_m\)의 평균 전압이 0이어야 하므로(6장의 볼트-초 균형), 0/12 V 펄스를 넣어도 2차에는 직류 성분이 빠진 파형 — 펄스 동안 \(12(1 - D)\) V, 쉬는 동안 \(-12D\) V — 이 나온다. 듀티 \(D\)가 크면 게이트를 켜는 전압이 모자란다.</p>
+    <figure class="mini" id="mini-vs">
+      <div class="mini-view"><canvas id="cv-vs"></canvas></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>듀티 D <output id="vs-d-out"></output></span><input type="range" id="vs-d" min="0.1" max="0.9" step="0.05" value="0.3"></label>
+        <label class="check"><input type="checkbox" id="vs-cb"> 직류 차단 커패시터 1 µF</label>
+        <span class="readout" id="vs-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>0/12 V, 100 kHz 펄스를 \(R_s = 10\) Ω을 거쳐 1 : 1 변압기(\(L_m = 500\) µH, 부하 1 kΩ)에 넣고 60주기를 과도 해석했다. 위: 마지막 세 주기의 2차 전압(점선은 \(12(1 - D)\)와 \(-12D\)). 아래: 처음부터의 자화 전류 \(i_m\). 직류 차단 커패시터가 없으면 \(i_m\)에 직류 \(12D/R_s\)가 쌓여 실제 철심이라면 포화한다.</figcaption>
+    </figure>
+    <div class="callout semi"><strong>플라이백·포워드·LLC: 자화 인덕턴스를 쓰는 법</strong><p>절연형 DC-DC 변환기는 변압기의 "결점"을 설계 요소로 쓴다. <b>플라이백</b>은 변압기라기보다 결합 인덕터다. 스위치가 켜진 동안 1차 전류로 \(L_m\)에 \(\tfrac12L_mi^2\)을 저장하고(2차 다이오드는 점 극성 때문에 꺼져 있다), 꺼지면 그 에너지를 2차로 내보낸다. 에너지를 담으려고 철심에 공극을 내 \(L_m\)을 일부러 줄인다. 누설 인덕턴스 에너지는 2차로 못 가 스위치 전압을 튀게 하므로 스너버로 잡는다. <b>포워드</b>는 이상 변압기 동작으로 전력을 바로 넘기고, 매 주기 쌓인 자화 전류를 리셋 권선으로 비운다 — 위 미니 실험의 볼트-초 문제다. <b>LLC 공진 변환기</b>는 누설 인덕턴스를 공진 인덕터로, \(L_m\)을 둘째 공진 소자로 쓴다. → <a href="https://semi.euiyun.com/power/chapters/converters.html">SemiBooks 전력 반도체 › DC-DC 변환과 PFC</a></p></div>
+    <div class="callout semi"><strong>팹 배전 변압기의 두 손실</strong><p>154 kV를 22.9 kV로, 다시 380/220 V로 낮추는 팹의 배전 변압기는 수 MVA급이고 효율이 99 %를 넘지만, 그 1 %가 연간 수억 원의 전기 요금이다. 등가 회로의 병렬 가지(\(R_c\), \(L_m\))가 만드는 <b>무부하손</b>(철손)은 부하와 상관없이 24시간 나고, 직렬 가지(\(R_1\), \(R_2\))의 <b>부하손</b>(동손)은 부하 전류의 제곱에 비례한다. 효율은 두 손실이 같아지는 부하율에서 가장 높다. 개방 시험으로 무부하손과 \(L_m\)을, 단락 시험으로 부하손과 누설 리액턴스(퍼센트 임피던스)를 재는 것은 위 예제와 같은 원리다. 누설 리액턴스는 단락 사고 때 고장 전류를 제한하는 역할도 한다. → <a href="https://semi.euiyun.com/infra/chapters/power.html">SemiBooks 팹 인프라 › 전력과 전력 품질</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>결합 코일: \(v_1 = L_1\,di_1/dt \pm M\,di_2/dt\), \(v_2 = \pm M\,di_1/dt + L_2\,di_2/dt\). 점 규약 — 점으로 들어가는 전류는 다른 코일에 점 쪽이 +인 상호 유도 전압을 만든다. 점은 권선 방향(오른손 법칙)이나 직류 킥 실험으로 찍는다.</li>
+      <li>\(k = M/\sqrt{L_1L_2} \le 1\)은 저장 에너지 \(w = \tfrac12L_1i_1^2 + \tfrac12L_2i_2^2 \pm Mi_1i_2\)가 음수일 수 없다는 데서 나온다(\(w_{\min} = \tfrac12L_1(1 - k^2)i_1^2\)). 직렬 \(L_1 + L_2 \pm 2M\), \(M = (L_{\text{aid}} - L_{\text{opp}})/4\).</li>
+      <li>페이저 영역: \(\mathbf V_1 = j\omega L_1\mathbf I_1 \pm j\omega M\mathbf I_2\). 메시 해석의 비대각 원소에 \(\pm j\omega M\)이 더해진다. 공통 단자가 있으면 T 등가(\(L_1 - M\), \(L_2 - M\), \(M\); 점이 반대면 \(M \to -M\)).</li>
+      <li>선형 변압기: \(\mathbf Z_{in} = \mathbf Z_{11} + \omega^2M^2/\mathbf Z_{22}\). 반사 임피던스는 점과 무관하고 실수부는 양, 리액턴스 부호는 반대다. 2차 단락이면 \(L_1(1 - k^2)\). 직렬 공진 무선 전력 링크는 \(\mathbf Z_r = \omega_0^2M^2/(R_2 + R_L)\)로 효율을 얻는다.</li>
+      <li>이상 변압기(\(k = 1\), \(L \to \infty\), 무손실): \(\mathbf V_2 = n\mathbf V_1\), \(\mathbf I_2 = \mathbf I_1/n\)(\(\mathbf I_1\)은 점으로 들어가고 \(\mathbf I_2\)는 점에서 나옴), \(\mathbf S_1 = \mathbf S_2\), \(\mathbf Z_{in} = \mathbf Z_L/n^2\). 회로를 옮길 때 임피던스는 \(n^2\), 전압은 \(n\)배.</li>
+      <li>정합 권선비 \(n = \sqrt{R_L/R_s}\), \(P_{\max} = V_s^2/4R_s\), 어긋나면 \(P/P_{\max} = 4r/(1 + r)^2\). 변압기는 차전압만 넘기고 공통 모드 전압을 막는 갈바닉 절연을 준다(권선 사이 \(C_{iso}\)로 \(C\,dv/dt\)가 샌다).</li>
+      <li>실제 변압기 = 이상 변압기 + \(R_1, R_2\)(동손) + \(L_{l1}, L_{l2}\)(누설) + \(L_m \parallel R_c\)(자화·철손). 2차 개방·단락으로 \(L_1\)과 \(L_1(1 - k^2)\)을 잰다. \(L_m\)이 저역, 누설이 고역 한계를 정하고, 직류는 넘어가지 않으며 자화 전류는 볼트-초 균형을 요구한다.</li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="problems" id="problems">
+    <h2>연습문제</h2>
+    <p>페이저는 실횻값 페이저이고, 따로 말이 없으면 \(\omega = 1000\) rad/s, 점은 두 코일의 위 단자에 있다. 각도는 도(°) 단위, −180°에서 180° 사이로 답한다. 답이 ±1 % 이내면 정답이다.</p>
+    <div class="problem-set">
+      <div class="problem" data-level="1" data-topic="결합 계수" data-answer="0.75" data-label="k =">
+        <div class="prob-q"><p>\(L_1 = 2\) mH, \(L_2 = 8\) mH, \(M = 3\) mH인 결합 코일의 결합 계수는?</p></div>
+        <div class="prob-sol"><p>\(k = 3/\sqrt{2\times8} = 3/4 = 0.75\). 단단한 결합이다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="상호 유도 전압" data-answer="62.8" data-label="최댓값 =" data-unit="V">
+        <div class="prob-q"><p>\(M = 50\) µH인 코일 쌍에서 2차를 열어 두고 1차에 \(i_1 = 2\cos(2\pi\cdot10^5t)\) A를 흘렸다. 2차 개방 전압의 최댓값은?</p></div>
+        <div class="prob-sol"><p>\(v_2 = M\,di_1/dt = -M(2)(2\pi\cdot10^5)\sin(\cdot)\). 최댓값 \(= 50\times10^{-6}\times2\times6.283\times10^5 = 62.8\) V. 2차 전류가 0이므로 \(L_2\)는 상관없다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="직렬 결합" data-answer="74; 26" data-label="L_aid =; L_opp =" data-unit="mH; mH">
+        <div class="prob-q"><p>\(L_1 = 10\) mH, \(L_2 = 40\) mH, \(k = 0.6\)인 두 코일을 가극성과 감극성으로 직렬 연결했을 때의 인덕턴스는?</p></div>
+        <div class="prob-sol"><p>\(M = 0.6\sqrt{400} = 12\) mH. \(L_{\text{aid}} = 50 + 24 = 74\) mH, \(L_{\text{opp}} = 50 - 24 = 26\) mH.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="에너지" data-answer="18" data-label="w =" data-unit="mJ">
+        <div class="prob-q"><p>\(L_1 = 5\) mH, \(L_2 = 20\) mH, \(k = 0.8\)인 코일에서 \(i_1 = 4\) A가 점으로 들어가고 \(i_2 = 1\) A가 점에서 나온다. 저장 에너지는?</p></div>
+        <div class="prob-sol"><p>\(M = 0.8\sqrt{100}\) mH \(= 8\) mH. 한 전류만 점으로 들어가므로 상호 항은 −: \(w = \tfrac12(5)(16) + \tfrac12(20)(1) - 8(4)(1) = 40 + 10 - 32 = 18\) mJ.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="병렬 결합" data-answer="3.33" data-label="L_eq =" data-unit="mH">
+        <div class="prob-q"><p>\(L_1 = 6\) mH, \(L_2 = 4\) mH, \(M = 2\) mH인 두 코일을 점이 같은 쪽 단자끼리 묶어 병렬로 연결했다. 등가 인덕턴스는?</p></div>
+        <div class="prob-hint">양단 전압 \(v\)가 같다: \(v = L_1\,di_1/dt + M\,di_2/dt = M\,di_1/dt + L_2\,di_2/dt\). 연립해 \(di/dt = di_1/dt + di_2/dt\)를 \(v\)로 나타낸다.</div>
+        <div class="prob-sol"><p>\(L_{eq} = \dfrac{L_1L_2 - M^2}{L_1 + L_2 - 2M} = \dfrac{24 - 4}{10 - 4} = 3.33\) mH. 결합이 없을 때의 \(6\parallel4 = 2.4\) mH보다 크다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="T 등가" data-answer="40; 30; -10" data-label="L_a =; L_b =; L_c =" data-unit="mH; mH; mH">
+        <div class="prob-q"><p>공통 단자를 가진 결합 코일 \(L_1 = 30\) mH, \(L_2 = 20\) mH, \(M = 10\) mH에서 코일 1의 점은 공통 단자 반대쪽, 코일 2의 점은 공통 단자 쪽에 있다. T 등가 회로의 세 인덕턴스(1쪽 \(L_a\), 2쪽 \(L_b\), 가운데 \(L_c\))는?</p></div>
+        <div class="prob-sol"><p>점 하나가 반대이므로 \(M \to -M\): \(L_a = L_1 + M = 40\) mH, \(L_b = L_2 + M = 30\) mH, \(L_c = -M = -10\) mH. \(L_a + L_c = 30 = L_1\) ✓.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="메시 해석" data-answer="0.712; 1.42" data-label="|I₁| =; |I₂| =" data-unit="A; A">
+        <div class="prob-q"><p>예제 13.4의 회로에서 \(L_2\)의 점만 왼쪽(공통 마디 쪽)으로 옮겼다. \(|\mathbf I_1|\)과 \(|\mathbf I_2|\)는?</p></div>
+        <div class="prob-sol"><p>이제 \(\mathbf I_2\)도 점으로 들어가므로 상호 항이 \(+j4\). 비대각 원소 \(= -(-j8) + j4 = j12\): \(\begin{bmatrix}4 + j2 & j12\\ j12 & 6\end{bmatrix}\), \(\Delta = 24 + j12 + 144 = 168 + j12\). \(\mathbf I_1 = 120/\Delta = 0.711 - j0.051\) → 0.712 A, \(\mathbf I_2 = -j240/\Delta\) → \(240/168.4 = 1.42\) A.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="반사 임피던스" data-answer="10.5; 10.8" data-label="R_in =; X_in =" data-unit="Ω; Ω">
+        <div class="prob-q"><p>\(R_1 = 5\) Ω, \(L_1 = 20\) mH, \(L_2 = 50\) mH, \(M = 25\) mH, \(R_2 = 0\)인 선형 변압기의 2차에 30 Ω 저항을 달았다. 1차 입력 임피던스 \(R_{in} + jX_{in}\)은?</p></div>
+        <div class="prob-sol"><p>\(\mathbf Z_{22} = 30 + j50\), \(\mathbf Z_r = 625/(30 + j50) = 625(30 - j50)/3400 = 5.51 - j9.19\) Ω. \(\mathbf Z_{in} = 5 + j20 + 5.51 - j9.19 = 10.5 + j10.8\) Ω. 1차 리액턴스가 20에서 10.8 Ω으로 줄었다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="이상 변압기" data-answer="20; 0.455" data-label="V₂ =; I₁ =" data-unit="V; A">
+        <div class="prob-q"><p>권선비 11 : 1인 이상 변압기 1차에 220 V(실횻값)를 걸고 2차에 4 Ω을 달았다. 2차 전압과 1차 전류는?</p></div>
+        <div class="prob-sol"><p>\(V_2 = 220/11 = 20\) V, \(I_2 = 5\) A, \(I_1 = I_2/11 = 0.455\) A. 확인: \(220\times0.455 = 100 = 20\times5\) W.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="환산" data-answer="13.3; 44.4" data-label="V₂ =; P_L =" data-unit="V; W">
+        <div class="prob-q"><p>100 V(실횻값), 내부 저항 50 Ω인 전원을 5 : 1 강압 이상 변압기로 4 Ω 부하에 연결했다. 부하 전압과 전력은?</p></div>
+        <div class="prob-sol"><p>\(n = 0.2\), 1차에서 본 부하 \(4/0.04 = 100\) Ω. \(I_1 = 100/150 = 0.667\) A, \(V_1 = 66.7\) V, \(V_2 = 0.2\times66.7 = 13.3\) V, \(P_L = 13.3^2/4 = 44.4\) W.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="점이 반대인 이상 변압기" data-answer="152; 162" data-label="|V₂| =; ∠V₂ =" data-unit="V; °">
+        <div class="prob-q"><p>\(\mathbf V_s = 120\angle0^\circ\) V, 내부 저항 10 Ω인 전원이 \(1 : 2\) 이상 변압기 1차에 연결된다. 2차 점은 아래 단자에 있고, 2차 위–아래 사이에 \(\mathbf Z_L = 40 - j40\) Ω이 달렸다. 2차 전압 \(\mathbf V_2\)(위 − 아래)의 크기와 위상은?</p></div>
+        <div class="prob-hint">\(\mathbf Z_{in} = \mathbf Z_L/n^2\)는 점과 무관하다. 점이 반대이므로 \(\mathbf V_2 = -n\mathbf V_1\).</div>
+        <div class="prob-sol"><p>\(\mathbf Z_{in} = (40 - j40)/4 = 10 - j10\) Ω. \(\mathbf I_1 = 120/(20 - j10) = 4.8 + j2.4\) A. \(\mathbf V_1 = \mathbf I_1(10 - j10) = 72 - j24 = 75.9\angle{-18.4^\circ}\) V. \(\mathbf V_2 = -2\mathbf V_1 = -144 + j48 = 152\angle161.6^\circ\) V.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="무선 전력" data-answer="90.5; 38" data-label="η =; P_L =" data-unit="%; W">
+        <div class="prob-q"><p>직렬–직렬 보상 무선 전력 링크가 공진 진동수에서 동작한다. \(\omega_0M = 10\) Ω, 권선 저항 \(R_1 = R_2 = 0.5\) Ω, 부하 \(R_L = 9.5\) Ω, 전원은 내부 저항이 없는 21 V(실횻값)다. 링크 효율과 부하 전력은?</p></div>
+        <div class="prob-sol"><p>공진이라 \(\mathbf Z_{22} = 10\) Ω, \(\mathbf Z_r = 100/10 = 10\) Ω. \(\eta = \dfrac{10}{10.5}\cdot\dfrac{9.5}{10} = 0.905\). \(I_1 = 21/10.5 = 2\) A, \(P_{in} = 42\) W, \(P_L = 0.905\times42 = 38\) W(\(I_2 = \omega_0MI_1/10 = 2\) A, \(2^2\times9.5 = 38\) W ✓).</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="임피던스 정합" data-answer="0.2; 0.64" data-label="n =; P/P_max =">
+        <div class="prob-q"><p>50 Ω RF 전원으로 2 Ω 부하에 최대 전력을 보내려면 이상 변압기의 \(n = N_2/N_1\)은? 실수로 \(n = 0.4\)인 변압기를 쓰면 최대 전력의 몇 배를 얻는가?</p></div>
+        <div class="prob-sol"><p>\(n = \sqrt{2/50} = 0.2\). \(n = 0.4\)이면 1차에서 본 부하 \(2/0.16 = 12.5\) Ω, \(r = 0.25\), \(4r/(1 + r)^2 = 1/1.5625 = 0.64\).</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="점 규약">
+        <div class="prob-q"><p>이상 변압기의 2차 점을 반대쪽 단자로 옮기면(배선을 바꾸면) 무엇이 바뀌는가?</p></div>
+        <div class="prob-choices"><button>1차 입력 임피던스가 \(-\mathbf Z_L/n^2\)이 된다</button><button data-correct>2차 전압·전류의 위상이 180° 바뀌고 크기와 전력은 그대로다</button><button>권선비가 \(1/n\)로 바뀐다</button><button>부하로 가는 평균 전력의 부호가 바뀐다</button></div>
+        <div class="prob-sol"><p>\(\mathbf V_2 = -n\mathbf V_1\), \(\mathbf I_2 = -\mathbf I_1/n\)으로 둘 다 부호만 바뀐다. 곱 \(\mathbf V_2\mathbf I_2^*\)와 \(\mathbf Z_{in}\)은 그대로다. 위상이 중요한 곳(3상 결선, 차동 신호, 병렬 운전)에서만 문제가 된다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="직류">
+        <div class="prob-q"><p>변압기 1차에 12 V 직류를 계속 걸어 두면 2차 전압은?</p></div>
+        <div class="prob-choices"><button>\(12n\) V가 계속 나온다</button><button>\(12/n\) V가 계속 나온다</button><button data-correct>켜는 순간을 빼면 0이고, 1차 전류는 권선 저항만이 제한해 계속 커진다</button><button>자화 인덕턴스 때문에 음의 전압이 나온다</button></div>
+        <div class="prob-sol"><p>\(v_2 = N_2\,d\phi/dt\)이므로 자속이 변하지 않으면 2차 전압은 없다. 1차에서는 \(L_1\,di/dt = 12 - iR_1\)이라 전류가 \(12/R_1\)까지 오르고, 실제 철심은 그 전에 포화한다. 그래서 직류 전원 장치는 전압을 스위칭해 교류로 만든 뒤 변압기에 넣는다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="quiz-sec" id="quiz">
+    <h2>개념 확인 퀴즈</h2>
+    <div class="quiz">
+      <div class="quiz-q"><p>회로도의 결합 코일에 찍힌 점이 알려 주는 것은?</p><div class="opts">
+        <button class="opt">어느 단자가 접지인지</button><button class="opt">어느 코일의 인덕턴스가 더 큰지</button><button class="opt" data-correct>두 점으로 전류가 함께 들어가면 자속이 서로 돕는다는 것 — 곧 상호 유도 전압의 극성</button><button class="opt">전류가 흐르는 방향</button>
+      </div><div class="quiz-exp">점은 권선 방향을 대신하는 표시다. 점으로 들어가는 전류는 다른 코일에 점 쪽이 +인 \(M\,di/dt\)를 만든다. 전류의 실제 방향은 회로가 정한다.</div></div>
+      <div class="quiz-q"><p>결합 계수가 1을 넘을 수 없는 이유는?</p><div class="opts">
+        <button class="opt">\(M\)은 \(L_1\)보다 작아야 하므로</button><button class="opt" data-correct>\(k \gt 1\)이면 어떤 전류 조합에서 저장 에너지 \(\tfrac12L_1(1 - k^2)i_1^2\)이 음수가 되므로</button><button class="opt">측정기가 1 이상을 표시하지 못하므로</button><button class="opt">자속은 빛보다 빠를 수 없으므로</button>
+      </div><div class="quiz-exp">수동 소자의 저장 에너지는 음수일 수 없다. \(M\)이 \(L_1\)보다 클 수는 있다(\(L_2 \gg L_1\)이면). 조건은 \(M \le \sqrt{L_1L_2}\)다.</div></div>
+      <div class="quiz-q"><p>선형 변압기의 2차에 유도성 부하를 달면 1차에서 보이는 반사 임피던스의 리액턴스는?</p><div class="opts">
+        <button class="opt">유도성(양수)</button><button class="opt" data-correct>용량성(음수)</button><button class="opt">0</button><button class="opt">점의 위치에 따라 다르다</button>
+      </div><div class="quiz-exp">\(\mathbf Z_r = \omega^2M^2\mathbf Z_{22}^*/|\mathbf Z_{22}|^2\) — 켤레가 리액턴스 부호를 뒤집는다. \(M^2\)이라 점과는 무관하다.</div></div>
+      <div class="quiz-q"><p>이상 변압기의 2차 부하 \(R_L\)이 1차에서 \(R_L/n^2\)로 보이는 것을 가장 잘 설명하는 것은?</p><div class="opts">
+        <button class="opt">2차 전류가 1차로 그대로 흐르기 때문</button><button class="opt" data-correct>전압은 \(1/n\)배, 전류는 \(n\)배로 바뀌어 넘어오므로 비 \(V/I\)는 \(1/n^2\)배가 되기 때문</button><button class="opt">권선 저항이 \(n^2\)에 비례하기 때문</button><button class="opt">자화 인덕턴스가 부하와 직렬이기 때문</button>
+      </div><div class="quiz-exp">\(\mathbf V_1 = \mathbf V_2/n\), \(\mathbf I_1 = n\mathbf I_2\) → \(\mathbf V_1/\mathbf I_1 = (\mathbf V_2/\mathbf I_2)/n^2\). 전력은 그대로 넘어온다.</div></div>
+      <div class="quiz-q"><p>0/12 V 펄스로 1 : 1 게이트 구동 변압기를 듀티 80 %로 구동했더니 게이트가 제대로 켜지지 않았다. 가장 그럴듯한 원인은?</p><div class="opts">
+        <button class="opt">누설 인덕턴스가 너무 작아서</button><button class="opt">권선비가 1이라서</button><button class="opt" data-correct>변압기는 직류를 넘기지 못해 2차 파형의 평균이 0이 되고, 켜는 동안의 전압이 \(12(1 - D) = 2.4\) V로 줄어서</button><button class="opt">결합 계수가 1이라서</button>
+      </div><div class="quiz-exp">자화 인덕턴스의 볼트-초 균형 때문에 2차에는 직류 성분이 빠진 파형이 나온다. 그래서 펄스 변압기 게이트 구동에는 2차에 커패시터–다이오드 직류 복원 회로를 넣거나 듀티를 제한한다.</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const C = Ckt.cx, PI = Math.PI, TAU = 2 * PI, D2R = PI / 180;
+  const $ = (id) => document.getElementById(id);
+  const pal = () => SB.palette();
+  const font = (px, mono) => px + "px " + SB.color(mono ? "mono" : "font");
+  const handle = (ctx, x, y, col, r = 12) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const fade = (c, a) => { c = String(c).trim(); let r, g, b; if (c[0] === "#") { const h = c.length === 4 ? c.slice(1).split("").map((x) => x + x).join("") : c.slice(1, 7); r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16); } else { const m = c.match(/[\d.]+/g) || [0, 0, 0]; [r, g, b] = m.map(Number); } return `rgba(${r},${g},${b},${a})`; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const nf = (x, d = 3) => { if (!isFinite(x)) return "—"; const v = Number(x.toPrecision(d)); return (v < 0 ? "−" : "") + String(Math.abs(v)); };
+  const ang = (z, d = 1) => { let a = C.deg(z); if (Math.abs(a) < 0.05) a = 0; return (a < 0 ? "−" : "") + Math.abs(a).toFixed(d) + "°"; };
+  const pol = (z, u = "", d = 3) => `${nf(C.abs(z), d)}∠${ang(z)}${u ? " " + u : ""}`;
+  const clean = (z) => ({ re: Math.abs(z.re) < 1e-9 * (1 + Math.abs(z.im)) ? 0 : z.re, im: Math.abs(z.im) < 1e-9 * (1 + Math.abs(z.re)) ? 0 : z.im });
+  const rect = (z, d = 3) => { z = clean(z); if (z.im === 0) return nf(z.re, d); if (z.re === 0) return (z.im < 0 ? "−" : "") + "j" + nf(Math.abs(z.im), d); return `${nf(z.re, d)} ${z.im < 0 ? "−" : "+"} j${nf(Math.abs(z.im), d)}`; };
+  const tn = (x, d = 3) => String(Number(x.toPrecision(d)));
+  const trect = (z, d = 3) => { z = clean(z); if (z.im === 0) return tn(z.re, d); if (z.re === 0) return (z.im < 0 ? "-" : "") + "j" + tn(Math.abs(z.im), d); return `${tn(z.re, d)} ${z.im < 0 ? "-" : "+"} j${tn(Math.abs(z.im), d)}`; };
+  const tpol = (z, d = 3) => `${tn(C.abs(z), d)}\\angle ${C.deg(z) < -0.05 ? "-" : ""}${Math.abs(C.deg(z)).toFixed(1)}^\\circ`;
+  function fitBounds(S, w, h, o) {
+    const key = Math.round(w) + "x" + Math.round(h) + ":" + (o.ver || "");
+    if (S._fit && S._fit.key === key) return S._fit.b;
+    let b = o.bounds || S.tightBounds({ sol: o.sol });
+    for (let k = 0; k < 3; k++) {
+      const L = S.layout(w, h, { bounds: b, pad: 4, maxUnit: o.maxUnit || 72 });
+      if (L.u >= 63) break;
+      b = S.tightBounds({ unit: L.u, sol: o.sol });
+    }
+    S._fit = { key, b };
+    return b;
+  }
+  function drawIn(ctx, S, box, o) {
+    ctx.save(); ctx.translate(box.x, box.y);
+    const L = S.layout(box.w, box.h, { bounds: fitBounds(S, box.w, box.h, o), pad: 4, maxUnit: o.maxUnit || 72 });
+    Ckt.draw(ctx, S, L, Object.assign({}, o, { bounds: undefined }));
+    ctx.restore();
+    return L;
+  }
+  const fitView = (edit) => (ctx, V) => {
+    const u = V.L.u, w = V.L.w;
+    if (V._fw !== w) { V._fw = w; V._fn = 0; V._fu = 64; }
+    if (Math.abs(V._fu - u) / u < 0.06 || V._fn > 3) return;
+    V._fn++; V._fu = u;
+    let b = V.S.tightBounds({ unit: u, sol: V.sol, theta: V.theta });
+    if (edit) { const k = 22 / u; b = [b[0] - k, b[1], b[2] + k, b[3]]; }
+    V.bounds = b; requestAnimationFrame(() => V.redraw());
+  };
+  /** 차트 좌표 ↔ 값 */
+  const inv = (box, xr, yr, logX) => (px, py) => {
+    const fx = (px - box.x) / box.w, fy = (box.y + box.h - py) / box.h;
+    const x = logX ? Math.pow(10, Math.log10(xr[0]) + fx * (Math.log10(xr[1]) - Math.log10(xr[0]))) : xr[0] + fx * (xr[1] - xr[0]);
+    return [x, yr[0] + fy * (yr[1] - yr[0])];
+  };
+  const legend = (ctx, items, x, y, gap = 70) => { ctx.save(); ctx.font = font(12); ctx.textAlign = "left"; ctx.textBaseline = "middle"; let cx = x; items.forEach(([t, c]) => { ctx.fillStyle = c; ctx.fillRect(cx, y - 2, 14, 4); ctx.fillText(t, cx + 18, y); cx += ctx.measureText(t).width + 34; }); ctx.restore(); };
+  /** 인덕터 기호(세로) */
+  function coilV(ctx, x, y0, y1, col, n = 4) {
+    const r = (y1 - y0) / (2 * n);
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i < n; i++) ctx.arc(x, y0 + r * (2 * i + 1), r, -PI / 2, PI / 2, false);
+    ctx.stroke(); ctx.restore();
+  }
+
+  /* ================================================================ 머리: 두 코일과 자기력선 */
+  {
+    const a = 1, l = 1.6, N = 8, rw = 0.08, a2 = 1.3;
+    const mkW = (r) => { const w = []; for (let i = 0; i < N; i++) { const x = -l / 2 + (l * (i + 0.5)) / N; w.push([x, r, 1], [x, -r, -1]); } return w; };
+    const W1 = mkW(a), W2 = mkW(a2);
+    const psiOf = (W) => (x, y) => { let s = 0; for (const [wx, wy, q] of W) s += q * 0.5 * Math.log((x - wx) ** 2 + (y - wy) ** 2); return s; };
+    const psi = psiOf(W1), psi2 = psiOf(W2);
+    const grad = (x, y) => { let gx = 0, gy = 0; for (const [wx, wy, q] of W1) { const dx = x - wx, dy = y - wy, r2 = dx * dx + dy * dy; gx += (q * dx) / r2; gy += (q * dy) / r2; } return [gx, gy]; };
+    const self1 = psi(0, a - rw) - psi(0, -a + rw), self2 = psi2(0, a2 - rw) - psi2(0, -a2 + rw);
+    const L1u = 100e-6, L2u = 100e-6 * (self2 / self1);
+    // 자기력선(코일 1만): ψ 등고선을 같은 간격으로 골라 B 방향으로 따라간다
+    const NL = 12, lines = [];
+    {
+      const lo = psi(0, -a + rw), hi = psi(0, a - rw);
+      for (let i = 0; i < NL; i++) {
+        const lev = lo + ((i + 0.5) / NL) * (hi - lo);
+        let y0 = -a + rw, y1 = a - rw;
+        for (let it = 0; it < 50; it++) { const ym = (y0 + y1) / 2; if ((psi(0, ym) - lev) * (psi(0, y0) - lev) <= 0) y1 = ym; else y0 = ym; }
+        const ys = (y0 + y1) / 2, pts = [[0, ys]];
+        const step = (p, s) => { const g = grad(p[0], p[1]); let bx = g[1], by = -g[0]; const n = Math.hypot(bx, by) || 1; return [(s * bx) / n, (s * by) / n]; };
+        let p = [0, ys], h = 0.035, closed = false;
+        for (let k = 0; k < 2500; k++) {
+          const d1 = step(p, h), mid = [p[0] + d1[0] / 2, p[1] + d1[1] / 2], d2 = step(mid, h);
+          p = [p[0] + d2[0], p[1] + d2[1]]; pts.push(p);
+          if (Math.abs(p[0]) > 14 || Math.abs(p[1]) > 9) break;
+          if (k > 60 && Math.hypot(p[0], p[1] - ys) < h * 1.2) { closed = true; pts.push([0, ys]); break; }
+        }
+        if (!closed) { const back = []; p = [0, ys]; for (let k = 0; k < 2500; k++) { const d1 = step(p, -h), mid = [p[0] + d1[0] / 2, p[1] + d1[1] / 2], d2 = step(mid, -h); p = [p[0] + d2[0], p[1] + d2[1]]; back.push(p); if (Math.abs(p[0]) > 14 || Math.abs(p[1]) > 9) break; } pts.unshift(...back.reverse()); }
+        lines.push({ lev, pts });
+      }
+    }
+    const st = { d: 3.2, th: 0, ph: 0, off: 0, hold: null };
+    const geo = () => { const u = [Math.cos(st.th), Math.sin(st.th)], n = [-u[1], u[0]], c = [st.d, 0]; return { u, n, c, pP: [c[0] + a2 * n[0], c[1] + a2 * n[1]], pM: [c[0] - a2 * n[0], c[1] - a2 * n[1]] }; };
+    const kOf = () => { const g = geo(); return ((psi(...g.pP) - psi(...g.pM)) / self1) * Math.sqrt(self1 / self2); };
+    const cv = SB.canvas("cv-hero", (ctx, w, h, self) => {
+      const P = pal(), narrow = w < 640;
+      const pb = narrow ? { x: 0, y: 0, w: w, h: h * 0.46 } : { x: 0, y: 0, w: w * 0.64, h: h };
+      const xr = [-3.4, 7.6], yr = [-2.9, 2.9], s = Math.min(pb.w / (xr[1] - xr[0]), pb.h / (yr[1] - yr[0]));
+      const ox = pb.x + pb.w / 2 - ((xr[0] + xr[1]) / 2) * s, oy = pb.y + pb.h / 2;
+      const X = (x) => ox + x * s, Y = (y) => oy - y * s, T = (p) => [X(p[0]), Y(p[1])];
+      const g = geo(), k = kOf(), i1 = Math.cos(st.ph);
+      const lo = Math.min(psi(...g.pP), psi(...g.pM)), hi = Math.max(psi(...g.pP), psi(...g.pM));
+      ctx.save(); ctx.beginPath(); ctx.rect(pb.x, pb.y, pb.w, pb.h); ctx.clip();
+      ctx.lineWidth = 1.8; ctx.setLineDash([7, 9]); ctx.lineDashOffset = -st.off;
+      for (const ln of lines) {
+        const link = ln.lev > lo && ln.lev < hi;
+        ctx.strokeStyle = link ? P.accent : P.dim; ctx.globalAlpha = (link ? 0.35 : 0.18) + (link ? 0.6 : 0.35) * Math.abs(i1); ctx.lineWidth = link ? 2.4 : 1.5;
+        ctx.beginPath(); ln.pts.forEach((p, j) => { const [px, py] = T(p); j ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      // 코일 1
+      const body = (c, u, hl, hr, col) => { const n = [-u[1], u[0]], q = [[-hl, -hr], [hl, -hr], [hl, hr], [-hl, hr]].map(([p, r]) => T([c[0] + p * u[0] + r * n[0], c[1] + p * u[1] + r * n[1]])); ctx.beginPath(); q.forEach((p, j) => (j ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.fillStyle = fade(col, 0.13); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke(); };
+      const wires = (c, u, r, col, on) => { const n = [-u[1], u[0]]; for (let i = 0; i < N; i++) { const t = -l / 2 + (l * (i + 0.5)) / N; for (const sgn of [1, -1]) { const [px, py] = T([c[0] + t * u[0] + sgn * r * n[0], c[1] + t * u[1] + sgn * r * n[1]]); const rr = Math.max(3, rw * s); ctx.beginPath(); ctx.arc(px, py, rr, 0, TAU); ctx.fillStyle = P.bg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke(); if (on) { const sg = sgn * Math.sign(i1 || 1); ctx.fillStyle = col; ctx.strokeStyle = col; if (sg > 0) { ctx.beginPath(); ctx.arc(px, py, rr * 0.35, 0, TAU); ctx.fill(); } else { ctx.beginPath(); ctx.moveTo(px - rr * 0.6, py - rr * 0.6); ctx.lineTo(px + rr * 0.6, py + rr * 0.6); ctx.moveTo(px + rr * 0.6, py - rr * 0.6); ctx.lineTo(px - rr * 0.6, py + rr * 0.6); ctx.stroke(); } } } } };
+      body([0, 0], [1, 0], l / 2, a, P.accent); wires([0, 0], [1, 0], a, P.accent, true);
+      body(g.c, g.u, l / 2, a2, P.accent2); wires(g.c, g.u, a2, P.accent2, false);
+      // 점
+      const dotAt = (p) => { const [px, py] = T(p); ctx.fillStyle = P.text; ctx.beginPath(); ctx.arc(px, py, 5, 0, TAU); ctx.fill(); };
+      dotAt([-l / 2 - 0.2, a + 0.25]);
+      const e = k >= 0 ? -1 : 1; dotAt([g.c[0] + e * (l / 2 + 0.2) * g.u[0] + (a2 + 0.25) * g.n[0], g.c[1] + e * (l / 2 + 0.2) * g.u[1] + (a2 + 0.25) * g.n[1]]);
+      // 손잡이
+      const hb = T(g.c), hr = T([g.c[0] + (l / 2 + 0.55) * g.u[0], g.c[1] + (l / 2 + 0.55) * g.u[1]]);
+      handle(ctx, hb[0], hb[1], P.accent2, 13); handle(ctx, hr[0], hr[1], P.accent2, 12);
+      self._hb = hb; self._hr = hr; self._inv = (px, py) => [(px - ox) / s, (oy - py) / s];
+      ctx.restore();
+      // 파형과 수치
+      const gb = narrow ? { x: 30, y: h * 0.53, w: w - 44, h: h * 0.17 } : { x: w * 0.64 + 46, y: 40, w: w * 0.36 - 60, h: h * 0.44 };
+      const kn = k / 0.9, d1 = [], d2 = [];
+      for (let j = 0; j <= 160; j++) { const x = st.ph - 4 * PI + (4 * PI * j) / 160; d1.push([j / 160 * 2, Math.cos(x)]); d2.push([j / 160 * 2, -kn * Math.sin(x)]); }
+      SB.chart(ctx, gb, { x: [0, 2], y: [-1.15, 1.15], xTicks: [0, 1, 2], yTicks: [-1, 0, 1], xFmt: (v) => v + "T", yFmt: () => "", series: [{ data: d1, color: P.accent, width: 2 }, { data: d2, color: P.accent2, width: 2.4 }], points: [{ x: 2, y: i1, color: P.accent, r: 4 }, { x: 2, y: -kn * Math.sin(st.ph), color: P.accent2, r: 4 }] });
+      legend(ctx, [["i₁", P.accent], ["v₂ = M di₁/dt", P.accent2]], gb.x, gb.y - 16);
+      const M = k * Math.sqrt(L1u * L2u), V2 = TAU * 1e5 * Math.abs(M);
+      const lines2 = [[`k = ${k.toFixed(3)}`, P.text], [`M = ${Ckt.fmt(M, "H")}`, P.text], [`|v₂| 최댓값 = ${nf(V2)} V`, P.accent2], [k < -0.005 ? "역결합: 점이 반대쪽 끝으로" : st.d < 1.7 ? "겹쳐 감음: 단단한 결합" : "공심 결합: 느슨함", P.dim]];
+      ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      const tx = narrow ? 14 : w * 0.64 + 20, ty = narrow ? h * 0.83 : h * 0.62;
+      lines2.forEach(([t, c], j) => { ctx.font = font(j === 0 ? 15 : 13); ctx.fillStyle = c; if (narrow) { ctx.fillText(t, tx + (j % 2) * (w / 2), ty + Math.floor(j / 2) * 18 - 8); } else ctx.fillText(t, tx, ty + j * 22); });
+      ctx.font = font(11); ctx.fillStyle = P.dim; if (!narrow) ctx.fillText("L₁ = 100 µH, I₁ = 1 A, 100 kHz (단면 2차원 모형)", tx, ty + 4 * 22 + 4);
+      ctx.restore();
+    }, { aspect: 0.5, minHeight: 420, maxHeight: 480 });
+    SB.drag(cv, {
+      handles: () => (cv._hb ? [{ id: "r", x: cv._hr[0], y: cv._hr[1], r: 14 }, { id: "b", x: cv._hb[0], y: cv._hb[1], r: 16 }] : []),
+      down: (id) => { st.hold = id; },
+      move: (id, x, y) => {
+        if (!cv._inv) return;
+        const [wx, wy] = cv._inv(x, y);
+        if (id === "b") { st.d = Math.max(0, Math.min(6.8, wx)); if (st.d < 2.6) st.th = 0; }
+        else if (id === "r") { st.th = Math.atan2(wy, wx - st.d); if (st.d < 2.6 && Math.abs(st.th) > 0.03) st.d = 2.6; }
+        cv.redraw();
+      },
+      up: () => { st.hold = null; },
+    });
+    SB.loop("hero", (dt) => { st.ph = (st.ph + dt * 1.6) % (8 * PI); st.off += Math.cos(st.ph) * dt * 45; cv.redraw(); });
+  }
+
+  /* ================================================================ 점 규약 게임 */
+  {
+    const st = { c: null, u: [1, 1, 1, 1], score: 0, tot: 0, streak: 0, checked: false };
+    const newCfg = () => { st.c = { d1: pick([0, 1]), d2: pick([0, 1]), i1: pick([0, 1]), i2: pick([0, 1]), p1: pick([0, 1]), p2: pick([0, 1]) }; st.u = [1, 1, 1, 1]; st.checked = false; };
+    const truth = (c) => [c.i1 === c.p1 ? 1 : -1, (c.i2 === c.d2 ? 1 : -1) * (c.p1 === c.d1 ? 1 : -1), (c.i1 === c.d1 ? 1 : -1) * (c.p2 === c.d2 ? 1 : -1), c.i2 === c.p2 ? 1 : -1];
+    newCfg();
+    const cv = SB.canvas("cv-dot", (ctx, w, h) => {
+      const P = pal(), c = st.c, y0 = h * 0.24, y1 = h * 0.76, xs = [w * 0.33, w * 0.67];
+      ctx.save(); ctx.font = font(14); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      [0, 1].forEach((k) => {
+        const x = xs[k], col = k ? P.accent2 : P.accent, out = k ? 1 : -1;
+        ctx.strokeStyle = P.text; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x, h * 0.08); ctx.lineTo(x, y0); ctx.moveTo(x, y1); ctx.lineTo(x, h * 0.92); ctx.stroke();
+        coilV(ctx, x, y0, y1, col);
+        [h * 0.08, h * 0.92].forEach((yy) => { ctx.beginPath(); ctx.arc(x, yy, 5, 0, TAU); ctx.fillStyle = P.bg; ctx.fill(); ctx.strokeStyle = P.text; ctx.stroke(); });
+        // 점(안쪽)
+        const d = k ? c.d2 : c.d1, dy = d ? y1 - 10 : y0 + 10;
+        ctx.fillStyle = P.text; ctx.beginPath(); ctx.arc(x - out * 22, dy, 6, 0, TAU); ctx.fill();
+        // 전류 화살표
+        const ie = k ? c.i2 : c.i1, ay = ie ? h * 0.84 : h * 0.16, dir = ie ? -1 : 1;
+        ctx.fillStyle = P.accent2; ctx.beginPath(); ctx.moveTo(x, ay + dir * 9); ctx.lineTo(x - 7, ay - dir * 6); ctx.lineTo(x + 7, ay - dir * 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = P.accent2; ctx.fillText(k ? "i₂" : "i₁", x + out * 20, ay);
+        // 전압 극성(바깥쪽)
+        const p = k ? c.p2 : c.p1, vx = x + out * 44;
+        ctx.font = font(20); ctx.fillStyle = col; ctx.fillText("+", vx, p ? y1 : y0); ctx.fillText("−", vx, p ? y0 : y1);
+        ctx.font = font(15); ctx.fillText(k ? "v₂" : "v₁", vx + out * 4, (y0 + y1) / 2);
+        ctx.font = font(13); ctx.fillStyle = P.dim; ctx.fillText(k ? "L₂" : "L₁", x - out * 26, (y0 + y1) / 2);
+        ctx.font = font(14);
+      });
+      ctx.strokeStyle = P.dim; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(xs[0] + 14, h * 0.5); ctx.quadraticCurveTo(w / 2, h * 0.38, xs[1] - 14, h * 0.5); ctx.stroke();
+      ctx.fillStyle = P.dim; ctx.fillText("M", w / 2, h * 0.38);
+      ctx.restore();
+    }, { aspect: 0.62, minHeight: 240, maxHeight: 330 });
+    const btns = [0, 1, 2, 3].map((i) => $("dot-s" + i));
+    const show = () => { btns.forEach((b, i) => { b.textContent = st.u[i] > 0 ? "+" : "−"; b.classList.remove("ok", "no"); }); cv.redraw(); };
+    btns.forEach((b, i) => b.addEventListener("click", () => { st.u[i] *= -1; show(); }));
+    $("dot-check").addEventListener("click", () => {
+      const t = truth(st.c), c = st.c, ok = t.every((v, i) => v === st.u[i]);
+      btns.forEach((b, i) => b.classList.add(t[i] === st.u[i] ? "ok" : "no"));
+      if (!st.checked) { st.tot++; if (ok) { st.score++; st.streak++; } else st.streak = 0; st.checked = true; }
+      const sgn = (v) => (v > 0 ? "+" : "−");
+      const why = [
+        `v₁ 자기 항 ${sgn(t[0])}: i₁이 v₁의 ${c.i1 === c.p1 ? "+" : "−"} 단자로 들어간다.`,
+        `v₁ 상호 항 ${sgn(t[1])}: i₂가 점에서 ${c.i2 === c.d2 ? "들어가" : "나와"} 코일 1의 점 쪽을 ${c.i2 === c.d2 ? "+" : "−"}로 만들고, v₁의 +는 점 ${c.p1 === c.d1 ? "쪽" : "반대쪽"}이다.`,
+        `v₂ 상호 항 ${sgn(t[2])}: i₁이 점에서 ${c.i1 === c.d1 ? "들어가" : "나와"} 코일 2의 점 쪽을 ${c.i1 === c.d1 ? "+" : "−"}로 만들고, v₂의 +는 점 ${c.p2 === c.d2 ? "쪽" : "반대쪽"}이다.`,
+        `v₂ 자기 항 ${sgn(t[3])}: i₂가 v₂의 ${c.i2 === c.p2 ? "+" : "−"} 단자로 들어간다.`];
+      $("dot-fb").innerHTML = why.join("<br>");
+      SB.stat("dot-res", ok ? "정답!" : "다시 보자 — 틀린 칸이 주황");
+      SB.stat("dot-score", `${st.score} / ${st.tot}`); SB.stat("dot-streak", String(st.streak));
+    });
+    $("dot-next").addEventListener("click", () => { newCfg(); show(); $("dot-fb").textContent = "새 배치. 네 부호를 정하고 확인을 누른다."; SB.stat("dot-res", "—"); });
+    show();
+  }
+
+  /* ================================================================ 미니: 점 찍기 실험(직류 킥) */
+  {
+    const st = { s: pick([1, -1]), t: -1, th: 0, om: 0, trace: [], pressed: false, ans: null };
+    const v2 = (t) => (t < 0 ? 0 : st.s * 8.1 * Math.exp(-t));   // t: ms
+    const cv = SB.canvas("cv-kick", (ctx, w, h) => {
+      const P = pal(), narrow = w < 560;
+      const cw = narrow ? w : w * 0.62, y0 = h * 0.18, y1 = h * 0.62;
+      const xb = cw * 0.1, x1 = cw * 0.45, x2 = cw * 0.62, xm = cw * 0.9;
+      ctx.save(); ctx.strokeStyle = P.text; ctx.lineWidth = 1.8; ctx.font = font(13); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      // 1차 고리
+      ctx.beginPath(); ctx.moveTo(xb, y0 + 20); ctx.lineTo(xb, y0); ctx.lineTo(xb + (x1 - xb) * 0.35, y0);
+      ctx.moveTo(xb + (x1 - xb) * 0.6, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + 14); ctx.moveTo(x1, y1 - 14); ctx.lineTo(x1, y1); ctx.lineTo(xb, y1); ctx.lineTo(xb, y1 - 20); ctx.stroke();
+      // 전지
+      const by = (y0 + y1) / 2; ctx.beginPath(); ctx.moveTo(xb, y0 + 20); ctx.lineTo(xb, by - 8); ctx.moveTo(xb - 14, by - 8); ctx.lineTo(xb + 14, by - 8); ctx.moveTo(xb - 7, by + 4); ctx.lineTo(xb + 7, by + 4); ctx.moveTo(xb, by + 4); ctx.lineTo(xb, y1 - 20); ctx.stroke();
+      ctx.fillStyle = P.text; ctx.fillText("9 V", xb - 26, by - 2); ctx.fillText("+", xb + 22, by - 14);
+      // 스위치
+      const sx0 = xb + (x1 - xb) * 0.35, sx1 = xb + (x1 - xb) * 0.6, closed = st.t >= 0;
+      ctx.beginPath(); ctx.arc(sx0, y0, 3, 0, TAU); ctx.arc(sx1, y0, 3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx0, y0); closed ? ctx.lineTo(sx1, y0) : ctx.lineTo(sx1 - 4, y0 - 16); ctx.stroke();
+      ctx.fillText("S", (sx0 + sx1) / 2, y0 - 22);
+      coilV(ctx, x1, y0 + 14, y1 - 14, P.accent); coilV(ctx, x2, y0 + 14, y1 - 14, P.accent2);
+      ctx.fillStyle = P.text; ctx.beginPath(); ctx.arc(x1 - 16, y0 + 18, 5, 0, TAU); ctx.fill();
+      ctx.fillText("A", x1 - 16, y0 - 10);
+      ctx.fillStyle = P.accent2; ctx.font = font(15);
+      if (st.ans) { ctx.fillStyle = P.text; ctx.beginPath(); ctx.arc(x2 + 22, st.s > 0 ? y0 + 18 : y1 - 18, 5, 0, TAU); ctx.fill(); }
+      else { ctx.fillText("?", x2 + 22, y0 + 18); ctx.fillText("?", x2 + 22, y1 - 18); }
+      ctx.font = font(13);
+      // 2차 → 전압계
+      ctx.strokeStyle = P.text; ctx.beginPath(); ctx.moveTo(x2, y0 + 14); ctx.lineTo(x2, y0); ctx.lineTo(xm, y0); ctx.lineTo(xm, by - 22); ctx.moveTo(xm, by + 22); ctx.lineTo(xm, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 - 14); ctx.stroke();
+      ctx.beginPath(); ctx.arc(xm, by, 22, 0, TAU); ctx.fillStyle = P.bg; ctx.fill(); ctx.stroke(); ctx.fillStyle = P.text; ctx.fillText("V", xm, by); ctx.fillText("+", xm + 12, y0 + 12);
+      // 바늘 계기
+      const mx = narrow ? w * 0.5 : w * 0.82, my = narrow ? h * 0.97 : h * 0.92, mr = narrow ? Math.min(w * 0.3, h * 0.24) : Math.min(w * 0.14, h * 0.5);
+      ctx.strokeStyle = P.dim; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(mx, my, mr, PI * 1.2, PI * 1.8); ctx.stroke();
+      for (let j = -5; j <= 5; j++) { const q = -PI / 2 + j * 0.1 * 0.94; ctx.beginPath(); ctx.moveTo(mx + Math.cos(q) * mr, my + Math.sin(q) * mr); ctx.lineTo(mx + Math.cos(q) * (mr - (j % 5 ? 5 : 10)), my + Math.sin(q) * (mr - (j % 5 ? 5 : 10))); ctx.stroke(); }
+      ctx.fillStyle = P.dim; ctx.fillText("−", mx - mr * 0.9, my - mr * 0.75); ctx.fillText("+", mx + mr * 0.9, my - mr * 0.75); ctx.fillText("0", mx, my - mr - 10);
+      const q = -PI / 2 + Math.max(-1.1, Math.min(1.1, st.th)) * 0.47;
+      ctx.strokeStyle = P.accent2; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(q) * (mr - 8), my + Math.sin(q) * (mr - 8)); ctx.stroke();
+      ctx.fillStyle = P.text; ctx.beginPath(); ctx.arc(mx, my, 4, 0, TAU); ctx.fill();
+      // 작은 v₂ 기록
+      if (!narrow) {
+        const gb = { x: w * 0.66, y: 14, w: w * 0.32, h: h * 0.26 };
+        SB.chart(ctx, gb, { x: [0, 5], y: [-9, 9], xTicks: [0, 5], yTicks: [-8, 0, 8], xFmt: (v) => v + " ms", series: [{ data: st.trace, color: P.accent2, width: 2 }] });
+      }
+      ctx.restore();
+    }, { aspect: 0.46, minHeight: 280, maxHeight: 340 });
+    const loop = SB.loop("mini-kick", (dt) => {
+      if (st.t < 0) return;
+      const sub = 8; for (let j = 0; j < sub; j++) { const h = dt / sub; st.t += h; const tgt = v2(st.t) / 8.1, wn = 7, z = 0.45; st.om += h * (wn * wn * (tgt - st.th) - 2 * z * wn * st.om); st.th += h * st.om; }
+      if (st.t < 5) st.trace.push([st.t, v2(st.t)]);
+      cv.redraw();
+    });
+    $("kick-sw").addEventListener("click", () => { st.t = 0; st.th = 0; st.om = 0; st.trace = [[0, 0]]; st.pressed = true; $("kick-sw").textContent = "다시 (열고 닫기)"; loop.start(); });
+    const answer = (top) => {
+      if (!st.pressed) { $("kick-r").textContent = "먼저 스위치를 닫아 바늘을 보라."; return; }
+      const ok = (top ? 1 : -1) === st.s; st.ans = true;
+      $("kick-r").textContent = ok ? `정답: 바늘이 ${st.s > 0 ? "+" : "−"} 쪽으로 튀었으니 점은 ${st.s > 0 ? "전압계 + 리드가 닿은 위" : "아래"} 단자.` : `아니다. 바늘이 ${st.s > 0 ? "+" : "−"} 쪽으로 튀었으므로 점은 ${st.s > 0 ? "위" : "아래"} 단자다.`;
+      cv.redraw();
+    };
+    $("kick-top").addEventListener("click", () => answer(true)); $("kick-bot").addEventListener("click", () => answer(false));
+    $("kick-new").addEventListener("click", () => { st.s = pick([1, -1]); st.t = -1; st.th = 0; st.om = 0; st.trace = []; st.pressed = false; st.ans = null; $("kick-sw").textContent = "스위치 닫기"; $("kick-r").textContent = "새 코일 쌍. 점은 숨겨져 있다."; cv.redraw(); });
+  }
+
+  /* ================================================================ 탱글: 에너지, 직렬 결합 */
+  SB.tangle("tg-energy", (v) => {
+    const M = v.k * Math.sqrt(v.L1 * v.L2), wm = M * v.i1 * v.i2, w = 0.5 * v.L1 * v.i1 * v.i1 + 0.5 * v.L2 * v.i2 * v.i2 + wm;
+    return { M: Ckt.fmt(M * 1e-3, "H"), w: Ckt.fmt(w * 1e-3, "J"), wm: Ckt.fmt(wm * 1e-3, "J") };
+  });
+  SB.tangle("tg-series", (v) => { const M = v.k * Math.sqrt(v.L1 * v.L2); return { La: Ckt.fmt((v.L1 + v.L2 + 2 * M) * 1e-3, "H"), Lo: Ckt.fmt((v.L1 + v.L2 - 2 * M) * 1e-3, "H") }; });
+
+  /* ================================================================ 미니: 에너지와 k ≤ 1 */
+  {
+    const L1 = 40, L2 = 90;   // mH, i₁ = 1 A
+    const st = { x: -0.5 };
+    const gk = SB.range("en-k", (v) => (+v).toFixed(2) + (v > 1 ? " (불가능)" : ""), () => cv.redraw());
+    const gd = SB.seg("en-dir", () => cv.redraw());
+    const cv = SB.canvas("cv-energy", (ctx, w, h, self) => {
+      const P = pal(), k = +gk(), s = +gd() || -1, M = k * Math.sqrt(L1 * L2);
+      const wf = (x) => 0.5 * L1 + 0.5 * L2 * x * x + s * M * x;
+      const data = []; for (let j = 0; j <= 200; j++) { const x = -1.5 + (3 * j) / 200; data.push([x, wf(x)]); }
+      const xmin = -s * M / L2, wmin = wf(xmin), xr = [-1.5, 1.5], yr = [-20, 140];
+      const ch = SB.chart(ctx, { x: 58, y: 16, w: w - 76, h: h - 62 }, {
+        x: xr, y: yr, xLabel: "i₂ (A) — 아래에서 고른 방향 기준", yLabel: "w (mJ)",
+        hbands: [{ y0: -20, y1: 0, color: fade(P.bad, 0.13) }], hlines: [{ y: 0, color: P.dim }],
+        series: [{ data, color: k > 1 ? P.bad : P.accent, width: 2.6 }],
+        points: [{ x: xmin, y: wmin, color: P.accent2, r: 5, label: "최소 " + nf(wmin) + " mJ" }],
+      });
+      const hx = ch.X(st.x), hy = ch.Y(Math.min(138, wf(st.x)));
+      handle(ctx, hx, hy, P.accent, 12);
+      self._h = [hx, hy]; self._inv = inv(ch.box, xr, yr);
+      $("en-r").textContent = `M = ${nf(M)} mH · i₂ = ${nf(st.x)} A에서 w = ${nf(wf(st.x))} mJ · L₁(1−k²)/2 = ${nf(0.5 * L1 * (1 - k * k))} mJ${k > 1 ? " → 음수: k > 1은 불가능" : ""}`;
+    }, { aspect: 0.5, minHeight: 240, maxHeight: 320 });
+    SB.drag(cv, { handles: () => (cv._h ? [{ id: "x", x: cv._h[0], y: cv._h[1], r: 14 }] : []), move: (id, x, y) => { if (!cv._inv) return; st.x = Math.max(-1.5, Math.min(1.5, cv._inv(x, y)[0])); cv.redraw(); } });
+  }
+
+  /* ================================================================ 시뮬레이터: 결합 코일 메시 해석 + T 등가 */
+  {
+    const W0 = 1000, F0 = W0 / TAU;
+    const MSPEC = `
+      V Vs 0,0 0,3 ac=20 label="V_s" lp=l
+      R R1 0,0 2,0 4 lp=t
+      L L1 2,0 4,0 10m lp=t
+      L L2 4,0 6,0 8m lp=t
+      C C1 4,0 4,3 125u lp=r
+      R RL 6,0 6,3 6 lp=r
+      W 0,3 6,3
+      GND 3,3
+      K K1 L1 L2 k=0.447 dot2=b label="M"`;
+    let tS = null, tSol = null;
+    const tcv = SB.canvas("cv-mesh-t", (ctx, w, h) => {
+      if (!tS) return;
+      const P = pal();
+      ctx.save(); ctx.font = font(12); ctx.fillStyle = P.dim; ctx.textAlign = "left"; ctx.fillText("T 등가 회로 (같은 I₁, I₂)", 8, 14); ctx.restore();
+      drawIn(ctx, tS, { x: 2, y: 22, w: w - 4, h: h - 44 }, { sol: tSol, ver: tS._ver });
+    }, { aspect: 0.62, minHeight: 230, maxHeight: 330 });
+    const gk = SB.range("ms-k", (v) => (+v).toFixed(3), () => apply());
+    const gd = SB.seg("ms-dot", () => apply());
+    let V = null;
+    const upd = (Vw) => {
+      const S = Vw.S, R1 = S.get("R1"), L1 = S.get("L1"), L2 = S.get("L2"), Cc = S.get("C1"), RL = S.get("RL"), k = +gk(), dotB = (gd() || "b") === "b";
+      const M = k * Math.sqrt(L1 * L2), sg = dotB ? -1 : 1, Zc = C.of(0, -1 / (W0 * Cc));
+      const Z11 = C.add(C.of(R1, W0 * L1), Zc), Z22 = C.add(C.of(RL, W0 * L2), Zc), Z12 = C.add(C.neg(Zc), C.of(0, sg * W0 * M));
+      const x = Ckt.csolve([[Z11, Z12], [Z12, Z22]], [C.of(20, 0), C.of(0, 0)]);
+      $("ms-mat").innerHTML = SB.tex(`\\begin{bmatrix} ${trect(Z11)} & ${trect(Z12)} \\\\ ${trect(Z12)} & ${trect(Z22)} \\end{bmatrix}\\begin{bmatrix}\\mathbf I_1\\\\ \\mathbf I_2\\end{bmatrix} = \\begin{bmatrix} 20 \\\\ 0 \\end{bmatrix}`, true);
+      $("ms-note").innerHTML = `${SB.tex(`\\mathbf Z_{12} = -\\tfrac{1}{j\\omega C} ${dotB ? "-" : "+"} j\\omega M`)}: \\(\\mathbf I_2\\)가 \\(L_2\\)의 점${dotB ? "에서 나오므로" : "으로 들어가므로"} 상호 항은 ${dotB ? "−" : "+"}. \\(\\omega M = ${tn(W0 * M)}\\) Ω.`;
+      SB.math($("ms-note"));
+      const s = Vw.sol;
+      if (s) { SB.stat("ms-i1", pol(s.i("L1"), "A")); SB.stat("ms-i2", pol(s.i("L2"), "A")); SB.stat("ms-p", nf(C.abs(s.i("RL")) ** 2 * RL) + " W"); }
+      // T 등가
+      const La = L1 - (dotB ? M : -M), Lb = L2 - (dotB ? M : -M), Lc = dotB ? M : -M;
+      const lab = (v) => Ckt.fmt(v, "H").replace("−", "−");
+      tS = Ckt.schematic(`
+        V Vs 0,0 0,3 ac=20 label="V_s" lp=l
+        R R1 0,0 1.5,0 ${R1}
+        L La 1.5,0 3,0 ${La} label="${lab(La)}"
+        L Lb 3,0 4.5,0 ${Lb} label="${lab(Lb)}"
+        L Lc 3,0 3,1.5 ${Lc} label="${lab(Lc)}" lp=r
+        C C1 3,1.5 3,3 ${Cc} lp=r
+        R RL 4.5,0 4.5,3 ${RL} lp=r
+        W 0,3 4.5,3
+        GND 2,3`);
+      tS._ver = [La, Lb, Lc, R1, RL, Cc].map((v) => v.toPrecision(3)).join(",");
+      tSol = tS.ac(F0);
+      if (tSol) SB.stat("ms-t", `${pol(tSol.i("La"))}, ${pol(tSol.i("Lb"))} A`);
+      if (x && s) { /* 손 계산과 해석기 일치 확인용 */ }
+      tcv.redraw();
+    };
+    const apply = () => { if (!V) return; const p = V.S.by.K1; if ((gd() || "b") === "b") p.kv.dot2 = "b"; else delete p.kv.dot2; V.S.set("K1", +gk()); V.update(); };
+    V = Ckt.view("cv-mesh", MSPEC, {
+      analysis: { ac: F0 }, flow: true, omega: 1.2, maxHeight: 330,
+      edit: { R1: { min: 0.5, max: 40, log: true }, L1: { min: 1e-3, max: 40e-3, log: true }, L2: { min: 1e-3, max: 40e-3, log: true }, C1: { min: 10e-6, max: 1e-3, log: true }, RL: { min: 0.5, max: 60, log: true } },
+      onChange: upd, overlay: fitView(true),
+    });
+    upd(V);
+  }
+
+  SB.drill("drill-mesh", () => {
+    const Vs = pick([10, 20, 50, 100]), R1 = pick([1, 2, 4, 5]), X1 = pick([5, 8, 10, 20]), X2 = pick([10, 20, 40]), RL = pick([4, 8, 10, 20, 40]);
+    const XM = Math.round(pick([0.3, 0.5, 0.7, 0.9]) * Math.sqrt(X1 * X2));
+    const Z22 = C.of(RL, X2), Zin = C.add(C.of(R1, X1), C.div(C.of(XM * XM, 0), Z22)), I1 = C.div(C.of(Vs, 0), Zin), I2 = C.mul(C.div(C.of(0, XM), Z22), I1);
+    return {
+      q: `<p>선형 변압기(두 점 모두 위)의 1차에 \\(\\mathbf V_s = ${Vs}\\angle0^\\circ\\) V(실횻값)와 \\(R_1 = ${R1}\\) Ω, 2차에 부하 \\(R_L = ${RL}\\) Ω이 있다. \\(\\omega L_1 = ${X1}\\) Ω, \\(\\omega L_2 = ${X2}\\) Ω, \\(\\omega M = ${XM}\\) Ω, 권선 저항은 없다. \\(|\\mathbf I_1|\\)과 \\(|\\mathbf I_2|\\)는?</p>`,
+      answer: [Number(C.abs(I1).toPrecision(4)), Number(C.abs(I2).toPrecision(4))], label: ["|I₁| =", "|I₂| ="], unit: ["A", "A"], tol: "1%",
+      sol: `\\(\\mathbf Z_{22} = ${trect(Z22)}\\) Ω, \\(\\mathbf Z_r = ${XM * XM}/\\mathbf Z_{22} = ${trect(C.div(C.of(XM * XM, 0), Z22))}\\) Ω, \\(\\mathbf Z_{in} = ${R1} + j${X1} + \\mathbf Z_r = ${trect(Zin)}\\) Ω. \\(\\mathbf I_1 = ${Vs}/\\mathbf Z_{in} = ${tpol(I1)}\\) A, \\(\\mathbf I_2 = j\\omega M\\mathbf I_1/\\mathbf Z_{22} = ${tpol(I2)}\\) A.`,
+    };
+  });
+
+  /* ================================================================ 시뮬레이터: 반사 임피던스 */
+  {
+    const W0 = 1000, X1 = 20, X2 = 20, R1 = 2, R2 = 1;
+    const st = { zl: C.of(20, 0), targets: [50, 25, 75, 40], ti: 0, score: 0, hit: false };
+    const gk = SB.range("rf-k", (v) => (+v).toFixed(2), () => redraw());
+    const calc = () => { const k = +gk(), XM = k * Math.sqrt(X1 * X2), Z22 = C.add(st.zl, C.of(R2, X2)), Zr = C.div(C.of(XM * XM, 0), Z22), Zin = C.add(C.of(R1, X1), Zr); const I1 = C.div(C.of(10, 0), Zin), I2 = C.mul(C.div(C.of(0, XM), Z22), I1); const PL = C.abs(I2) ** 2 * st.zl.re, Pin = C.mul(C.of(10, 0), C.conj(I1)).re; return { k, XM, Z22, Zr, Zin, PL, Pin }; };
+    const lxr = [0, 100], lyr = [-60, 60], rxr = [0, 120], ryr = [-80, 80];
+    const plane = (ctx, w, h, xr, yr, xl, yl) => SB.chart(ctx, { x: 50, y: 14, w: w - 62, h: h - 58 }, { x: xr, y: yr, xLabel: xl, yLabel: yl, hlines: [{ y: 0, color: SB.palette().faint }] });
+    const clip = (ch, z, xr, yr) => [ch.X(Math.max(xr[0], Math.min(xr[1], z.re))), ch.Y(Math.max(yr[0], Math.min(yr[1], z.im)))];
+    const lab = (ctx, t, x, y, c) => { ctx.save(); ctx.font = font(12); ctx.fillStyle = c; ctx.textAlign = "left"; ctx.fillText(t, x + 8, y - 8); ctx.restore(); };
+    const cvL = SB.canvas("cv-rf-l", (ctx, w, h, self) => {
+      const P = pal(), r = calc(), ch = plane(ctx, w, h, lxr, lyr, "R (Ω)  2차 평면", "X (Ω)");
+      const a = clip(ch, st.zl, lxr, lyr), b = clip(ch, r.Z22, lxr, lyr);
+      SB.arrow(ctx, a[0], a[1], b[0], b[1], { color: P.dim, width: 1.4 });
+      ctx.fillStyle = P.accent2; ctx.beginPath(); ctx.arc(b[0], b[1], 5, 0, TAU); ctx.fill(); lab(ctx, "Z₂₂ = Z_L + R₂ + jωL₂", b[0], b[1], P.accent2);
+      handle(ctx, a[0], a[1], P.accent, 12); lab(ctx, "Z_L", a[0] + 4, a[1] + 26, P.accent);
+      self._h = a; self._inv = inv(ch.box, lxr, lyr);
+    }, { aspect: 0.8, minHeight: 240, maxHeight: 340 });
+    const cvR = SB.canvas("cv-rf-r", (ctx, w, h) => {
+      const P = pal(), r = calc(), ch = plane(ctx, w, h, rxr, ryr, "R (Ω)  1차 평면", "X (Ω)");
+      // Z_L 실수부를 고정하고 X_L을 훑은 Z_in 궤적(원)
+      const loc = []; for (let j = 0; j <= 240; j++) { const xl = Math.tan(-PI / 2 + (PI * (j + 0.5)) / 241) * 30; const z22 = C.of(st.zl.re + R2, xl + X2); loc.push(C.add(C.of(R1, X1), C.div(C.of(r.XM * r.XM, 0), z22))); }
+      ctx.save(); ctx.strokeStyle = P.faint; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.3; ctx.beginPath(); loc.forEach((z, j) => { const [x, y] = [ch.X(z.re), ch.Y(z.im)]; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore();
+      const T = st.targets[st.ti], tx = ch.X(T), ty = ch.Y(0);
+      ctx.save(); ctx.strokeStyle = P.accent2; ctx.lineWidth = 2; [0.05, 0.1].forEach((f) => { ctx.beginPath(); ctx.arc(tx, ty, Math.abs(ch.X(T * (1 + f)) - tx), 0, TAU); ctx.stroke(); }); ctx.restore();
+      const o = clip(ch, C.of(R1, X1), rxr, ryr), zi = clip(ch, r.Zin, rxr, ryr), zr = clip(ch, r.Zr, rxr, ryr);
+      SB.arrow(ctx, ch.X(0), ch.Y(0), zr[0], zr[1], { color: P.accent2, width: 1.6 });
+      lab(ctx, "Z_r", zr[0], zr[1] + 20, P.accent2);
+      SB.arrow(ctx, o[0], o[1], zi[0], zi[1], { color: P.accent, width: 2 });
+      ctx.fillStyle = P.dim; ctx.beginPath(); ctx.arc(o[0], o[1], 4, 0, TAU); ctx.fill(); lab(ctx, "Z₁₁", o[0], o[1], P.dim);
+      ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(zi[0], zi[1], 6, 0, TAU); ctx.fill(); lab(ctx, "Z_in", zi[0], zi[1], P.accent);
+    }, { aspect: 0.8, minHeight: 240, maxHeight: 340 });
+    function redraw() {
+      const r = calc(), T = st.targets[st.ti], ok = C.abs(C.sub(r.Zin, C.of(T, 0))) < 0.05 * T;
+      SB.stat("rf-z22", rect(r.Z22) + " Ω"); SB.stat("rf-zr", rect(r.Zr) + " Ω"); SB.stat("rf-zin", rect(r.Zin) + " Ω");
+      SB.stat("rf-p", `${nf(r.PL)} W · ${nf((100 * r.PL) / r.Pin)} %`);
+      if (ok && !st.hit) { st.hit = true; st.score++; }
+      SB.stat("rf-score", String(st.score));
+      $("rf-goal").innerHTML = ok ? `<b>명중!</b> \\(\\mathbf Z_{in} = ${trect(r.Zin)}\\) Ω — 1차가 ${T} Ω 순저항으로 보인다. 부하 \\(\\mathbf Z_L = ${trect(st.zl)}\\) Ω, \\(k = ${r.k.toFixed(2)}\\). '과녁 바꾸기'로 다음 문제.` : `<b>과녁:</b> 1차 입력 임피던스를 \\(${T}\\) Ω 순저항(오른쪽 주황 원 안, ±5 %)으로 만들어라. 부하 점과 \\(k\\)를 함께 쓴다.`;
+      SB.math($("rf-goal"));
+      cvL.redraw(); cvR.redraw();
+    }
+    SB.drag(cvL, { handles: () => (cvL._h ? [{ id: "z", x: cvL._h[0], y: cvL._h[1], r: 14 }] : []), move: (id, x, y) => { if (!cvL._inv) return; const [re, im] = cvL._inv(x, y); st.zl = C.of(Math.max(0, Math.min(100, Math.round(re * 2) / 2)), Math.max(-60, Math.min(60, Math.round(im * 2) / 2))); redraw(); } });
+    $("rf-next").addEventListener("click", () => { st.ti = (st.ti + 1) % st.targets.length; st.hit = false; redraw(); });
+    redraw();
+  }
+  SB.tangle("tg-refl", (v) => { const XM = v.k * 20, Z22 = C.of(v.R, 20), Zr = C.div(C.of(XM * XM, 0), Z22), Xin = 20 + Zr.im; return { zr: rect(Zr), leq: Ckt.fmt(Xin / 1000, "H") }; });
+
+  /* ================================================================ 시뮬레이터: 무선 전력 링크 */
+  {
+    const L = 100e-6, f0 = 100e3, Cc = 1 / ((TAU * f0) ** 2 * L), R = 0.5, Rs = 5, RL = 5, Vs = 10, Pav = Vs * Vs / (4 * Rs), rp = 4;
+    const st = { g: 3, f: 100e3 };
+    const kOf = (g) => 0.6 / Math.pow(1 + (g / rp) ** 2, 1.5);
+    const link = (f, k) => { const w = TAU * f, X = w * L - 1 / (w * Cc), XM = w * k * L, Z1 = C.of(Rs + R, X), Z2 = C.of(R + RL, X); const I1 = C.div(C.of(Vs, 0), C.add(Z1, C.div(C.of(XM * XM, 0), Z2))), I2 = C.mul(C.div(C.of(0, XM), Z2), I1); const PL = C.abs(I2) ** 2 * RL, Plink = C.abs(I1) ** 2 * R + C.abs(I2) ** 2 * (R + RL); return { PL, eta: PL / Plink }; };
+    let cvG = null;
+    const cvC = SB.canvas("cv-wpt-c", (ctx, w, h, self) => {
+      const P = pal(), base = h - 40, sc = (h - 90) / 15, cx = w / 2, pw = Math.min(w * 0.6, 220), k = kOf(st.g);
+      ctx.save();
+      ctx.fillStyle = fade(P.faint, 0.33); ctx.fillRect(0, base + 12, w, 28);
+      ctx.font = font(12); ctx.fillStyle = P.dim; ctx.textAlign = "center"; ctx.fillText("송신 패드 (바닥)", cx, base + 30);
+      const ry = base - st.g * sc;
+      ctx.globalAlpha = 0.2 + 1.2 * k; ctx.strokeStyle = P.accent; ctx.lineWidth = 1.6;
+      for (let j = 1; j <= 4; j++) { const dx = (pw / 2) * (j / 4); ctx.beginPath(); ctx.moveTo(cx - dx, base); ctx.bezierCurveTo(cx - dx, ry - 10, cx + dx, ry - 10, cx + dx, base); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      const pad = (y, col) => { ctx.fillStyle = fade(col, 0.2); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.fillRect(cx - pw / 2, y - 6, pw, 12); ctx.strokeRect(cx - pw / 2, y - 6, pw, 12); for (let j = -3; j <= 3; j++) { ctx.beginPath(); ctx.arc(cx + (j * pw) / 8, y, 3, 0, TAU); ctx.fillStyle = col; ctx.fill(); } };
+      pad(base, P.accent); pad(ry, P.accent2);
+      ctx.fillStyle = P.accent2; ctx.fillText("수신 패드", cx, ry - 16);
+      ctx.strokeStyle = P.dim; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx + pw / 2 + 14, base); ctx.lineTo(cx + pw / 2 + 14, ry); ctx.stroke();
+      ctx.textAlign = "left"; ctx.fillStyle = P.text; ctx.fillText(`${st.g.toFixed(1)} cm`, cx + pw / 2 + 18, (base + ry) / 2);
+      ctx.fillText(`k = ${k.toFixed(3)}`, 10, 18);
+      ctx.restore();
+      handle(ctx, cx, ry, P.accent2, 13); self._h = [cx, ry]; self._g = (py) => (base - py) / sc;
+    }, { aspect: 0.8, minHeight: 240, maxHeight: 330 });
+    cvG = SB.canvas("cv-wpt-g", (ctx, w, h, self) => {
+      const P = pal(), k = kOf(st.g), d1 = [], d2 = [];
+      for (let j = 0; j <= 300; j++) { const f = 70e3 + (60e3 * j) / 300, r = link(f, k); d1.push([f / 1e3, r.PL / Pav]); d2.push([f / 1e3, r.eta]); }
+      const r = link(st.f, k);
+      const ch = SB.chart(ctx, { x: 46, y: 26, w: w - 58, h: h - 70 }, { x: [70, 130], y: [0, 1.05], xLabel: "f (kHz)", xTicks: [70, 85, 100, 115, 130], series: [{ data: d2, color: P.accent2, width: 2 }, { data: d1, color: P.accent, width: 2.6 }], vlines: [{ x: st.f / 1e3, color: P.dim }], points: [{ x: st.f / 1e3, y: r.PL / Pav, color: P.accent, r: 5 }, { x: st.f / 1e3, y: r.eta, color: P.accent2, r: 4 }] });
+      legend(ctx, [["P_L / 5 W", P.accent], ["효율 η", P.accent2]], ch.box.x + 4, 12);
+      const hx = ch.X(st.f / 1e3), hy = ch.box.y + ch.box.h - 14; handle(ctx, hx, hy, P.dim, 12);
+      self._h = [hx, hy]; self._inv = inv(ch.box, [70, 130], [0, 1.05]);
+      SB.stat("wpt-k", `${st.g.toFixed(1)} cm · k = ${k.toFixed(3)} · M = ${Ckt.fmt(k * L, "H")}`);
+      SB.stat("wpt-f", `${nf(st.f / 1e3, 4)} kHz`);
+      SB.stat("wpt-p", `${nf(r.PL)} W (최대 ${Pav} W)`); SB.stat("wpt-e", `${nf(100 * r.eta)} %`);
+    }, { aspect: 0.8, minHeight: 240, maxHeight: 330 });
+    SB.drag(cvC, { handles: () => (cvC._h ? [{ id: "g", x: cvC._h[0], y: cvC._h[1], r: 16 }] : []), move: (id, x, y) => { st.g = Math.max(0.5, Math.min(15, cvC._g(y))); cvC.redraw(); cvG.redraw(); } });
+    SB.drag(cvG, { handles: () => (cvG._h ? [{ id: "f", x: cvG._h[0], y: cvG._h[1], r: 14 }] : []), move: (id, x, y) => { if (!cvG._inv) return; st.f = Math.max(70e3, Math.min(130e3, cvG._inv(x, y)[0] * 1e3)); cvG.redraw(); } });
+  }
+
+  /* ================================================================ 미니: 이상 변압기로 가는 길 */
+  {
+    const n = 2, RL = 40, Rp = RL / (n * n);
+    const kOf = (s) => (s >= 3.49 ? 1 : 1 - 0.5 * Math.pow(10, -s));
+    const resp = (k, X1) => { const X2 = n * n * X1, XM = k * n * X1, Z22 = C.of(RL, X2), Zin = C.add(C.of(0, X1), C.div(C.of(XM * XM, 0), Z22)); const vr = C.div(C.of(0, XM * RL), C.mul(Z22, Zin)); return { Zin, vr }; };
+    const gk = SB.range("id-k", (v) => { const k = kOf(+v); return k === 1 ? "1 (완전)" : k.toFixed(4); }, () => cv.redraw());
+    const gl = SB.range("id-l", (v) => nf(Rp * Math.pow(10, +v)) + " Ω", () => cv.redraw());
+    const cv = SB.canvas("cv-ideal", (ctx, w, h) => {
+      const P = pal(), k = kOf(+gk()), xs = Math.pow(10, +gl()), d1 = [], d2 = [];
+      for (let j = 0; j <= 200; j++) { const x = Math.pow(10, -1 + (4 * j) / 200), r = resp(k, x * Rp); d1.push([x, C.abs(r.Zin) / Rp]); d2.push([x, C.abs(r.vr) / n]); }
+      const r = resp(k, xs * Rp);
+      SB.chart(ctx, { x: 50, y: 24, w: w - 66, h: h - 70 }, { x: [0.1, 1000], y: [0, 2], logX: true, xLabel: "ωL₁ / (R_L/n²)", xFmt: (v) => String(v), hlines: [{ y: 1, color: P.dim }], series: [{ data: d1, color: P.accent, width: 2.4 }, { data: d2, color: P.accent2, width: 2.4, dash: [6, 4] }], points: [{ x: xs, y: Math.min(2, C.abs(r.Zin) / Rp), color: P.accent, r: 5 }, { x: xs, y: Math.min(2, C.abs(r.vr) / n), color: P.accent2, r: 5 }] });
+      legend(ctx, [["|Z_in| / 10 Ω", P.accent], ["|V₂/(nV₁)|", P.accent2]], 56, 12);
+      $("id-r").textContent = `Z_in = ${rect(r.Zin)} Ω (이상: 10 Ω) · V₂/V₁ = ${pol(r.vr)} (이상: 2∠0°)`;
+    }, { aspect: 0.48, minHeight: 230, maxHeight: 310 });
+  }
+  SB.tangle("tg-ideal", (v) => { const n = v.N2 / v.N1, V2 = v.V1 * n, I2 = V2 / v.R, I1 = I2 * n; return { V2: nf(V2) + " V", I2: nf(I2) + " A", I1: nf(I1) + " A", Rin: Ckt.fmt(v.R / (n * n), "Ω") }; });
+  SB.drill("drill-xf", () => {
+    const Vs = pick([100, 120, 240]), Rs = pick([2, 5, 10, 50]), [N1, N2] = pick([[2, 1], [4, 1], [5, 1], [10, 1], [1, 2], [1, 3]]), RL = pick([1, 2, 4, 8, 16, 50]);
+    const n = N2 / N1, Zin = RL / (n * n), I1 = Vs / (Rs + Zin), V2 = n * I1 * Zin, P = (V2 * V2) / RL;
+    return {
+      q: `<p>\\(${Vs}\\) V(실횻값), 내부 저항 \\(${Rs}\\) Ω인 전원이 권선비 \\(N_1 : N_2 = ${N1} : ${N2}\\)인 이상 변압기 1차에 연결되고 2차에 \\(${RL}\\) Ω 부하가 있다. 부하 전압과 전력은?</p>`,
+      answer: [Number(V2.toPrecision(4)), Number(P.toPrecision(4))], label: ["V₂ =", "P_L ="], unit: ["V", "W"], tol: "1%",
+      sol: `\\(n = ${tn(n)}\\), 1차에서 본 부하 \\(R_L/n^2 = ${tn(Zin)}\\) Ω. \\(I_1 = ${Vs}/(${Rs} + ${tn(Zin)}) = ${tn(I1)}\\) A, \\(V_1 = ${tn(I1 * Zin)}\\) V, \\(V_2 = nV_1 = ${tn(V2)}\\) V, \\(P_L = V_2^2/R_L = ${tn(P)}\\) W.`,
+    };
+  });
+
+  /* ================================================================ 임피던스 정합 */
+  const ratioStr = (n) => (n < 1 ? `${nf(1 / n)} : 1` : `1 : ${nf(n)}`);
+  SB.tangle("tg-match", (v) => { const n = Math.sqrt(v.RL / v.Rs), f = (4 * v.Rs * v.RL) / (v.Rs + v.RL) ** 2; return { n: nf(n), r: ratioStr(n), f: nf(100 * f) + " %" }; });
+  {
+    const rounds = [[800, 8, "증폭기 출력 800 Ω → 8 Ω 스피커"], [50, 2, "50 Ω RF 전원 → 2 Ω 부하(플라스마 근사)"], [75, 300, "75 Ω 동축 케이블 → 300 Ω 안테나"], [5000, 4, "진공관 증폭기 5 kΩ → 4 Ω 스피커"], [600, 50, "600 Ω 오디오 선로 → 50 Ω 입력"], [10, 160, "10 Ω 센서 → 160 Ω 증폭기 입력"]];
+    const st = { r: 0, n: 1, score: 0, tot: 0, checked: false, show: false };
+    const SPEC = `
+      V Vs 0,0 0,2 ac=10 label="V_s" lp=l
+      R Rs 0,0 2,0 800
+      XF T1 3,1 n=1
+      W 4,0 5,0
+      R RL 5,0 5,2 8 lp=r
+      W 4,2 5,2
+      W 0,2 2,2
+      GND 1,2
+      GND 4.5,2`;
+    let V = null, G = null;
+    const Rs = () => rounds[st.r][0], RL = () => rounds[st.r][1];
+    const frac = (n) => { const z = RL() / (n * n); return (4 * Rs() * z) / (Rs() + z) ** 2; };
+    const sync = () => {
+      if (!V) return;
+      const S = V.S; S.set("Rs", Rs()); S.set("RL", RL()); S.set("T1", st.n);
+      S.by.Rs.kv.label = `R_s = ${Ckt.fmt(Rs(), "Ω")}`; S.by.RL.kv.label = `R_L = ${Ckt.fmt(RL(), "Ω")}`; S.by.T1.kv.label = ratioStr(st.n);
+      V.update();
+    };
+    const info = () => {
+      const f = frac(st.n);
+      SB.stat("mt-n", ratioStr(st.n) + ` (n = ${nf(st.n)})`); SB.stat("mt-zin", Ckt.fmt(RL() / (st.n * st.n), "Ω"));
+      SB.stat("mt-p", `${nf(100 * f)} %  (${Ckt.fmt(f * 100 / (4 * Rs()), "W")})`); SB.stat("mt-score", `${st.score} / ${st.tot}`);
+      if (G) G.redraw();
+    };
+    const goal = (msg) => { $("mt-goal").innerHTML = `<b>문제 ${st.r + 1}:</b> ${rounds[st.r][2]}. 부하에 최대 전력이 가는 권선비를 찾아라. ${msg || ""}`; };
+    G = SB.canvas("cv-match-g", (ctx, w, h, self) => {
+      const P = pal(), d = []; for (let j = 0; j <= 240; j++) { const n = Math.pow(10, -2 + (3 * j) / 240); d.push([n, frac(n)]); }
+      const ch = SB.chart(ctx, { x: 50, y: 18, w: w - 64, h: h - 64 }, { x: [0.01, 10], y: [0, 1.05], logX: true, xLabel: "n = N₂/N₁", yLabel: "P_L / P_max", xFmt: (v) => String(v), series: st.show ? [{ data: d, color: P.accent, width: 2.2, dash: [5, 4] }] : [], hlines: [{ y: 0.98, color: fade(P.accent2, 0.53) }] });
+      const hx = ch.X(st.n), hy = ch.Y(frac(st.n));
+      ctx.save(); ctx.strokeStyle = P.dim; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(hx, ch.box.y + ch.box.h); ctx.lineTo(hx, hy); ctx.stroke(); ctx.restore();
+      handle(ctx, hx, hy, P.accent, 12); self._h = [hx, hy]; self._inv = inv(ch.box, [0.01, 10], [0, 1.05], true);
+    }, { aspect: 0.75, minHeight: 230, maxHeight: 320 });
+    V = Ckt.view("cv-match", SPEC, { analysis: { ac: 1000 }, flow: true, omega: 1.5, maxHeight: 300, margin: 0.6, overlay: fitView(false) });
+    SB.drag(G, { handles: () => (G._h ? [{ id: "n", x: G._h[0], y: G._h[1], r: 14 }] : []), move: (id, x, y) => { if (!G._inv) return; const n = G._inv(x, y)[0]; st.n = Number(Math.max(0.01, Math.min(10, n)).toPrecision(3)); sync(); info(); } });
+    $("mt-curve").addEventListener("change", (e) => { st.show = e.target.checked; G.redraw(); });
+    $("mt-check").addEventListener("click", () => {
+      const f = frac(st.n), ok = f >= 0.98, nopt = Math.sqrt(RL() / Rs());
+      if (!st.checked) { st.tot++; if (ok) st.score++; st.checked = true; }
+      goal(ok ? `<b>정답!</b> \\(n = \\sqrt{R_L/R_s} = ${tn(nopt)}\\), 곧 ${ratioStr(nopt)}. 1차에서 부하가 ${Ckt.fmt(Rs(), "Ω")}로 보인다.` : `아직 ${nf(100 * f)} %. 정합이면 1차에서 본 \\(R_L/n^2\\)이 \\(R_s\\)와 같아야 한다.`);
+      SB.math($("mt-goal")); info();
+    });
+    $("mt-next").addEventListener("click", () => { st.r = (st.r + 1) % rounds.length; st.n = 1; st.checked = false; sync(); goal(); info(); });
+    sync(); goal(); info();
+  }
+
+  /* ================================================================ 시뮬레이터: 펄스 변압기 주파수 응답 */
+  {
+    const Rs = 10, RL = 50, Rpar = (Rs * RL) / (Rs + RL), G0 = RL / (Rs + RL), Cw = 20e-12;
+    const st = { Lm: 50e-6, Ll: 5e-6 };
+    const H = (f) => { const w = TAU * f, Zb = $("re-cw").checked ? Ckt.par(C.of(RL, 0), C.of(0, -1 / (w * Cw))) : C.of(RL, 0), Zab = C.add(C.of(0, w * st.Ll), Zb), Za = Ckt.par(C.of(0, w * st.Lm), Zab); return C.mul(C.div(Za, C.add(C.of(Rs, 0), Za)), C.div(Zb, Zab)); };
+    const dB = (z) => 20 * Math.log10(C.abs(z) / G0);
+    const fL = () => Rpar / (TAU * st.Lm), fH = () => (Rs + RL) / (TAU * st.Ll);
+    const cv = SB.canvas("cv-real", (ctx, w, h, self) => {
+      const P = pal(), d = []; for (let j = 0; j <= 300; j++) { const f = Math.pow(10, 1 + (7 * j) / 300); d.push([f, dB(H(f))]); }
+      const ch = SB.chart(ctx, { x: 52, y: 18, w: w - 66, h: h - 64 }, { x: [10, 1e8], y: [-40, 12], logX: true, xLabel: "f (Hz)", yLabel: "|V₂/V_s| 중간 대역 기준 (dB)", xFmt: (v) => (v >= 1e6 ? v / 1e6 + "M" : v >= 1e3 ? v / 1e3 + "k" : String(v)), bands: [{ x0: 1e4, x1: 5e6, color: fade(P.accent2, 0.09) }], hlines: [{ y: -3, color: fade(P.accent2, 0.67) }, { y: 0, color: P.faint }], series: [{ data: d, color: P.accent, width: 2.6 }] });
+      const a = [ch.X(fL()), ch.Y(Math.max(-40, dB(H(fL()))))], b = [ch.X(fH()), ch.Y(Math.max(-40, Math.min(12, dB(H(fH())))))];
+      handle(ctx, a[0], a[1], P.accent, 12); handle(ctx, b[0], b[1], P.accent, 12);
+      ctx.save(); ctx.font = font(12); ctx.fillStyle = P.dim; ctx.textAlign = "center"; ctx.fillText("f_L (L_m)", a[0], a[1] + 26); ctx.fillText("f_H (L_l)", b[0], b[1] + 26); ctx.restore();
+      self._a = a; self._b = b; self._inv = inv(ch.box, [10, 1e8], [-40, 12], true);
+      const k = Math.sqrt(st.Lm / (st.Lm + st.Ll));
+      SB.stat("re-lm", `${Ckt.fmt(st.Lm, "H")} · ${Ckt.fmt(fL(), "Hz")}`); SB.stat("re-ll", `${Ckt.fmt(st.Ll, "H")} · ${Ckt.fmt(fH(), "Hz")}`);
+      SB.stat("re-k", k.toFixed(4)); SB.stat("re-g", `${nf(G0)} (${nf(20 * Math.log10(G0))} dB)`);
+      let ok = true; for (let j = 0; j <= 60; j++) { const f = Math.pow(10, 4 + (Math.log10(5e6) - 4) * j / 60); const v = dB(H(f)); if (v < -3 || v > 3) { ok = false; break; } }
+      $("re-goal").innerHTML = ok ? `<b>과녁 달성!</b> 10 kHz–5 MHz가 ±3 dB 안에 든다. 이때 \\(k = ${k.toFixed(4)}\\) — 넓은 대역에는 \\(1 - k\\)가 아주 작아야 한다.` : `<b>과녁:</b> 10 kHz–5 MHz(주황 띠)에서 응답이 −3 dB 선 아래로 떨어지지 않게(봉우리도 +3 dB 이하로) 두 모서리를 옮겨라.`;
+      SB.math($("re-goal"));
+    }, { aspect: 0.5, minHeight: 260, maxHeight: 360 });
+    SB.drag(cv, {
+      handles: () => (cv._a ? [{ id: "a", x: cv._a[0], y: cv._a[1], r: 14 }, { id: "b", x: cv._b[0], y: cv._b[1], r: 14 }] : []),
+      move: (id, x, y) => { if (!cv._inv) return; const f = cv._inv(x, y)[0]; if (id === "a") st.Lm = Math.max(1e-6, Math.min(0.1, Rpar / (TAU * Math.max(20, Math.min(f, fH() / 10))))); else st.Ll = Math.max(1e-9, Math.min(1e-3, (Rs + RL) / (TAU * Math.max(f, fL() * 10)))); cv.redraw(); },
+    });
+    $("re-cw").addEventListener("change", () => cv.redraw());
+    $("re-reset").addEventListener("click", () => { st.Lm = 50e-6; st.Ll = 5e-6; cv.redraw(); });
+  }
+
+  /* ================================================================ 미니: 볼트-초 균형 */
+  {
+    const per = 10e-6, cache = {};
+    const run = (D, cb) => {
+      const key = D.toFixed(2) + cb; if (cache[key]) return cache[key];
+      const list = [["V", "Vg", "g", "0", { pulse: [0, 12, 0, 10e-9, 10e-9, D * per - 10e-9, per] }], ["R", "Rs", "g", "a", 10]];
+      list.push(cb ? ["C", "Cb", "a", "p", 1e-6] : ["W", "Wb", "a", "p"]);
+      list.push(["L", "Lm", "p", "0", 500e-6], ["T", "T1", "p", "0", "s", "0", 1], ["R", "RL", "s", "0", 1000]);
+      const R = Ckt.circuit(list).tran(60 * per, { dt: per / 100 });
+      const v = R.v("s"), im = R.i("Lm"), last = [], all = [];
+      for (let i = 0; i < R.t.length; i++) { const t = R.t[i]; if (t >= 57 * per) last.push([(t - 57 * per) * 1e6, v[i]]); if (i % 4 === 0) all.push([t * 1e6, im[i]]); }
+      let imax = -1e9, imin = 1e9; for (let i = 0; i < R.t.length; i++) if (R.t[i] > 59 * per) { imax = Math.max(imax, im[i]); imin = Math.min(imin, im[i]); }
+      return (cache[key] = { last, all, imax, imin });
+    };
+    const gd = SB.range("vs-d", (v) => Math.round(v * 100) + " %", () => cv.redraw());
+    const cv = SB.canvas("cv-vs", (ctx, w, h) => {
+      const P = pal(), D = +gd(), cb = $("vs-cb").checked, r = run(D, cb);
+      SB.chart(ctx, { x: 50, y: 22, w: w - 64, h: h * 0.42 - 30 }, { x: [0, 30], y: [-13, 13], yLabel: "v₂ (V)", xTicks: [0, 10, 20, 30], yTicks: [-12, -6, 0, 6, 12], xFmt: (v) => v + " µs", hlines: [{ y: 12 * (1 - D), color: P.accent2 }, { y: -12 * D, color: P.accent2 }, { y: 0, color: P.faint }], series: [{ data: r.last, color: P.accent, width: 2.2 }] });
+      const ym = Math.max(0.2, Math.ceil(Math.max(Math.abs(r.imax), Math.abs(r.imin)) * 12) / 10);
+      SB.chart(ctx, { x: 50, y: h * 0.5 + 6, w: w - 64, h: h * 0.5 - 54 }, { x: [0, 600], y: [-ym, ym], xLabel: "t (µs)", yLabel: "iₘ (A)", hlines: [{ y: 0, color: P.faint }], series: [{ data: r.all, color: P.accent2, width: 1.4 }] });
+      $("vs-r").textContent = `켜짐 ${nf(12 * (1 - D))} V · 꺼짐 ${nf(-12 * D)} V · 자화 전류 평균 ${nf((r.imax + r.imin) / 2)} A${cb ? " (커패시터가 직류를 막음)" : ` ≈ 12D/R_s = ${nf(1.2 * D)} A`}`;
+    }, { aspect: 0.55, minHeight: 300, maxHeight: 400 });
+    $("vs-cb").addEventListener("change", () => cv.redraw());
+  }
+})();
+</script>
+</body>
+</html>
