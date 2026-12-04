@@ -327,6 +327,8 @@
       el.ron = O.ron != null ? Ckt.parseVal(O.ron) : 1e-6; el.roff = O.roff != null ? Ckt.parseVal(O.roff) : 1e12;
     }
   };
+  /** 마디 이름 정리(접지 별명 → "0", 회로도에서 같은 마디에 붙은 다른 N 이름 → 첫 이름) */
+  Circuit.prototype.node = function (n) { n = canon(n); return (this.alias && this.alias[n]) || n; };
   Circuit.prototype._push = function (el) { this.els.push(el); this.by[el.name] = el; return this; };
   Circuit.prototype.clone = function () {
     const c = new Circuit(); c.gmin = this.gmin;
@@ -628,7 +630,7 @@
     const S = { ok: true, mode: A.mode, f: A.f, s: A.s, t: A.t, x, xi, ix };
     const zero = cp ? C.of(0, 0) : 0, nan = cp ? C.of(NaN, NaN) : NaN;
     const val = (k) => (k < 0 ? zero : cp ? C.of(x[k], xi[k]) : x[k]);
-    S.v = (nm) => { nm = canon(nm); if (nm === "0") return zero; const k = ix.nodes.get(nm); return k == null ? nan : val(k); };
+    S.v = (nm) => { nm = ck.node(nm); if (nm === "0") return zero; const k = ix.nodes.get(nm); return k == null ? nan : val(k); };
     S.vd = (a, b = "0") => (cp ? C.sub(S.v(a), S.v(b)) : S.v(a) - S.v(b));
     S.i = (name) => {
       const e = ck.by[name];
@@ -795,7 +797,7 @@
   };
   function finishTran(R) {
     const ck = R.ck;
-    R.v = (n) => (canon(n) === "0" ? R.t.map(() => 0) : R.V[canon(n)] || []);
+    R.v = (n) => { n = ck.node(n); return n === "0" ? R.t.map(() => 0) : R.V[n] || []; };
     R.vd = (a, b = "0") => { const A = R.v(a), B = R.v(b); return A.map((v, k) => v - B[k]); };
     R.i = (name) => R.I[name] || [];
     R.p = (name) => { const e = ck.by[name], v = R.vd(e.nodes[0], e.nodes[1]), i = R.i(name); return v.map((x, k) => x * i[k]); };
@@ -1534,7 +1536,8 @@
     // 마디 이름
     const gname = new Map();
     for (const p of parts) if (p.type === "GND") gname.set(uf.find(keyOf(p.pts[0])), "0");
-    for (const p of parts) if ((p.type === "N" || p.type === "P") && p.pts[0]) { const r = uf.find(keyOf(p.pts[0])); if (!gname.has(r)) gname.set(r, p.name); }
+    const alias = {};
+    for (const p of parts) if ((p.type === "N" || p.type === "P") && p.pts[0]) { const r = uf.find(keyOf(p.pts[0])); if (!gname.has(r)) gname.set(r, p.name); else if (gname.get(r) !== p.name) alias[p.name] = gname.get(r); }
     let auto = 0;
     this.nodeAt = (pt) => { const r = uf.find(keyOf(pt)); if (!gname.has(r)) gname.set(r, "_n" + ++auto); return gname.get(r); };
     // 도선 조각(분할)
@@ -1603,6 +1606,7 @@
     for (const e of L) if (["R", "C", "L", "Z", "V", "I", "W", "D"].includes(e[0]) && e[2] === e[3]) console.warn(`Ckt.schematic: ${e[1]}의 두 단자가 같은 마디(${e[2]})에 있습니다 — 도선 위에 놓였는지 확인하세요`);
     if (!parts.some((p) => p.type === "GND") && L.length) console.warn("Ckt.schematic: GND가 없습니다 — 기준 마디를 정하세요");
     this.circuit = Ckt.circuit(L);
+    this.circuit.alias = alias;
   };
   Schematic.prototype.dc = function (o) { return this.circuit.dc(o); };
   Schematic.prototype.ac = function (f, o) { return this.circuit.ac(f, o); };
@@ -2280,7 +2284,7 @@
   function knob(ctx, g, pal) {
     const x = g.M[0] - g.nx * (g.hw + 12), y = g.M[1] - g.ny * (g.hw + 12);
     ctx.save(); ctx.fillStyle = pal.bg; ctx.strokeStyle = pal.acc; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle = pal.acc; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x - 3, y - 1.5); ctx.lineTo(x + 3, y - 1.5); ctx.closePath(); ctx.moveTo(x, y + 5); ctx.lineTo(x - 3, y + 1.5); ctx.lineTo(x + 3, y + 1.5); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
