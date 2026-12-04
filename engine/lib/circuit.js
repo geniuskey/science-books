@@ -104,7 +104,7 @@
     /** 직각형 문자열 "3 + j4" */
     str: (z, d = 3) => { z = C.from(z); const f = (x) => String(Number(x.toPrecision(d))); return z.im >= 0 ? `${f(z.re)} + j${f(z.im)}` : `${f(z.re)} − j${f(-z.im)}`; },
     /** 극형식 문자열 "10 V ∠ 30.0°" */
-    pstr: (z, unit = "", d = 3, dd = 1) => `${Ckt.fmt(C.abs(z), unit, d)} ∠ ${C.deg(z).toFixed(dd)}°`,
+    pstr: (z, unit = "", d = 3, dd = 1) => `${Ckt.fmt(C.abs(z), unit, d)} ∠ ${C.deg(z).toFixed(dd).replace("-", "−")}°`,
     /** TeX 극형식: 10\angle 30^\circ */
     tex: (z, d = 3) => `${Ckt.num(C.abs(z), d)}\\angle ${Ckt.num(C.deg(z), d)}^\\circ`,
   });
@@ -1597,6 +1597,8 @@
       } catch (e) { console.warn("Ckt.schematic:", e.message); }
     }
     for (const p of parts) if (p.type === "GND") nd(p.pts[0]);
+    for (const e of L) if (["R", "C", "L", "Z", "V", "I", "W", "D"].includes(e[0]) && e[2] === e[3]) console.warn(`Ckt.schematic: ${e[1]}의 두 단자가 같은 마디(${e[2]})에 있습니다 — 도선 위에 놓였는지 확인하세요`);
+    if (!parts.some((p) => p.type === "GND") && L.length) console.warn("Ckt.schematic: GND가 없습니다 — 기준 마디를 정하세요");
     this.circuit = Ckt.circuit(L);
   };
   Schematic.prototype.dc = function (o) { return this.circuit.dc(o); };
@@ -2085,7 +2087,8 @@
       if ((p.type === "A" || p.type === "VM") && p._geom) {
         const pins = pinsOf(p), val = p.type === "A" ? I.i(p.name) : I.v(S.nodeAt(pins.a)) - I.v(S.nodeAt(pins.b));
         const g = p._geom, tx = g.M[0] + g.nx * (g.dd + 2), ty = g.M[1] + g.ny * (g.dd + 2);
-        pill(ctx, Ckt.fmt(clean(val), p.type === "A" ? "A" : "V"), tx, ty, pal, g.nx > 0 ? "left" : g.nx < 0 ? "right" : "center", pal.acc);
+        const mv = I.ac ? (p.type === "A" ? I.raw.i(p.name) : C.sub(I.raw.v(S.nodeAt(pins.a)), I.raw.v(S.nodeAt(pins.b)))) : null;
+        pill(ctx, I.ac ? C.pstr(mv, p.type === "A" ? "A" : "V", 3, 0) : Ckt.fmt(clean(val), p.type === "A" ? "A" : "V"), tx, ty, pal, g.nx > 0 ? "left" : g.nx < 0 ? "right" : "center", pal.acc);
       }
     }
     // 전류 흐름 점
@@ -2131,18 +2134,18 @@
         if (!q) continue;
         const [x, y] = L.P(q.pts[0]), [dx, dy, al] = POS[q.kv.vpos || q.kv.pos || (q.type === "P" ? "l" : "tr")] || POS.tr;
         const hasTxt = !(q.flags.has("hide")) && (q.text ?? q.kv.label ?? q.name);
-        pill(ctx, Ckt.fmt(clean(I.v(nm)), "V"), x + dx * 12, y + dy * 12 + (hasTxt ? (dy >= 0 ? 17 : -17) : 0), pal, al, pal.acc);
+        pill(ctx, I.ac ? C.pstr(I.raw.v(nm), "V", 3, 0) : Ckt.fmt(clean(I.v(nm)), "V"), x + dx * 12, y + dy * 12 + (hasTxt ? (dy >= 0 ? 17 : -17) : 0), pal, al, pal.acc);
       }
     }
     if (I && o.showI) {
       const list = o.showI === true ? S.parts.filter((p) => ["R", "C", "L", "V", "I", "Z", "LAMP", "BAT"].includes(p.type)).map((p) => p.name) : o.showI;
       for (const nm of list) {
         const p = S.by[nm]; if (!p || !p._geom) continue;
-        const g = p._geom, i = I.i(nm); if (!isFinite(i)) continue;
+        const g = p._geom, i = I.ac ? C.abs(I.raw.i(nm)) : I.i(nm); if (!isFinite(i)) continue;
         const side = p.kv.ipos ? SIDE[p.kv.ipos] : [-g.nx, -g.ny], off = (Math.abs(side[0]) ? g.hw * Math.abs(g.ey) + g.hb * Math.abs(g.ex) : g.hw * Math.abs(g.ex) + g.hb * Math.abs(g.ey)) + 12;
         const cx = g.M[0] + side[0] * off, cy = g.M[1] + side[1] * off, dir = i >= 0 ? 1 : -1, hl2 = 12;
         if (Math.abs(i) > 1e-15) arrowLine(ctx, cx - dir * g.ex * hl2, cy - dir * g.ey * hl2, cx + dir * g.ex * hl2, cy + dir * g.ey * hl2, { color: pal.acc2, width: 1.8, head: 7 });
-        pill(ctx, Ckt.fmt(clean(Math.abs(i)), "A"), cx + side[0] * 14, cy + side[1] * 14, pal, side[0] > 0 ? "left" : side[0] < 0 ? "right" : "center", pal.acc2);
+        pill(ctx, I.ac ? C.pstr(I.raw.i(nm), "A", 3, 0) : Ckt.fmt(clean(Math.abs(i)), "A"), cx + side[0] * 14, cy + side[1] * 14, pal, side[0] > 0 ? "left" : side[0] < 0 ? "right" : "center", pal.acc2);
       }
     }
     ctx.restore();
@@ -2328,7 +2331,7 @@
   SP.clearRect = function () {};
   SP.measureText = function (t) {
     if (!measureCtx && root.document) measureCtx = document.createElement("canvas").getContext("2d");
-    if (measureCtx) { measureCtx.font = this.st.font.replace(/var\(--font\)/, "sans-serif"); return measureCtx.measureText(t); }
+    if (measureCtx) { measureCtx.font = this.st.font.replace(/var\(--font\)/, getComputedStyle(document.body).getPropertyValue("--font") || "sans-serif").replace(/var\(--mono\)/, getComputedStyle(document.body).getPropertyValue("--mono") || "monospace"); return measureCtx.measureText(t); }
     const m = /(\d+(?:\.\d+)?)px/.exec(this.st.font); return { width: String(t).length * 0.58 * (m ? +m[1] : 12) };
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -2364,12 +2367,28 @@
     try { el.innerHTML = Ckt.svg(spec, o); } catch (e) { console.error("Ckt.figure:", e); el.textContent = "회로도 오류: " + e.message; }
     return el;
   };
-  /** <div class="ckt" data-ckt="…"> 자동 그리기 (data-unit, data-label, data-margin 선택) */
+  /**
+   * <div class="ckt" data-ckt="…"> 자동 그리기. 선택 속성:
+   *  data-unit(격자 한 칸 px, 기본 56) data-scale data-label
+   *  data-solve="dc" | "ac:1k" (풀어서 값 표시) data-show="v" | "i" | "vi" (N·P 마디 전압 / 소자 전류 모두)
+   *  data-show-v="a,b" data-show-i="R1,R2" (골라서) data-hl="R1,R2"(강조) data-dim="R3"(흐리게) data-t="1m"(스위치 상태를 볼 시각)
+   */
   Ckt.renderAll = function (rootEl) {
     (rootEl || document).querySelectorAll("[data-ckt]").forEach((el) => {
       if (el._ckt) return; el._ckt = true;
-      const d = el.dataset;
-      Ckt.figure(el, d.ckt, { unit: d.unit ? +d.unit : undefined, label: d.label || el.closest("figure")?.querySelector("figcaption")?.textContent?.slice(0, 120), margin: d.margin != null ? +d.margin : undefined, scale: d.scale ? +d.scale : undefined });
+      const d = el.dataset, list = (x) => x.split(",").map((q) => q.trim()).filter(Boolean);
+      const o = { unit: d.unit ? +d.unit : undefined, label: d.label || el.closest("figure")?.querySelector("figcaption")?.textContent?.slice(0, 120), scale: d.scale ? +d.scale : undefined };
+      try {
+        const S = Ckt.schematic(d.ckt);
+        if (d.t != null) o.t = Ckt.parseVal(d.t);
+        if (d.solve) { const a = d.solve.trim(); o.sol = a === "dc" ? S.dc({ t: o.t }) : /^ac:/.test(a) ? S.ac(Ckt.parseVal(a.slice(3))) : null; if (!o.sol) console.error("Ckt.renderAll: 회로를 풀 수 없습니다(특이 행렬 — 떠 있는 마디, 전압원 고리, 단락된 전원?)", d.ckt); }
+        if (d.show) { if (/v/.test(d.show)) o.showV = true; if (/i/.test(d.show)) o.showI = true; }
+        if (d.showV) o.showV = list(d.showV);
+        if (d.showI) o.showI = list(d.showI);
+        if (d.hl) o.hl = list(d.hl);
+        if (d.dim) o.dim = list(d.dim);
+        el.innerHTML = Ckt.svg(S, o);
+      } catch (e) { console.error("Ckt.renderAll:", e); el.textContent = "회로도 오류: " + e.message; }
     });
   };
   if (root.document) {
