@@ -1,0 +1,1760 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>회로 시뮬레이션 · 회로 이론 · SciBook</title>
+<meta name="description" content="넷리스트와 수정 마디 해석 스탬프, 다이오드·MOSFET의 뉴턴–랩슨 반복과 전압 제한, 커패시터·인덕터의 동반 모형(후방 오일러·사다리꼴), 시간 간격과 수치 안정성, 소신호 교류 해석, 수렴 문제와 희소 행렬까지 — 이 책의 시뮬레이터를 움직이는 SPICE의 속을 직접 돌려 보며 익힌다.">
+<!-- sb:seo -->
+<link rel="canonical" href="https://science.euiyun.com/circuit-theory/chapters/circuit-simulation.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciBook">
+<meta property="og:title" content="회로 시뮬레이션 · 회로 이론 · SciBook">
+<meta property="og:description" content="넷리스트와 수정 마디 해석 스탬프, 다이오드·MOSFET의 뉴턴–랩슨 반복과 전압 제한, 커패시터·인덕터의 동반 모형(후방 오일러·사다리꼴), 시간 간격과 수치 안정성, 소신호 교류 해석, 수렴 문제와 희소 행렬까지 — 이 책의 시뮬레이터를 움직이는 SPICE의 속을 직접 돌려 보며 익힌다.">
+<meta property="og:url" content="https://science.euiyun.com/circuit-theory/chapters/circuit-simulation.html">
+<meta property="og:image" content="https://science.euiyun.com/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "name": "회로 시뮬레이션 · 회로 이론 · SciBook", "headline": "19 회로 시뮬레이션", "url": "https://science.euiyun.com/circuit-theory/chapters/circuit-simulation.html", "inLanguage": "ko", "isAccessibleForFree": true, "image": "https://science.euiyun.com/og.png", "description": "넷리스트와 수정 마디 해석 스탬프, 다이오드·MOSFET의 뉴턴–랩슨 반복과 전압 제한, 커패시터·인덕터의 동반 모형(후방 오일러·사다리꼴), 시간 간격과 수치 안정성, 소신호 교류 해석, 수렴 문제와 희소 행렬까지 — 이 책의 시뮬레이터를 움직이는 SPICE의 속을 직접 돌려 보며 익힌다.", "publisher": {"@type": "Organization", "name": "SciBook", "url": "https://science.euiyun.com/"}, "learningResourceType": "interactive textbook chapter", "position": 19, "dateModified": "2026-12-04", "isPartOf": {"@type": "Book", "@id": "https://science.euiyun.com/circuit-theory/#book", "name": "회로 이론", "url": "https://science.euiyun.com/circuit-theory/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SciBook", "item": "https://science.euiyun.com/"}, {"@type": "ListItem", "position": 2, "name": "회로 이론", "item": "https://science.euiyun.com/circuit-theory/"}, {"@type": "ListItem", "position": 3, "name": "19 회로 시뮬레이션", "item": "https://science.euiyun.com/circuit-theory/chapters/circuit-simulation.html"}]}]}</script>
+<!-- /sb:seo -->
+<link rel="stylesheet" href="../../engine/css/scibook.css">
+<script src="../../engine/js/scibook.js"></script>
+<script src="../course.js"></script>
+<script src="../../engine/lib/circuit.js"></script>
+<style>
+  .mtx { border-collapse: collapse; font: 600 12.5px var(--mono); margin: 0 auto; font-variant-numeric: tabular-nums; }
+  .mtx th { font: 600 11.5px var(--font); color: var(--text-dim); padding: 3px 4px; white-space: nowrap; }
+  .mtx tbody th { text-align: right; }
+  .mtx td { min-width: 38px; height: 28px; text-align: center; border: 1px solid var(--border); background: var(--bg-elev); padding: 2px 4px; color: var(--text); transition: background .25s; white-space: nowrap; }
+  .mtx td.eq { border: 0; background: transparent; min-width: 10px; color: var(--text-dim); padding: 0 2px; }
+  .mtx td.zero { color: var(--text-faint); }
+  .mtx td.hot { background: var(--accent-soft); color: var(--accent); }
+  .mtx.pickmode td[data-k] { cursor: pointer; }
+  .mtx.pickmode td[data-k]:hover { border-color: var(--accent-2); }
+  .mtx td.pick { box-shadow: inset 0 0 0 2px var(--accent-2); }
+  .mtx td.ok { background: var(--accent-soft); color: var(--accent); }
+  .mtx td.miss { background: color-mix(in srgb, var(--warn) 28%, transparent); }
+  .mtx td.bad { background: color-mix(in srgb, var(--bad) 24%, transparent); }
+  .mtx td.bad::after { content: "×"; color: var(--bad); font-weight: 700; }
+  .stamp-box { padding: 12px 10px 14px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+  .stamp-box .table-wrap { margin: 0; border: 0; }
+  .stamp-msg { font-size: 14px; color: var(--text-dim); text-align: center; min-height: 1.4em; }
+  .stamp-msg.right { color: var(--ok); font-weight: 600; }
+  .stamp-msg.wrong { color: var(--bad); font-weight: 600; }
+  .netlist { font: 12.5px/1.55 var(--mono); margin: 0; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; white-space: pre; overflow-x: auto; color: var(--text-faint); max-width: 100%; }
+  .netlist b { color: var(--accent); }
+  .netlist span.on { color: var(--text); }
+  textarea.net-src { width: 100%; box-sizing: border-box; min-height: 190px; font: 13px/1.5 var(--mono); padding: 8px 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
+  .net-err { font-size: 13px; color: var(--bad); min-height: 1.2em; }
+  .net-sol { font: 12.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; color: var(--text); margin: 0; }
+  .code { font: 12px/1.5 var(--mono); padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; white-space: pre; color: var(--text); max-height: 520px; }
+  .code .c { color: var(--text-dim); }
+  .tiny-log { font: 12px/1.5 var(--mono); white-space: pre; overflow-x: auto; margin: 0; color: var(--text); max-width: 100%; }
+  .stampgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 18px; }
+  .stampgrid > div { min-width: 0; overflow-x: auto; }
+  .stampgrid h4 { margin: 6px 0 0; font-size: 14px; text-align: center; }
+  .stampgrid .katex-display { margin: 0.3em 0; }
+  .ckt-mini { margin: 10px auto 4px; max-width: 480px; }
+  .st-ckt .ckt-stack > div { min-width: 0; overflow-x: auto; }
+  .sim-view canvas + canvas, .mini-view canvas + canvas { border-top: 1px solid var(--border); }
+  .flowfig .t { font-size: 13px; }
+</style>
+</head>
+<body data-chapter="circuit-simulation">
+<main class="chapter">
+  <header class="chapter-hero" data-prereq="analysis-methods capacitors-inductors first-order">
+    <div class="eyebrow">Chapter 19</div>
+    <h1>회로 시뮬레이션</h1>
+    <p class="lead">이 책의 모든 시뮬레이터 — 전류 점이 도는 회로도, 끌어서 값을 바꾸면 바로 다시 풀리는 직류·교류·과도 응답 — 는 2천여 줄짜리 자바스크립트 해석기 하나(<code>circuit.js</code>)가 움직였다. 그 해석기는 SPICE가 1970년대부터 해 온 일을 작게 되풀이한다. 회로도를 넷리스트로 바꾸고, 소자마다 스탬프를 찍어 수정 마디 해석(MNA) 행렬을 세우고, 다이오드·트랜지스터 같은 비선형 소자는 뉴턴–랩슨 반복으로 직선화해 같은 행렬을 여러 번 풀고, 커패시터·인덕터는 시간 간격마다 저항과 전원으로 된 동반 모형으로 바꿔 직류 문제를 차례로 푼다. 이 장은 그 속을 연다. 3장의 MNA를 출발점으로, 뉴턴 반복이 왜 지수 함수 앞에서 길을 잃는지와 그것을 붙잡는 전압 제한, 사다리꼴 적분이 왜 한 칸씩 튀며 우는지, 소신호 교류 해석이 동작점에서 무엇을 하는지, "singular matrix"와 "timestep too small"이 무슨 뜻인지를 차례로 본다. 마지막에는 100줄 남짓한 작은 SPICE를 이 페이지에서 직접 돌린다. 먼저 아래 그림을 보자. 다이오드 회로의 동작점을 찾는 뉴턴 반복이 접선을 따라 한 걸음씩 다가간다.</p>
+    <div class="hero-live" id="hero"><canvas id="cv-hero"></canvas><span class="hint">초기값·전원 손잡이를 끌고, 빈 곳을 누르면 전압 제한을 켜고 끈다</span></div>
+    <ul class="objectives">
+      <li>넷리스트를 읽어 마디와 가지를 번호 매기고, 회로 그래프와 결합 행렬로 KCL·KVL을 \(\mathbf A\mathbf i = \mathbf 0\), \(\mathbf v_b = \mathbf A^{\mathsf T}\mathbf v\)로 쓰며, \(\mathbf G = \mathbf A\mathbf Y\mathbf A^{\mathsf T}\)가 스탬프의 합임을 보인다.</li>
+      <li>저항·VCCS·독립 전원뿐 아니라 VCVS(E), CCCS(F), CCVS(H), 이상 연산 증폭기(널레이터–노레이터)의 MNA 스탬프를 적고, 가지 전류 미지수가 필요한 소자를 가려낸다.</li>
+      <li>다이오드를 동작점에서 직선화한 동반 모형(\(g_d\), \(I_{eq}\))으로 뉴턴–랩슨 반복을 손으로 돌리고, 2차 수렴, 지수 함수의 넘침과 느린 기어 내려오기, 전압 제한(pnjlim)·감쇠·소스 스테핑·GMIN의 역할을 설명한다.</li>
+      <li>커패시터·인덕터를 후방 오일러(\(G = C/h\))와 사다리꼴(\(G = 2C/h\)) 동반 모형으로 바꿔 과도 해석을 한 걸음씩 계산하고, 국소 절단 오차의 차수, A-안정과 L-안정, 사다리꼴의 수치 진동과 후방 오일러의 인공 감쇠를 비교한다.</li>
+      <li>소신호 교류 해석이 직류 동작점에서 \(g_d\), \(g_m\), \(g_{ds}\)를 구해 복소 MNA를 진동수마다 푸는 선형 해석임을 설명하고 증폭기 이득을 계산한다.</li>
+      <li>떠 있는 마디, 전압원 고리, 전류원 컷셋이 만드는 특이 행렬과 GMIN이 주는 엉뚱한 답을 알아보고, <code>.option</code>·<code>.nodeset</code> 같은 수렴 요령을 고른다.</li>
+      <li>희소 행렬과 채움, 소거 순서의 효과를 보고, 작은 SPICE 코드로 직류·과도 해석을 직접 돌려 이 책의 해석기와 비교한다.</li>
+    </ul>
+  </header>
+
+  <!-- ============================================================ -->
+  <section id="netlist">
+    <h2>넷리스트와 회로 그래프</h2>
+    <p>1973년 버클리 대학의 네이절(L. Nagel)과 페더슨(D. Pederson)이 발표한 <span class="term">SPICE</span><span class="en">(Simulation Program with Integrated Circuit Emphasis)</span>는 이름대로 집적 회로를 만들기 전에 컴퓨터로 확인하려고 만든 프로그램이다. 1975년의 SPICE2가 3장의 수정 마디 해석을 들여왔고, 오늘날의 HSPICE·Spectre·LTspice·ngspice·Xyce가 모두 그 후손이다. 입력은 그림이 아니라 글이다. 회로도 편집기에서 그린 회로도, 레이아웃에서 뽑은 기생 저항·커패시턴스도 결국 한 줄에 소자 하나씩 적은 <span class="term">넷리스트</span><span class="en">(netlist)</span>로 바뀌어 시뮬레이터에 들어간다.</p>
+    <div class="def"><span class="def-k">넷리스트 한 줄</span>
+      <p><code>이름 마디1 마디2 … 값</code>. 이름의 첫 글자가 소자 종류다: R(저항), C, L, V(전압원), I(전류원), D(다이오드), M(MOSFET), E(VCVS), F(CCCS), G(VCCS), H(CCVS). 마디 이름 <code>0</code>은 기준 마디(접지)다. 두 단자 소자는 <code>마디1</code>이 + 단자(또는 전류가 들어가는 쪽)다. 값에는 SI 접두사를 붙인다: <code>1k</code> = 10³, <code>1u</code> = 10⁻⁶, <code>1m</code> = 10⁻³, <code>1meg</code> = 10⁶(SPICE는 대소문자를 가리지 않아 <code>M</code>도 밀리다). <code>*</code>로 시작하는 줄은 주석, <code>.</code>으로 시작하는 줄은 해석 명령(<code>.op</code>, <code>.ac</code>, <code>.tran</code>, <code>.option</code>)이다.</p>
+    </div>
+    <p>이 책의 회로도 언어(<code>Ckt.schematic</code>)도 같은 일을 한다. 격자 위의 부품과 도선을 읽어 같은 도선으로 이어진 점을 한 마디로 묶고(합집합–찾기 알고리즘), 마디에 이름을 붙여 <code>['R', 'R1', 'a', 'b', 1000]</code> 같은 넷리스트 배열을 만든 다음 해석기 <code>Ckt.circuit</code>에 넘긴다. 시뮬레이터가 보는 회로는 그림이 아니라 <span class="term">회로 그래프</span><span class="en">(circuit graph)</span>다. 마디가 꼭짓점, 소자가 변이고, 변마다 기준 방향(수동 부호 규약의 전류 방향)이 붙은 방향 그래프다.</p>
+    <figure class="diagram steps st-ckt" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='I I1 0,2 0,0 2m lp=l; W 0,0 1.5,0; R R1 1.5,0 1.5,2 1k show=both lp=r; R R2 1.5,0 4,0 2k show=both; R R3 4,0 4,2 2k show=both lp=r; W 0,2 4,2; GND 2.75,2; N 1 1.5,0 "1" pos=t color=acc; N 2 4,0 "2" pos=t color=acc'></div>
+        <div data-only="2"><pre class="netlist" style="max-width:320px;margin:10px auto;color:var(--text)">* 예제 19.1
+I1 0 1 2m      <b>← 0 → 1로 2 mA</b>
+R1 1 0 1k
+R2 1 2 2k
+R3 2 0 2k
+.op
+.end</pre></div>
+        <div data-only="3"><svg viewBox="0 0 520 250" role="img" aria-label="마디 0, 1, 2와 가지 b1에서 b4로 된 방향 그래프">
+          <defs><marker id="cs-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--accent)"/></marker></defs>
+          <g fill="none" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#cs-ar)">
+            <path d="M228 214 C120 200 90 110 138 62"/>
+            <path d="M160 64 L238 196"/>
+            <path d="M176 46 L344 46"/>
+            <path d="M362 64 L284 196"/>
+          </g>
+          <g class="t" style="font-size:14px;font-weight:700">
+            <text x="96" y="160" fill="var(--accent-2)">b1 (I1)</text><text x="208" y="122">b2 (R1)</text><text x="236" y="34">b3 (R2)</text><text x="330" y="140">b4 (R3)</text>
+          </g>
+          <g fill="var(--bg-elev)" stroke="var(--text)" stroke-width="2"><circle cx="158" cy="46" r="18"/><circle cx="362" cy="46" r="18"/><circle cx="260" cy="214" r="18"/></g>
+          <g class="t" text-anchor="middle" style="font-size:15px;font-weight:700"><text x="158" y="51">1</text><text x="362" y="51">2</text><text x="260" y="219">0</text></g>
+          <text class="t t-dim" x="260" y="246" text-anchor="middle" style="font-size:12px">기준 마디 0 · 화살표 = 가지 기준 방향(전류가 흐르는 쪽)</text>
+        </svg></div>
+        <div data-only="4">$$\mathbf A = \begin{array}{c} \\ 1 \\ 2\end{array}\!\!\begin{array}{c}\begin{matrix} b_1 & b_2 & b_3 & b_4\end{matrix}\\ \begin{bmatrix} -1 & 1 & 1 & 0 \\ 0 & 0 & -1 & 1\end{bmatrix}\end{array}$$
+          $$\mathbf A\mathbf i = \mathbf 0,\qquad \mathbf v_b = \mathbf A^{\mathsf T}\mathbf v,\qquad \mathbf G = \mathbf A_R\mathbf Y\mathbf A_R^{\mathsf T} = \begin{bmatrix} 1.5 & -0.5 \\ -0.5 & 1\end{bmatrix}\ \text{mS}$$</div>
+      </div>
+      <ol class="steps-cap">
+        <li>회로도. 같은 도선으로 이어진 점이 한 마디다. 위 왼쪽(1), 위 오른쪽(2), 아래(0, 기준) — 마디 셋, 소자 넷.</li>
+        <li>넷리스트. 회로도 편집기는 이 글을 만든다. 소자 순서는 상관없고, 시뮬레이터는 처음 본 마디 이름부터 차례로 번호를 매긴다.</li>
+        <li>회로 그래프. 소자 하나가 가지 하나이고, 화살표가 그 가지의 기준 방향이다(전류원은 소자 안에서 0 → 1로 흘린다).</li>
+        <li>결합 행렬. 가지가 마디를 떠나면 +1, 들어오면 −1. 기준 마디의 행을 지운 이 <span class="term">축약 결합 행렬</span><span class="en">(reduced incidence matrix)</span>으로 KCL과 KVL이 한 줄씩 된다.</li>
+      </ol>
+      <figcaption>회로도 → 넷리스트 → 그래프 → 행렬. 시뮬레이터 안에서는 그림이 사라지고 마디 번호와 가지 목록만 남는다.</figcaption>
+    </figure>
+    <p><span class="term">결합 행렬</span><span class="en">(incidence matrix)</span> \(\mathbf A\)는 \((N-1)\times B\) 행렬이다(마디 \(N\)개, 가지 \(B\)개). 마디 \(k\)의 행에는 그 마디에 붙은 가지만 \(\pm1\)이 있으므로, \(\mathbf A\)에 가지 전류 벡터 \(\mathbf i\)를 곱하면 마디마다 "나가는 전류의 합"이 나온다. 또 가지 \(k\)의 열에는 두 끝 마디에만 \(+1\), \(-1\)이 있으므로 \(\mathbf A^{\mathsf T}\)에 마디 전압을 곱하면 가지 전압 \(v_a - v_b\)가 나온다.</p>
+    <div class="formula">$$\underbrace{\mathbf A\mathbf i = \mathbf 0}_{\text{KCL}},\qquad \underbrace{\mathbf v_b = \mathbf A^{\mathsf T}\mathbf v}_{\text{KVL}},\qquad \underbrace{\mathbf i = \mathbf Y\mathbf v_b + \mathbf i_s}_{\text{소자 법칙}}\quad\Longrightarrow\quad \mathbf A\mathbf Y\mathbf A^{\mathsf T}\,\mathbf v = -\mathbf A\,\mathbf i_s$$<div class="where">\(\mathbf Y\): 가지 컨덕턴스를 대각에 놓은 행렬, \(\mathbf i_s\): 가지 안의 전류원(기준 방향 쪽이 +). 세 식을 이으면 3장의 마디 방정식 \(\mathbf G\mathbf v = \mathbf i\)가 나온다. \(\mathbf A\mathbf Y\mathbf A^{\mathsf T} = \sum_k Y_k\,\mathbf a_k\mathbf a_k^{\mathsf T}\)(\(\mathbf a_k\)는 \(\mathbf A\)의 \(k\)열)이므로, 가지 하나가 행렬에 남기는 자국은 \(\mathbf a_k\mathbf a_k^{\mathsf T}\)의 네 칸 \(\begin{smallmatrix}+&-\\-&+\end{smallmatrix}\) — 바로 저항의 스탬프다.</div></div>
+    <p>그러니 시뮬레이터는 \(\mathbf A\)를 실제로 만들 필요조차 없다. 넷리스트를 한 줄씩 읽으며 소자의 두 마디 번호 자리에 \(\pm G\)를 더하면 \(\mathbf A\mathbf Y\mathbf A^{\mathsf T}\)가 저절로 쌓인다. 이것이 3장에서 본 스탬프다. 미지수의 수도 넷리스트만 보고 센다: 기준이 아닌 마디 \(N-1\)개에, 전류를 마디 전압으로 쓸 수 없는 소자(전압원, VCVS, CCVS, 인덕터, 연산 증폭기 출력)의 가지 전류가 하나씩 더해진다(2절).</p>
+    <div class="example" data-title="결합 행렬에서 마디 방정식으로">
+      <p>위 단계 그림의 회로(\(I_1 = 2\) mA, \(R_1 = 1\) kΩ, \(R_2 = R_3 = 2\) kΩ)에서 \(\mathbf G = \mathbf A_R\mathbf Y\mathbf A_R^{\mathsf T}\)와 우변 \(-\mathbf A_I\mathbf i_s\)를 계산하고 마디 전압을 구하라. 그다음 \(\mathbf A\mathbf i = \mathbf 0\)이 성립하는지 확인하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 저항 가지 \(b_2, b_3, b_4\)의 열만 모은 \(\mathbf A_R\)와 \(\mathbf Y = \operatorname{diag}(1, 0.5, 0.5)\) mS로 곱한다. 전류원 가지 \(b_1\)의 열은 \(\mathbf A_I = [-1,\ 0]^{\mathsf T}\), \(i_s = 2\) mA.</div>
+        <div class="step"><b>풀이</b> \(\mathbf A_R = \begin{bmatrix} 1 & 1 & 0 \\ 0 & -1 & 1\end{bmatrix}\), \(\mathbf A_R\mathbf Y\mathbf A_R^{\mathsf T} = \begin{bmatrix} 1 + 0.5 & -0.5 \\ -0.5 & 0.5 + 0.5\end{bmatrix} = \begin{bmatrix} 1.5 & -0.5 \\ -0.5 & 1\end{bmatrix}\) mS. 우변 \(-\mathbf A_I i_s = [2,\ 0]\) mA. \(\det = 1.5 - 0.25 = 1.25\), \(v_1 = (2)(1)/1.25 = 1.6\) V, \(v_2 = (0.5)(2)/1.25 = 0.8\) V.</div>
+        <div class="answer">\(v_1 = 1.6\) V, \(v_2 = 0.8\) V</div>
+        <div class="step"><b>검토</b> 가지 전류(mA): \(i_{b1} = 2\), \(i_{b2} = 1.6\), \(i_{b3} = (1.6 - 0.8)/2 = 0.4\), \(i_{b4} = 0.4\). \(\mathbf A\mathbf i = [-2 + 1.6 + 0.4,\ -0.4 + 0.4] = [0,\ 0]\) ✓. 관찰법(3장)으로 바로 적은 \(\mathbf G\)와 같다 — 관찰법은 \(\mathbf A\mathbf Y\mathbf A^{\mathsf T}\)를 머릿속에서 곱하는 요령이었다.</div>
+      </details>
+    </div>
+    <div class="sim" id="sim-net">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>넷리스트 편집기: 글을 고치면 그래프와 행렬이 바뀐다</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-net"></canvas><span class="hint">마디(원)를 끌어 그래프를 펼친다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>예시</span><div class="seg" id="net-pre"><button data-value="bridge" class="on">다리</button><button data-value="diode">다이오드</button><button data-value="ctrl">종속 전원</button><button data-value="float">떠 있는 마디</button><button data-value="loop">전압원 고리</button></div></div>
+          <textarea class="net-src" id="net-src" spellcheck="false" aria-label="넷리스트"></textarea>
+          <div class="net-err" id="net-err"></div>
+        </div>
+      </div>
+      <div class="stamp-box"><div class="stamp-msg" id="net-msg"></div><div class="table-wrap"><table class="mtx" id="net-tbl"></table></div><pre class="net-sol" id="net-sol"></pre></div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">마디 · 가지</span><span class="v" id="net-nb">—</span></div>
+        <div class="stat"><span class="k">MNA 미지수</span><span class="v" id="net-n">—</span></div>
+        <div class="stat"><span class="k">뉴턴 반복</span><span class="v" id="net-it">—</span></div>
+        <div class="stat"><span class="k">작은 SPICE = circuit.js?</span><span class="v" id="net-ok">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① "다리"에서 <code>R5 B C 1k</code>를 지우면 행렬의 (B, C)·(C, B) 칸이 비고, 다리가 끊긴 그래프가 된다. 값을 바꾸며 해를 보라. ② "다이오드"에서 표는 마지막 뉴턴 반복의 행렬이다. 다이오드 자리에 \(g_d\)(수십 mS)가 저항처럼 들어가 있다. 전원 값을 바꾸면 반복 횟수가 어떻게 되나? ③ "떠 있는 마디"와 "전압원 고리"는 각각 어떤 답을 내나? GMIN(\(10^{-12}\) S)이 대각에 더해져 있다는 것을 기억하라(6절). 아래 표의 해는 7절의 100줄 남짓한 작은 SPICE가 푼 것이고, 같은 넷리스트를 이 책의 해석기 <code>circuit.js</code>도 따로 푼다.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="stamps">
+    <h2>MNA 스탬프: 종속 전원과 연산 증폭기</h2>
+    <p>3장에서 본 수정 마디 해석을 일반적으로 쓰면, 미지수는 마디 전압 \(\mathbf v\)와 일부 소자의 가지 전류 \(\mathbf j\)다. 호(C.-W. Ho)·루에리(A. Ruehli)·브레넌(P. Brennan)의 1975년 논문은 소자를 두 무리로 나눴다. 전류를 마디 전압으로 쓸 수 있는 소자(저항, 커패시터의 동반 모형, 전류원, VCCS, 다이오드의 동반 모형)는 KCL 행에 컨덕턴스와 전류만 남긴다 — 1무리. 전류가 마디 전압으로 정해지지 않거나 다른 소자가 그 전류를 제어 변수로 쓰는 소자(전압원, 0 V 전류계, VCVS, CCVS, 인덕터, 연산 증폭기 출력)는 가지 전류를 미지수로 하나 더 두고 그 소자의 전압 식을 행으로 하나 더한다 — 2무리.</p>
+    <div class="formula">$$\begin{bmatrix} \mathbf G & \mathbf B \\ \mathbf C & \mathbf D \end{bmatrix}\begin{bmatrix}\mathbf v \\ \mathbf j\end{bmatrix} = \begin{bmatrix}\mathbf i \\ \mathbf e\end{bmatrix}$$<div class="where">\(\mathbf G\): 1무리 소자의 스탬프, \(\mathbf B\): 2무리 가지 전류가 어느 마디 KCL에 들어가는지, \(\mathbf C\), \(\mathbf D\): 2무리 소자의 전압 식(종속 전원이면 제어 변수의 계수가 들어간다), \(\mathbf e\): 독립 전압원 값. 독립 전원만 있으면 \(\mathbf C = \mathbf B^{\mathsf T}\), \(\mathbf D = \mathbf 0\)으로 대칭이지만, 종속 전원과 연산 증폭기는 대칭을 깬다.</div></div>
+    <p>종속 전원 네 가지와 이상 연산 증폭기의 스탬프를 모으면 아래와 같다. 가지 전류 \(j\)는 수동 부호 규약대로 + 단자로 들어가 소자를 지나 − 단자로 나오는 방향이다. KCL 행은 3장처럼 "마디를 떠나는 전류 = 전류원이 넣어 주는 전류"이므로, 가지 전류 \(j\)가 + 단자 마디를 떠나면 그 행 \(j\) 열에 \(+1\), − 단자 마디로 들어오면 \(-1\)이 찍힌다.</p>
+    <figure class="diagram">
+      <div class="stampgrid">
+        <div><h4>VCVS <code>E a b c d μ</code>: \(v_a - v_b = \mu(v_c - v_d)\)</h4>$$\begin{array}{c|ccccc|c} & v_a & v_b & v_c & v_d & j_E & \text{우변}\\ \hline \text{KCL }a & & & & & 1 & \\ \text{KCL }b & & & & & -1 & \\ E\text{ 식} & 1 & -1 & -\mu & \mu & & 0\end{array}$$</div>
+        <div><h4>CCCS <code>F a b Vx β</code>: 소자 안 a → b로 \(\beta i_x\)</h4>$$\begin{array}{c|ccc|c} & v_a & v_b & j_x & \text{우변}\\ \hline \text{KCL }a & & & \beta & \\ \text{KCL }b & & & -\beta & \end{array}$$<p class="gauss-op" style="text-align:center;font-size:13px;color:var(--text-dim)">\(j_x\)는 제어 소자(전압원·0 V 전류계 Vx)의 가지 전류. 새 행은 없다.</p></div>
+        <div><h4>CCVS <code>H a b Vx r</code>: \(v_a - v_b = r\,i_x\)</h4>$$\begin{array}{c|cccc|c} & v_a & v_b & j_x & j_H & \text{우변}\\ \hline \text{KCL }a & & & & 1 & \\ \text{KCL }b & & & & -1 & \\ H\text{ 식} & 1 & -1 & -r & & 0\end{array}$$</div>
+        <div><h4>이상 연산 증폭기 <code>U p m o</code>: \(v_p = v_m\), \(i_p = i_m = 0\)</h4>$$\begin{array}{c|cccc|c} & v_p & v_m & v_o & j_o & \text{우변}\\ \hline \text{KCL }o & & & & -1 & \\ U\text{ 식} & 1 & -1 & & & 0\end{array}$$<p style="text-align:center;font-size:13px;color:var(--text-dim)">\(j_o\): 출력 단자에서 마디 \(o\)로 나오는 전류. 유한 이득 \(A\)면 \(U\) 식이 \(v_o - A(v_p - v_m) = 0\)</p></div>
+      </div>
+      <figcaption>종속 전원과 연산 증폭기의 MNA 스탬프(빈칸은 0). VCCS(G)는 3장에서 본 대로 행 \(a, b\) × 열 \(c, d\)에 \(\pm g_m\)이다. 2무리 소자는 행과 열을 하나씩 늘리고, 연산 증폭기 행은 대각이 0이라 가우스 소거에서 행 교환(피벗팅)이 꼭 필요하다.</figcaption>
+    </figure>
+    <p>몇 가지를 짚어 두자. CCCS(F)와 CCVS(H)는 제어 전류가 행렬의 미지수여야 스탬프를 찍을 수 있다. 그래서 SPICE는 F·H 소자의 제어 소자로 반드시 전압원 이름을 쓰게 하고, 전류를 재고 싶은 곳에 0 V 전압원을 끼워 넣는다(이 책의 회로도 언어의 전류계 <code>A</code>가 바로 그 0 V 전원이다). <code>circuit.js</code>는 조금 더 너그러워 저항이나 전류원의 전류도 제어 변수로 받는데, 그 전류를 마디 전압의 1차식(예: \((v_a - v_b)/R\))으로 풀어 스탬프에 넣는다. 이상 연산 증폭기는 입력 쪽이 <span class="term">널레이터</span><span class="en">(nullator, 전압도 전류도 0)</span>, 출력 쪽이 <span class="term">노레이터</span><span class="en">(norator, 전압·전류가 무엇이든 된다)</span>인 쌍, 곧 <span class="term">널러</span><span class="en">(nullor)</span>다. 출력 KCL에 미지수 \(j_o\)가 들어가지만 그 출력에 대한 식은 없고, 대신 입력 쪽에 "\(v_p - v_m = 0\)" 한 줄이 생긴다. 5장의 가상 단락이 행렬의 한 행이 된 것이다.</p>
+    <div class="example" data-title="이상 연산 증폭기가 있는 반전 증폭기의 MNA">
+      <p>\(V_{in} = 1\) V(마디 1), \(R_1 = 1\) kΩ(1–2), \(R_2 = 4\) kΩ(2–3), 이상 연산 증폭기(+ 입력 접지, − 입력 마디 2, 출력 마디 3)로 된 반전 증폭기의 MNA 방정식을 세우고 풀어라. 미지수는 \([v_1, v_2, v_3, j_V, j_o]\)이고 단위는 kΩ·mA·V다.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 저항 스탬프로 \(\mathbf G\)(mS)를 채우고, 전압원 \(V_{in}\)은 열 \(j_V\)·행 "\(v_1 = 1\)", 연산 증폭기는 KCL 3 행의 \(j_o\) 열에 \(-1\), 새 행 "\(v_p - v_m = 0\)"에서 \(v_p\)가 접지라 \(-v_2 = 0\)만 남는다.</div>
+        <div class="step"><b>풀이</b>
+          $$\begin{bmatrix} 1 & -1 & 0 & 1 & 0 \\ -1 & 1.25 & -0.25 & 0 & 0 \\ 0 & -0.25 & 0.25 & 0 & -1 \\ 1 & 0 & 0 & 0 & 0 \\ 0 & -1 & 0 & 0 & 0\end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ v_3 \\ j_V \\ j_o\end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \\ 0\end{bmatrix}$$
+          넷째·다섯째 행에서 \(v_1 = 1\), \(v_2 = 0\). 둘째 행: \(-1 - 0.25v_3 = 0\) → \(v_3 = -4\) V. 첫째 행: \(1 + j_V = 0\) → \(j_V = -1\) mA. 셋째 행: \(-1 - j_o = 0\) → \(j_o = -1\) mA.</div>
+        <div class="answer">\(v_3 = -4\) V(이득 \(-R_2/R_1 = -4\)), \(j_V = -1\) mA, \(j_o = -1\) mA</div>
+        <div class="step"><b>검토</b> \(j_V < 0\): 전원이 1 mA를 내보낸다(전력을 낸다). \(j_o = -1\) mA: 출력 단자에서 마디 3으로 나오는 전류가 −1 mA, 곧 1 mA가 \(R_1\), \(R_2\)를 지나 출력 단자로 빨려 들어간다. 행렬의 (4,4)와 (5,5) 대각이 0이다. 행 교환 없이 소거를 시작하면 첫 피벗부터는 괜찮지만 넷째 행에서 0으로 나누게 된다 — 2무리 소자가 있는 MNA에서 피벗팅이 필수인 이유다.</div>
+      </details>
+    </div>
+    <div class="tangle" id="tg-oa">
+      <p>연산 증폭기 행을 유한 이득 꼴 \(v_o - A(v_p - v_m) = 0\)으로 바꿔 같은 반전 증폭기를 풀면 \(v_o/V_{in} = -\dfrac{R_2/R_1}{1 + (1 + R_2/R_1)/A}\)이다. \(R_2/R_1 =\) <span class="tn" data-var="G" data-min="1" data-max="100" data-step="1">10</span>, \(A =\) 10^<span class="tn" data-var="lA" data-min="1" data-max="6" data-step="0.5">3.0</span>이면 이득은 <span class="tn-out" data-out="g"></span>로 이상값보다 <span class="tn-out" data-out="err"></span> 작다. 루프 이득 \(A/(1 + R_2/R_1)\)은 <span class="tn-out" data-out="lg"></span>.</p>
+    </div>
+    <div class="example" data-title="0 V 전류계와 CCVS">
+      <p>넷리스트 <code>V1 1 0 2</code>, <code>R1 1 2 1k</code>, <code>Vx 2 0 0</code>, <code>H1 3 0 Vx 2k</code>, <code>R2 3 0 1k</code>의 MNA 미지수를 세고 방정식을 세워 \(v_3\)와 \(H_1\)의 가지 전류 \(j_H\)를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 마디 3개 + 2무리 가지 전류 3개(\(V_1\), \(V_x\), \(H_1\)) = 6×6. \(V_x\)는 값이 0인 전압원이라 마디 2를 접지에 묶으면서 그 전류 \(j_x\)를 미지수로 준다. \(H_1\)의 식은 \(v_3 - 2j_x = 0\)(kΩ × mA = V).</div>
+        <div class="step"><b>풀이</b> KCL 1: \(v_1 - v_2 + j_{V1} = 0\). KCL 2: \(-v_1 + v_2 + j_x = 0\). KCL 3: \(v_3 + j_H = 0\). 식: \(v_1 = 2\), \(v_2 = 0\), \(v_3 - 2j_x = 0\). 차례로 \(j_x = v_1 - v_2 = 2\) mA, \(v_3 = 4\) V, \(j_H = -4\) mA, \(j_{V1} = -2\) mA.</div>
+        <div class="answer">미지수 6개. \(v_3 = 4\) V, \(j_H = -4\) mA(CCVS가 4 mA를 \(R_2\)로 내보낸다)</div>
+        <div class="step"><b>검토</b> \(R_1\)에 2 V가 걸려 2 mA가 흐르고, 이 전류가 \(V_x\)를 위에서 아래로 지난다. CCVS는 \(2\ \text{k}\Omega \times 2\ \text{mA} = 4\) V를 만든다. \(j_H\) 열은 KCL 3 행과 \(H\) 식에, \(j_x\) 열은 KCL 2 행과 \(H\) 식(\(-r\))에 들어간다 — 아래 시뮬레이터의 H 회로에서 확인하라.</div>
+      </details>
+    </div>
+    <div class="sim" id="sim-stamp">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>스탬프 쌓기: E · F · H · 연산 증폭기</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><div id="cv-stamp-w"><canvas id="cv-stamp"></canvas></div><span class="hint">소자를 누른다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>회로</span><div class="seg" id="stamp-ckt"><button data-value="E" class="on">VCVS</button><button data-value="F">CCCS</button><button data-value="H">CCVS</button><button data-value="U">연산 증폭기</button></div></div>
+          <div class="ctrl"><span>모드</span><div class="seg" id="stamp-mode"><button data-value="build" class="on">쌓기</button><button data-value="quiz">도전</button></div></div>
+          <div class="ctrl-row"><button class="btn" id="stamp-all" type="button">모두 쌓기</button><button class="btn" id="stamp-clear" type="button">비우기</button></div>
+          <div class="ctrl-row"><button class="btn primary" id="stamp-check" type="button">확인</button><button class="btn" id="stamp-next" type="button">다음 문제</button></div>
+          <pre class="netlist" id="stamp-net"></pre>
+        </div>
+      </div>
+      <div class="stamp-box"><div class="stamp-msg" id="stamp-msg"></div><div class="table-wrap"><table class="mtx" id="stamp-tbl"></table></div></div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">쌓은 소자</span><span class="v" id="stamp-count">—</span></div>
+        <div class="stat"><span class="k">해 [v (V); j (mA)]</span><span class="v" id="stamp-sol">—</span></div>
+        <div class="stat"><span class="k">도전 점수</span><span class="v" id="stamp-score">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① VCVS 회로에서 \(E_1\)을 누르면 제어 마디 2의 열에 \(-\mu = -4\)가, 자기 마디 3의 열에 \(+1\)이 찍힌다. 대칭 짝이 없다. ② CCCS·CCVS 회로에서 전류계 \(V_x\)를 빼고 \(F_1\)(또는 \(H_1\))만 쌓으면? 제어 전류 \(j_x\)의 행이 비어 풀 수 없다. ③ 연산 증폭기 회로를 모두 쌓으면 \(U_1\) 행의 대각이 0인데도 해가 나온다(행 교환). "도전"에서는 강조된 소자가 건드리는 칸(우변 포함)을 모두 골라 확인을 누른다. 네 회로를 돌며 다섯 번 연속으로 맞혀 보라.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="newton">
+    <h2>비선형 직류 해석: 뉴턴–랩슨 반복</h2>
+    <p>다이오드 하나만 넣어도 회로 방정식은 더 이상 \(\mathbf A\mathbf x = \mathbf b\)가 아니다. 전원 \(V_s\), 저항 \(R\), 다이오드가 직렬인 회로에서 다이오드 전압 \(v\)를 미지수로 두면 KCL은</p>
+    <div class="formula">$$f(v) = \underbrace{I_s\left(e^{v/nV_T} - 1\right)}_{\text{다이오드 전류 } i_D(v)} - \underbrace{\frac{V_s - v}{R}}_{\text{부하선}} = 0$$<div class="where">\(I_s\): 포화 전류(이 책의 기본값 \(10^{-14}\) A), \(n\): 이상 계수, \(V_T = kT/q = 25.85\) mV(300 K). 다이오드 곡선과 부하선의 교점이 동작점이다. 손으로는 "다이오드 전압 0.7 V"로 어림했지만, 시뮬레이터는 이 식을 \(10^{-6}\)의 상대 정밀도로 푼다.</div></div>
+    <p>이런 방정식을 푸는 표준 방법이 <span class="term">뉴턴–랩슨 방법</span><span class="en">(Newton–Raphson method)</span>이다. 현재 추정 \(v_k\)에서 곡선을 접선으로 바꾸고, 그 접선의 근을 다음 추정으로 삼는다. 미지수가 여럿이면 접선 대신 <span class="term">야코비 행렬</span><span class="en">(Jacobian matrix)</span> \(\mathbf J = \partial\mathbf f/\partial\mathbf x\)를 쓴다.</p>
+    <div class="formula">$$v_{k+1} = v_k - \frac{f(v_k)}{f'(v_k)},\qquad \mathbf x_{k+1} = \mathbf x_k - \mathbf J(\mathbf x_k)^{-1}\mathbf f(\mathbf x_k)$$<div class="where">해 가까이에서 오차가 \(e_{k+1} \approx \dfrac{f''}{2f'}e_k^2\)로 줄어든다 — <span class="term">2차 수렴</span><span class="en">(quadratic convergence)</span>. 맞는 자릿수가 반복마다 두 배씩 늘어난다(1 mV → 1 µV → 1 pV).</div></div>
+    <h3>동반 모형: 반복 한 번 = 선형 회로 하나</h3>
+    <p>SPICE는 야코비 행렬을 따로 만들지 않는다. 대신 비선형 소자를 현재 추정 \(v_k\) 둘레에서 직선으로 바꾼 <span class="term">동반 모형</span><span class="en">(companion model)</span>으로 갈아 끼운다. 다이오드 전류를 1차 테일러 전개하면</p>
+    <div class="formula">$$i_D(v) \approx i_D(v_k) + g_d(v - v_k) = g_d\,v + I_{eq},\qquad g_d = \frac{di_D}{dv}\bigg|_{v_k} = \frac{I_s e^{v_k/nV_T}}{nV_T},\quad I_{eq} = i_D(v_k) - g_d v_k$$<div class="where">\(g_d\): 접선의 기울기 = 컨덕턴스, \(I_{eq}\): 접선의 \(i\) 절편 = 병렬 전류원(애노드 → 캐소드 방향). 다이오드 자리에 저항 \(1/g_d\)와 전류원 \(I_{eq}\)를 넣으면 회로 전체가 선형 저항 회로가 되고, 그 MNA 해가 곧 뉴턴의 다음 추정이다.</div></div>
+    <p>이것이 시뮬레이터 안의 실제 코드다. <code>circuit.js</code>의 다이오드 스탬프는 두 줄 — <code>g2(a, b, gd + gmin)</code>(저항처럼 네 칸)와 <code>isrc(a, b, id - gd*vd)</code>(전류원처럼 우변 두 칸) — 이고, 행렬을 풀고, 새 마디 전압으로 \(g_d\), \(I_{eq}\)를 다시 계산해 같은 일을 되풀이한다. 마디 전압의 변화가 \(10^{-9} + 10^{-6}|x|\)보다 작아지면 멈춘다. MOSFET도 같다. 드레인 전류 \(i_D(v_{GS}, v_{DS})\)를 동작점에서 편미분한 \(g_m = \partial i_D/\partial v_{GS}\)(VCCS 스탬프)와 \(g_{ds} = \partial i_D/\partial v_{DS}\)(저항 스탬프), 그리고 나머지를 전류원으로 넣는다(<code>circuit.js</code>는 미분을 \(\pm 1\) µV 중앙 차분으로 구하고, 상용 SPICE는 BSIM 같은 모델 식의 해석적 미분을 쓴다).</p>
+    <figure class="diagram steps st-ckt" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='V Vs 0,0 0,2 5 lp=l; R R1 0,0 3,0 1k show=both; D D1 3,0 3,2; W 0,2 3,2; GND 1.5,2; N v 3,0 "v" pos=tr'></div>
+        <div class="ckt" data-only="2" data-hl="Rd,Ieq" data-ckt='V Vs 0,0 0,2 5 lp=l; R R1 0,0 3,0 1k show=both; R Rd 3,0 3,2 4.498 label="1/g_d = 4.50 Ω" lp=l; W 3,0 5,0; I Ieq 5,2 5,0 149.9m label="−I_eq = 149.9 mA" lp=r; W 0,2 5,2; GND 1.5,2; N v 3,0 "v" pos=t'></div>
+        <div class="ckt" data-only="3" data-solve="dc" data-show-v="v" data-ckt='V Vs 0,0 0,2 5 lp=l; R R1 0,0 3,0 1k show=both; R Rd 3,0 3,2 4.498 label="4.50 Ω" lp=l; W 3,0 5,0; I Ieq 5,2 5,0 149.88m label="149.9 mA" lp=r; W 0,2 5,2; GND 1.5,2; N v 3,0 "v" pos=t'></div>
+        <div class="ckt" data-only="4" data-solve="dc" data-show-v="v" data-ckt='V Vs 0,0 0,2 5 lp=l; R R1 0,0 3,0 1k show=both; R Rd 3,0 3,2 5.7797 label="1/g_d = 5.78 Ω" lp=l; W 3,0 5,0; I Ieq 5,2 5,0 115.52m label="115.5 mA" lp=r; W 0,2 5,2; GND 1.5,2; N v 3,0 "v" pos=t'></div>
+      </div>
+      <ol class="steps-cap">
+        <li>풀 회로: \(V_s = 5\) V, \(R = 1\) kΩ, 다이오드(\(I_s = 10^{-14}\) A, \(n = 1\)). 초기 추정 \(v_0 = 0.7\) V로 시작한다.</li>
+        <li>\(v_0 = 0.7\) V에서 \(i_D = 5.748\) mA, \(g_d = i_D/V_T \approx 222.3\) mS(\(1/g_d = 4.50\) Ω), \(I_{eq} = i_D - g_dv_0 = -149.9\) mA. 다이오드를 저항과 전류원으로 갈아 끼운다(음수 \(I_{eq}\)는 캐소드에서 애노드로 149.9 mA).</li>
+        <li>선형 회로를 풀면 \(v_1 = 0.69352\) V. 이것이 뉴턴의 한 걸음이다. 0.7 V와 6.5 mV 차이가 나므로 아직 수렴하지 않았다.</li>
+        <li>\(v_1\)에서 동반 모형을 다시 만들면 \(g_d = 173.0\) mS, \(I_{eq} = -115.5\) mA. 풀면 \(v_2 = 0.69256\) V. 셋째 반복에서 \(v_3 = 0.692544\) V — 변화가 18 µV, 그다음은 1 nV 아래로 떨어진다.</li>
+      </ol>
+      <figcaption>뉴턴 반복 한 번 = 다이오드를 동반 모형으로 바꾼 선형 회로 한 번 풀기. 셋째·넷째 그림의 마디 전압은 이 책의 해석기가 그 선형 회로를 실제로 푼 값이다.</figcaption>
+    </figure>
+    <figure class="mini" id="mini-comp">
+      <div class="mini-view"><canvas id="cv-comp"></canvas><span class="hint">곡선 위의 점을 끈다</span></div>
+      <div class="mini-ctrl"><label class="check"><input type="checkbox" id="comp-log"> 세로축 로그</label><span class="readout" id="comp-r"></span></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>다이오드 곡선 위의 점(\(v_k\))을 끌면 접선이 바뀐다. 접선의 기울기가 \(g_d\), 세로축 절편이 \(I_{eq}\)다. 0.3 V 아래에서는 접선이 거의 수평이라(\(g_d\) ≈ 0) 다음 추정이 엉뚱하게 멀리 가고, 0.8 V 위에서는 \(g_d\)가 거대해진다. 로그 축을 켜면 전류가 60 mV마다 10배씩 느는 지수 곡선이 직선으로 보인다.</figcaption>
+    </figure>
+    <div class="example" data-title="뉴턴 반복을 손으로">
+      <p>위 회로(\(V_s = 5\) V, \(R = 1\) kΩ, \(I_s = 10^{-14}\) A, \(n = 1\), \(V_T = 25.852\) mV)에서 \(v_0 = 0.7\) V로 시작해 뉴턴 반복 두 번으로 \(v_2\)를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 동반 모형의 KCL: \((V_s - v_{k+1})/R = g_dv_{k+1} + I_{eq}\) → \(v_{k+1} = \dfrac{V_s/R - I_{eq}}{g_d + 1/R}\).</div>
+        <div class="step"><b>풀이</b> \(k = 0\): \(e^{0.7/0.025852} = e^{27.077} = 5.748\times10^{11}\), \(i_D = 5.748\) mA, \(g_d = 0.2223\) S, \(I_{eq} = 0.005748 - 0.2223(0.7) = -0.14988\) A. \(v_1 = (0.005 + 0.14988)/(0.2223 + 0.001) = 0.69352\) V. \(k = 1\): \(i_D = 4.473\) mA, \(g_d = 0.17302\) S, \(I_{eq} = -0.11552\) A, \(v_2 = (0.005 + 0.11552)/(0.17302 + 0.001) = 0.69256\) V.</div>
+        <div class="answer">\(v_1 = 0.69352\) V, \(v_2 = 0.69256\) V (해 0.692544 V, \(i_D = 4.307\) mA)</div>
+        <div class="step"><b>검토</b> 오차 \(v_k - v^*\): 7.46 mV → 0.97 mV → 0.018 mV → 0.000 000 1 mV. 처음 두 번은 2차 수렴이 아직 덜 걸렸지만(\(e_1/e_0^2\)가 \(f''/2f' \approx 1/2V_T \approx 19\) V⁻¹에 가까워진다) 그다음은 자릿수가 두 배씩 늘어난다.</div>
+      </details>
+    </div>
+    <h3>지수 함수 앞의 뉴턴: 넘침과 기어 내려오기</h3>
+    <p>시뮬레이터는 동작점을 모른 채 모든 마디 전압을 0 V로 놓고 시작한다. 위 회로에서 \(v_0 = 0\)이면 접선은 거의 수평(\(g_d = I_s/V_T \approx 4\times10^{-13}\) S)이라 다음 추정은 부하선과 거의 \(i = 0\)에서 만나는 \(v_1 \approx 5\) V가 된다. 5 V에서 다이오드 전류는 \(10^{-14}e^{193} \approx 10^{70}\) A다. 그다음 접선은 거의 수직이라 반복마다 겨우 \(V_T\) ≈ 26 mV씩 내려온다. 5 V에서 0.69 V까지 내려오는 데 170번이 넘게 걸린다. 전원이 50 V라면 첫 걸음에서 \(e^{1934}\)을 계산하다 부동 소수점이 넘친다(\(e^{710}\) 위는 무한대). 지수 함수는 오른쪽으로 갈수록 가파르게 휘어 뉴턴이 늘 한쪽으로 크게 넘어가는 것이다.</p>
+    <div class="def"><span class="def-k"><span class="term">접합 전압 제한</span><span class="en">(junction voltage limiting, pnjlim)</span></span>
+      <p>SPICE는 새 추정 \(v_{new}\)를 그대로 쓰지 않고, 접합 전압이 임계 전압 \(V_{crit} = nV_T\ln\dfrac{nV_T}{\sqrt2\,I_s}\)(여기서 0.730 V)을 넘으며 \(2nV_T\)보다 크게 뛰면 로그로 줄인다.</p>
+      $$v \leftarrow v_{old} + nV_T\ln\!\left(1 + \frac{v_{new} - v_{old}}{nV_T}\right)\quad(v_{old} > 0),\qquad v \leftarrow nV_T\ln\frac{v_{new}}{nV_T}\quad(v_{old} \le 0)$$
+      <p>전압을 로그로 줄이면 전류 \(e^{v/nV_T}\)는 많아야 \((v_{new} - v_{old})/nV_T\) 배쯤으로만 는다 — 전류 쪽에서 보면 뉴턴 걸음을 그대로 밟은 셈이다. 제한이 걸린 반복은 수렴으로 치지 않는다.</p>
+    </div>
+    <div class="example" data-title="전압 제한 한 번">
+      <p>같은 회로에서 \(v_{old} = 0.6\) V일 때 뉴턴의 다음 추정을 구하고, pnjlim이 그것을 얼마로 줄이는지 계산하라. 제한이 있을 때와 없을 때 수렴까지 몇 번 걸리는가?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 0.6 V에서 동반 모형으로 \(v_{new}\)를 구한 뒤, \(v_{new} > V_{crit}\)이고 \(|v_{new} - v_{old}| > 2V_T\)인지 보고 로그 식을 쓴다.</div>
+        <div class="step"><b>풀이</b> \(i_D(0.6) = 0.123\) mA, \(g_d = 4.76\) mS, \(I_{eq} = -2.73\) mA → \(v_{new} = (5 + 2.73)/(4.76 + 1)\) V \(= 1.358\) V. 1.358 > 0.730이고 변화 0.758 V \(\gg 2V_T\)이므로 \(v = 0.6 + 0.025852\ln(1 + 0.758/0.025852) = 0.6 + 0.025852\ln 30.32 = 0.6882\) V.</div>
+        <div class="answer">뉴턴 제안 1.358 V → 제한 후 0.6882 V. 수렴까지 제한 있으면 5번, 없으면 31번</div>
+        <div class="step"><b>검토</b> 제한이 없으면 1.358 V에서 전류가 \(10^{8}\) A쯤이라 26 mV씩 25번을 기어 내려온다. 제한한 0.6882 V는 해(0.6925 V)에서 4 mV밖에 떨어지지 않았다. 다음 반복이 0.6929 V로 약간 넘어가지만 변화가 \(2V_T\)보다 작아 제한 없이 그대로 수렴한다.</div>
+      </details>
+    </div>
+    <p>전압 제한 말고도 수렴을 돕는 장치가 몇 가지 더 있다. 모두 <code>circuit.js</code>에 들어 있다.</p>
+    <ul>
+      <li><b>감쇠</b>: 한 번에 마디 전압이 바뀔 수 있는 폭을 줄인다. 이 책의 해석기는 가장 크게 바뀐 마디가 5 V를 넘으면 모든 변화를 같은 비율로 줄인다.</li>
+      <li><b>GMIN</b>: 모든 마디와 접지 사이, 그리고 접합 양단에 \(10^{-12}\) S를 단다. 다이오드가 꺼져 \(g_d \approx 0\)인 마디도 행렬이 특이해지지 않는다. 처음에 큰 값(예: \(10^{-3}\) S)으로 시작해 10배씩 줄이며 해를 이어 가는 것이 <span class="term">GMIN 스테핑</span><span class="en">(gmin stepping)</span>이다.</li>
+      <li><b><span class="term">소스 스테핑</span><span class="en">(source stepping)</span></b>: 모든 독립 전원을 0으로 줄이면 해는 뻔하다(모든 전압 0). 전원을 10%, 20%, …, 100%로 조금씩 키우며 앞 단계의 해를 다음 단계의 초기 추정으로 쓴다. 쉬운 문제에서 어려운 문제로 해를 끌고 가는 <span class="term">연속법</span><span class="en">(continuation method, homotopy)</span>이다. <code>circuit.js</code>의 <code>dc()</code>는 뉴턴이 400번 안에 수렴하지 못하면 이렇게 전원을 열 단계로 키워 다시 푼다.</li>
+      <li><b>초기 추정 지정</b>: <code>.nodeset v(out)=2.5</code>로 처음 몇 번의 반복을 원하는 값 근처에서 시작하게 하거나, <code>.ic</code>로 과도 해석의 시작 값을 정한다. 해가 여럿인 회로(래치, 슈미트 트리거)에서는 이것이 어느 해로 갈지를 정한다.</li>
+    </ul>
+    <div class="predict" data-for="sim-newton">
+      <p>\(V_s = 5\) V, \(R = 1\) kΩ 다이오드 회로를 SPICE처럼 0 V에서 출발해 제한·감쇠 <b>없는</b> 순수한 뉴턴으로 풀면 몇 번 만에 수렴할까?</p>
+      <div class="opts"><button class="opt">3–4번 (2차 수렴이니까)</button><button class="opt">10번쯤</button><button class="opt" data-correct>170번쯤</button><button class="opt">끝내 넘쳐서 실패한다</button></div>
+      <div class="quiz-exp">첫 걸음에서 5 V로 넘어간 뒤 반복마다 \(V_T\) ≈ 26 mV씩 내려온다. \((5 - 0.69)/0.026 \approx 167\)번, 정확히는 172번이다. 넘치려면 \(v/V_T > 710\), 곧 18 V를 넘어야 한다. 아래 수렴 게임의 1판에서 직접 보라.</div>
+    </div>
+    <div class="sim" id="sim-newton">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>수렴 게임: 다섯 판을 모두 수렴시켜라</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-nw"></canvas><canvas id="cv-nw-r"></canvas><span class="hint">초기값 손잡이(◆)를 좌우로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>판</span><div class="seg" id="nw-round"><button data-value="0" class="on">1</button><button data-value="1">2</button><button data-value="2">3</button><button data-value="3">4</button><button data-value="4">5</button></div></div>
+          <p class="sim-msg" id="nw-goal" style="margin:0;font-size:14px"></p>
+          <label class="check"><input type="checkbox" id="nw-lim"> 전압 제한(pnjlim)</label>
+          <label class="ctrl"><span>감쇠: 한 번에 최대 ΔV <output id="nw-damp-out"></output></span><input type="range" id="nw-damp" min="-2" max="1.5" step="0.05" value="1.5"></label>
+          <div class="ctrl-row"><button class="btn" id="nw-replay" type="button">▶ 다시 보기</button><button class="btn" id="nw-reset" type="button">점수 지우기</button></div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">결과</span><span class="v" id="nw-res">—</span></div>
+        <div class="stat"><span class="k">해 v*</span><span class="v" id="nw-sol">—</span></div>
+        <div class="stat"><span class="k">circuit.js의 답</span><span class="v" id="nw-ck">—</span></div>
+        <div class="stat"><span class="k">통과</span><span class="v" id="nw-score">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 1판(0 V 출발, 15번 안에): 제한도 감쇠도 없으면 172번이다. 전압 제한을 켜거나 감쇠를 0.1 V쯤으로 줄여 보라. 감쇠가 너무 작아도(0.05 V) 너무 커도 느리다. ② 2판은 제한·감쇠를 쓸 수 없다. 초기값만으로 5번 안에 들어가라 — 그 창은 겨우 55 mV 폭이다(<code>.nodeset</code>의 효과). ③ 4·5판은 양의 되먹임 연산 증폭기(이득을 일부러 4로 낮춘 슈미트 트리거)다. 해가 셋이고, 뉴턴은 출발점에 따라 그중 하나로 간다. 가운데 해는 불안정한 준안정점인데도 직류 해석은 기꺼이 그것을 찾아낸다. 아래 그래프는 반복마다 \(|\Delta v|\)를 로그 축에 그린 것이다. 수렴 직전에 기울기가 갑자기 가팔라지는 곳이 2차 수렴이다.</div>
+    </div>
+    <div class="drill" id="drill-newton" data-title="뉴턴 한 걸음 반복 연습"></div>
+    <div class="callout semi"><strong>TCAD도 같은 뉴턴을 돌린다</strong><p>소자 시뮬레이터(TCAD)는 격자점마다 전위 \(\psi\)와 전자·정공 농도 \(n\), \(p\)를 미지수로 포아송 방정식과 전류 연속 방정식을 푼다. 캐리어 농도가 \(e^{\psi/V_T}\)로 변하니 이 절의 다이오드 문제를 수백만 배로 키운 것이고, 어려움도 같다. 세 방정식을 한꺼번에 뉴턴으로 푸는 결합 해법은 2차 수렴하지만 초기 추정이 나쁘면 발산하고, 방정식을 하나씩 번갈아 푸는 거멜(Gummel) 반복은 느리지만 튼튼하다. 그래서 바이어스를 0 V에서 조금씩 올리며(이 절의 소스 스테핑) 앞 바이어스의 해를 다음 출발점으로 쓴다. 전위 갱신을 \(V_T\)의 몇 배로 자르는 감쇠도 pnjlim과 같은 생각이다. → <a href="https://semi.euiyun.com/tcad/chapters/numerics.html">SemiBooks TCAD › 수치 해법</a> · <a href="https://semi.euiyun.com/tcad/chapters/equations.html">SemiBooks TCAD › 지배 방정식</a> · 수학 쪽 이야기: <a href="https://math.euiyun.com/numerical/chapters/roots.html">NumericalBook › 방정식의 근 찾기</a> · <a href="https://math.euiyun.com/numerical/chapters/nonlinear-systems.html">NumericalBook › 비선형 연립방정식</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="transient">
+    <h2>과도 해석: 동반 모형과 시간 간격</h2>
+    <p>커패시터의 소자 법칙 \(i = C\,dv/dt\)는 미분 방정식이다. SPICE는 이것을 풀기 위해 시간을 \(t_0, t_1, t_2, \dots\)로 쪼개고(간격 \(h = t_{n+1} - t_n\)), 미분을 차분으로 바꾼다. 그러면 시각 \(t_{n+1}\)의 커패시터는 아는 값(\(v_n\), \(i_n\))과 모르는 값(\(v_{n+1}\))의 1차식이 되고, 이것 역시 저항과 전류원으로 된 동반 모형이다. 과도 해석은 시간 간격마다 직류 문제를 하나씩 푸는 일, 비선형 소자가 있으면 시간 간격마다 뉴턴 반복을 한 바퀴씩 도는 일이다.</p>
+    <div class="compare">
+      <div><h4><span class="term">후방 오일러</span><span class="en">(backward Euler, BE)</span></h4><p>\(\dfrac{v_{n+1} - v_n}{h} = \dfrac{i_{n+1}}{C}\) → \(i_{n+1} = \dfrac{C}{h}v_{n+1} - \dfrac{C}{h}v_n\). 새 시각의 기울기를 쓰는 1차 방법. 동반 모형: \(G_{eq} = C/h\), \(I_{eq} = -G_{eq}v_n\).</p></div>
+      <div><h4><span class="term">사다리꼴 적분</span><span class="en">(trapezoidal rule, trap)</span></h4><p>\(\dfrac{v_{n+1} - v_n}{h} = \dfrac{i_{n+1} + i_n}{2C}\) → \(i_{n+1} = \dfrac{2C}{h}v_{n+1} - \left(\dfrac{2C}{h}v_n + i_n\right)\). 두 끝 기울기의 평균을 쓰는 2차 방법. \(G_{eq} = 2C/h\), \(I_{eq} = -(G_{eq}v_n + i_n)\). SPICE의 기본 방법이다.</p></div>
+    </div>
+    <p>인덕터는 쌍대다. 후방 오일러로 \(v_{n+1} = \dfrac{L}{h}(i_{n+1} - i_n)\), 곧 \(i_{n+1} = \dfrac{h}{L}v_{n+1} + i_n\) — 컨덕턴스 \(h/L\)과 전류원 \(i_n\)의 병렬이다. 사다리꼴이면 \(i_{n+1} = \dfrac{h}{2L}v_{n+1} + \left(i_n + \dfrac{h}{2L}v_n\right)\). <code>circuit.js</code>는 인덕터를 2무리 소자로 두어 가지 전류를 미지수로 남기고, 같은 식을 전압 행 \(v_{n+1} - \frac{L}{h}i_{n+1} = -\frac{L}{h}i_n\)(사다리꼴은 \(2L/h\)와 \(-v_n\)이 붙는다)으로 쓴다. 상호 인덕턴스 \(M\)도 같은 행에 \(-\frac{M}{h}\)로 들어간다.</p>
+    <figure class="diagram">
+      <div class="stampgrid">
+        <div><h4>커패시터 · 후방 오일러</h4><div class="ckt" data-ckt='P a 1,-0.6 "a"; W 1,-0.6 1,0; W 0,0 2,0; R Geq 0,0 0,2 label="G_{eq} = C/h" lp=l; I Jeq 2,2 2,0 label="(C/h)v_n" lp=r; W 0,2 2,2; W 1,2 1,2.6; GND 1,2.6'></div></div>
+        <div><h4>커패시터 · 사다리꼴</h4><div class="ckt" data-ckt='P a 1,-0.6 "a"; W 1,-0.6 1,0; W 0,0 2,0; R Geq 0,0 0,2 label="G_{eq} = 2C/h" lp=l; I Jeq 2,2 2,0 label="(2C/h)v_n + i_n" lp=r; W 0,2 2,2; W 1,2 1,2.6; GND 1,2.6'></div></div>
+        <div><h4>인덕터 · 후방 오일러</h4><div class="ckt" data-ckt='P a 1,-0.6 "a"; W 1,-0.6 1,0; W 0,0 2,0; R Geq 0,0 0,2 label="G_{eq} = h/L" lp=l; I Jeq 2,0 2,2 label="i_n" lp=r; W 0,2 2,2; W 1,2 1,2.6; GND 1,2.6'></div></div>
+      </div>
+      <figcaption>커패시터와 인덕터의 동반 모형(아래 단자 b를 기준으로 그렸다). 시간 간격 \(h\)가 작을수록 커패시터는 큰 컨덕턴스(거의 전압원), 인덕터는 작은 컨덕턴스(거의 전류원)가 된다 — 짧은 순간에는 \(v_C\)와 \(i_L\)이 연속이라는 6장의 규칙이 이 모형에 숨어 있다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-comp">
+      <p>\(C =\) <span class="tn" data-var="C" data-min="0.1" data-max="10" data-step="0.1" data-unit=" µF">1.0</span>, \(h =\) <span class="tn" data-var="h" data-min="1" data-max="100" data-step="1" data-unit=" µs">10</span>, 지난 걸음 값 \(v_n =\) <span class="tn" data-var="v" data-min="-5" data-max="5" data-step="0.5" data-unit=" V">2.0</span>, \(i_n =\) <span class="tn" data-var="i" data-min="-50" data-max="50" data-step="1" data-unit=" mA">1</span>이면 후방 오일러 동반 모형은 \(G_{eq} =\) <span class="tn-out" data-out="gb"></span>, \(I_{eq} =\) <span class="tn-out" data-out="ib"></span>, 사다리꼴은 \(G_{eq} =\) <span class="tn-out" data-out="gt"></span>, \(I_{eq} =\) <span class="tn-out" data-out="it"></span>이다.</p>
+    </div>
+    <figure class="diagram steps st-ckt" data-steps="3">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='V Vs 0,0 0,2 step=0,1,0 label="1 V 계단" lp=l; R R1 0,0 3,0 1k show=both; C C1 3,0 3,2 1u show=both v=v_C lp=r; W 0,2 3,2; GND 1.5,2; N v 3,0 "v" pos=t'></div>
+        <div class="ckt" data-only="2" data-solve="dc" data-show-v="v" data-ckt='V Vs 0,0 0,2 1 lp=l; R R1 0,0 3,0 1k show=both; R Geq 3,0 3,2 500 label="1/G_{eq} = 500 Ω" lp=l; W 3,0 5,0; I Jeq 5,2 5,0 0 label="(C/h)v_0 = 0" lp=r; W 0,2 5,2; GND 1.5,2; N v 3,0 "v" pos=t'></div>
+        <div class="ckt" data-only="3" data-solve="dc" data-show-v="v" data-ckt='V Vs 0,0 0,2 1 lp=l; R R1 0,0 3,0 1k show=both; R Geq 3,0 3,2 500 label="500 Ω" lp=l; W 3,0 5,0; I Jeq 5,2 5,0 0.66667m label="(C/h)v_1 = 0.667 mA" lp=r; W 0,2 5,2; GND 1.5,2; N v 3,0 "v" pos=t'></div>
+      </div>
+      <ol class="steps-cap">
+        <li>RC 회로(\(\tau = RC = 1\) ms)에 \(t = 0\)에서 1 V 계단이 걸린다. \(v_C(0) = 0\). 시간 간격 \(h = 0.5\) ms로 후방 오일러를 쓴다.</li>
+        <li>첫 걸음: 커패시터 → \(G_{eq} = C/h = 2\) mS(500 Ω) ∥ 전류원 \((C/h)v_0 = 0\). 저항 회로를 풀면 \(v_1 = 0.333\) V(참값 \(1 - e^{-0.5} = 0.393\) V).</li>
+        <li>둘째 걸음: 같은 500 Ω에 전류원 \((C/h)v_1 = 0.667\) mA. 풀면 \(v_2 = 0.556\) V(참값 0.632 V). 행렬은 그대로이고 우변만 바뀐다 — LU 분해를 한 번만 하고 대입만 되풀이하면 된다.</li>
+      </ol>
+      <figcaption>과도 해석의 한 걸음 = 동반 모형으로 바꾼 저항 회로 하나. 그림의 마디 전압은 해석기가 그 저항 회로를 푼 값이다.</figcaption>
+    </figure>
+    <div class="example" data-title="후방 오일러와 사다리꼴 한 걸음씩">
+      <p>위 RC 회로(\(\tau = 1\) ms, 1 V 계단, \(v_C(0) = 0\))를 \(h = 0.5\) ms로 두 걸음 계산하라. 후방 오일러와 사다리꼴의 \(v_1\), \(v_2\)를 참값과 비교하라. 사다리꼴의 첫 걸음에서 \(i_0\)는 \(0^+\)의 값 \(1\ \text{V}/1\ \text{k}\Omega = 1\) mA로 둔다.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 마디 KCL \((1 - v_{n+1})/R = G_{eq}v_{n+1} + I_{eq}\)에 두 동반 모형을 넣는다. \(z = h/\tau = 0.5\)로 정리하면 BE \(v_{n+1} = \dfrac{v_n + z}{1 + z}\), trap \(v_{n+1} = \dfrac{(1 - z/2)v_n + z}{1 + z/2}\).</div>
+        <div class="step"><b>풀이</b> BE: \(v_1 = 0.5/1.5 = 0.3333\), \(v_2 = (0.3333 + 0.5)/1.5 = 0.5556\) V. trap: \(v_1 = 0.5/1.25 = 0.4000\), \(v_2 = (0.75 \times 0.4 + 0.5)/1.25 = 0.6400\) V. 참값 \(1 - e^{-0.5} = 0.3935\), \(1 - e^{-1} = 0.6321\) V.</div>
+        <div class="answer">BE 0.333, 0.556 V (오차 −60, −77 mV) · trap 0.400, 0.640 V (오차 +6.5, +7.9 mV)</div>
+        <div class="step"><b>검토</b> 사다리꼴이 열 배쯤 정확하다. 그러나 \(i_0\)를 0⁻의 값 0으로 잘못 두면 사다리꼴의 첫 걸음은 \((1 - v_1) = 4v_1\), 곧 \(v_1 = 0.2\) V로 크게 틀린다. 사다리꼴은 지난 전류를 기억하므로 불연속 순간의 전류가 틀리면 그 오차를 계속 끌고 간다. 그래서 SPICE와 <code>circuit.js</code>는 불연속점 바로 다음 한 걸음을 후방 오일러로 밟는다.</div>
+      </details>
+    </div>
+    <h3>정확도: 국소 절단 오차</h3>
+    <p>한 걸음에서 생기는 오차를 <span class="term">국소 절단 오차</span><span class="en">(local truncation error, LTE)</span>라 한다. 테일러 전개로 보면 후방 오일러는 \(\text{LTE} \approx \frac{h^2}{2}\ddot v\), 사다리꼴은 \(\text{LTE} \approx -\frac{h^3}{12}\dddot v\)이다. 정해진 시간 \(T\)까지 \(T/h\)걸음을 가면 오차가 쌓여 전체 오차는 각각 \(h\)와 \(h^2\)에 비례한다 — 1차 방법과 2차 방법이다. \(h\)를 절반으로 줄이면 후방 오일러의 오차는 절반, 사다리꼴은 4분의 1이 된다.</p>
+    <p>그래서 SPICE는 시간 간격을 고정하지 않는다. 매 걸음 뒤에 지난 몇 점의 차분으로 \(\dddot v\)(실제로는 커패시터 전하의 3계 미분)를 어림해 LTE를 추정하고, 허용치(<code>RELTOL</code>·<code>ABSTOL</code>에 <code>TRTOL</code> = 7을 곱한 값)보다 크면 그 걸음을 버리고 \(h\)를 줄여 다시 풀며, 작으면 다음 \(h\)를 늘린다. 2차 방법이면 \(h_{new} = h\,(\text{허용치}/\text{LTE})^{1/3}\)쯤으로 고른다. 파형이 빨리 변하는 곳에서는 촘촘히, 평평한 곳에서는 성큼성큼 간다. 또 펄스의 모서리나 PWL의 꺾인 점 같은 <span class="term">불연속점</span><span class="en">(breakpoint)</span>을 미리 모아 두고 반드시 그 시각을 정확히 밟은 뒤, 작은 간격과 후방 오일러로 다시 출발한다. 뉴턴이 한 걸음 안에서 수렴하지 않으면 \(h\)를 8분의 1로 줄여 다시 시도하는데, 그래도 안 되어 \(h\)가 하한 아래로 내려가면 그 유명한 "timestep too small" 오류가 난다.</p>
+    <p>이 책의 <code>circuit.js</code>는 간단하게 하려고 LTE 제어 없이 고정 간격(기본 \(t_{stop}/500\))을 쓴다. 대신 스위치·계단·펄스의 불연속점은 정확히 밟고, 그 시각에 직전·직후 두 점을 기록하며, 다음 한 걸음은 후방 오일러로 간다. 그래서 각 장의 그래프에서 시정수보다 훨씬 짧은 간격(\(\tau/20\) 이하)을 고르는 것이 중요했다.</p>
+    <h3>안정성: A-안정과 L-안정, 사다리꼴의 울림</h3>
+    <p>정확도만큼 중요한 것이 안정성이다. 시험 방정식 \(\dot v = \lambda v\)(RC 회로의 자연 응답이면 \(\lambda = -1/\tau\))에 각 방법을 쓰면 한 걸음마다 \(v\)에 곱해지는 <span class="term">증폭 인자</span><span class="en">(amplification factor)</span> \(R(z)\), \(z = \lambda h\)가 나온다.</p>
+    <div class="formula">$$R_{\text{FE}} = 1 + z,\qquad R_{\text{BE}} = \frac{1}{1 - z},\qquad R_{\text{trap}} = \frac{1 + z/2}{1 - z/2},\qquad \text{참값 } e^{z}$$<div class="where">FE: 전방 오일러(지난 시각의 기울기를 쓰는 양적 방법). RC면 \(z = -h/\tau\). \(|R| \le 1\)이어야 수치해가 불어나지 않는다. 전방 오일러는 \(h > 2\tau\)이면 \(|R| > 1\)로 발산한다.</div></div>
+    <p>후방 오일러와 사다리꼴은 \(\operatorname{Re} z \lt 0\)인 모든 \(z\)에서 \(|R| \le 1\)이다 — <span class="term">A-안정</span><span class="en">(A-stable)</span>. 회로에는 피코초(작은 기생 RC)부터 밀리초(디커플링, 전원)까지 수십억 배 차이 나는 시정수가 섞여 있는데, 이런 <span class="term">뻣뻣한</span><span class="en">(stiff)</span> 회로를 느린 시정수에 맞춘 \(h\)로 풀려면 A-안정이 꼭 필요하다. 전방 오일러 같은 양적 방법이 회로 시뮬레이터에서 쓰이지 않는 이유다. 그러나 둘은 \(z \to -\infty\)에서 다르다. 후방 오일러는 \(R \to 0\)(빠른 모드를 한 걸음 만에 지운다, <span class="term">L-안정</span><span class="en">(L-stable)</span>), 사다리꼴은 \(R \to -1\)이다. \(h \gg \tau\)인 빠른 모드가 사다리꼴에서는 사라지지 않고 걸음마다 부호를 바꾸며 아주 천천히 줄어든다. 이것이 <span class="term">사다리꼴 울림</span><span class="en">(trapezoidal ringing)</span>, 시뮬레이션 파형이 한 칸씩 위아래로 튀는 수치 진동이다. 진짜 회로에는 없는 진동이다.</p>
+    <p>반대로 진동 회로에서는 후방 오일러가 거짓말을 한다. LC 회로(\(\lambda = \pm j\omega_0\))에서 \(|R_{\text{BE}}| = 1/\sqrt{1 + (\omega_0h)^2} \lt 1\)이라 손실이 없는 회로가 시뮬레이션에서는 서서히 감쇠한다(<span class="term">수치 감쇠</span><span class="en">(numerical damping)</span>). 사다리꼴은 \(|R| = 1\)로 진폭을 정확히 지키고 위상만 조금 늦는다. 그래서 SPICE는 사다리꼴을 기본으로 쓰되 불연속점 직후에는 후방 오일러를 섞고, 울림이 문제면 <code>.option method=gear</code>(2차 후방 미분 공식, BDF2)를 고르게 한다. BDF2는 2차 정확도에 L-안정이지만 진동을 약간 감쇠시킨다.</p>
+    <div class="predict" data-for="sim-tran">
+      <p>RC 미분기(출력 = 저항 전압 \(v_R\), \(\tau = 1\) ms)에 1 V 계단을 넣고 사다리꼴로 \(h = 5\tau\)(걸음 하나가 시정수의 다섯 배)를 쓰면 시뮬레이터가 그리는 \(v_R\)은?</p>
+      <div class="opts"><button class="opt">0으로 매끄럽게 줄어드는, 참값과 거의 같은 곡선</button><button class="opt" data-correct>걸음마다 +, −를 오가며 천천히 줄어드는 톱니</button><button class="opt">점점 커지며 발산한다</button><button class="opt">0에 머문다</button></div>
+      <div class="quiz-exp">\(z = -5\)에서 \(R_{\text{trap}} = (1 - 2.5)/(1 + 2.5) = -0.43\). 오차가 걸음마다 −0.43배씩 곱해져 부호를 바꾸며 줄어든다 — 톱니(울림)다. 발산하지는 않는다(A-안정). 아래에서 "RC 미분기"를 골라 \(h\)를 끌어 보라.</div>
+    </div>
+    <div class="sim" id="sim-tran">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>적분 방법 탐험: 후방 오일러 대 사다리꼴</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-tr"></canvas><span class="hint">첫 걸음 점(◆)을 좌우로 끌어 h를 바꾼다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>회로</span><div class="seg" id="tr-ckt"><button data-value="rc" class="on">RC 충전</button><button data-value="cr">RC 미분기</button><button data-value="lc">LC 진동</button><button data-value="stiff">뻣뻣한 RC</button></div></div>
+          <div class="ctrl"><span>방법</span><div class="seg" id="tr-m"><button data-value="both" class="on">둘 다</button><button data-value="be">BE</button><button data-value="trap">trap</button><button data-value="fe">FE</button></div></div>
+          <label class="ctrl"><span>시간 간격 h <output id="tr-h-out"></output></span><input type="range" id="tr-h" min="-2" max="1.3" step="0.01" value="-0.7"></label>
+          <label class="check"><input type="checkbox" id="tr-be1" checked> 불연속 직후 첫 걸음은 BE (SPICE·circuit.js 방식)</label>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">z = h·|λ|</span><span class="v" id="tr-z">—</span></div>
+        <div class="stat"><span class="k">증폭 인자 BE · trap</span><span class="v" id="tr-R">—</span></div>
+        <div class="stat"><span class="k">최대 오차 BE · trap</span><span class="v" id="tr-err">—</span></div>
+        <div class="stat"><span class="k">circuit.js(같은 h)</span><span class="v" id="tr-ck">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① "RC 충전"에서 \(h\)를 \(\tau/10\)에서 \(\tau/20\)으로 줄이면 BE 오차는 절반, trap 오차는 4분의 1이 된다(1차·2차). ② "RC 미분기"에서 \(h\)를 \(2\tau\) 위로 키우면 trap이 톱니처럼 운다. "첫 걸음 BE"를 끄면 울림이 더 커진다 — 0⁻의 전류(0)로 출발했기 때문이다. FE는 \(h > 2\tau\)에서 발산한다. ③ "LC 진동"에서 BE는 진폭이 줄고(가짜 감쇠), trap은 진폭을 지키며 위상만 늦는다. ④ "뻣뻣한 RC"는 시정수가 10 µs와 1 ms인 두 마디다. 느린 쪽에 맞춘 큰 \(h\)에서 trap의 빠른 마디가 오래 울고, BE는 한 걸음에 가라앉힌다. 오른쪽 아래 값은 같은 회로를 이 책의 해석기(<code>tran</code>, trap)로 푼 최대 오차다.</div>
+    </div>
+    <figure class="mini" id="mini-stab">
+      <div class="mini-view"><canvas id="cv-stab"></canvas><span class="hint">세로 손잡이를 좌우로 끈다</span></div>
+      <div class="mini-ctrl"><span class="readout" id="stab-r"></span></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>RC 감쇠 모드(\(z = -h/\tau\))의 증폭 인자 \(R(z)\). 가로축은 \(h/\tau\)(로그). 참값 \(e^{-h/\tau}\)는 늘 0과 1 사이다. 후방 오일러는 0으로, 사다리꼴은 \(h > 2\tau\)부터 음수가 되어 −1로, 전방 오일러는 \(h > 2\tau\)에서 −1 아래로 떨어져 발산한다. 손잡이를 끌어 세 방법이 갈라지는 곳을 보라.</figcaption>
+    </figure>
+    <div class="drill" id="drill-comp" data-title="동반 모형 반복 연습"></div>
+    <div class="callout semi"><strong>TCAD와 회로의 과도 해석: 뻣뻣함과의 싸움</strong><p>TCAD 과도 해석은 유전 완화 시간(펨토초)부터 캐리어 재결합(나노–마이크로초), 트랩 충·방전(초)까지 시간 규모가 더 넓게 퍼진 극단적으로 뻣뻣한 문제다. 그래서 사다리꼴의 울림을 피하려 BDF2나, 사다리꼴 한 단계와 BDF2 한 단계를 번갈아 쓰는 TR-BDF2를 쓰고, LTE로 시간 간격을 조절한다. 회로 쪽도 같다. 스위칭 전원(DC–DC 변환기)이나 MOSFET 게이트의 급한 모서리를 사다리꼴로 풀면 전류 파형에 가짜 스파이크가 생겨, 전력 소자 손실을 잘못 계산하기 쉽다. 파형이 한 칸씩 튀면 먼저 수치 울림을 의심하고 <code>method=gear</code>나 더 작은 최대 간격으로 확인한다. → <a href="https://semi.euiyun.com/tcad/chapters/transient.html">SemiBooks TCAD › 과도 해석</a> · <a href="https://semi.euiyun.com/power/chapters/switching.html">SemiBooks 전력 반도체 › 스위칭</a> · <a href="https://math.euiyun.com/numerical/chapters/ode-solvers.html">NumericalBook › 미분방정식의 수치 해법</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="ac">
+    <h2>소신호 교류 해석: 동작점에서 직선화하기</h2>
+    <p>SPICE의 <code>.ac</code> 해석은 비선형 회로를 비선형으로 풀지 않는다. 먼저 직류 동작점을 뉴턴으로 구하고(<code>.op</code>), 그 점에서 모든 비선형 소자를 동반 모형의 직선 부분만 남겨 소신호 소자로 바꾼다. 다이오드는 컨덕턴스 \(g_d\), MOSFET은 \(g_m\)(VCCS)과 \(g_{ds}\), 그리고 동작점에서 계산한 접합·게이트 커패시턴스다. 전류원 \(I_{eq}\)는 직류 바이어스를 만드는 몫이라 버린다. 그다음 커패시터는 \(j\omega C\), 인덕터는 \(j\omega L\)로 넣은 복소 MNA 행렬을 진동수마다 한 번씩 푼다. 10장의 페이저 해석에 동작점 직선화 한 단계가 붙은 것이 전부다.</p>
+    <div class="formula">$$g_d = \frac{I_D + I_s}{nV_T} \approx \frac{I_D}{nV_T},\qquad r_d = \frac{1}{g_d};\qquad g_m = \frac{\partial i_D}{\partial v_{GS}} = k\,V_{ov}(1 + \lambda V_{DS}),\quad g_{ds} = \frac{\partial i_D}{\partial v_{DS}} = \tfrac12 kV_{ov}^2\lambda$$<div class="where">포화 영역 제곱 법칙 MOSFET \(i_D = \tfrac12 kV_{ov}^2(1 + \lambda v_{DS})\), \(V_{ov} = V_{GS} - V_t\). \(r_o = 1/g_{ds}\). 모두 동작점의 값이다. <code>circuit.js</code>의 <code>ac()</code>도 같다: 먼저 <code>dc()</code>를 부르고 그 해 \(\mathbf x\)를 넘겨, 다이오드는 <code>g2(a, b, gd)</code>, MOSFET은 \(g_m\)·\(g_{ds}\) 스탬프만 복소 행렬에 찍는다.</div></div>
+    <div class="tangle" id="tg-gd">
+      <p>다이오드 바이어스 전류 \(I_D =\) <span class="tn" data-var="I" data-min="0.01" data-max="10" data-step="0.01" data-unit=" mA">1.00</span>, 이상 계수 \(n =\) <span class="tn" data-var="n" data-min="1" data-max="2" data-step="0.1">1.0</span>이면 \(g_d =\) <span class="tn-out" data-out="g"></span>, \(r_d =\) <span class="tn-out" data-out="r"></span>. 진폭 \(v_d =\) <span class="tn" data-var="v" data-min="0.5" data-max="40" data-step="0.5" data-unit=" mV">5.0</span>의 신호에 소신호 모형은 \(i_d = g_dv_d =\) <span class="tn-out" data-out="id"></span>를 주지만, 실제 지수 곡선의 양의 첨두는 <span class="tn-out" data-out="ip"></span> 더 크다.</p>
+    </div>
+    <p>여기서 중요한 사실 하나: <b>교류 해석은 선형이다.</b> <code>.ac</code> 전원의 크기를 1 V로 두든 1 kV로 두든 결과는 그 크기에 비례할 뿐 결코 포화하거나 찌그러지지 않는다. 그래서 교류 전원은 보통 크기 1로 두고 출력을 곧 전달 함수로 읽는다. 신호가 커서 동작점이 움직이는 경우(찌그러짐, 클리핑)는 과도 해석으로만 볼 수 있다. 소신호 근사가 맞는 범위는 다이오드라면 \(v_d \ll 2nV_T \approx 50\) mV다.</p>
+    <figure class="mini" id="mini-ss">
+      <div class="mini-view"><canvas id="cv-ss"></canvas><span class="hint">곡선 위 동작점을 끈다</span></div>
+      <div class="mini-ctrl"><label class="ctrl"><span>신호 진폭 <output id="ss-a-out"></output></span><input type="range" id="ss-a" min="1" max="60" step="1" value="10"></label><span class="readout" id="ss-r"></span></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>위: 다이오드 곡선과 동작점에서의 접선(소신호 모형). 아래: 동작점 전압에 정현파를 얹었을 때 실제 전류(실선)와 접선이 주는 전류(점선). 진폭이 10 mV를 넘으면 위쪽 첨두가 아래쪽보다 커지는 찌그러짐이 보인다. 교류 해석은 늘 점선만 본다.</figcaption>
+    </figure>
+    <div class="example" data-title="공통 소스 증폭기의 소신호 이득">
+      <p>\(V_{DD} = 5\) V, \(R_D = 5\) kΩ, NMOS(\(k = 2\) mA/V², \(V_t = 0.5\) V, \(\lambda = 0.02\) V⁻¹)의 게이트에 \(V_{GS} = 1\) V가 걸려 있다. 동작점과 소신호 전압 이득 \(A_v = v_d/v_{gs}\)를 구하라. 교류 해석은 이것을 어떻게 계산하는가?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 동작점(뉴턴이 하는 일) → \(g_m\), \(g_{ds}\) → 소신호 회로(교류 해석이 하는 일).</div>
+        <div class="step"><b>풀이</b> \(V_{ov} = 0.5\) V. \(I_D = \tfrac12(2)(0.25)(1 + 0.02V_{DS}) = 0.25(1 + 0.02V_{DS})\) mA, \(V_{DS} = 5 - 5I_D\). 대입하면 \(I_D = 0.25 + 0.025 - 0.025I_D\), \(I_D = 0.275/1.025 = 0.2683\) mA, \(V_{DS} = 3.659\) V(\(> V_{ov}\), 포화 ✓). \(g_m = 2(0.5)(1 + 0.02 \times 3.659) = 1.073\) mS, \(g_{ds} = \tfrac12(2)(0.25)(0.02) = 5\) µS(\(r_o = 200\) kΩ). \(A_v = -g_m(R_D \parallel r_o) = -1.073 \times 4.878 = -5.23\).</div>
+        <div class="answer">\(I_D = 0.268\) mA, \(V_{DS} = 3.66\) V, \(A_v = -5.23\)</div>
+        <div class="step"><b>검토</b> 이 책의 해석기로 같은 회로에 크기 1의 교류 게이트 전원을 넣고 <code>ac(1e3)</code>를 부르면 \(|v_d| = 5.235\), 위상 180°가 나온다. 교류 해석이 한 일: 동작점 뉴턴 → \(g_m\), \(g_{ds}\) 스탬프(전류원 몫은 버림) → 복소 행렬 한 번 풀기. 게이트에 1 V 교류를 넣었다고 드레인이 5.2 V로 흔들리는 것은 아니다. 실제로는 그 전에 트랜지스터가 꺼지거나 선형 영역으로 들어간다.</div>
+      </details>
+    </div>
+    <div class="callout semi"><strong>아날로그 설계의 하루: .op → .ac → .tran</strong><p>증폭기 설계자는 먼저 <code>.op</code>로 모든 트랜지스터가 포화 영역에 있는지, \(g_m\)과 \(r_o\)가 얼마인지 동작점 보고서를 읽는다. 다음 <code>.ac</code>로 이득·대역폭을, 되먹임 고리를 끊어(또는 미들브룩·<code>.stb</code> 방법으로) 루프 이득의 위상 여유를 본다. 이 모두가 동작점에서 직선화한 선형 해석이라, 큰 신호의 슬루율·클리핑·안정화 시간은 마지막에 <code>.tran</code>으로 확인한다. 공정 모서리(SS·FF)와 온도를 바꿔 같은 일을 수십 번 반복하는 것이 PVT 검증이다. → <a href="https://semi.euiyun.com/analog/chapters/smallsignal.html">SemiBooks 아날로그 회로 › 소신호 모형</a> · <a href="https://semi.euiyun.com/analog/chapters/stability.html">SemiBooks 아날로그 회로 › 안정도</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="convergence">
+    <h2>수렴 문제와 요령</h2>
+    <p>시뮬레이터가 멈추는 이유는 크게 두 가지다. 하나는 구조적이다. 회로 연결 자체가 MNA 행렬을 특이하게 만들어, 어떤 전압·전류는 회로가 정하지 않는다. 다른 하나는 수치적이다. 해는 있지만 뉴턴이나 시간 간격 조절이 그것을 찾지 못한다. 앞 절들의 장치(전압 제한, 감쇠, 소스·GMIN 스테핑, BE 첫 걸음)가 후자를 다루고, 전자는 회로를 고쳐야 한다.</p>
+    <div class="compare">
+      <div><h4>떠 있는 마디</h4><p>접지까지 직류 경로가 없는 마디. 커패시터로만 이어진 마디(직류에서 C는 개방), 전류원끼리만 만나는 마디. 그 마디 KCL 행이 0이 되거나 다른 행에 종속된다. GMIN(\(10^{-12}\) S)이 있으면 풀리기는 하지만 들어오는 전류 \(/\) GMIN이라는 엉뚱한 전압(1 µA면 \(10^{6}\) V)이 나온다.</p></div>
+      <div><h4>전압원 고리 · 전류원 컷셋</h4><p>전압원(그리고 직류에서 단락인 인덕터, 0 V 전류계)만으로 된 고리는 KVL을 두 번 정해 두 가지 전류의 몫이 정해지지 않는다 — 두 5 V 전원을 병렬로 이어도 특이하다. 전류원(과 직류에서 개방인 커패시터)만으로 끊어지는 컷셋은 쌍대로 KCL을 두 번 정한다.</p></div>
+    </div>
+    <div class="predict" data-for="mini-diag">
+      <p>값이 똑같이 5 V인 이상 전압원 두 개를 병렬로 잇고 1 kΩ 부하를 달았다. SPICE는 이 회로를 풀까?</p>
+      <div class="opts"><button class="opt">푼다. 두 전원이 2.5 mA씩 나눠 낸다</button><button class="opt">푼다. 먼저 적힌 전원이 5 mA를 모두 낸다</button><button class="opt" data-correct>못 푼다. 두 전원 전류의 몫이 정해지지 않아 행렬이 특이하다</button><button class="opt">값이 같으니 하나로 합쳐 푼다</button></div>
+      <div class="quiz-exp">MNA의 두 전압원 행이 똑같이 "\(v_1 = 5\)"라 행렬의 두 행이 같다. 전류는 \(j_1 + j_2 = -5\) mA만 정해지고 몫은 무엇이든 된다. 실제 전원에는 내부 저항이 있으니 작은 직렬 저항(예: 1 mΩ)을 넣으면 풀린다. 아래 미니 실험에서 확인하라.</div>
+    </div>
+    <figure class="mini" id="mini-diag">
+      <div class="mini-view"><div id="cv-diag-w"><canvas id="cv-diag"></canvas></div></div>
+      <div class="mini-ctrl">
+        <div class="seg" id="diag-case"><button data-value="float" class="on">떠 있는 마디</button><button data-value="loop">전압원 고리</button><button data-value="cut">전류원 컷셋</button></div>
+        <label class="check"><input type="checkbox" id="diag-gmin" checked> GMIN 10⁻¹² S</label>
+        <label class="check"><input type="checkbox" id="diag-fix"> 고치기</label>
+        <span class="readout" id="diag-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>세 가지 구조적 문제 회로. 읽은 값은 7절의 작은 SPICE(GMIN을 켜고 끌 수 있다)와 이 책의 해석기(늘 GMIN을 단다)가 낸 답이다. "고치기"는 1 GΩ 누설 저항, 1 mΩ 직렬 저항, 1 MΩ 병렬 저항처럼 실제 회로에 늘 있는 작은 기생 소자를 넣는다.</figcaption>
+    </figure>
+    <div class="example" data-title="GMIN이 만든 백만 볼트">
+      <p>1 µA 전류원이 커패시터(1 nF)로만 접지와 이어진 마디 \(m\)에 전류를 넣는다. GMIN = \(10^{-12}\) S인 시뮬레이터의 직류 해석은 \(v_m\)을 얼마로 보고하는가? <code>.option gmin=1e-9</code>면? 실제 회로라면 무엇이 그 전압을 정하는가?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 직류에서 커패시터는 개방이므로 마디 \(m\)의 KCL에는 전류원과 GMIN만 남는다: \(G_{min}v_m = 1\) µA.</div>
+        <div class="step"><b>풀이</b> \(v_m = 10^{-6}/10^{-12} = 10^{6}\) V. GMIN을 \(10^{-9}\) S로 올리면 \(v_m = 10^{3}\) V.</div>
+        <div class="answer">\(10^{6}\) V (GMIN \(10^{-12}\) S) → \(10^{3}\) V (GMIN \(10^{-9}\) S)</div>
+        <div class="step"><b>검토</b> 답이 GMIN에 정확히 반비례한다는 것이 "떠 있는 마디"의 신호다. 실제로는 커패시터가 계속 충전되어 \(v_m = (1\ \mu\text{A}/1\ \text{nF})\,t = 1000\ \text{V/s}\times t\)로 커지다가, 누설 저항이나 ESD 다이오드, 전류원 자체의 포화가 막는다. 시뮬레이터에 그것을 넣어 주어야 의미 있는 답이 나온다.</div>
+      </details>
+    </div>
+    <p>수치적 실패에는 시뮬레이터 옵션이 있다. 기본값을 알아 두면 오류 메시지를 읽을 수 있다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>옵션</th><th class="num">SPICE 기본값</th><th>뜻 · 언제 바꾸나</th></tr></thead>
+      <tbody>
+        <tr><td><code>RELTOL</code></td><td class="num">10⁻³</td><td>뉴턴 수렴의 상대 허용치: \(|\Delta v| \le \text{RELTOL}\cdot|v| + \text{VNTOL}\). 늘리면 빨라지지만 부정확하다. 정밀 회로(기준 전압, ADC)는 \(10^{-4}\)–\(10^{-6}\)</td></tr>
+        <tr><td><code>VNTOL</code> · <code>ABSTOL</code></td><td class="num">1 µV · 1 pA</td><td>전압·전류의 절대 허용치. 나노암페어를 다루는 누설·센서 회로는 <code>ABSTOL</code>을 낮춘다</td></tr>
+        <tr><td><code>GMIN</code></td><td class="num">10⁻¹² S</td><td>접합·마디에 다는 최소 컨덕턴스. 떠 있는 마디를 가리지만 답에 영향을 준다</td></tr>
+        <tr><td><code>ITL1</code> · <code>ITL4</code></td><td class="num">100 · 10</td><td>직류 뉴턴 반복 한도, 과도 해석 한 걸음의 반복 한도(넘으면 \(h\)를 줄인다)</td></tr>
+        <tr><td><code>TRTOL</code> · <code>CHGTOL</code></td><td class="num">7 · 10⁻¹⁴ C</td><td>LTE 허용치 배율, 전하 절대 허용치. 키우면 간격이 커진다</td></tr>
+        <tr><td><code>METHOD</code></td><td class="num">trap</td><td><code>gear</code>로 바꾸면 사다리꼴 울림이 사라진다(약한 수치 감쇠)</td></tr>
+      </tbody>
+    </table></div>
+    <p>옵션보다 먼저 회로를 본다. 경험적인 순서는 이렇다. ① 떠 있는 마디와 전압원 고리를 없앤다(누설 저항, 직렬 저항). ② 이상 스위치·이상 계단처럼 순간적인 모서리에 상승 시간을 준다. ③ 다이오드·트랜지스터에 직렬 저항과 접합 커패시턴스 같은 현실적인 기생 소자를 넣는다. ④ 해가 여럿인 회로에는 <code>.nodeset</code>이나 <code>.ic</code>를 준다. ⑤ 그래도 안 되면 <code>RELTOL</code>을 조금 풀고, 과도 해석이면 <code>method=gear</code>나 최대 간격을 바꾼다. <code>GMIN</code>을 크게 키워 억지로 수렴시키는 것은 가장 마지막이다 — 결과가 GMIN에 따라 바뀐다면 그 결과는 믿을 수 없다.</p>
+    <figure class="diagram flowfig">
+      <svg viewBox="0 0 800 400" role="img" aria-label="SPICE 해석 흐름: 넷리스트 읽기, 동작점 뉴턴 반복, 시간 간격 반복과 LTE 검사">
+        <defs><marker id="cs-fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--text-dim)"/></marker></defs>
+        <g fill="var(--bg-elev)" stroke="var(--border)" stroke-width="1.6">
+          <rect x="20" y="20" width="170" height="54" rx="8"/><rect x="20" y="110" width="170" height="54" rx="8"/>
+          <rect x="250" y="20" width="230" height="160" rx="10" class="f-acc-soft"/>
+          <rect x="250" y="220" width="530" height="160" rx="10" fill="var(--accent-2-soft)"/>
+          <rect x="560" y="20" width="220" height="54" rx="8"/><rect x="560" y="110" width="220" height="54" rx="8"/>
+        </g>
+        <g class="t" text-anchor="middle">
+          <text x="105" y="44" style="font-weight:700">넷리스트 읽기</text><text x="105" y="63" class="t-dim" style="font-size:12px">마디 번호 · 2무리 가지</text>
+          <text x="105" y="134" style="font-weight:700">희소 구조 분석</text><text x="105" y="153" class="t-dim" style="font-size:12px">소거 순서 · 기호 분해 1번</text>
+          <text x="365" y="44" style="font-weight:700">.op 뉴턴 반복</text>
+          <text x="365" y="72" style="font-size:12.5px">① 동반 모형 스탬프 찍기</text>
+          <text x="365" y="96" style="font-size:12.5px">② LU 분해(수치) · 대입</text>
+          <text x="365" y="120" style="font-size:12.5px">③ 전압 제한 · 감쇠</text>
+          <text x="365" y="144" style="font-size:12.5px">④ |Δx| ≤ RELTOL·|x| + VNTOL ?</text>
+          <text x="365" y="168" class="t-dim" style="font-size:12px">실패 → GMIN·소스 스테핑</text>
+          <text x="670" y="44" style="font-weight:700">.ac (진동수마다)</text><text x="670" y="63" class="t-dim" style="font-size:12px">g_d, g_m, jωC → 복소 LU 1번</text>
+          <text x="670" y="134" style="font-weight:700">결과 · 파형 저장</text><text x="670" y="153" class="t-dim" style="font-size:12px">불연속점은 직전·직후 두 점</text>
+          <text x="515" y="246" style="font-weight:700">.tran 시간 간격 반복</text>
+          <text x="370" y="278" style="font-size:12.5px">① h 고르기(불연속점 맞추기)</text>
+          <text x="370" y="304" style="font-size:12.5px">② C·L 동반 모형(BE/trap)</text>
+          <text x="370" y="330" style="font-size:12.5px">③ 뉴턴 반복(위와 같다)</text>
+          <text x="650" y="278" style="font-size:12.5px">④ 수렴 실패 → h ÷ 8</text>
+          <text x="650" y="304" style="font-size:12.5px">⑤ LTE &gt; 허용 → 버리고 h↓</text>
+          <text x="650" y="330" style="font-size:12.5px">⑥ 받아들이고 다음 h↑</text>
+          <text x="515" y="364" class="t-dim" style="font-size:12px">h &lt; 하한이면 "timestep too small"</text>
+        </g>
+        <g stroke="var(--text-dim)" stroke-width="1.8" fill="none" marker-end="url(#cs-fa)">
+          <path d="M105 74 L105 106"/><path d="M190 137 L246 120"/><path d="M480 60 L556 48"/><path d="M365 180 L365 216"/><path d="M670 220 L670 168"/>
+          <path d="M480 300 C520 300 520 300 545 300"/>
+        </g>
+      </svg>
+      <figcaption>SPICE 해석의 흐름. 과도 해석의 걸음 하나하나가 직류 해석과 같은 뉴턴 반복이고, 뉴턴 반복 하나하나가 같은 희소 행렬의 LU 분해다. 시뮬레이션 시간의 대부분은 ①–②(소자 모델 계산과 행렬 풀이)에 쓰인다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="sparse">
+    <h2>대규모 회로와 작은 SPICE</h2>
+    <p>칩 하나의 사인오프 넷리스트에는 트랜지스터와 기생 RC가 수천만–수억 개다. 마디 \(n = 10^{6}\)만 되어도 밀집 행렬로는 엄두가 안 난다. 저장에 \(8n^2 = 8\) TB, 가우스 소거에 \(n^3/3 \approx 3\times10^{17}\)번의 곱셈–덧셈이 든다. 다행히 회로 행렬은 거의 비어 있다. 마디 하나에 붙은 소자는 몇 개뿐이라 한 행에 0이 아닌 칸이 평균 3–10개다. <span class="term">희소 행렬</span><span class="en">(sparse matrix)</span>은 0이 아닌 칸만 저장하고, 0인 칸은 계산하지 않는다.</p>
+    <div class="tangle" id="tg-cost">
+      <p>마디 수 \(n = 10^{k}\)에서 \(k =\) <span class="tn" data-var="e" data-min="2" data-max="8" data-step="0.5">6.0</span>, 한 행에 평균 <span class="tn" data-var="r" data-min="3" data-max="20" data-step="1">5</span>칸이면 밀집 행렬은 저장 <span class="tn-out" data-out="dm"></span>, 가우스 소거 <span class="tn-out" data-out="dt"></span>(초당 \(10^{10}\)번 계산)이 걸린다. 희소 저장(값 8 B + 열 번호 4 B)은 <span class="tn-out" data-out="sm"></span>다.</p>
+    </div>
+    <p>그러나 희소 행렬도 소거를 하면 0이던 칸이 0이 아니게 될 수 있다. 피벗 행을 다른 행에 더할 때 생기는 이 새 칸이 <span class="term">채움</span><span class="en">(fill-in)</span>이다. 그래프로 보면 마디 하나를 소거할 때 그 마디의 이웃들이 모두 서로 이어진다(가우스 소거 = 마디를 지우고 그 영향을 이웃끼리의 등가 컨덕턴스로 접어 넣기, 곧 3장의 별–다각형 변환). 그래서 어느 마디부터 소거하느냐가 채움을 정한다. 이웃이 많은 허브 마디를 먼저 지우면 이웃 전체가 완전 그래프가 되어 행렬이 꽉 차고, 마지막에 지우면 채움이 하나도 없다. SPICE는 이웃이 가장 적은 마디부터 고르는 <span class="term">최소 차수 순서</span><span class="en">(minimum degree ordering)</span>나 마코위츠(Markowitz) 기준으로 피벗 순서를 정한다.</p>
+    <figure class="mini" id="mini-sparse">
+      <div class="mini-view"><canvas id="cv-sp"></canvas><span class="hint">"직접"에서는 마디를 눌러 소거 순서를 정한다</span></div>
+      <div class="mini-ctrl">
+        <div class="seg" id="sp-g"><button data-value="star" class="on">별</button><button data-value="ladder">사다리</button><button data-value="grid">격자</button></div>
+        <div class="seg" id="sp-o"><button data-value="nat" class="on">번호순</button><button data-value="md">최소 차수</button><button data-value="user">직접</button></div>
+        <span class="readout" id="sp-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>왼쪽: 회로 그래프(마디 = 원, 숫자 = 소거 순서). 오른쪽: 그 순서로 늘어놓은 행렬의 0이 아닌 칸(초록 = 원래 칸, 주황 = 채움). "별"을 번호순으로 소거하면 허브(1번)가 먼저 지워져 행렬이 꽉 찬다. 최소 차수는 채움 0이다. "직접"을 골라 마디를 하나씩 눌러 최소 차수보다 채움을 적게 만들 수 있는지 겨뤄 보라.</figcaption>
+    </figure>
+    <p>회로 시뮬레이터는 여기에 한 가지 요령을 더한다. 뉴턴 반복과 시간 간격마다 행렬의 <em>값</em>은 바뀌지만 0이 아닌 칸의 <em>자리</em>는 그대로다. 그래서 소거 순서와 채움 자리를 정하는 기호 분해는 처음에 한 번만 하고, 매 반복에는 값만 다시 계산하는 수치 분해를 한다. 쿤더트(K. Kundert)의 Sparse 1.3이 오랫동안 SPICE3의 표준이었고, 지금은 회로 행렬에 맞춘 KLU 같은 해법이 쓰인다. 경험적으로 회로 행렬의 희소 LU 비용은 \(n\)에 거의 비례해(대략 \(n^{1.1}\)–\(n^{1.5}\)) 늘어난다. 그보다 더 큰 회로에서는 트랜지스터를 표로 근사하고 회로를 조각으로 나눠 조각마다 다른 시간 간격을 쓰는 FastSPICE, 기생 RC를 몇 개의 극으로 줄이는 모델 차수 축소가 쓰인다.</p>
+    <div class="callout semi"><strong>사인오프 시뮬레이션</strong><p>테이프아웃 전 검증은 레이아웃에서 기생 저항·커패시턴스를 뽑은(PEX, DSPF·SPEF 파일) 넷리스트로 다시 시뮬레이션한다. 표준 셀 하나하나는 SPICE로 지연·전력을 특성화해 라이브러리에 표로 담고(정적 타이밍 분석이 그 표를 쓴다), 클록 트리·SRAM·입출력·아날로그 블록처럼 표로는 믿을 수 없는 경로는 수백만 마디의 트랜지스터 수준 시뮬레이션(FastSPICE)으로 확인한다. 전원망의 동적 IR 강하도 시간에 따라 변하는 전류원과 희소 RC 망의 과도 해석이다. 이 장의 모든 것 — 스탬프, 뉴턴, 동반 모형, 희소 LU — 이 그 안에서 하루에도 수조 번 돈다. → <a href="https://semi.euiyun.com/design/chapters/signoff.html">SemiBooks 설계 흐름 › 사인오프</a> · <a href="https://semi.euiyun.com/design/chapters/stdcell.html">SemiBooks 설계 흐름 › 표준 셀</a> · <a href="https://math.euiyun.com/numerical/chapters/direct-solvers.html">NumericalBook › 연립방정식의 직접 해법</a></p></div>
+    <h3>100줄짜리 SPICE</h3>
+    <p>지금까지의 내용을 모두 담은 작은 시뮬레이터를 이 페이지 안에 넣었다. 아래 코드가 1절 넷리스트 편집기의 해를 실제로 계산한 바로 그 함수다(페이지의 스크립트에서 함수 본문을 그대로 꺼내 보여 준다). 넷리스트 읽기 → 미지수 번호 매기기(마디 다음에 2무리 가지) → 스탬프 → 가우스 소거 → 뉴턴 반복(pnjlim과 GMIN 포함) → 후방 오일러 과도 해석의 순서를 따라가 보라. 이 책의 <code>circuit.js</code>는 여기에 복소 교류 해석, 사다리꼴, 스위치, 연산 증폭기, 변압기, 결합 인덕터, 0⁺ 초기값, 극·영점, 회로도 그리기를 더했을 뿐 뼈대는 같다.</p>
+    <pre class="code" id="tiny-code"></pre>
+    <figure class="mini" id="mini-tiny">
+      <div class="mini-view"><canvas id="cv-tiny"></canvas></div>
+      <div class="mini-ctrl"><label class="ctrl"><span>평활 커패시터 C <output id="tiny-c-out"></output></span><input type="range" id="tiny-c" min="0" max="2" step="0.05" value="1"></label><label class="ctrl"><span>간격 h <output id="tiny-h-out"></output></span><input type="range" id="tiny-h" min="0.5" max="2.3" step="0.05" value="1"></label><span class="readout" id="tiny-r"></span></div>
+      <figcaption><span class="mini-tag">MINI LAB</span>위 코드로 반파 정류기(<code>V1 1 0 SIN 0 5 1k</code>, <code>D1 1 2</code>, <code>R1 2 0 1k</code>, <code>C1 2 0 …</code>)를 후방 오일러로 푼 결과(점)와 이 책의 해석기 <code>tran(…, {method: "be"})</code>의 결과(선). 걸음마다 뉴턴이 다이오드를 켜고 끈다. 두 결과가 겹치는지, \(h\)를 키우면 둘이 함께 어떻게 틀려지는지 보라.</figcaption>
+    </figure>
+    <p>이것으로 이 책의 본문이 끝난다. 1장의 옴의 법칙에서 출발해 키르히호프 법칙, 마디 해석, 테브난 등가, 과도 응답, 페이저, 라플라스 변환, 2포트 회로망을 지나 왔다. 그 모든 계산을 컴퓨터가 어떻게 하는지 — 소자마다 행렬에 작은 자국을 남기고, 비선형은 직선으로, 미분은 차분으로 바꿔 같은 연립 방정식을 끝없이 다시 푸는 것 — 를 알면, 시뮬레이터의 답을 믿어도 될 때와 의심해야 할 때를 가릴 수 있다. 공식과 자료는 <a href="formulas-data.html">부록 A</a>, 용어와 종합 문제는 <a href="glossary.html">부록 B</a>에 모았다.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>넷리스트는 소자 한 줄씩의 회로 그래프다. 결합 행렬로 KCL은 \(\mathbf A\mathbf i = \mathbf 0\), KVL은 \(\mathbf v_b = \mathbf A^{\mathsf T}\mathbf v\)이고, 마디 행렬 \(\mathbf A\mathbf Y\mathbf A^{\mathsf T}\)는 가지마다 \(\pm G\) 네 칸 스탬프의 합이다.</li>
+      <li>MNA 미지수 = 기준이 아닌 마디 전압 + 2무리 가지 전류(V, 0 V 전류계, E, H, L, 연산 증폭기 출력). E·H는 행 하나에 제어 변수 계수를, F는 제어 가지 전류 열에 \(\pm\beta\)를, 이상 연산 증폭기는 출력 KCL에 \(-j_o\)와 행 \(v_p - v_m = 0\)을 남긴다. 종속 전원은 대칭을 깨고 0 대각은 피벗팅을 요구한다.</li>
+      <li>비선형 직류: 뉴턴–랩슨은 소자를 동반 모형(다이오드 \(g_d = I_se^{v_k/nV_T}/nV_T\), \(I_{eq} = i_D(v_k) - g_dv_k\))으로 바꾼 선형 회로를 되풀이해 푼다. 해 근처에서 2차 수렴하지만 지수 함수 때문에 넘치거나 \(V_T\)씩 기어 내려오므로 전압 제한(pnjlim), 감쇠, GMIN·소스 스테핑, <code>.nodeset</code>을 쓴다. 해가 여럿이면 출발점이 해를 정한다.</li>
+      <li>과도 해석: 커패시터는 BE \(G_{eq} = C/h\), \(I_{eq} = -G_{eq}v_n\) / trap \(G_{eq} = 2C/h\), \(I_{eq} = -(G_{eq}v_n + i_n)\), 인덕터는 BE \(G_{eq} = h/L\) ∥ \(i_n\). 시간 간격마다 직류 문제(비선형이면 뉴턴)를 푼다.</li>
+      <li>BE는 1차(LTE \(\propto h^2\)), trap은 2차(LTE \(\propto h^3\)). 둘 다 A-안정이지만 BE만 L-안정이다. \(h \gg \tau\)에서 trap은 \(R \to -1\)로 울고, BE는 진동을 가짜로 감쇠시킨다. SPICE는 LTE로 \(h\)를 조절하고 불연속점을 정확히 밟은 뒤 BE로 다시 출발한다.</li>
+      <li>교류 해석은 직류 동작점에서 직선화한 \(g_d\), \(g_m\), \(g_{ds}\)와 \(j\omega C\)로 복소 MNA를 진동수마다 푸는 선형 해석이다. 전원 크기에 비례할 뿐 찌그러짐·포화는 보지 못한다.</li>
+      <li>떠 있는 마디, 전압원(·인덕터) 고리, 전류원(·커패시터) 컷셋은 구조적으로 특이하다. GMIN은 엉뚱한 답(\(I/G_{min}\))으로 증상을 가릴 뿐이니 회로에 현실적 기생 소자를 넣어 고친다. 큰 회로는 희소 LU로 풀며, 소거 순서(최소 차수)가 채움과 비용을 정한다.</li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="problems" id="problems">
+    <h2>연습문제</h2>
+    <p>다이오드는 \(I_s = 10^{-14}\) A, \(n = 1\), \(V_T = 25.852\) mV로 둔다. 동반 모형은 \(i_{n+1} = G_{eq}v_{n+1} + I_{eq}\)(전류 \(a \to b\))의 꼴로 답한다. 답이 ±1% 이내면 정답이다.</p>
+    <div class="problem-set">
+      <div class="problem" data-level="1" data-topic="MNA 크기" data-answer="9" data-label="미지수 =" data-unit="개">
+        <div class="prob-q"><p>기준이 아닌 마디 5개, 독립 전압원 2개, 독립 전류원 1개, 저항 6개, VCVS 1개, 인덕터 1개, 커패시터 2개로 된 회로를 직류 MNA로 풀 때 미지수는 몇 개인가?</p></div>
+        <div class="prob-hint">가지 전류가 미지수가 되는 소자는 무엇인가? 직류에서 인덕터는 단락(0 V 전압원)이다.</div>
+        <div class="prob-sol"><p>마디 전압 5개 + 2무리 가지 전류(전압원 2, VCVS 1, 인덕터 1) 4개 = 9개. 전류원·저항·커패시터(직류에서 개방)는 미지수를 늘리지 않는다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="BE 동반 모형" data-answer="2; -6" data-label="G_eq =; I_eq =" data-unit="S; A">
+        <div class="prob-q"><p>\(C = 2\) µF, \(h = 1\) µs, 지난 걸음의 전압 \(v_n = 3\) V일 때 후방 오일러 동반 모형의 \(G_{eq}\)와 \(I_{eq}\)는?</p></div>
+        <div class="prob-sol"><p>\(G_{eq} = C/h = 2\times10^{-6}/10^{-6} = 2\) S, \(I_{eq} = -G_{eq}v_n = -6\) A. 새 전압이 3 V 그대로면 \(i_{n+1} = 2(3) - 6 = 0\) — 전압이 안 변하면 커패시터 전류도 0이다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="소신호" data-answer="77.4; 12.9" data-label="g_d =; r_d =" data-unit="mS; Ω">
+        <div class="prob-q"><p>직류 2 mA로 바이어스된 다이오드(\(n = 1\))의 소신호 컨덕턴스와 저항은?</p></div>
+        <div class="prob-sol"><p>\(g_d = I_D/V_T = 2/25.852 = 77.4\) mS, \(r_d = 12.9\) Ω. 교류 해석은 다이오드를 이 저항으로 바꿔 넣는다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="VCVS 스탬프" data-answer="2; -1" data-label="v₃ =; j_E =" data-unit="V; mA">
+        <div class="prob-q"><p>넷리스트 <code>V1 1 0 1</code>, <code>R1 1 2 1k</code>, <code>R2 2 0 1k</code>, <code>E1 3 0 2 0 4</code>, <code>R3 3 0 2k</code>를 MNA로 풀어 \(v_3\)와 \(E_1\)의 가지 전류 \(j_E\)(+ 단자로 들어가는 방향)를 구하라.</p></div>
+        <div class="prob-hint">미지수 \([v_1, v_2, v_3, j_{V1}, j_E]\). E 식: \(v_3 - 4v_2 = 0\).</div>
+        <div class="prob-sol"><p>\(v_1 = 1\), 분압으로 \(v_2 = 0.5\) V(R1·R2 사이 KCL: \(2v_2 - v_1 = 0\)). E 식에서 \(v_3 = 2\) V. KCL 3: \(v_3/2 + j_E = 0\) → \(j_E = -1\) mA. VCVS가 1 mA를 \(R_3\)로 내보낸다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="뉴턴 한 걸음" data-answer="32.1; 0.756" data-label="g_d =; v₁ =" data-unit="mS; V">
+        <div class="prob-q"><p>\(V_s = 5\) V, \(R = 1\) kΩ, 다이오드 직렬 회로에서 \(v_0 = 0.65\) V로 시작한 뉴턴 반복의 \(g_d\)와 다음 추정 \(v_1\)은? (제한 없음)</p></div>
+        <div class="prob-sol"><p>\(i_D(0.65) = 10^{-14}(e^{25.143} - 1) = 0.831\) mA, \(g_d = 0.831/25.852 = 32.1\) mS, \(I_{eq} = 0.831 - 32.14(0.65) = -20.06\) mA. \(v_1 = (5 + 20.06)/(32.14 + 1) = 0.756\) V. 해(0.6925 V)를 지나쳤다. 0.65 V는 해보다 42 mV 낮아 오른쪽으로 넘어간 것이다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="pnjlim" data-answer="0.605" data-label="v =" data-unit="V">
+        <div class="prob-q"><p>지난 반복의 접합 전압이 0.5 V인데 뉴턴이 2.0 V를 제안했다. pnjlim이 받아들이는 전압은?</p></div>
+        <div class="prob-sol"><p>2.0 V \(> V_{crit} = 0.730\) V이고 변화 1.5 V \(> 2V_T\). \(v = 0.5 + 0.025852\ln(1 + 1.5/0.025852) = 0.5 + 0.025852 \times 4.078 = 0.605\) V. 전류로는 \(e^{0.105/V_T} \approx 59\)배 — 전압 1.5 V를 그대로 받았다면 \(e^{58}\)배였다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="사다리꼴" data-answer="0.667; 0.889" data-label="v₁ =; v₂ =" data-unit="V; V">
+        <div class="prob-q"><p>\(\tau = RC = 1\) ms인 RC 회로에 1 V 계단(\(v_C(0) = 0\), \(i_0 = 0^+\) 값)을 걸고 사다리꼴로 \(h = 1\) ms 두 걸음을 계산하라.</p></div>
+        <div class="prob-sol"><p>\(z = 1\): \(v_{n+1} = \dfrac{(1 - 0.5)v_n + 1}{1.5}\). \(v_1 = 1/1.5 = 0.667\) V, \(v_2 = (0.333 + 1)/1.5 = 0.889\) V. 참값 0.632, 0.865 V. (후방 오일러는 0.5, 0.75 V.)</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="증폭 인자" data-answer="0.0909; -0.667" data-label="R_BE =; R_trap =" data-unit="; ">
+        <div class="prob-q"><p>시정수 \(\tau\)인 감쇠 모드를 \(h = 10\tau\)로 적분할 때 후방 오일러와 사다리꼴의 증폭 인자는? (참값 \(e^{-10} = 4.5\times10^{-5}\))</p></div>
+        <div class="prob-sol"><p>\(z = -10\). \(R_{BE} = 1/(1 + 10) = 0.0909\), \(R_{trap} = (1 - 5)/(1 + 5) = -0.667\). 사다리꼴은 오차가 걸음마다 −0.667배 — 부호를 바꾸며 10걸음 뒤에도 1.7%가 남는 울림이다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="LC 수치 감쇠" data-answer="0.390" data-label="진폭 비 =">
+        <div class="prob-q"><p>손실 없는 LC 회로를 한 주기에 20걸음(\(\omega_0h = 2\pi/20\))으로 후방 오일러 적분하면 한 주기 뒤 진폭은 처음의 몇 배가 되는가?</p></div>
+        <div class="prob-hint">한 걸음의 증폭 인자 크기는 \(1/\sqrt{1 + (\omega_0h)^2}\).</div>
+        <div class="prob-sol"><p>\((\omega_0h)^2 = 0.0987\), 한 걸음 \(1/\sqrt{1.0987}\). 20걸음: \(1.0987^{-10} = 0.390\). 실제 회로는 1이다. 한 주기에 61%가 사라지는 가짜 감쇠 — 발진기를 BE로 시뮬레이션하면 발진이 멈춘 것처럼 보인다. 사다리꼴은 정확히 1.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="전체 오차" data-answer="17.7; 0.307" data-label="|오차| BE =; |오차| trap =" data-unit="mV; mV">
+        <div class="prob-q"><p>1 V 계단을 받는 RC 회로(\(v_C(0) = 0\))를 \(h = \tau/10\)으로 \(t = \tau\)까지 적분했을 때 \(v_C(\tau)\)의 오차 크기를 후방 오일러와 사다리꼴에 대해 구하라.</p></div>
+        <div class="prob-sol"><p>BE: \(v_{10} = 1 - (1/1.1)^{10} = 0.61446\), 참값 \(1 - e^{-1} = 0.63212\) → 17.7 mV. trap: \(v_{10} = 1 - (0.95/1.05)^{10} = 0.63243\) → 0.307 mV. 같은 걸음 수에서 사다리꼴이 약 60배 정확하다. \(h\)를 반으로 줄이면 BE 오차는 약 반, trap은 약 4분의 1이 된다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="소신호 이득" data-answer="0.448; -4.31" data-label="g_m =; A_v =" data-unit="mS; ">
+        <div class="prob-q"><p>\(V_{DD} = 3.3\) V, \(R_D = 10\) kΩ, NMOS(\(k = 1\) mA/V², \(V_t = 0.4\) V, \(\lambda = 0.05\) V⁻¹), \(V_{GS} = 0.8\) V인 공통 소스 증폭기의 \(g_m\)과 소신호 이득 \(A_v\)를 구하라.</p></div>
+        <div class="prob-hint">\(I_D = 0.08(1 + 0.05V_{DS})\) mA, \(V_{DS} = 3.3 - 10I_D\).</div>
+        <div class="prob-sol"><p>\(I_D = 0.08 + 0.004(3.3 - 10I_D)\) → \(I_D = 0.0932/1.04 = 0.0896\) mA, \(V_{DS} = 2.404\) V(포화). \(g_m = 1(0.4)(1 + 0.05 \times 2.404) = 0.448\) mS, \(g_{ds} = \tfrac12(1)(0.16)(0.05) = 4\) µS(\(r_o = 250\) kΩ). \(A_v = -0.448 \times (10 \parallel 250) = -0.448 \times 9.615 = -4.31\).</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="떠 있는 마디" data-answer="1e4; 10" data-label="GMIN 10⁻¹² S: v =; GMIN 10⁻⁹ S: v =" data-unit="V; V">
+        <div class="prob-q"><p>10 nA 누설 전류원이 커패시터로만 접지와 이어진 마디에 들어간다. 직류 해석이 보고하는 마디 전압을 GMIN이 \(10^{-12}\) S일 때와 \(10^{-9}\) S일 때 구하라.</p></div>
+        <div class="prob-sol"><p>\(v = I/G_{min}\): \(10^{-8}/10^{-12} = 10^{4}\) V, \(10^{-8}/10^{-9} = 10\) V. GMIN을 바꿨더니 답이 천 배 바뀌었다 — 그 마디 전압은 회로가 정하지 않는다는 뜻이다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="밀집 LU 비용" data-answer="9.26; 80" data-label="시간 =; 저장 =" data-unit="h; GB">
+        <div class="prob-q"><p>마디 \(n = 10^{5}\)개인 회로 행렬을 밀집 행렬로 저장하고(8 B/칸) 가우스 소거(\(n^3/3\)번의 곱셈–덧셈, 초당 \(10^{10}\)번)로 한 번 풀면 시간(시)과 저장 공간(GB)은?</p></div>
+        <div class="prob-sol"><p>\(n^3/3 = 3.33\times10^{14}\)번 → \(3.33\times10^{4}\) s = 9.26 h. 저장 \(8 \times 10^{10}\) B = 80 GB. 과도 해석은 이것을 시간 간격 × 뉴턴 반복 수만큼 되풀이해야 한다. 한 행에 5칸뿐인 희소 저장이면 6 MB다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="특이 행렬">
+        <div class="prob-q"><p>직류 MNA 행렬을 특이하게 만드는(GMIN으로도 풀리지 않는) 연결은?</p></div>
+        <div class="prob-choices"><button>커패시터로만 접지에 이어진 마디</button><button data-correct>이상 전압원과 인덕터가 병렬로 이어진 고리</button><button>다이오드가 역방향으로 꺼진 마디</button><button>저항 세 개가 Δ로 이어진 마디</button></div>
+        <div class="prob-sol"><p>직류에서 인덕터는 단락이라 전압원 + 0 V 고리가 되어 두 가지 전류의 몫이 정해지지 않는다. GMIN은 마디와 접지 사이에만 달려 이 고리를 끊지 못한다. 커패시터 마디와 꺼진 다이오드는 GMIN이 있으면 (값이 의심스럽더라도) 풀린다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="적분 방법">
+        <div class="prob-q"><p>A-안정이면서 L-안정인 방법, 곧 \(h \gg \tau\)인 빠른 감쇠 모드를 한 걸음에 거의 지우는 방법은?</p></div>
+        <div class="prob-choices"><button>전방 오일러</button><button data-correct>후방 오일러</button><button>사다리꼴</button><button>셋 다</button></div>
+        <div class="prob-sol"><p>\(R_{BE} = 1/(1 - z) \to 0\) (\(z \to -\infty\)). 사다리꼴은 A-안정이지만 \(R \to -1\)이라 울고, 전방 오일러는 \(h > 2\tau\)에서 발산한다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="quiz-sec" id="quiz">
+    <h2>개념 확인 퀴즈</h2>
+    <div class="quiz">
+      <div class="quiz-q"><p>뉴턴 반복의 "2차 수렴"이 뜻하는 것은?</p><div class="opts">
+        <button class="opt">반복 두 번이면 늘 수렴한다</button><button class="opt" data-correct>해 근처에서 오차가 앞 오차의 제곱에 비례해, 맞는 자릿수가 반복마다 약 두 배가 된다</button><button class="opt">오차가 반복마다 절반이 된다</button><button class="opt">어느 초기값에서도 수렴한다</button>
+      </div><div class="quiz-exp">\(e_{k+1} \approx Ce_k^2\). 해에서 멀면 보장이 없다 — 지수 함수 앞에서 넘치거나 \(V_T\)씩 기어 내려오는 것이 그 예다.</div></div>
+      <div class="quiz-q"><p>SPICE가 다이오드 전압에 pnjlim 같은 제한을 거는 근본 이유는?</p><div class="opts">
+        <button class="opt">다이오드 항복을 막으려고</button><button class="opt" data-correct>전류가 전압의 지수 함수라, 전압 한 걸음이 조금만 커도 전류가 터무니없이 커져 넘치거나 수렴이 늦어지기 때문</button><button class="opt">행렬을 대칭으로 만들려고</button><button class="opt">GMIN을 대신하려고</button>
+      </div><div class="quiz-exp">전압을 로그로 줄이면 전류의 변화가 뉴턴 걸음 정도로 묶인다. 제한이 걸린 반복은 수렴으로 치지 않는다.</div></div>
+      <div class="quiz-q"><p>LC 발진기 회로를 후방 오일러로 과도 해석했더니 진폭이 점점 줄었다. 가장 그럴듯한 해석은?</p><div class="opts">
+        <button class="opt">회로에 숨은 저항이 있다</button><button class="opt" data-correct>후방 오일러의 수치 감쇠(\(|R| \lt 1\))다. 사다리꼴로 바꾸거나 간격을 줄여 확인한다</button><button class="opt">사다리꼴 울림이다</button><button class="opt">GMIN 때문이다</button>
+      </div><div class="quiz-exp">\(|R_{BE}| = 1/\sqrt{1 + (\omega_0h)^2}\). 사다리꼴은 \(|R| = 1\)로 진폭을 지킨다. 시뮬레이션 결과가 방법이나 \(h\)에 따라 달라지면 그것은 회로가 아니라 수치의 성질이다.</div></div>
+      <div class="quiz-q"><p>증폭기의 <code>.ac</code> 해석에서 입력 교류 전원을 1 V에서 10 V로 바꾸면 출력은?</p><div class="opts">
+        <button class="opt">포화되어 찌그러진다</button><button class="opt" data-correct>정확히 10배가 된다. 교류 해석은 동작점에서 직선화한 선형 해석이다</button><button class="opt">동작점이 바뀌어 이득이 달라진다</button><button class="opt">해석이 실패한다</button>
+      </div><div class="quiz-exp">교류 전원은 동작점을 바꾸지 않고, 행렬은 \(g_m\)·\(g_{ds}\) 같은 소신호 값으로 고정이다. 큰 신호의 효과는 <code>.tran</code>으로 본다.</div></div>
+      <div class="quiz-q"><p>SPICE에서 CCCS(F)의 제어 소자로 전압원 이름을 쓰게 하는(필요하면 0 V 전원을 끼우는) 이유는?</p><div class="opts">
+        <button class="opt">전압원이 전류를 가장 정확히 재기 때문</button><button class="opt" data-correct>MNA에서 전압원의 가지 전류가 미지수라, F의 스탬프를 그 열에 \(\pm\beta\)로 찍을 수 있기 때문</button><button class="opt">F 소자가 전압원처럼 행을 하나 더하기 때문</button><button class="opt">0 V 전원이 GMIN을 대신하기 때문</button>
+      </div><div class="quiz-exp">1무리 소자의 전류는 미지수가 아니다. 제어 전류가 미지수 벡터에 있어야 KCL 행에 \(\beta j_x\)를 적을 수 있다.</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const pal = () => SB.palette();
+  const TAU = 2 * Math.PI;
+  const font = (px, mono, bold) => (bold ? "600 " : "") + px + "px " + SB.color(mono ? "mono" : "font");
+  const mn = (s) => String(s).replace(/-/g, "−");
+  const sn = (x, d = 3) => (!isFinite(x) ? "—" : Math.abs(x) < 1e-12 ? "0" : mn(String(Number(x.toPrecision(d)))));
+  const fx = (x, d = 2) => (!isFinite(x) ? "—" : mn((Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d)));
+  const fm = (x, u, d = 3) => Ckt.fmt(x, u, d);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const tx = (x, d = 4) => Ckt.num(x, d);
+  const sci = (x, d = 2) => { if (!isFinite(x)) return "∞"; const e = Math.floor(Math.log10(Math.abs(x))); const m = x / Math.pow(10, e); return `${m.toFixed(d - 1)}×10${String(e).split("").map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c] || "⁻").join("")}`; };
+  const handle = (ctx, x, y, col, r = 10) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const diamond = (ctx, x, y, col, r = 11) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const dot = (ctx, x, y, col, r = 4) => { ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore(); };
+  const line = (ctx, pts, col, w = 2, dash) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore(); };
+  const clipBox = (ctx, b) => { ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); };
+  const IS = 1e-14, VT = 0.025852, VCRIT = VT * Math.log(VT / (Math.SQRT2 * IS));
+  const iD = (v) => IS * (Math.exp(v / VT) - 1), gD = (v) => (IS * Math.exp(v / VT)) / VT;
+  const pnj = (vn, vo) => {
+    if (vn > VCRIT && Math.abs(vn - vo) > 2 * VT) { if (vo > 0) { const a = 1 + (vn - vo) / VT; return a > 0 ? vo + VT * Math.log(a) : VCRIT; } return VT * Math.log(Math.max(vn / VT, 1e-30)); }
+    return vn;
+  };
+
+  /* ================================================================ 작은 SPICE (7절에 코드를 그대로 보여 준다) */
+  function tinySpice(text, opt = {}) {
+    const gmin = opt.gmin ?? 1e-12, Vt = 0.025852, Is = 1e-14, h = opt.h || 0;
+    const SI = { f: 1e-15, p: 1e-12, n: 1e-9, u: 1e-6, m: 1e-3, k: 1e3, meg: 1e6, g: 1e9 };
+    const num = (s) => {
+      const m = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(meg|[fpnumkg])?$/i.exec(s || "");
+      if (!m) throw new Error("값을 읽을 수 없다: " + s);
+      return parseFloat(m[1]) * (SI[(m[2] || "").toLowerCase()] || 1);
+    };
+    // ① 넷리스트 읽기: 처음 본 마디부터 0, 1, 2, … (접지 "0"은 −1)
+    const idx = new Map(), els = [];
+    const node = (s) => {
+      if (s == null) throw new Error("마디가 모자란다");
+      if (s === "0") return -1;
+      if (!idx.has(s)) idx.set(s, idx.size);
+      return idx.get(s);
+    };
+    for (const line of text.split("\n")) {
+      const t = line.trim().split(/\s+/);
+      if (!t[0] || "*.".includes(t[0][0])) continue;
+      const e = { k: t[0][0].toUpperCase(), name: t[0], a: node(t[1]), b: node(t[2]) };
+      if (!"RCLVIDEGFH".includes(e.k)) throw new Error("모르는 소자: " + t[0]);
+      if ("EG".includes(e.k)) { e.c = node(t[3]); e.d = node(t[4]); e.val = num(t[5]); }
+      else if ("FH".includes(e.k)) { e.ctrl = t[3]; e.val = num(t[4]); }
+      else if (/^sin$/i.test(t[3] || "")) e.sin = t.slice(4, 7).map(num);   // SIN 오프셋 진폭 진동수
+      else e.val = e.k === "D" ? Is : num(t[3]);
+      els.push(e);
+    }
+    // ② 미지수: 마디 전압 다음에 2무리 소자(V, L, E, H)의 가지 전류
+    let n = idx.size;
+    for (const e of els) if ("VLEH".includes(e.k)) e.br = n++;
+    const by = Object.fromEntries(els.map((e) => [e.name, e]));
+    for (const e of els) if (e.ctrl && !(by[e.ctrl] && by[e.ctrl].br != null)) throw new Error(e.name + ": 제어 소자는 전압원이어야 한다");
+    // ③ 스탬프: 추정 x, 지난 시각의 해 xp(직류면 null), 시각 t → A x = z
+    const vcrit = Vt * Math.log(Vt / (Math.SQRT2 * Is));
+    const pnjlim = (vn, vo) => (vn > vcrit && Math.abs(vn - vo) > 2 * Vt
+      ? (vo > 0 ? vo + Vt * Math.log(Math.max(1e-9, 1 + (vn - vo) / Vt)) : Vt * Math.log(vn / Vt)) : vn);
+    function stamp(x, xp, t) {
+      const A = Array.from({ length: n }, () => new Array(n).fill(0)), z = new Array(n).fill(0);
+      const add = (i, j, g) => { if (i >= 0 && j >= 0) A[i][j] += g; };
+      const G = (a, b, g) => { add(a, a, g); add(b, b, g); add(a, b, -g); add(b, a, -g); };
+      const J = (a, b, i) => { if (a >= 0) z[a] -= i; if (b >= 0) z[b] += i; };      // 전류원 a → b
+      const B = (e) => { add(e.a, e.br, 1); add(e.b, e.br, -1); add(e.br, e.a, 1); add(e.br, e.b, -1); };
+      const V = (i, y) => (i >= 0 ? y[i] : 0);
+      const src = (e) => (e.sin ? e.sin[0] + e.sin[1] * Math.sin(2 * Math.PI * e.sin[2] * t) : e.val);
+      let limited = false;
+      for (let i = 0; i < idx.size; i++) A[i][i] += gmin;                               // GMIN
+      for (const e of els) {
+        const { a, b } = e;
+        if (e.k === "R") G(a, b, 1 / e.val);
+        if (e.k === "I") J(a, b, src(e));
+        if (e.k === "V") { B(e); z[e.br] += src(e); }
+        if (e.k === "C" && xp) { const g = e.val / h; G(a, b, g); J(a, b, -g * (V(a, xp) - V(b, xp))); } // 후방 오일러, 직류는 개방
+        if (e.k === "L") { B(e); if (xp) { add(e.br, e.br, -e.val / h); z[e.br] -= (e.val / h) * xp[e.br]; } } // 직류는 단락
+        if (e.k === "D") {                                                                // 동반 모형 g_d ∥ I_eq
+          const raw = V(a, x) - V(b, x), vd = pnjlim(raw, e.vd ?? 0);
+          if (vd !== raw) limited = true;
+          e.vd = vd;
+          const ex = Math.exp(Math.min(vd / Vt, 80)), gd = (e.val * ex) / Vt, id = e.val * (ex - 1);
+          G(a, b, gd + gmin); J(a, b, id - gd * vd);
+        }
+        if (e.k === "G") { add(a, e.c, e.val); add(a, e.d, -e.val); add(b, e.c, -e.val); add(b, e.d, e.val); }
+        if (e.k === "E") { B(e); add(e.br, e.c, -e.val); add(e.br, e.d, e.val); }
+        if (e.k === "F") { const j = by[e.ctrl].br; add(a, j, e.val); add(b, j, -e.val); }
+        if (e.k === "H") { B(e); add(e.br, by[e.ctrl].br, -e.val); }
+      }
+      return { A, z, limited };
+    }
+    // ④ 가우스 소거(부분 피벗)
+    function solve(A, z) {
+      const m = z.length; A = A.map((r) => r.slice()); z = z.slice();
+      for (let k = 0; k < m; k++) {
+        let p = k;
+        for (let i = k + 1; i < m; i++) if (Math.abs(A[i][k]) > Math.abs(A[p][k])) p = i;
+        if (!(Math.abs(A[p][k]) > 1e-18)) return null;                                   // 특이 행렬
+        [A[k], A[p]] = [A[p], A[k]]; [z[k], z[p]] = [z[p], z[k]];
+        for (let i = k + 1; i < m; i++) {
+          const f = A[i][k] / A[k][k];
+          if (f) { for (let j = k; j < m; j++) A[i][j] -= f * A[k][j]; z[i] -= f * z[k]; }
+        }
+      }
+      const x = new Array(m).fill(0);
+      for (let i = m - 1; i >= 0; i--) { let s = z[i]; for (let j = i + 1; j < m; j++) s -= A[i][j] * x[j]; x[i] = s / A[i][i]; }
+      return x;
+    }
+    // ⑤ 뉴턴 반복: 스탬프 → 풀기 → |Δx|가 작고 제한이 안 걸렸으면 끝
+    function newton(x, xp, t, log) {
+      for (let it = 1; it <= 200; it++) {
+        const { A, z, limited } = stamp(x, xp, t), y = solve(A, z);
+        if (!y) throw new Error("특이 행렬 — 떠 있는 마디나 전압원 고리가 있다");
+        const dx = Math.max(0, ...y.map((v, i) => Math.abs(v - x[i])));
+        if (log) log.push({ it, dx, A, z, x: y });
+        x = y;
+        if (dx <= 1e-9 + 1e-6 * Math.max(0, ...y.map(Math.abs)) && !limited) return x;
+      }
+      throw new Error("뉴턴 반복이 200번 안에 수렴하지 않는다");
+    }
+    // ⑥ 직류 동작점, 그리고 opt.tstop이 있으면 간격 h의 후방 오일러 과도 해석
+    const log = [], op = newton(new Array(n).fill(0), null, 0, log);
+    const res = { nodes: [...idx.keys()], els, n, op, log, t: [0], x: [op] };
+    for (let t = h; opt.tstop && t <= opt.tstop + h / 2; t += h) {
+      const xp = res.x[res.x.length - 1];
+      res.t.push(t); res.x.push(newton(xp, xp, t));
+    }
+    return res;
+  }
+
+  /* 같은 넷리스트를 이 책의 해석기(circuit.js)용 배열로 */
+  const SIX = { f: 1e-15, p: 1e-12, n: 1e-9, u: 1e-6, m: 1e-3, k: 1e3, meg: 1e6, g: 1e9 };
+  const spNum = (s) => { const m = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(meg|[fpnumkg])?$/i.exec(s || ""); return m ? parseFloat(m[1]) * (SIX[(m[2] || "").toLowerCase()] || 1) : NaN; };
+  function toCkt(text) {
+    const L = [];
+    for (const ln of text.split("\n")) {
+      const t = ln.trim().split(/\s+/);
+      if (!t[0] || "*.".includes(t[0][0])) continue;
+      const k = t[0][0].toUpperCase();
+      if ("RCL".includes(k)) L.push([k, t[0], t[1], t[2], spNum(t[3])]);
+      else if ("VI".includes(k)) L.push([k, t[0], t[1], t[2], /^sin$/i.test(t[3]) ? { sin: t.slice(4, 7).map(spNum) } : spNum(t[3])]);
+      else if (k === "D") L.push(["D", t[0], t[1], t[2]]);
+      else if ("EG".includes(k)) L.push([k, t[0], t[1], t[2], t[3], t[4], spNum(t[5])]);
+      else if ("FH".includes(k)) L.push([k, t[0], t[1], t[2], t[3], spNum(t[4])]);
+    }
+    return Ckt.circuit(L);
+  }
+  /* MNA 행렬을 보기 좋은 단위로(mS · kΩ · mA · V) */
+  function scaled(res, A, z) {
+    const nn = res.nodes.length, n = res.n;
+    const rs = (i) => (i < nn ? 1e3 : 1), cs = (j) => (j < nn ? 1 : 1e-3);
+    return { A: A.map((r, i) => r.map((v, j) => v * rs(i) * cs(j))), z: z.map((v, i) => v * rs(i)), n, nn };
+  }
+  const brNames = (res) => res.els.filter((e) => e.br != null).sort((a, b) => a.br - b.br).map((e) => e.name);
+
+  /* ================================================================ 1차원 뉴턴(머리·게임 공용)
+     N(v): 비선형 곡선, Np: 기울기, L(v): 선형 부분(부하선 등), Lp: 그 기울기. N(v) = L(v)를 푼다. */
+  function iter1(M, v0, o = {}) {
+    const steps = [], max = o.max || 200, damp = o.damp ?? Infinity;
+    let v = v0;
+    for (let k = 1; k <= max; k++) {
+      const Nv = M.N(v), Np = M.Np(v);
+      if (!isFinite(Nv) || !isFinite(Np)) return { steps, ok: false, why: "overflow", v };
+      let x = v + (M.L(v) - Nv) / (Np - M.Lp);
+      if (!isFinite(x)) return { steps, ok: false, why: "nan", v };
+      let xd = x;
+      if (Math.abs(xd - v) > damp) xd = v + Math.sign(xd - v) * damp;
+      const vn = o.lim ? pnj(xd, v) : xd;
+      steps.push({ v, x, xd, vn });
+      if (Math.abs(vn - v) < 1e-9 + 1e-6 * Math.abs(vn) && vn === x) return { steps, ok: true, it: k, v: vn };
+      v = vn;
+    }
+    return { steps, ok: false, why: "maxit", v };
+  }
+  const diodeM = (Vs, R) => ({ N: (v) => (v / VT > 709 ? Infinity : iD(v)), Np: (v) => (v / VT > 709 ? Infinity : gD(v)), L: (v) => (Vs - v) / R, Lp: -1 / R });
+  const SCH = { Vsat: 10, A: 4, beta: 0.5 };
+  const schM = (Vin) => {
+    const u = (v) => (SCH.A * (SCH.beta * v - Vin)) / SCH.Vsat;
+    return { N: (v) => SCH.Vsat * Math.tanh(u(v)), Np: (v) => { const t = Math.tanh(u(v)); return SCH.A * SCH.beta * (1 - t * t); }, L: (v) => v, Lp: 1 };
+  };
+
+  /* ================================================================ 머리: 다이오드 뉴턴 */
+  {
+    const R = 200, st = { Vs: 2, v0: 0.45, lim: false, k: 0, t: 0, hold: 0, run: null };
+    const box0 = { x: [-0.1, 3.2], y: [0, 15] };
+    const recompute = () => { st.run = iter1(diodeM(st.Vs, R), st.v0, { lim: st.lim, max: 80 }); st.k = 0; st.t = 0; st.hold = 0; };
+    recompute();
+    const cv = SB.canvas("cv-hero", (ctx, w, h, self) => {
+      const P = pal(), wide = w >= 640;
+      const cw = wide ? Math.round(w * 0.66) : w, chH = wide ? h : h - 110;
+      const box = { x: 52, y: 26, w: cw - 66, h: chH - 70 };
+      const ch = SB.chart(ctx, box, { x: box0.x, y: box0.y, xLabel: "다이오드 전압 v (V)", yTicks: [0, 5, 10, 15], xTicks: [0, 0.5, 1, 1.5, 2, 2.5, 3], series: [] });
+      self._ch = ch;
+      const X = ch.X, Y = (i) => ch.Y(i * 1e3);
+      SB.label(ctx, "i (mA)", box.x - 26, box.y - 12, { size: 11, color: P.dim });
+      ctx.save(); clipBox(ctx, box);
+      // 다이오드 곡선과 부하선
+      const pts = []; for (let k = 0; k <= 300; k++) { const v = 0.4 + (0.45 * k) / 300; pts.push([X(v), Y(iD(v))]); }
+      line(ctx, [[X(-0.1), Y(0)], [X(0.4), Y(iD(0.4))], ...pts], P.accent, 2.6);
+      line(ctx, [[X(0), Y(st.Vs / R)], [X(st.Vs), Y(0)]], P.text, 2);
+      const run = st.run, n = Math.min(st.k, run.steps.length);
+      for (let j = 0; j < n; j++) {
+        const s = run.steps[j], a = j === n - 1 ? 1 : Math.max(0.15, 0.6 - 0.12 * (n - 1 - j));
+        ctx.globalAlpha = a;
+        const i0 = iD(s.v), g = gD(s.v), il = (st.Vs - s.x) / R;
+        // 접선: (v, i0) → (x, il)
+        const ya = Y(i0), yb = Y(il);
+        if (isFinite(ya)) line(ctx, [[X(s.v), ya], [X(s.x), yb]], P.accent2, 2);
+        else line(ctx, [[X(s.x), box.y], [X(s.x), yb]], P.accent2, 2);
+        dot(ctx, X(s.x), yb, P.accent2, 4);
+        if (Math.abs(s.vn - s.x) > 1e-6) { SB.arrow(ctx, X(s.x), Y(0) - 8, X(s.vn), Y(0) - 8, { color: P.warn, width: 2, head: 8 }); }
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      // 현재 점
+      const cur = n ? run.steps[n - 1].vn : st.v0, ic = iD(cur);
+      if (Y(ic) > box.y) dot(ctx, X(cur), Y(ic), P.accent2, 6);
+      else { SB.arrow(ctx, X(cur), box.y + 30, X(cur), box.y + 4, { color: P.bad, width: 2.4 }); SB.label(ctx, `i_D = ${sci(ic)} A`, clamp(X(cur), box.x + 70, box.x + box.w - 70), box.y + 42, { size: 12, color: P.bad, bold: true }); }
+      // 손잡이
+      diamond(ctx, X(st.v0), Y(0), P.accent2, 11);
+      handle(ctx, X(0), Y(st.Vs / R), P.accent, 11);
+      SB.label(ctx, `V_s = ${st.Vs.toFixed(2)} V`, X(0) + 50, Y(st.Vs / R) - 2, { size: 12, color: P.text, align: "left" });
+      SB.label(ctx, `v₀ = ${st.v0.toFixed(3)}`, X(st.v0), Y(0) + 28, { size: 11, color: P.accent2 });
+      SB.label(ctx, st.lim ? "전압 제한(pnjlim) 켬" : "그냥 뉴턴", box.x + box.w - 6, box.y + 12, { size: 13, color: st.lim ? P.accent : P.accent2, bold: true, align: "right" });
+      // 기록
+      const ok = run.ok && n >= run.steps.length;
+      const head = ok ? `수렴: ${run.it}번, v* = ${run.v.toFixed(5)} V` : run.why === "maxit" && n >= 16 && !st.lim ? `${n}번째… 아직 ${cur.toFixed(3)} V (수렴까지 ${run.ok ? run.it : "80+"}번)` : `반복 ${n}: v = ${cur.toFixed(4)} V`;
+      if (wide) {
+        const x0 = cw + 8; let y = 30;
+        SB.label(ctx, head, x0, y, { size: 13, align: "left", bold: true, color: ok ? P.accent : P.text }); y += 26;
+        SB.label(ctx, " k      v_k (V)      |Δv| (V)", x0, y, { size: 12, align: "left", mono: true, color: P.dim }); y += 20;
+        const from = Math.max(0, n - 10);
+        for (let j = from; j < n; j++) { const s = run.steps[j]; SB.label(ctx, `${String(j + 1).padStart(2)}   ${s.vn.toFixed(5).padStart(8)}   ${Math.abs(s.vn - s.v).toExponential(1).padStart(8)}`, x0, y, { size: 12, align: "left", mono: true }); y += 19; }
+        SB.label(ctx, "접선(주황) → 부하선과 만나는 점이 다음 추정", x0, h - 76, { size: 11, align: "left", color: P.dim });
+        SB.label(ctx, "◆ 초기값 · ○ 전원 V_s(R = 200 Ω)", x0, h - 56, { size: 11, align: "left", color: P.dim });
+      } else {
+        SB.label(ctx, head, 10, h - 92, { size: 13, align: "left", bold: true, color: ok ? P.accent : P.text });
+        SB.label(ctx, "◆ 초기값 · ○ V_s(R = 200 Ω)", 10, h - 70, { size: 11, align: "left", color: P.dim });
+      }
+    }, { get aspect() { const p = $("cv-hero").parentElement; return p && p.clientWidth < 640 ? 1.15 : 0.5; }, minHeight: 340, maxHeight: 440 });
+    SB.drag(cv, {
+      free: true,
+      handles: () => { const c = cv._ch; if (!c) return []; return [{ id: "v0", x: c.X(st.v0), y: c.Y(0), r: 14 }, { id: "vs", x: c.X(0), y: c.Y((st.Vs / R) * 1e3), r: 14 }]; },
+      down: (id) => { if (id == null) { st.lim = !st.lim; recompute(); } },
+      move: (id, x, y) => {
+        const c = cv._ch; if (!c || id == null) return;
+        const inv = (px, a, b, p0, p1) => a + ((px - p0) / (p1 - p0)) * (b - a);
+        if (id === "v0") st.v0 = clamp(inv(x, box0.x[0], box0.x[1], c.X(box0.x[0]), c.X(box0.x[1])), 0, 1.6);
+        else st.Vs = clamp((inv(y, 0, 15, c.Y(0), c.Y(15)) * R) / 1e3, 1, 2.9);
+        recompute();
+      },
+    });
+    SB.loop("hero", (dt) => {
+      const run = st.run, total = run.steps.length, cap = st.lim ? total : Math.min(total, 16);
+      st.t += dt;
+      if (st.k < cap) { if (st.t > 0.55) { st.k++; st.t = 0; } }
+      else { st.hold += dt; if (st.hold > 2.4) { st.lim = !st.lim; recompute(); } }
+      cv.redraw();
+    });
+  }
+
+  /* ================================================================ 1절: 넷리스트 편집기 */
+  {
+    const PRE = {
+      bridge: "* 다리 회로 (3장 연습문제)\nV1 A 0 10\nR1 A B 1k\nR2 A C 2k\nR3 B 0 2k\nR4 C 0 1k\nR5 B C 1k\n.op\n.end",
+      diode: "* 다이오드와 저항\nV1 1 0 5\nR1 1 2 1k\nD1 2 0\nR2 2 0 10k\n.op\n.end",
+      ctrl: "* 종속 전원: VCVS와 CCVS\nV1 1 0 1\nR1 1 2 1k\nR2 2 0 1k\nE1 3 0 2 0 4\nVx 3 4 0\nR3 4 0 2k\nH1 5 0 Vx 500\nR4 5 0 1k\n.op\n.end",
+      float: "* 떠 있는 마디: m은 C로만 이어졌다\nI1 0 m 1u\nC1 m 0 1n\nV1 1 0 5\nR1 1 0 1k\n.op\n.end",
+      loop: "* 전압원 고리: 5 V 두 개를 병렬로\nV1 1 0 5\nV2 1 0 5\nR1 1 0 1k\n.op\n.end",
+    };
+    const ta = $("net-src"), pos = {};
+    let res = null, err = "";
+    ta.value = PRE.bridge;
+    const cv = SB.canvas("cv-net", (ctx, w, h, self) => {
+      const P = pal();
+      self._pts = [];
+      if (!res) { SB.label(ctx, err ? "해석 실패 — 오른쪽 메시지를 보라" : "넷리스트를 입력하라", w / 2, h / 2, { size: 13, color: P.dim }); if (!res) return; }
+      const names = ["0", ...res.nodes];
+      names.forEach((nm, i) => { if (!pos[nm]) { if (nm === "0") pos[nm] = [0.5, 0.86]; else { const m = res.nodes.length, a = Math.PI * (1.05 + (0.9 * (i - 1)) / Math.max(1, m - 1)); pos[nm] = [0.5 + 0.38 * Math.cos(a) * (m > 1 ? 1 : 0), 0.42 + 0.3 * Math.sin(a)]; } } });
+      const XY = (nm) => [24 + pos[nm][0] * (w - 48), 20 + pos[nm][1] * (h - 40)];
+      const nodeName = (i) => (i < 0 ? "0" : res.nodes[i]);
+      const groups = {};
+      res.els.forEach((e) => { const k = [e.a, e.b].sort().join(","); (groups[k] = groups[k] || []).push(e); });
+      for (const k in groups) {
+        const g = groups[k];
+        g.forEach((e, j) => {
+          const [x1, y1] = XY(nodeName(e.a)), [x2, y2] = XY(nodeName(e.b));
+          const off = (j - (g.length - 1) / 2) * 34, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+          const s = e.a < e.b || (e.a === e.b) ? 1 : -1, cx = (x1 + x2) / 2 + nx * off * s, cy = (y1 + y2) / 2 + ny * off * s;
+          const col = "VIEFGH".includes(e.k) ? P.accent2 : e.k === "D" ? P.accent : P.text;
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke(); ctx.restore();
+          // 화살촉(곡선 중간)
+          const mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2, my = 0.25 * y1 + 0.5 * cy + 0.25 * y2, tx2 = x2 - x1 + 0, ty2 = y2 - y1;
+          const ang = Math.atan2(ty2, tx2);
+          SB.arrow(ctx, mx - 7 * Math.cos(ang), my - 7 * Math.sin(ang), mx + 5 * Math.cos(ang), my + 5 * Math.sin(ang), { color: col, width: 2, head: 9 });
+          SB.label(ctx, e.name, mx + nx * 13 * (off >= 0 ? 1 : -1), my + ny * 13 * (off >= 0 ? 1 : -1), { size: 12, color: col, bold: true });
+        });
+      }
+      names.forEach((nm) => {
+        const [x, y] = XY(nm);
+        ctx.save(); ctx.fillStyle = nm === "0" ? SB.color("accent-soft") : P.surface; ctx.strokeStyle = nm === "0" ? P.accent : P.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 14, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+        SB.label(ctx, nm, x, y + 1, { size: 12, bold: true, bg: "transparent" });
+        self._pts.push({ id: nm, x, y, r: 14 });
+      });
+      SB.label(ctx, "회로 그래프 · 원 = 마디(0 = 접지) · 화살표 = 가지 방향", 8, h - 8, { size: 11, align: "left", color: P.dim });
+    }, { aspect: 0.8, minHeight: 280, maxHeight: 420 });
+    SB.drag(cv, { handles: () => cv._pts || [], move: (id, x, y) => { if (id == null) return; pos[id] = [clamp((x - 24) / (cv.w - 48), 0, 1), clamp((y - 20) / (cv.h - 40), 0, 1)]; } });
+    function run() {
+      err = ""; res = null;
+      let ck = null, cs = null;
+      try { res = tinySpice(ta.value); } catch (e) { err = e.message; }
+      try { ck = toCkt(ta.value); cs = ck.dc(); } catch (e) { cs = null; }
+      $("net-err").textContent = err;
+      const tbl = $("net-tbl");
+      if (!res) {
+        tbl.innerHTML = ""; $("net-sol").textContent = cs ? "circuit.js: " + ck.nodeNames().map((k) => `v(${k}) = ${sn(cs.v(k), 5)}`).join(", ") : "circuit.js도 풀지 못한다(dc() → null)";
+        $("net-msg").textContent = "작은 SPICE가 멈췄다.";
+        SB.stat("net-nb", "—"); SB.stat("net-n", "—"); SB.stat("net-it", "—"); SB.stat("net-ok", cs ? "—" : "둘 다 특이 ✓");
+        cv.redraw(); return;
+      }
+      const last = res.log[res.log.length - 1], S = scaled(res, last.A, last.z), br = brNames(res), nn = res.nodes.length;
+      const cols = [...res.nodes.map((x) => `v<sub>${x}</sub>`), ...br.map((x) => `j<sub>${x}</sub>`)];
+      const rows = [...res.nodes.map((x) => `KCL ${x}`), ...br.map((x) => `${x} 식`)];
+      let hh = `<thead><tr><th></th>${cols.map((c) => `<th>${c}</th>`).join("")}<th></th><th>우변</th></tr></thead><tbody>`;
+      for (let i = 0; i < S.n; i++) {
+        hh += `<tr><th>${rows[i]}</th>`;
+        for (let j = 0; j < S.n; j++) { const v = S.A[i][j], z0 = Math.abs(v) < 1e-9; hh += `<td class="${z0 ? "zero" : ""}">${z0 ? "·" : sn(v, 4)}</td>`; }
+        hh += `<td class="eq">=</td><td class="${Math.abs(S.z[i]) < 1e-12 ? "zero" : ""}">${sn(S.z[i], 4)}</td></tr>`;
+      }
+      tbl.innerHTML = hh + "</tbody>";
+      const x = res.op;
+      const vs = res.nodes.map((k, i) => `v(${k}) = ${sn(x[i], 5)} V`), js = br.map((k, i) => `j(${k}) = ${sn(x[nn + i] * 1e3, 4)} mA`);
+      $("net-sol").textContent = "작은 SPICE:  " + vs.concat(js).join(",  ") + (cs ? "\ncircuit.js:  " + res.nodes.map((k) => `v(${k}) = ${sn(cs.v(k), 5)} V`).join(",  ") : "\ncircuit.js:  풀지 못함");
+      let ok = !!cs;
+      if (cs) res.nodes.forEach((k, i) => { const a = cs.v(k); if (!(Math.abs(a - x[i]) <= 1e-5 + 1e-5 * Math.abs(a))) ok = false; });
+      $("net-msg").textContent = `MNA 행렬 (단위 mS · kΩ · mA · V, 마지막 뉴턴 반복)${res.els.some((e) => e.k === "D") ? " — 다이오드 자리에는 동반 모형 g_d가 들어 있다" : ""}`;
+      SB.stat("net-nb", `${nn + 1} · ${res.els.length}`);
+      SB.stat("net-n", `${res.n} (마디 ${nn} + 가지 ${br.length})`);
+      SB.stat("net-it", String(res.log.length));
+      SB.stat("net-ok", cs ? (ok ? "같다 ✓" : "다르다") : "—");
+      cv.redraw();
+    }
+    let tmr = 0;
+    ta.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(run, 250); });
+    SB.seg("net-pre", (v) => { ta.value = PRE[v]; for (const k in pos) delete pos[k]; run(); });
+    run();
+  }
+
+  /* ================================================================ 2절: 스탬프 쌓기 (E · F · H · OA) */
+  {
+    const CK = {
+      E: { title: "VCVS 증폭기", nodes: ["1", "2", "3"], spec: `V V1 0,0 0,2 1 lp=l
+R R1 0,0 2,0 1k
+R R2 2,0 2,2 1k lp=r
+E E1 4,0 4,2 4 ctrl=R2 label="4v_2" lp=r
+W 4,0 6,0
+R R3 6,0 6,2 2k lp=r
+W 0,2 6,2
+GND 3,2
+N 1 0,0 pos=tl
+N 2 2,0 pos=t
+N 3 4,0 pos=t` },
+      F: { title: "CCCS", nodes: ["1", "2", "3"], spec: `V V1 0,0 0,2 2 lp=l
+R R1 0,0 2,0 1k
+A Vx 2,0 2,2 lp=r
+F F1 4,2 4,0 3 ctrl=Vx label="3i_x" lp=r
+W 4,0 6,0
+R R2 6,0 6,2 1k lp=r
+W 0,2 6,2
+GND 3,2
+N 1 0,0 pos=tl
+N 2 2,0 pos=t
+N 3 4,0 pos=t` },
+      H: { title: "CCVS", nodes: ["1", "2", "3"], spec: `V V1 0,0 0,2 2 lp=l
+R R1 0,0 2,0 1k
+A Vx 2,0 2,2 lp=r
+H H1 4,0 4,2 2k ctrl=Vx label="(2 kΩ)i_x" lp=r
+W 4,0 6,0
+R R2 6,0 6,2 1k lp=r
+W 0,2 6,2
+GND 3,2
+N 1 0,0 pos=tl
+N 2 2,0 pos=t
+N 3 4,0 pos=t` },
+      U: { title: "반전 증폭기", nodes: ["1", "2", "3"], spec: `V V1 0,1 0,3 1 lp=l
+R R1 0,1 3,1 1k
+W 3,1 3,0
+R R2 3,0 5,0 4k
+W 5,0 5,1.5
+OA U1 4,1.5
+W 3,2 3,3
+W 0,3 3,3
+GND 1.5,3
+N 1 0,1 pos=tl
+N 2 3,1 pos=bl
+N 3 5,1.5 pos=r` },
+    };
+    const G2 = new Set(["V", "W", "E", "H", "OA"]);
+    function mnaOf(ck, nodes) {
+      const idx = new Map(nodes.map((nm, i) => [nm, i])), N = (nm) => (idx.has(nm) ? idx.get(nm) : -1);
+      const brs = ck.els.filter((e) => G2.has(e.type)), bi = {};
+      brs.forEach((e, k) => (bi[e.name] = nodes.length + k));
+      const n = nodes.length + brs.length, stamps = {};
+      for (const e of ck.els) {
+        const s = { cells: [], rhs: [] }, a = N(e.nodes[0]), b = N(e.nodes[1]), k = bi[e.name];
+        const A = (r, c, v) => { if (r >= 0 && c >= 0) s.cells.push([r, c, v]); };
+        const B = (r, v) => { if (r >= 0) s.rhs.push([r, v]); };
+        const br = () => { A(a, k, 1); A(b, k, -1); A(k, a, 1); A(k, b, -1); };
+        if (e.type === "R") { const g = 1e3 / e.value; A(a, a, g); A(b, b, g); A(a, b, -g); A(b, a, -g); }
+        else if (e.type === "V") { br(); B(k, Ckt.parseVal(ck.get(e.name))); }
+        else if (e.type === "W") br();
+        else if (e.type === "E") { br(); A(k, N(e.ctrlNodes[0]), -e.value); A(k, N(e.ctrlNodes[1]), e.value); }
+        else if (e.type === "F") { const j = bi[e.ctrl]; A(a, j, e.value); A(b, j, -e.value); }
+        else if (e.type === "H") { br(); A(k, bi[e.ctrl], -e.value / 1e3); }
+        else if (e.type === "OA") { const o = N(e.nodes[2]); A(o, k, -1); A(k, a, 1); A(k, b, -1); }
+        stamps[e.name] = s;
+      }
+      const build = (names) => {
+        const M = Array.from({ length: n }, () => new Array(n).fill(0)), r = new Array(n).fill(0), used = Array.from({ length: n }, () => new Array(n + 1).fill(false));
+        for (const nm of names) { const s = stamps[nm]; for (const [i, j, v] of s.cells) { M[i][j] += v; used[i][j] = true; } for (const [i, v] of s.rhs) { r[i] += v; used[i][n] = true; } }
+        return { M, r, used };
+      };
+      return { n, nodes, brs: brs.map((e) => e.name), stamps, build };
+    }
+    const lineOf = (ck, e) => {
+      const nd = e.nodes, kv = (x) => (Math.abs(x) >= 1e3 ? x / 1e3 + "k" : String(x));
+      switch (e.type) {
+        case "R": return `${e.name} ${nd[0]} ${nd[1]} ${kv(e.value)}`;
+        case "V": return `${e.name} ${nd[0]} ${nd[1]} ${ck.get(e.name)}`;
+        case "W": return `${e.name} ${nd[0]} ${nd[1]} 0   * 전류계`;
+        case "E": return `${e.name} ${nd[0]} ${nd[1]} ${e.ctrlNodes[0]} ${e.ctrlNodes[1]} ${e.value}`;
+        case "F": case "H": return `${e.name} ${nd[0]} ${nd[1]} ${e.ctrl} ${kv(e.value)}`;
+        case "OA": return `${e.name} ${nd[0]} ${nd[1]} ${nd[2]}   * 이상 OA(+ − 출력)`;
+        default: return e.name;
+      }
+    };
+    const st = { ckt: "E", on: new Set(), last: null, mode: "build", target: null, picks: new Set(), checked: false, right: 0, tries: 0, streak: 0 };
+    const tbl = $("stamp-tbl"), msg = $("stamp-msg");
+    let S, ck, M, names, V;
+    function load(key) {
+      st.ckt = key; S = Ckt.schematic(CK[key].spec); ck = S.circuit; M = mnaOf(ck, CK[key].nodes); names = ck.els.map((e) => e.name);
+      st.on.clear(); st.last = null;
+      if (V) { const nw = document.createElement("div"); nw.id = "cv-stamp-w"; const nc = document.createElement("canvas"); nc.id = "cv-stamp"; nw.appendChild(nc); $("cv-stamp-w").replaceWith(nw); } // 새 캔버스(옛 크기 감시자는 떨어진 감싸개만 본다)
+      V = Ckt.view("cv-stamp", S, { analysis: "dc", maxHeight: 300, hl: {}, dim: names.slice(), onClick: (nm) => click(nm) });
+    }
+    const lab = (j) => (j < M.nodes.length ? "v" + M.nodes[j] : "j" + M.brs[j - M.nodes.length]);
+    const cellsOf = (nm) => { const s = M.stamps[nm]; return new Set([...s.cells.map(([r, c]) => r + "," + c), ...s.rhs.map(([r]) => r + ",b")]); };
+    const descr = (nm) => { const s = M.stamps[nm], p = s.cells.map(([r, c, v]) => `(${lab(r)}, ${lab(c)}) ${v > 0 ? "+" : "−"}${sn(Math.abs(v), 3)}`); s.rhs.forEach(([r, v]) => p.push(`우변 ${lab(r)} ${v > 0 ? "+" : "−"}${sn(Math.abs(v), 3)}`)); return p.join(" · ") || "(칸 없음)"; };
+    function click(nm) {
+      if (!M.stamps[nm] || st.mode !== "build") return;
+      if (st.on.has(nm) && st.last === nm) { st.on.delete(nm); st.last = null; msg.className = "stamp-msg"; msg.textContent = `${nm}을(를) 뺐다.`; }
+      else { st.on.add(nm); st.last = nm; msg.className = "stamp-msg"; msg.innerHTML = `<b>${nm}</b> 스탬프: ${descr(nm)}`; }
+      render();
+    }
+    function newTarget() {
+      let t; do { t = pick(names); } while (t === st.target && names.length > 1);
+      st.target = t; st.picks.clear(); st.checked = false;
+      msg.className = "stamp-msg"; msg.innerHTML = `강조된 <b>${t}</b>가 바꾸는 칸을 표에서 모두 골라(우변 포함) 확인을 누르세요.`;
+    }
+    function render() {
+      const n = M.n, { M: A, r, used } = M.build([...st.on]);
+      const hot = st.mode === "build" && st.last && st.on.has(st.last) ? cellsOf(st.last) : new Set();
+      const truth = st.mode === "quiz" && st.target ? cellsOf(st.target) : new Set();
+      const colL = [...M.nodes.map((x) => `v<sub>${x}</sub>`), ...M.brs.map((x) => `j<sub>${x}</sub>`)];
+      const rowL = [...M.nodes.map((x) => `KCL ${x}`), ...M.brs.map((x) => `${x} 식`)];
+      let h = `<thead><tr><th></th>${colL.map((l) => `<th>${l}</th>`).join("")}<th></th><th>우변</th></tr></thead><tbody>`;
+      for (let i = 0; i < n; i++) {
+        h += `<tr><th>${rowL[i]}</th>`;
+        for (let j = 0; j <= n; j++) {
+          const key = i + "," + (j === n ? "b" : j), cls = [];
+          let t = "";
+          if (st.mode === "build") { if (used[i][j]) t = sn(j === n ? r[i] : A[i][j], 3); if (hot.has(key)) cls.push("hot"); if (used[i][j] && Math.abs(j === n ? r[i] : A[i][j]) < 1e-12) cls.push("zero"); }
+          else { const p = st.picks.has(key); if (p) cls.push("pick"); if (st.checked) { const tr = truth.has(key); if (tr && p) cls.push("ok"); else if (tr) cls.push("miss"); else if (p) cls.push("bad"); } }
+          if (j === n) h += `<td class="eq">=</td>`;
+          h += `<td data-k="${key}" class="${cls.join(" ")}">${t}</td>`;
+        }
+        h += "</tr>";
+      }
+      tbl.innerHTML = h + "</tbody>";
+      tbl.classList.toggle("pickmode", st.mode === "quiz");
+      const lines = ck.els.map((e) => { const L = lineOf(ck, e); if (st.mode === "quiz") return e.name === st.target ? `<b>${L}</b>` : L; return st.on.has(e.name) ? (e.name === st.last ? `<b>${L}</b>` : `<span class="on">${L}</span>`) : L; });
+      $("stamp-net").innerHTML = `* ${CK[st.ckt].title}\n${lines.join("\n")}\n.end`;
+      V.o.dim = st.mode === "build" ? names.filter((x) => !st.on.has(x)) : [];
+      V.o.hl = st.mode === "build" ? (st.last && st.on.has(st.last) ? { [st.last]: "acc" } : {}) : st.target ? { [st.target]: "acc2" } : {};
+      V.redraw();
+      SB.stat("stamp-count", `${st.on.size} / ${names.length}`);
+      if (st.mode === "build" && st.on.size) {
+        const x = Ckt.solve(A, r);
+        if (!x) SB.stat("stamp-sol", "특이 행렬 — 풀 수 없음");
+        else {
+          const nv = M.nodes.length;
+          let s = `[${x.slice(0, nv).map((v) => fx(v, 2)).join(", ")}; ${x.slice(nv).map((v) => fx(v, 2)).join(", ")}]`;
+          if (st.on.size === names.length && V.sol) { const ok = M.nodes.every((nd, i) => Math.abs(V.sol.v(nd) - x[i]) < 1e-5) && M.brs.every((nm, k) => Math.abs(V.sol.i(nm) * 1e3 - x[nv + k]) < 1e-4); s += ok ? " ✓" : ""; }
+          else s += " (일부)";
+          SB.stat("stamp-sol", s);
+        }
+      } else SB.stat("stamp-sol", "—");
+      SB.stat("stamp-score", st.tries ? `${st.right}/${st.tries} · 연속 ${st.streak}` : "—");
+      $("stamp-check").disabled = st.mode !== "quiz"; $("stamp-next").disabled = st.mode !== "quiz";
+      $("stamp-all").disabled = st.mode !== "build"; $("stamp-clear").disabled = st.mode !== "build";
+    }
+    load("E");
+    tbl.addEventListener("click", (e) => { const td = e.target.closest("td[data-k]"); if (!td || st.mode !== "quiz" || st.checked) return; const k = td.dataset.k; if (st.picks.has(k)) st.picks.delete(k); else st.picks.add(k); render(); });
+    const intro = () => { msg.className = "stamp-msg"; msg.textContent = "회로의 소자를 눌러 하나씩 쌓는다. 같은 소자를 한 번 더 누르면 뺀다."; };
+    SB.seg("stamp-ckt", (v) => { load(v); if (st.mode === "quiz") newTarget(); else intro(); render(); });
+    SB.seg("stamp-mode", (v) => { st.mode = v; if (v === "quiz") newTarget(); else intro(); render(); });
+    $("stamp-all").addEventListener("click", () => { names.forEach((x) => st.on.add(x)); st.last = null; msg.className = "stamp-msg"; msg.textContent = "모든 스탬프를 더했다. 해가 회로 해석기의 답과 같으면 ✓가 붙는다."; render(); });
+    $("stamp-clear").addEventListener("click", () => { st.on.clear(); st.last = null; intro(); render(); });
+    $("stamp-check").addEventListener("click", () => {
+      if (st.mode !== "quiz" || !st.target || st.checked) return;
+      const truth = cellsOf(st.target), ok = truth.size === st.picks.size && [...truth].every((k) => st.picks.has(k));
+      st.checked = true; st.tries++;
+      if (ok) { st.right++; st.streak++; } else st.streak = 0;
+      msg.className = "stamp-msg " + (ok ? "right" : "wrong");
+      msg.innerHTML = ok ? `정답! ${st.target}: ${descr(st.target)}${st.streak >= 5 ? " — 다섯 번 연속, 스탬프 완성!" : ""}` : `아깝다. 초록 = 맞힌 칸, 주황 = 빠뜨린 칸, × = 아닌 칸. 정답: ${descr(st.target)}`;
+      render();
+    });
+    $("stamp-next").addEventListener("click", () => { if (st.mode === "quiz") { newTarget(); render(); } });
+    intro(); render();
+  }
+
+  /* ================================================================ 2절 드래그 숫자: 유한 이득 */
+  SB.tangle("tg-oa", (v) => {
+    const A = Math.pow(10, v.lA), G = v.G, g = G / (1 + (1 + G) / A);
+    return { g: "−" + sn(g, 4), err: sn((100 * (G - g)) / G, 3) + "%", lg: sn(A / (1 + G), 3) };
+  }, { fmt: { lA: (x) => x.toFixed(1) } });
+
+  /* ================================================================ 3절 미니: 다이오드 동반 모형 */
+  {
+    const st = { v: 0.68, log: false };
+    const cv = SB.canvas("cv-comp", (ctx, w, h, self) => {
+      const P = pal(), box = { x: 56, y: 22, w: w - 72, h: h - 66 };
+      const lg = st.log, yr = lg ? [-12, -1] : [-5, 15];
+      const Yv = (i) => (lg ? Math.log10(Math.max(i, 1e-13)) : i * 1e3);
+      const ch = SB.chart(ctx, box, { x: [0, 0.85], y: yr, xLabel: "v (V)", yFmt: lg ? (y) => "1e" + y : undefined, series: [] });
+      self._ch = ch;
+      ctx.save(); clipBox(ctx, box);
+      const pts = []; for (let k = 0; k <= 300; k++) { const v = (0.85 * k) / 300; pts.push([ch.X(v), ch.Y(Yv(iD(v)))]); }
+      line(ctx, pts, P.accent, 2.6);
+      const i0 = iD(st.v), g = gD(st.v), Ieq = i0 - g * st.v;
+      if (!lg) {
+        line(ctx, [[ch.X(0), ch.Y(Ieq * 1e3)], [ch.X(0.85), ch.Y((Ieq + g * 0.85) * 1e3)]], P.accent2, 2, [6, 4]);
+        dot(ctx, ch.X(0), ch.Y(Ieq * 1e3), P.accent2, 4);
+      } else {
+        const tp = []; for (let k = 0; k <= 200; k++) { const v = (0.85 * k) / 200, y = Ieq + g * v; if (y > 0) tp.push([ch.X(v), ch.Y(Math.log10(y))]); }
+        line(ctx, tp, P.accent2, 2, [6, 4]);
+      }
+      ctx.restore();
+      handle(ctx, ch.X(st.v), clamp(ch.Y(Yv(i0)), box.y, box.y + box.h), P.accent2, 11);
+      SB.label(ctx, lg ? "i_D (A, 로그)" : "i_D (mA)", box.x + 4, 10, { size: 11, align: "left", color: P.dim });
+      if (!lg) SB.label(ctx, `I_eq = ${fm(Ieq, "A")}`, ch.X(0) + 8, clamp(ch.Y(Ieq * 1e3), box.y + 10, box.y + box.h - 10), { size: 12, align: "left", color: P.accent2, bold: true });
+      SB.label(ctx, "접선 = 동반 모형: i ≈ g_d v + I_eq", box.x + box.w - 4, box.y + 14, { size: 12, align: "right", color: P.accent2 });
+    }, { aspect: 0.55, minHeight: 250, maxHeight: 340 });
+    const upd = () => { const i0 = iD(st.v), g = gD(st.v); $("comp-r").textContent = `v_k = ${st.v.toFixed(3)} V · i_D = ${fm(i0, "A")} · g_d = ${fm(g, "S")} (1/g_d = ${fm(1 / g, "Ω")}) · I_eq = ${fm(i0 - g * st.v, "A")}`; cv.redraw(); };
+    SB.drag(cv, { free: true, handles: () => [], move: (id, x) => { const c = cv._ch; if (!c) return; const v0 = c.X(0), v1 = c.X(0.85); st.v = clamp((0.85 * (x - v0)) / (v1 - v0), 0.05, 0.84); upd(); } });
+    $("comp-log").addEventListener("change", (e) => { st.log = e.target.checked; upd(); });
+    upd();
+  }
+
+  /* ================================================================ 3절 시뮬레이터: 수렴 게임 */
+  {
+    const ROUNDS = [
+      { kind: "d", Vs: 5, R: 1e3, v0: 0, lock: true, budget: 15, lim: true, damp: true, xr: [-0.25, 5.25], goal: "1판: SPICE처럼 0 V에서 출발한다. 15번 안에 수렴시켜라." },
+      { kind: "d", Vs: 5, R: 1e3, v0: 0.95, lock: false, budget: 5, lim: false, damp: false, xr: [0.3, 1.1], goal: "2판: 제한·감쇠 금지. 초기값(◆)만 옮겨 5번 안에 수렴시켜라." },
+      { kind: "d", Vs: 50, R: 1e4, v0: 0, lock: true, budget: 12, lim: true, damp: true, xr: [-2.5, 52.5], goal: "3판: 50 V 전원, 0 V 출발. 넘침을 막고 12번 안에." },
+      { kind: "s", Vin: 0.5, v0: -1, lock: false, budget: 8, lim: false, damp: true, target: 2, xr: [-12, 12], goal: "4판: 슈미트 트리거(해 셋). 위쪽 포화 해(≈ +9.30 V)로 8번 안에." },
+      { kind: "s", Vin: 0.5, v0: -6, lock: false, budget: 8, lim: false, damp: true, target: 1, xr: [-12, 12], goal: "5판: 가운데 준안정 해(≈ +2.03 V)로 8번 안에 수렴시켜라." },
+    ];
+    // 슈미트 트리거의 세 해
+    const roots = (() => { const M = schM(0.5), r = []; let p = M.N(-12) + 12; for (let v = -12; v <= 12; v += 0.002) { const g = M.N(v) - v; if (Math.sign(g) !== Math.sign(p)) r.push(iter1(M, v).v); p = g; } return r; })();
+    const st = { r: 0, v0: [], passed: new Set(), shown: 0, t: 0, run: null };
+    ROUNDS.forEach((R, i) => (st.v0[i] = R.v0));
+    const gLim = $("nw-lim"), gD2 = SB.range("nw-damp", (v) => (v >= 1.45 ? "끔" : fm(Math.pow(10, v), "V", 2)), () => recompute());
+    gLim.addEventListener("change", () => recompute());
+    const model = () => { const R = ROUNDS[st.r]; return R.kind === "d" ? diodeM(R.Vs, R.R) : schM(R.Vin); };
+    let ckAns = {};
+    function ckAnswer(i) {
+      if (ckAns[i] != null) return ckAns[i];
+      const R = ROUNDS[i];
+      let s;
+      if (R.kind === "d") { s = Ckt.circuit([["V", "Vs", "a", "0", R.Vs], ["R", "R1", "a", "b", R.R], ["D", "D1", "b", "0"]]).dc(); ckAns[i] = s ? `${s.v("b").toFixed(5)} V` : "—"; }
+      else { s = Ckt.circuit([["V", "Vin", "m", "0", R.Vin], ["OA", "U1", "p", "m", "o", { A: SCH.A, vsat: SCH.Vsat }], ["R", "R1", "o", "p", "10k"], ["R", "R2", "p", "0", "10k"]]).dc(); ckAns[i] = s ? `v_o = ${s.v("o").toFixed(3)} V (셋 중 하나)` : "—"; }
+      return ckAns[i];
+    }
+    function recompute() {
+      const R = ROUNDS[st.r];
+      const damp = R.damp && gD2() < 1.45 ? Math.pow(10, gD2()) : Infinity, lim = R.lim && gLim.checked;
+      st.run = iter1(model(), st.v0[st.r], { lim, damp, max: 200 });
+      const run = st.run;
+      let pass = false, why = "";
+      if (!run.ok) why = run.why === "overflow" ? `실패: ${run.steps.length + 1}번째에 e^(${(run.v / VT).toFixed(0)}) 넘침` : "실패: 200번 안에 수렴 못함";
+      else {
+        const onT = R.kind === "s" ? Math.abs(run.v - roots[R.target]) < 1e-3 : true;
+        pass = onT && run.it <= R.budget;
+        why = `${run.it}번 만에 수렴${R.kind === "s" && !onT ? " — 다른 해" : ""}${pass ? " ✓ 통과" : run.it > R.budget ? ` (목표 ${R.budget}번)` : ""}`;
+      }
+      if (pass) st.passed.add(st.r);
+      SB.stat("nw-res", why);
+      SB.stat("nw-sol", run.ok ? `${run.v.toFixed(5)} V` : "—");
+      SB.stat("nw-ck", ckAnswer(st.r));
+      SB.stat("nw-score", `${st.passed.size} / 5 ${[0, 1, 2, 3, 4].map((i) => (st.passed.has(i) ? "●" : "○")).join("")}${st.passed.size === 5 ? " · 완주!" : ""}`);
+      st.shown = 0; st.t = 0;
+    }
+    function setRound(i) {
+      st.r = i; const R = ROUNDS[i];
+      $("nw-goal").textContent = R.goal;
+      gLim.disabled = !R.lim; if (!R.lim) gLim.checked = false;
+      gD2.el.disabled = !R.damp; if (!R.damp) gD2.set(1.5, true);
+      recompute();
+    }
+    const cv = SB.canvas("cv-nw", (ctx, w, h, self) => {
+      if (!st.run) return;
+      const P = pal(), R = ROUNDS[st.r], M = model(), box = { x: 54, y: 24, w: w - 68, h: h - 64 };
+      const isD = R.kind === "d", ymax = isD ? (1.25 * R.Vs) / R.R * 1e3 : 12, ymin = isD ? 0 : -12, sc = isD ? 1e3 : 1;
+      const ch = SB.chart(ctx, box, { x: R.xr, y: [ymin, ymax], xLabel: isD ? "다이오드 전압 v (V)" : "출력 v_o (V)", series: [] });
+      self._ch = ch;
+      const Y = (y) => ch.Y(y * sc);
+      ctx.save(); clipBox(ctx, box);
+      const pts = []; for (let k = 0; k <= 400; k++) { const v = R.xr[0] + ((R.xr[1] - R.xr[0]) * k) / 400, y = M.N(v); pts.push([ch.X(v), isFinite(y) ? Math.max(box.y - 5, Y(y)) : box.y - 5]); }
+      line(ctx, pts, P.accent, 2.4);
+      line(ctx, [[ch.X(R.xr[0]), Y(M.L(R.xr[0]))], [ch.X(R.xr[1]), Y(M.L(R.xr[1]))]], P.text, 1.8);
+      if (!isD) roots.forEach((r, i) => dot(ctx, ch.X(r), Y(r), i === R.target ? P.warn : P.faint, i === R.target ? 6 : 4));
+      const n = Math.min(st.shown, st.run.steps.length);
+      for (let j = 0; j < n; j++) {
+        const s = st.run.steps[j]; ctx.globalAlpha = j === n - 1 ? 1 : Math.max(0.12, 0.55 - 0.08 * (n - 1 - j));
+        const y0 = M.N(s.v), yx = M.L(s.x);
+        if (isFinite(y0)) line(ctx, [[ch.X(s.v), Y(y0)], [ch.X(s.x), Y(yx)]], P.accent2, 1.8); else line(ctx, [[ch.X(s.x), box.y], [ch.X(s.x), Y(yx)]], P.accent2, 1.8);
+        if (Math.abs(s.vn - s.x) > 1e-9) SB.arrow(ctx, ch.X(s.x), ch.Y(ymin) - 8, ch.X(s.vn), ch.Y(ymin) - 8, { color: P.warn, width: 1.8, head: 7 });
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      const cur = n ? st.run.steps[n - 1].vn : st.v0[st.r], yc = M.N(cur);
+      if (isFinite(yc) && Y(yc) > box.y) dot(ctx, ch.X(clamp(cur, R.xr[0], R.xr[1])), Y(yc), P.accent2, 5);
+      else if (cur >= R.xr[0] && cur <= R.xr[1]) SB.label(ctx, `↑ ${isD ? "i_D = " + sci(iD(Math.min(cur, 700 * VT))) + " A" : ""}`, ch.X(cur), box.y + 12, { size: 12, color: P.bad, bold: true });
+      if (!R.lock) diamond(ctx, ch.X(st.v0[st.r]), ch.Y(ymin), P.accent2, 11);
+      else SB.label(ctx, "◆ 0 V 고정", ch.X(0) + 34, ch.Y(ymin) - 14, { size: 11, color: P.dim });
+      SB.label(ctx, isD ? `i (mA) · 부하선 V_s = ${R.Vs} V, R = ${fm(R.R, "Ω")}` : "곡선 = 연산 증폭기 출력 F(v_o), 직선 = v_o", box.x + 2, 10, { size: 11, align: "left", color: P.dim });
+    }, { aspect: 0.62, minHeight: 260, maxHeight: 380 });
+    const cvR = SB.canvas("cv-nw-r", (ctx, w, h) => {
+      if (!st.run) return;
+      const P = pal(), n = Math.min(st.shown, st.run.steps.length), N = Math.max(8, st.run.steps.length);
+      const box = { x: 54, y: 16, w: w - 68, h: h - 62 };
+      const data = st.run.steps.slice(0, n).map((s, k) => [k + 1, Math.log10(Math.max(1e-13, Math.abs(s.vn - s.v)))]);
+      SB.chart(ctx, box, { x: [0, N + 1], y: [-13, 2], yTicks: [-12, -9, -6, -3, 0], yFmt: (y) => "1e" + y, series: [{ data, color: P.accent2, width: 2 }], points: data.length ? [{ x: data[data.length - 1][0], y: data[data.length - 1][1], color: P.accent2, r: 4 }] : [], vlines: [{ x: ROUNDS[st.r].budget, color: P.warn, label: "목표" }] });
+      SB.label(ctx, "|Δv| (V, 로그)", box.x + 4, 8, { size: 11, align: "left", color: P.dim });
+      SB.label(ctx, "가로: 반복 k", box.x + box.w - 4, 8, { size: 11, align: "right", color: P.dim });
+    }, { aspect: 0.3, minHeight: 150, maxHeight: 190 });
+    SB.drag(cv, {
+      handles: () => { const c = cv._ch, R = ROUNDS[st.r]; if (!c || R.lock) return []; return [{ id: "v0", x: c.X(st.v0[st.r]), y: c.Y(R.kind === "d" ? 0 : -12), r: 14 }]; },
+      move: (id, x) => { const c = cv._ch, R = ROUNDS[st.r]; if (!c || id == null) return; const a = c.X(R.xr[0]), b = c.X(R.xr[1]); st.v0[st.r] = clamp(R.xr[0] + ((x - a) / (b - a)) * (R.xr[1] - R.xr[0]), R.xr[0], R.xr[1]); recompute(); },
+    });
+    SB.seg("nw-round", (v) => setRound(Number(v)));
+    $("nw-replay").addEventListener("click", () => { st.shown = 0; st.t = 0; });
+    $("nw-reset").addEventListener("click", () => { st.passed.clear(); recompute(); });
+    setRound(0);
+    SB.loop("sim-newton", (dt) => {
+      const tot = st.run.steps.length;
+      if (st.shown >= tot) return;
+      st.t += dt; const per = Math.min(0.35, 2.5 / tot);
+      while (st.t > per && st.shown < tot) { st.t -= per; st.shown++; }
+      cv.redraw(); cvR.redraw();
+    });
+  }
+
+  /* ================================================================ 3절 드릴: 뉴턴 한 걸음 */
+  SB.drill("drill-newton", () => {
+    const Vs = pick([3, 5, 10, 12]), R = pick([500, 1000, 2000, 4700, 10000]), v = pick([0.6, 0.62, 0.64, 0.66, 0.68, 0.7, 0.72]);
+    const i0 = iD(v), g = gD(v), Ieq = i0 - g * v, vn = (Vs / R - Ieq) / (g + 1 / R);
+    return {
+      q: `<p>\\(V_s = ${Vs}\\) V, \\(R = ${tx(R)}\\) Ω, 다이오드(\\(I_s = 10^{-14}\\) A, \\(n = 1\\), \\(V_T = 25.852\\) mV)가 직렬이다. 현재 추정 \\(v_k = ${v}\\) V에서 동반 모형의 \\(g_d\\)와 뉴턴의 다음 추정 \\(v_{k+1}\\)을 구하라(제한 없음).</p>`,
+      answer: [g * 1e3, vn], label: ["g_d =", "v_{k+1} ="], unit: ["mS", "V"], tol: "1%",
+      sol: `<p>\\(i_D = 10^{-14}(e^{${v}/0.025852} - 1) = ${tx(i0 * 1e3)}\\) mA, \\(g_d = i_D/V_T = ${tx(g * 1e3)}\\) mS, \\(I_{eq} = i_D - g_dv_k = ${tx(Ieq * 1e3)}\\) mA. \\(v_{k+1} = \\dfrac{V_s/R - I_{eq}}{g_d + 1/R} = \\dfrac{${tx((Vs / R) * 1e3)} + ${tx(-Ieq * 1e3)}}{${tx(g * 1e3)} + ${tx(1e3 / R)}} = ${tx(vn)}\\) V. (해는 ${tx(iter1(diodeM(Vs, R), 0.7).v)} V)</p>`,
+    };
+  });
+
+  /* ================================================================ 4절 드래그 숫자: 동반 모형 */
+  SB.tangle("tg-comp", (v) => {
+    const C = v.C * 1e-6, h = v.h * 1e-6, gb = C / h, gt = (2 * C) / h;
+    return { gb: fm(gb, "S"), ib: fm(-gb * v.v, "A"), gt: fm(gt, "S"), it: fm(-(gt * v.v + v.i * 1e-3), "A") };
+  }, { fmt: { C: (x) => x.toFixed(1), v: (x) => x.toFixed(1) } });
+
+  /* ================================================================ 4절 시뮬레이터: 적분 방법 */
+  {
+    // 상태 공간 x' = M x + b u, u = 1 (t > 0, 0⁻에서는 0). 출력 y = c·x + d·u
+    const CASES = {
+      rc: { M: [[-1e3]], b: [1e3], x0: [0], u: 1, c: [1], d: 0, T: 6e-3, tau: 1e-3, yr: [-0.6, 1.6], lab: "v_C (V)", unit: "τ = 1 ms", ck: () => Ckt.circuit([["V", "Vs", "a", "0", { step: [0, 1, 0] }], ["R", "R1", "a", "b", 1e3], ["C", "C1", "b", "0", 1e-6]]), out: (s) => s.v("b"), outR: (R) => R.v("b") },
+      cr: { M: [[-1e3]], b: [1e3], x0: [0], u: 1, c: [-1], d: 1, T: 6e-3, tau: 1e-3, yr: [-1.2, 1.2], lab: "v_R (V)", unit: "τ = 1 ms", ck: () => Ckt.circuit([["V", "Vs", "a", "0", { step: [0, 1, 0] }], ["C", "C1", "a", "b", 1e-6], ["R", "R1", "b", "0", 1e3]]), outR: (R) => R.v("b") },
+      lc: (() => { const C = 1e-6, w = TAU * 1e3, L = 1 / (w * w * C); return { M: [[0, -1 / C], [1 / L, 0]], b: [0, 0], x0: [1, 0], u: 0, c: [1, 0], d: 0, T: 4e-3, tau: 1 / w, yr: [-1.6, 1.6], lab: "v_C (V)", unit: "f₀ = 1 kHz", lc: true, ck: () => Ckt.circuit([["C", "C1", "a", "0", C, { ic: 1 }], ["L", "L1", "a", "0", L]]), outR: (R) => R.v("a"), uic: true }; })(),
+      stiff: { M: [[-1e5 - 1e4, 1e4], [1e2, -1e2]], b: [1e5, 0], x0: [0, 0], u: 1, c: [1, 0], c2: [0, 1], d: 0, T: 5e-3, tau: 1e-3, tau1: 1e-5, yr: [-0.6, 1.6], lab: "v_a (빠름), v_b (느림)", unit: "τ₁ ≈ 9 µs, τ₂ ≈ 1.1 ms", ck: () => Ckt.circuit([["V", "Vs", "s", "0", { step: [0, 1, 0] }], ["R", "R1", "s", "a", 1e3], ["C", "C1", "a", "0", 1e-8], ["R", "R2", "a", "b", 1e4], ["C", "C2", "b", "0", 1e-7]]), outR: (R) => R.v("a") },
+    };
+    const st = { ck: "rc", m: "both", s: -0.7, be1: true };
+    const mv = (M, x) => M.map((r) => r.reduce((s, a, j) => s + a * x[j], 0));
+    const solve2 = (A, b) => (A.length === 1 ? [b[0] / A[0][0]] : (() => { const d = A[0][0] * A[1][1] - A[0][1] * A[1][0]; return [(b[0] * A[1][1] - A[0][1] * b[1]) / d, (A[0][0] * b[1] - A[1][0] * b[0]) / d]; })());
+    const IhM = (M, k) => M.map((r, i) => r.map((a, j) => (i === j ? 1 : 0) - k * a));
+    function integrate(K, h, meth, be1) {
+      let x = K.x0.slice(), f = mv(K.M, x).map((v, i) => v + K.b[i] * 0); // 0⁻의 기울기(u = 0)
+      if (K.lc) f = mv(K.M, x);
+      const out = [[0, x.slice()]], N = Math.ceil(K.T / h - 1e-9);
+      for (let n = 1; n <= N; n++) {
+        const bu = K.b.map((b) => b * K.u);
+        let m = meth; if (be1 && n === 1 && meth === "trap" && !K.lc) m = "be";
+        if (m === "fe") { const fd = n === 1 ? mv(K.M, x).map((v, i) => v + bu[i]) : f; x = x.map((v, i) => v + h * fd[i]); }
+        else if (m === "be") x = solve2(IhM(K.M, h), x.map((v, i) => v + h * bu[i]));
+        else x = solve2(IhM(K.M, h / 2), x.map((v, i) => v + (h / 2) * (f[i] + bu[i])));
+        f = mv(K.M, x).map((v, i) => v + bu[i]);
+        out.push([n * h, x.slice()]);
+        if (Math.abs(x[0]) > 1e6) break;
+      }
+      return out;
+    }
+    const refCache = {};
+    function ref(key) {
+      if (refCache[key]) return refCache[key];
+      const K = CASES[key], N = 4000, h = K.T / N;
+      let x = K.x0.slice(); const out = [[0, x.slice()]], bu = K.b.map((b) => b * K.u);
+      const F = (y) => mv(K.M, y).map((v, i) => v + bu[i]), sub = key === "stiff" ? 20 : 4, hh = h / sub;
+      for (let n = 1; n <= N; n++) { for (let s = 0; s < sub; s++) { const k1 = F(x), k2 = F(x.map((v, i) => v + (hh / 2) * k1[i])), k3 = F(x.map((v, i) => v + (hh / 2) * k2[i])), k4 = F(x.map((v, i) => v + hh * k3[i])); x = x.map((v, i) => v + (hh / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])); } out.push([n * h, x.slice()]); }
+      return (refCache[key] = out);
+    }
+    const yOf = (K, x, t, c) => (c || K.c).reduce((s, a, i) => s + a * x[i], 0) + (t > 0 || K.lc ? K.d * K.u : K.d * K.u);
+    const refAt = (key, t) => { const r = ref(key), K = CASES[key], k = clamp(Math.round((t / K.T) * 4000), 0, 4000); return r[k][1]; };
+    let res = {};
+    const hOf = () => Math.pow(10, st.s) * CASES[st.ck].tau;
+    function compute() {
+      const K = CASES[st.ck], h = hOf();
+      res = { h, be: integrate(K, h, "be"), trap: integrate(K, h, "trap", st.be1), fe: integrate(K, h, "fe") };
+      const err = (sol) => sol.reduce((m, [t, x]) => Math.max(m, Math.abs(yOf(K, x, t) - yOf(K, refAt(st.ck, t), t))), 0);
+      const z = K.lc ? h / K.tau : h / (K.tau1 || K.tau);
+      SB.stat("tr-z", K.lc ? `ω₀h = ${sn(z, 3)}` : st.ck === "stiff" ? `h/τ₁ = ${sn(h / 9.1e-6, 3)} · h/τ₂ = ${sn(h / 1.1e-3, 3)}` : `h/τ = ${sn(z, 3)}`);
+      SB.stat("tr-R", K.lc ? `|R| = ${sn(1 / Math.sqrt(1 + z * z), 3)} · 1` : st.ck === "stiff" ? `빠른 모드 ${sn(1 / (1 + h / 9.1e-6), 2)} · ${sn((1 - h / 18.2e-6) / (1 + h / 18.2e-6), 3)}` : `${sn(1 / (1 + z), 3)} · ${sn((1 - z / 2) / (1 + z / 2), 3)}`);
+      SB.stat("tr-err", `${sn(err(res.be), 2)} · ${sn(err(res.trap), 2)} V`);
+      // circuit.js 확인
+      let ckE = "—";
+      try {
+        const ck = K.ck(), R = ck.tran(K.T, { dt: h, method: "trap", uic: !!K.uic });
+        if (R.ok) { const y = K.outR(R); let m = 0; R.t.forEach((t, k) => { if (t > 0) m = Math.max(m, Math.abs(y[k] - yOf(K, refAt(st.ck, t), t))); }); ckE = `trap 오차 ${sn(m, 2)} V`; }
+      } catch (e) { ckE = "—"; }
+      SB.stat("tr-ck", ckE);
+      cv.redraw();
+    }
+    const cv = SB.canvas("cv-tr", (ctx, w, h, self) => {
+      if (!res.be) return;
+      const P = pal(), K = CASES[st.ck], narrow = w < 520, box = { x: 50, y: 24, w: w - 64, h: h - (narrow ? 140 : 110) };
+      const ch = SB.chart(ctx, box, { x: [0, K.T * 1e3], y: K.yr, hlines: [{ y: 0, color: P.faint }], series: [] });
+      ctx.save(); clipBox(ctx, box);
+      const rr = ref(st.ck);
+      const curves = K.c2 ? [K.c, K.c2] : [K.c];
+      curves.forEach((c) => line(ctx, rr.map(([t, x]) => [ch.X(t * 1e3), ch.Y(yOf(K, x, t, c))]), P.dim, 1.6, [5, 4]));
+      const draw = (sol, col, mk) => curves.forEach((c, ci) => {
+        const pts = sol.map(([t, x]) => [ch.X(t * 1e3), ch.Y(yOf(K, x, t, c))]);
+        line(ctx, pts, col, ci ? 1.2 : 1.8);
+        if (pts.length < 240) pts.forEach(([x, y]) => { if (mk === "s") { ctx.fillStyle = col; ctx.fillRect(x - 3, y - 3, 6, 6); } else dot(ctx, x, y, col, 3.2); });
+      });
+      if (st.m === "both" || st.m === "be") draw(res.be, P.accent2, "s");
+      if (st.m === "both" || st.m === "trap") draw(res.trap, P.accent, "o");
+      if (st.m === "fe") draw(res.fe, P.bad, "o");
+      ctx.restore();
+      SB.label(ctx, `${K.lab} · ${K.unit} · 점선 = 참값`, box.x + 2, 10, { size: 11, align: "left", color: P.dim });
+      const lg = [["BE ■", P.accent2], ["trap ●", P.accent], ["FE", P.bad]].filter((_, i) => (st.m === "both" ? i < 2 : st.m === ["be", "trap", "fe"][i]));
+      lg.forEach(([t, c], i) => SB.label(ctx, t, box.x + box.w - 6 - i * 64, box.y + 12, { size: 12, align: "right", color: c, bold: true }));
+      // h 막대(로그)
+      SB.label(ctx, "t (ms)", box.x + box.w - 4, box.y + box.h - 10, { size: 11, color: P.dim, align: "right" });
+      const by = h - (narrow ? 60 : 30), bx0 = box.x + 10, bx1 = box.x + box.w - 10, sx = (s) => bx0 + ((s + 2) / 3.3) * (bx1 - bx0);
+      line(ctx, [[bx0, by], [bx1, by]], P.border, 4);
+      [-2, -1, 0, 1].forEach((s) => { line(ctx, [[sx(s), by - 6], [sx(s), by + 6]], P.dim, 1); SB.label(ctx, K.lc ? `ω₀h=${Math.pow(10, s)}` : `${Math.pow(10, s)}τ`, sx(s), by + 17, { size: 10, color: P.dim }); });
+      if (!K.lc) { line(ctx, [[sx(Math.log10(2)), by - 9], [sx(Math.log10(2)), by + 9]], P.warn, 2); SB.label(ctx, "2τ", sx(Math.log10(2)), by - 16, { size: 10, color: P.warn }); }
+      diamond(ctx, sx(st.s), by, P.accent2, 11);
+      self._bar = { by, bx0, bx1 };
+      SB.label(ctx, `h = ${fm(res.h, "s")}`, clamp(sx(st.s), bx0 + 30, bx1 - 30), by - 18, { size: 11, color: P.text, bold: true });
+    }, { aspect: 0.7, minHeight: 330, maxHeight: 440 });
+    const gH = SB.range("tr-h", (v) => fm(Math.pow(10, v) * CASES[st.ck].tau, "s"), (v) => { st.s = v; compute(); });
+    SB.drag(cv, {
+      handles: () => { const b = cv._bar; if (!b) return []; return [{ id: "h", x: b.bx0 + ((st.s + 2) / 3.3) * (b.bx1 - b.bx0), y: b.by, r: 14 }]; },
+      move: (id, x) => { const b = cv._bar; if (!b || id == null) return; st.s = clamp(-2 + (3.3 * (x - b.bx0)) / (b.bx1 - b.bx0), -2, 1.3); gH.set(st.s, true); compute(); },
+    });
+    SB.seg("tr-ckt", (v) => { st.ck = v; gH.set(st.s, true); compute(); });
+    SB.seg("tr-m", (v) => { st.m = v; cv.redraw(); });
+    $("tr-be1").addEventListener("change", (e) => { st.be1 = e.target.checked; compute(); });
+    compute();
+  }
+
+  /* ================================================================ 4절 미니: 증폭 인자 */
+  {
+    let lz = 0;
+    const cv = SB.canvas("cv-stab", (ctx, w, h, self) => {
+      const P = pal(), box = { x: 50, y: 20, w: w - 64, h: h - 62 };
+      const ch = SB.chart(ctx, box, { x: [0.01, 100], logX: true, y: [-2, 1.1], yTicks: [-2, -1, 0, 1], xLabel: "h/τ", hlines: [{ y: 0, color: P.faint }, { y: -1, color: P.faint, dash: [3, 3] }], series: [] });
+      self._ch = ch;
+      const zs = []; for (let k = 0; k <= 300; k++) zs.push(Math.pow(10, -2 + (4 * k) / 300));
+      ctx.save(); clipBox(ctx, box);
+      line(ctx, zs.map((z) => [ch.X(z), ch.Y(Math.exp(-z))]), P.dim, 2, [5, 4]);
+      line(ctx, zs.map((z) => [ch.X(z), ch.Y(1 / (1 + z))]), P.accent2, 2.4);
+      line(ctx, zs.map((z) => [ch.X(z), ch.Y((1 - z / 2) / (1 + z / 2))]), P.accent, 2.4);
+      line(ctx, zs.map((z) => [ch.X(z), ch.Y(Math.max(-3, 1 - z))]), P.bad, 1.8);
+      ctx.restore();
+      const z = Math.pow(10, lz), X = ch.X(z);
+      SB.dashLine(ctx, X, box.y, X, box.y + box.h, P.text, [2, 3]);
+      [[1 / (1 + z), P.accent2], [(1 - z / 2) / (1 + z / 2), P.accent], [Math.exp(-z), P.dim]].forEach(([y, c]) => dot(ctx, X, ch.Y(y), c, 4.5));
+      diamond(ctx, X, box.y + box.h - 14, P.accent2, 11);
+      self._hx = X;
+      SB.label(ctx, "참값 e^(−h/τ)", box.x + 6, box.y + 10, { size: 11, align: "left", color: P.dim });
+      SB.label(ctx, "BE", ch.X(30), ch.Y(1 / 31) - 12, { size: 12, color: P.accent2, bold: true });
+      SB.label(ctx, "trap", ch.X(30), ch.Y((1 - 15) / (1 + 15)) - 12, { size: 12, color: P.accent, bold: true });
+      SB.label(ctx, "FE", ch.X(2.6), ch.Y(-1.6), { size: 12, color: P.bad, bold: true });
+      SB.label(ctx, "R(z)", box.x - 30, box.y + box.h / 2, { size: 11, color: P.dim });
+    }, { aspect: 0.5, minHeight: 240, maxHeight: 320 });
+    const upd = () => { const z = Math.pow(10, lz); $("stab-r").textContent = `h/τ = ${sn(z, 3)} · 참값 ${sn(Math.exp(-z), 3)} · BE ${sn(1 / (1 + z), 3)} · trap ${sn((1 - z / 2) / (1 + z / 2), 3)} · FE ${sn(1 - z, 3)}${z > 2 ? " (발산)" : ""}`; cv.redraw(); };
+    SB.drag(cv, { free: true, handles: () => [], move: (id, x) => { const c = cv._ch; if (!c) return; const a = c.X(0.01), b = c.X(100); lz = clamp(-2 + (4 * (x - a)) / (b - a), -2, 2); upd(); } });
+    upd();
+  }
+
+  /* ================================================================ 4절 드릴: 동반 모형 */
+  SB.drill("drill-comp", () => {
+    const meth = pick(["후방 오일러", "사다리꼴"]), C = pick([0.1, 0.47, 1, 2.2, 10]) * 1e-6, h = pick([0.1, 0.5, 1, 2, 5, 10]) * 1e-6;
+    const v = pick([-2, -1, 0.5, 1, 1.5, 2, 3, 5]), i = pick([-20, -5, 0, 2, 10, 30]) * 1e-3;
+    const g = meth === "사다리꼴" ? (2 * C) / h : C / h, I = meth === "사다리꼴" ? -(g * v + i) : -g * v;
+    return {
+      q: `<p>\\(C = ${tx(C * 1e6)}\\) µF, \\(h = ${tx(h * 1e6)}\\) µs, 지난 걸음 \\(v_n = ${v}\\) V, \\(i_n = ${tx(i * 1e3)}\\) mA. ${meth} 동반 모형 \\(i_{n+1} = G_{eq}v_{n+1} + I_{eq}\\)의 \\(G_{eq}\\)와 \\(I_{eq}\\)는?</p>`,
+      answer: [g, I], label: ["G_eq =", "I_eq ="], unit: ["S", "A"], tol: "1%",
+      sol: meth === "사다리꼴" ? `<p>\\(G_{eq} = 2C/h = ${tx(g)}\\) S, \\(I_{eq} = -(G_{eq}v_n + i_n) = -(${tx(g * v)} + ${tx(i)}) = ${tx(I)}\\) A.</p>` : `<p>\\(G_{eq} = C/h = ${tx(g)}\\) S, \\(I_{eq} = -G_{eq}v_n = ${tx(I)}\\) A. (후방 오일러는 \\(i_n\\)을 쓰지 않는다.)</p>`,
+    };
+  });
+
+  /* ================================================================ 5절 탱글: 다이오드 소신호 */
+  SB.tangle("tg-gd", (v) => {
+    const I = v.I * 1e-3, nVt = v.n * VT, g = I / nVt, x = (v.v * 1e-3) / nVt;
+    return { g: fm(g, "S"), r: fm(1 / g, "Ω"), id: fm(g * v.v * 1e-3, "A"), ip: `${sn((100 * (Math.exp(x) - 1 - x)) / x, 3)} %` };
+  }, { fmt: { v: (x) => x.toFixed(1) } });
+
+  /* ================================================================ 5절 미니: 접선과 실제 곡선 */
+  {
+    const st = { v0: 0.68, a: 10 };
+    const VX = [0.6, 0.72], VMIN = 0.62, VMAX = 0.7;
+    const cv = SB.canvas("cv-ss", (ctx, w, h, self) => {
+      const P = pal(), a = st.a * 1e-3, I0 = iD(st.v0), g0 = gD(st.v0);
+      const top = { x: 52, y: 12, w: w - 66, h: h * 0.5 - 44 }, bot = { x: 52, y: h * 0.5 + 8, w: w - 66, h: h * 0.5 - 76 };
+      const vs = []; for (let k = 0; k <= 200; k++) vs.push(VX[0] + ((VX[1] - VX[0]) * k) / 200);
+      const c1 = SB.chart(ctx, top, {
+        x: VX, y: [0, 12], xLabel: "", yLabel: "i_D (mA)", xFmt: (v) => v.toFixed(2),
+        series: [
+          { data: vs.map((v) => [v, iD(v) * 1e3]), color: P.accent, width: 2.4 },
+          { data: [[VX[0], (I0 + g0 * (VX[0] - st.v0)) * 1e3], [VX[1], (I0 + g0 * (VX[1] - st.v0)) * 1e3]], color: P.accent2, width: 2, dash: [6, 4] },
+        ],
+      });
+      ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = P.accent2;
+      ctx.fillRect(c1.X(st.v0 - a), top.y, c1.X(st.v0 + a) - c1.X(st.v0 - a), top.h); ctx.restore();
+      SB.label(ctx, "v_D (V)", top.x + top.w - 6, top.y + top.h - 12, { size: 11, color: P.dim, align: "right" });
+      const hx = c1.X(st.v0), hy = c1.Y(I0 * 1e3);
+      handle(ctx, hx, hy, P.accent2, 12);
+      self._c1 = c1;
+      SB.label(ctx, "동작점", hx - 30, hy - 14, { size: 11, color: P.accent2, bold: true });
+      // 아래: 신호 전류
+      const ts = []; for (let k = 0; k <= 240; k++) ts.push((2 * k) / 240);
+      const real = ts.map((t) => [t, (iD(st.v0 + a * Math.sin(TAU * t)) - I0) * 1e3]), lin = ts.map((t) => [t, g0 * a * Math.sin(TAU * t) * 1e3]);
+      const ym = Math.max(...real.map((p) => Math.abs(p[1])), 1e-6) * 1.15;
+      SB.chart(ctx, bot, {
+        x: [0, 2], y: [-ym, ym], xLabel: "시간 (주기)", yLabel: "i_d (mA)", hlines: [{ y: 0, color: P.faint }],
+        series: [{ data: lin, color: P.accent2, width: 2, dash: [6, 4] }, { data: real, color: P.accent, width: 2.4 }],
+      });
+    }, { aspect: 0.95, minHeight: 380, maxHeight: 560 });
+    const upd = () => {
+      const a = st.a * 1e-3, I0 = iD(st.v0), g0 = gD(st.v0), ip = iD(st.v0 + a) - I0, im = I0 - iD(st.v0 - a);
+      $("ss-r").textContent = `I_D = ${fm(I0, "A")}, g_d = ${fm(g0, "S")} · 실제 첨두 +${fm(ip, "A")} / −${fm(im, "A")} · 소신호 ±${fm(g0 * a, "A")} (오차 ${sn((100 * (ip - g0 * a)) / (g0 * a), 2)} %)`;
+      cv.redraw();
+    };
+    SB.drag(cv, {
+      handles: () => { const c = cv._c1; return c ? [{ id: "op", x: c.X(st.v0), y: c.Y(iD(st.v0) * 1e3), r: 14 }] : []; },
+      move: (id, x) => { const c = cv._c1; if (!c || id == null) return; const v = VX[0] + ((x - c.box.x) / c.box.w) * (VX[1] - VX[0]); st.v0 = clamp(v, VMIN, VMAX); upd(); },
+    });
+    SB.range("ss-a", (v) => `${v} mV`, (v) => { st.a = v; upd(); });
+    upd();
+  }
+
+  /* ================================================================ 6절 미니: 구조적 문제 진단 */
+  {
+    const fv = (v) => (!isFinite(v) ? "—" : Math.abs(v) >= 1e4 ? mn(sci(v, 3)) + " V" : mn(fm(v, "V", 4)));
+    const CASES = {
+      float: {
+        spec: `I I1 0,2 0,0 1u lp=l
+W 0,0 2,0
+C C1 2,0 2,2 1n lp=r
+W 0,2 2,2
+GND 1,2
+N m 2,0 pos=t`,
+        fixSpec: `W 2,0 4,0
+R Rl 4,0 4,2 1G lp=r
+W 2,2 4,2`,
+        net: "I1 0 m 1u\nC1 m 0 1n", fixNet: "I1 0 m 1u\nC1 m 0 1n\nRl m 0 1g", fixName: "Rl",
+        show: (g) => `v_m = ${fv(g.v("m"))}`,
+        why: (fix, gmin, ok) => (fix ? "누설 1 GΩ가 직류 경로가 되어 GMIN과 거의 무관한 답(1 µA × 1 GΩ)이 나온다." : !ok ? "마디 m의 KCL 행에 커패시터(직류에서 개방)뿐이라 행이 통째로 0이다." : "v_m = 1 µA / GMIN. 답이 GMIN에 반비례하면 떠 있는 마디다."),
+      },
+      loop: {
+        spec: `V V1 0,0 0,4 5 lp=l
+W 0,0 2,0
+W 2,0 2,2
+V V2 2,2 2,4 5 lp=r
+W 2,0 4,0
+R R1 4,0 4,4 1k lp=r
+W 0,4 4,4
+GND 2,4
+N 1 0,0 pos=tl`,
+        fixSpec: `V V1 0,0 0,4 5 lp=l
+W 0,0 2,0
+R Rs 2,0 2,2 1m lp=r
+V V2 2,2 2,4 5 lp=r
+W 2,0 4,0
+R R1 4,0 4,4 1k lp=r
+W 0,4 4,4
+GND 2,4
+N 1 0,0 pos=tl
+N x 2,2 pos=l`,
+        replace: true,
+        net: "V1 1 0 5\nV2 1 0 5\nR1 1 0 1k", fixNet: "V1 1 0 5\nV2 x 0 5\nRs 1 x 1m\nR1 1 0 1k", fixName: "Rs",
+        show: (g) => `v_1 = ${fv(g.v("1"))}, i(V1) = ${mn(fm(g.i("V1"), "A"))}, i(V2) = ${mn(fm(g.i("V2"), "A"))}`,
+        why: (fix, gmin, ok) => (fix ? "1 mΩ 직렬 저항이 몫을 정한다. 두 전원의 전압이 같으니 V2의 전류는 0이고 V1이 5 mA를 다 낸다." : "두 전압원 행이 똑같이 v_1 = 5라 행렬이 특이하다. GMIN은 마디 대각선에만 붙으므로 고리를 고치지 못한다."),
+      },
+      cut: {
+        spec: `I I1 0,5 0,2 1m lp=l
+I I2 0,2 4,2 2m lp=b
+R R1 4,2 4,5 1k lp=r
+W 0,5 4,5
+GND 2,5
+N a 0,2 pos=tl
+N b 4,2 pos=tr`,
+        fixSpec: `W 0,2 0,0
+R Rp 0,0 4,0 1Meg lp=t
+W 4,0 4,2`,
+        net: "I1 0 a 1m\nI2 a b 2m\nR1 b 0 1k", fixNet: "I1 0 a 1m\nI2 a b 2m\nR1 b 0 1k\nRp a b 1meg", fixName: "Rp",
+        show: (g) => `v_a = ${fv(g.v("a"))}, v_b = ${fv(g.v("b"))}`,
+        why: (fix, gmin, ok) => (fix ? "1 MΩ이 a에서 넘치는 1 mA의 길이 되어 v_a ≈ −999 V. 실제 전류원은 그 전에 포화한다 — 회로 자체가 모순이었다." : !ok ? "마디 a에는 전류원만 붙어 있어 KCL(1 mA 들어옴, 2 mA 나감)이 모순이다." : "v_a = (1 mA − 2 mA) / GMIN = −10⁹ V. 전류원 컷셋의 신호다."),
+      },
+    };
+    const st = { k: "float", gmin: true, fix: false };
+    let V = null;
+    function show() {
+      const C = CASES[st.k], spec = st.fix ? (C.replace ? C.fixSpec : C.spec + "\n" + C.fixSpec) : C.spec;
+      const S = Ckt.schematic(spec);
+      if (V) { const nw = document.createElement("div"); nw.id = "cv-diag-w"; const nc = document.createElement("canvas"); nc.id = "cv-diag"; nw.appendChild(nc); $("cv-diag-w").replaceWith(nw); }
+      V = Ckt.view("cv-diag", S, { analysis: false, maxHeight: 250, minHeight: 170, hl: st.fix ? [C.fixName] : [] });
+      const net = st.fix ? C.fixNet : C.net;
+      let tiny, ok = true;
+      try {
+        const r = tinySpice(net, { gmin: st.gmin ? 1e-12 : 0 });
+        const g = { v: (n) => r.op[r.nodes.indexOf(n)], i: (nm) => r.op[r.els.find((e) => e.name === nm).br] };
+        tiny = C.show(g);
+      } catch (e) { tiny = e.message; ok = false; }
+      let ck;
+      try { const sol = toCkt(net).dc(); ck = sol ? C.show(sol) : "특이 행렬(null)"; } catch (e) { ck = "오류: " + e.message; }
+      $("diag-r").innerHTML = `작은 SPICE(GMIN ${st.gmin ? "켬" : "끔"}): ${tiny}<br>circuit.js(GMIN 켬): ${ck}<br>${C.why(st.fix, st.gmin, ok)}`;
+    }
+    SB.seg("diag-case", (v) => { st.k = v; show(); });
+    $("diag-gmin").addEventListener("change", (e) => { st.gmin = e.target.checked; show(); });
+    $("diag-fix").addEventListener("change", (e) => { st.fix = e.target.checked; show(); });
+    show();
+  }
+
+  /* ================================================================ 7절 탱글: 밀집 행렬의 값 */
+  {
+    const bytes = (b) => { const U = ["B", "kB", "MB", "GB", "TB", "PB", "EB", "ZB"]; let k = 0; while (b >= 1000 && k < U.length - 1) { b /= 1000; k++; } return `${sn(b, 3)} ${U[k]}`; };
+    const dur = (s) => (s < 1 ? fm(s, "s") : s < 60 ? `${sn(s, 3)} 초` : s < 3600 ? `${sn(s / 60, 3)} 분` : s < 86400 ? `${sn(s / 3600, 3)} 시간` : s < 3.156e7 ? `${sn(s / 86400, 3)} 일` : s < 3.156e11 ? `${sn(s / 3.156e7, 3)} 년` : `${sci(s / 3.156e7, 2)} 년`);
+    SB.tangle("tg-cost", (v) => {
+      const n = Math.pow(10, v.e);
+      return { dm: bytes(8 * n * n), dt: dur((n * n * n) / 3 / 1e10), sm: bytes(12 * n * v.r) };
+    }, { fmt: { e: (x) => x.toFixed(1) } });
+  }
+
+  /* ================================================================ 7절 미니: 소거 순서와 채움 */
+  {
+    const GR = {
+      star: () => { const pos = [[0.5, 0.5]], E = []; for (let k = 0; k < 6; k++) { const a = (TAU * k) / 6 - Math.PI / 2; pos.push([0.5 + 0.4 * Math.cos(a), 0.5 + 0.4 * Math.sin(a)]); E.push([0, k + 1]); } return { pos, E }; },
+      ladder: () => { const pos = [], E = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) pos.push([0.08 + 0.21 * c, r ? 0.78 : 0.22]); for (let c = 0; c < 5; c++) { if (c < 4) E.push([c, c + 1], [5 + c, 6 + c]); E.push([c, 5 + c]); } return { pos, E }; },
+      grid: () => { const pos = [], E = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { pos.push([0.1 + 0.27 * c, 0.1 + 0.27 * r]); const i = 4 * r + c; if (c < 3) E.push([i, i + 1]); if (r < 3) E.push([i, i + 4]); } return { pos, E }; },
+    };
+    const adjOf = (n, E) => { const A = Array.from({ length: n }, () => new Set()); E.forEach(([a, b]) => { A[a].add(b); A[b].add(a); }); return A; };
+    function elim(n, E, order) {
+      const A = adjOf(n, E), done = new Set(), fill = [];
+      for (const v of order) {
+        const nb = [...A[v]].filter((u) => !done.has(u));
+        for (let i = 0; i < nb.length; i++) for (let j = i + 1; j < nb.length; j++) if (!A[nb[i]].has(nb[j])) { A[nb[i]].add(nb[j]); A[nb[j]].add(nb[i]); fill.push([nb[i], nb[j]]); }
+        done.add(v);
+      }
+      return fill;
+    }
+    function minDeg(n, E) {
+      const A = adjOf(n, E), done = new Set(), order = [];
+      while (order.length < n) {
+        let best = -1, bd = Infinity;
+        for (let v = 0; v < n; v++) if (!done.has(v)) { const d = [...A[v]].filter((u) => !done.has(u)).length; if (d < bd) { bd = d; best = v; } }
+        const nb = [...A[best]].filter((u) => !done.has(u));
+        for (let i = 0; i < nb.length; i++) for (let j = i + 1; j < nb.length; j++) { A[nb[i]].add(nb[j]); A[nb[j]].add(nb[i]); }
+        done.add(best); order.push(best);
+      }
+      return order;
+    }
+    const st = { g: "star", o: "nat", user: [] };
+    let cur = null;
+    function compute() {
+      const G = GR[st.g](), n = G.pos.length, nat = [...Array(n).keys()], md = minDeg(n, G.E);
+      const order = st.o === "nat" ? nat : st.o === "md" ? md : st.user.slice();
+      const fill = elim(n, G.E, order), mdFill = elim(n, G.E, md).length;
+      const full = order.concat(nat.filter((v) => !order.includes(v)));
+      cur = { G, n, order, full, fill, mdFill };
+      const nnz = n + 2 * G.E.length + 2 * fill.length;
+      let s = `채움 ${2 * fill.length}칸 · 0이 아닌 칸 ${nnz} / ${n * n}`;
+      if (st.o === "user") {
+        s += ` · 최소 차수의 채움 ${2 * mdFill}칸`;
+        if (order.length < n) s += ` · 다음 마디를 누르라 (${order.length}/${n})`;
+        else s += fill.length < mdFill ? " — 최소 차수를 이겼다!" : fill.length === mdFill ? " — 최소 차수와 같다. 잘했다" : " — 최소 차수보다 많다. 마디를 눌러 다시";
+      }
+      $("sp-r").textContent = s;
+      cv.redraw();
+    }
+    const cv = SB.canvas("cv-sp", (ctx, w, h, self) => {
+      if (!cur) return;
+      const P = pal(), { G, n, order, full, fill } = cur, stack = w < 520;
+      const gb = stack ? { x: 14, y: 10, w: w - 28, h: h * 0.52 - 16 } : { x: 14, y: 14, w: w * 0.5 - 24, h: h - 28 };
+      const side = stack ? Math.min(w - 40, h * 0.48 - 50) : Math.min(w * 0.5 - 40, h - 64);
+      const mb = stack ? { x: (w - side) / 2 + 8, y: h * 0.52 + 14, s: side } : { x: w * 0.5 + 20, y: 24, s: side };
+      const gs = Math.min(gb.w, gb.h), gx = gb.x + (gb.w - gs) / 2;
+      const pxy = (i) => [gx + G.pos[i][0] * gs, gb.y + G.pos[i][1] * gs];
+      self._nodes = G.pos.map((_, i) => pxy(i));
+      G.E.forEach(([a, b]) => line(ctx, [pxy(a), pxy(b)], P.dim, 2));
+      fill.forEach(([a, b]) => line(ctx, [pxy(a), pxy(b)], P.accent2, 2, [5, 4]));
+      for (let i = 0; i < n; i++) {
+        const [x, y] = pxy(i), k = order.indexOf(i);
+        ctx.save(); ctx.fillStyle = k >= 0 ? P.accent : P.bg || "#fff"; ctx.strokeStyle = k >= 0 ? P.accent : P.dim; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+        SB.label(ctx, k >= 0 ? String(k + 1) : "", x, y + 1, { size: 12, bold: true, color: "#fff" });
+      }
+      // 행렬
+      const cs = mb.s / n, pos = new Array(n); full.forEach((v, k) => (pos[v] = k));
+      ctx.save(); ctx.strokeStyle = P.border || P.faint; ctx.lineWidth = 1; ctx.strokeRect(mb.x, mb.y, mb.s, mb.s); ctx.restore();
+      const cell = (a, b, col) => { ctx.fillStyle = col; ctx.fillRect(mb.x + pos[b] * cs + 1, mb.y + pos[a] * cs + 1, cs - 2, cs - 2); };
+      ctx.save();
+      for (let i = 0; i < n; i++) cell(i, i, P.accent);
+      G.E.forEach(([a, b]) => { cell(a, b, P.accent); cell(b, a, P.accent); });
+      fill.forEach(([a, b]) => { cell(a, b, P.accent2); cell(b, a, P.accent2); });
+      ctx.restore();
+      SB.label(ctx, `행렬 ${n}×${n} (소거 순서로 정렬)`, mb.x + mb.s / 2, mb.y - 9, { size: 11, color: P.dim });
+    }, { get aspect() { const p = $("cv-sp").parentElement; return p && p.clientWidth < 520 ? 1.75 : 0.52; }, minHeight: 300, maxHeight: 640 }); // 좁은 화면에서는 그래프 위·행렬 아래
+    SB.drag(cv, {
+      handles: () => (st.o === "user" && cv._nodes ? cv._nodes.map(([x, y], i) => ({ id: i, x, y, r: 14 })) : []),
+      down: (id) => {
+        if (id == null || st.o !== "user" || !cur) return;
+        if (st.user.length >= cur.n) st.user = [];
+        if (!st.user.includes(id)) st.user.push(id);
+        compute();
+      },
+    });
+    SB.seg("sp-g", (v) => { st.g = v; st.user = []; compute(); });
+    SB.seg("sp-o", (v) => { st.o = v; st.user = []; compute(); });
+    compute();
+  }
+
+  /* ================================================================ 7절: 작은 SPICE 코드 보이기 */
+  {
+    const src = tinySpice.toString().split("\n");
+    const ind = Math.min(...src.slice(1).filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    $("tiny-code").innerHTML = [src[0], ...src.slice(1).map((l) => l.slice(ind))].map((l) => {
+      const k = l.indexOf("// ");
+      return k < 0 ? esc(l) : esc(l.slice(0, k)) + `<span class="c">${esc(l.slice(k))}</span>`;
+    }).join("\n");
+  }
+
+  /* ================================================================ 7절 미니: 작은 SPICE로 반파 정류기 */
+  {
+    const st = { c: 1, hv: 1 }, T = 3e-3, refCache = {};
+    let D = null;
+    const netOf = (C) => `V1 1 0 SIN 0 5 1k\nD1 1 2\nR1 2 0 1k\nC1 2 0 ${(C * 1e6).toPrecision(4)}u`;
+    function compute() {
+      const C = Math.pow(10, st.c) * 1e-6, h = Math.pow(10, st.hv) * 1e-6, net = netOf(C);
+      let tiny = null, err = "";
+      try { const r = tinySpice(net, { h, tstop: T }), k = r.nodes.indexOf("2"); tiny = { t: r.t, v: r.x.map((x) => x[k]) }; } catch (e) { err = e.message; }
+      let ck = null;
+      try { const R = toCkt(net).tran(T, { dt: h, method: "be" }); if (R.ok) ck = { t: R.t, v: R.v("2"), R }; } catch (e) { /* 아래에서 표시 */ }
+      const key = st.c.toFixed(2);
+      if (!refCache[key]) { try { const R = toCkt(net).tran(T, { dt: 2e-6, method: "trap" }); refCache[key] = R.ok ? R : null; } catch (e) { refCache[key] = null; } }
+      const ref = refCache[key];
+      let md = NaN, re = NaN;
+      if (tiny && ck) { md = 0; tiny.t.forEach((t, i) => { md = Math.max(md, Math.abs(tiny.v[i] - ck.R.sample(ck.v, t))); }); }
+      if (tiny && ref) { re = 0; const rv = ref.v("2"); tiny.t.forEach((t, i) => { re = Math.max(re, Math.abs(tiny.v[i] - ref.sample(rv, t))); }); }
+      D = { tiny, ck, ref, C, h };
+      let rip = NaN;
+      if (tiny) { const last = tiny.v.filter((_, i) => tiny.t[i] >= 2e-3); rip = Math.max(...last) - Math.min(...last); }
+      $("tiny-r").textContent = tiny
+        ? `작은 SPICE ${tiny.t.length - 1}걸음 · circuit.js(BE)와 최대 차이 ${fm(md, "V", 2)} · 기준(작은 간격)과 차이 ${fm(re, "V", 2)} · 리플 ${fm(rip, "V")}`
+        : "작은 SPICE 실패: " + err;
+      cv.redraw();
+    }
+    const cv = SB.canvas("cv-tiny", (ctx, w, h) => {
+      if (!D) return;
+      const P = pal(), box = { x: 46, y: 14, w: w - 60, h: h - 58 };
+      const src = []; for (let k = 0; k <= 300; k++) { const t = (T * k) / 300; src.push([t * 1e3, 5 * Math.sin(TAU * 1000 * t)]); }
+      const series = [{ data: src, color: P.faint, width: 1.5, dash: [3, 3] }];
+      if (D.ref) series.push({ data: D.ref.xy(D.ref.v("2"), 1e3), color: P.dim, width: 1.4 });
+      if (D.ck) series.push({ data: D.ck.R.xy(D.ck.v, 1e3), color: P.accent, width: 2.4 });
+      const ch = SB.chart(ctx, box, { x: [0, 3], y: [-5.5, 5.5], xLabel: "t (ms)", yLabel: "v (V)", series });
+      if (D.tiny) {
+        const N = D.tiny.t.length, step = Math.max(1, Math.ceil(N / 160));
+        for (let i = 0; i < N; i += step) dot(ctx, ch.X(D.tiny.t[i] * 1e3), ch.Y(D.tiny.v[i]), P.accent2, 3);
+      }
+      [["● 작은 SPICE", P.accent2], ["— circuit.js", P.accent], ["— 기준", P.dim], ["┄ 입력", P.faint]].forEach(([s, c], i) => SB.label(ctx, s, box.x + 10, box.y + box.h - 58 + 16 * i, { size: 11, color: c, align: "left", bold: i < 2 }));
+    }, { aspect: 0.5, minHeight: 240, maxHeight: 340 });
+    SB.range("tiny-c", (v) => fm(Math.pow(10, v) * 1e-6, "F"), (v) => { st.c = v; compute(); });
+    SB.range("tiny-h", (v) => fm(Math.pow(10, v) * 1e-6, "s"), (v) => { st.hv = v; compute(); });
+    compute();
+  }
+})();
+</script>
+</body>
+</html>
