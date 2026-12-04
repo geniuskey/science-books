@@ -2343,7 +2343,7 @@
     const tw = this.measureText(t).width, ax = anchor === "middle" ? a - tw / 2 : anchor === "end" ? a - tw : a;
     this.ext(ax, b + dy - fs * 0.85); this.ext(ax + tw, b + dy + fs * 0.25);
     const paint = stroke ? `fill="none" stroke="${s.strokeStyle}" stroke-width="${f2(s.lineWidth)}" stroke-linejoin="round"` : `fill="${s.fillStyle}"`;
-    this.out.push(`<text x="${f2(a)}" y="${f2(b + dy)}" text-anchor="${anchor}" style="font:${esc(s.font)}" ${paint}>${esc(t)}</text>`);
+    this.out.push(`<text x="${f2(a)}" y="${f2(b + dy)}" text-anchor="${anchor}" xml:space="preserve" style="font:${esc(s.font)};white-space:pre" ${paint}>${esc(t)}</text>`);
   };
   SP.fillText = function (t, x, y) { this.text(t, x, y, false); };
   SP.strokeText = function (t, x, y) { this.text(t, x, y, true); };
