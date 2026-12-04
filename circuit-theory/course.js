@@ -28,8 +28,7 @@ SB.registerCourse({
      "tags": [
       "수동 부호 규약",
       "옴의 법칙"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "resistive-circuits",
@@ -40,8 +39,7 @@ SB.registerCourse({
      "tags": [
       "KCL·KVL",
       "분압"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "analysis-methods",
@@ -52,8 +50,7 @@ SB.registerCourse({
      "tags": [
       "마디 해석",
       "메시 해석"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "circuit-theorems",
@@ -64,8 +61,7 @@ SB.registerCourse({
      "tags": [
       "테브난",
       "중첩"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "op-amps",
@@ -76,8 +72,7 @@ SB.registerCourse({
      "tags": [
       "연산 증폭기",
       "가상 단락"
-     ],
-     "status": "planned"
+     ]
     }
    ]
   },
@@ -94,8 +89,7 @@ SB.registerCourse({
      "tags": [
       "커패시터",
       "인덕터"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "first-order",
@@ -106,8 +100,7 @@ SB.registerCourse({
      "tags": [
       "시정수",
       "계단 응답"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "second-order",
@@ -118,8 +111,7 @@ SB.registerCourse({
      "tags": [
       "RLC",
       "감쇠비"
-     ],
-     "status": "planned"
+     ]
     }
    ]
   },
@@ -136,8 +128,7 @@ SB.registerCourse({
      "tags": [
       "페이저",
       "임피던스"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "ac-analysis",
@@ -148,8 +139,7 @@ SB.registerCourse({
      "tags": [
       "교류 해석",
       "페이저도"
-     ],
-     "status": "planned"
+     ]
     },
     {
      "slug": "ac-power",
@@ -304,8 +294,129 @@ SB.registerCourse({
    ]
   }
  ],
- "stats": {},
- "published": 0,
+ "stats": {
+  "circuit-variables": {
+   "problems": 15,
+   "examples": 7,
+   "sims": 5,
+   "figures": 12,
+   "drills": 2,
+   "minis": 4,
+   "tangles": 5,
+   "steps": 3,
+   "predicts": 3,
+   "hero": 1
+  },
+  "resistive-circuits": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 6,
+   "figures": 13,
+   "drills": 3,
+   "minis": 4,
+   "tangles": 6,
+   "steps": 3,
+   "predicts": 5,
+   "hero": 1
+  },
+  "analysis-methods": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 5,
+   "figures": 13,
+   "drills": 2,
+   "minis": 3,
+   "tangles": 2,
+   "steps": 4,
+   "predicts": 3,
+   "hero": 1
+  },
+  "circuit-theorems": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 5,
+   "figures": 14,
+   "drills": 2,
+   "minis": 3,
+   "tangles": 4,
+   "steps": 3,
+   "predicts": 4,
+   "hero": 1
+  },
+  "op-amps": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 4,
+   "figures": 13,
+   "drills": 3,
+   "minis": 5,
+   "tangles": 4,
+   "steps": 3,
+   "predicts": 3,
+   "hero": 1
+  },
+  "capacitors-inductors": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 6,
+   "figures": 12,
+   "drills": 3,
+   "minis": 4,
+   "tangles": 5,
+   "steps": 3,
+   "predicts": 3,
+   "hero": 1
+  },
+  "first-order": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 5,
+   "figures": 13,
+   "drills": 2,
+   "minis": 4,
+   "tangles": 3,
+   "steps": 2,
+   "predicts": 5,
+   "hero": 1
+  },
+  "second-order": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 5,
+   "figures": 12,
+   "drills": 2,
+   "minis": 5,
+   "tangles": 3,
+   "steps": 3,
+   "predicts": 3,
+   "hero": 1
+  },
+  "phasors": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 5,
+   "figures": 11,
+   "drills": 3,
+   "minis": 4,
+   "tangles": 3,
+   "steps": 3,
+   "predicts": 4,
+   "hero": 1
+  },
+  "ac-analysis": {
+   "problems": 15,
+   "examples": 8,
+   "sims": 6,
+   "figures": 13,
+   "drills": 2,
+   "minis": 4,
+   "tangles": 4,
+   "steps": 3,
+   "predicts": 5,
+   "hero": 1
+  }
+ },
+ "published": 10,
  "total": 21,
  "url": "https://science.euiyun.com/circuit-theory/"
 });

@@ -236,12 +236,12 @@ SB.registerCatalog({
    "level": "대학 2학년 · 반도체 기초",
    "description": "전하·전류·전압과 키르히호프 법칙에서 출발해 마디·메시 해석, 테브난 등가, 연산 증폭기, RC·RL·RLC 과도 응답, 페이저와 교류 전력, 3상과 변압기, 주파수 응답과 필터, 라플라스·푸리에 해석, 2포트 회로망, SPICE가 회로를 푸는 방법까지 — 회로를 그리면 바로 풀리는 시뮬레이터로 익히는 인터랙티브 교과서.",
    "url": "https://science.euiyun.com/circuit-theory/",
-   "published": 0,
+   "published": 10,
    "total": 21,
    "color": "#15803d",
    "colorDark": "#4ade80",
-   "sims": 0,
-   "problems": 0
+   "sims": 52,
+   "problems": 150
   },
   {
    "id": "color",
