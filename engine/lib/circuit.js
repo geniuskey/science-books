@@ -67,6 +67,8 @@
     12: [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2],
     24: [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1],
   };
+  // E48·E96(정밀 저항): 10^(i/n)을 유효 숫자 3자리로 (표준표와 같다)
+  for (const n of [48, 96]) ESER[n] = Array.from({ length: n }, (_, i) => Number(Math.pow(10, i / n).toFixed(2)));
   Ckt.E = (n = 12) => (ESER[n] || ESER[12]).slice();
   Ckt.nearestE = function (x, n = 12) {
     if (!(x > 0)) return NaN;
@@ -904,7 +906,21 @@
     const den = coef(D), num = src != null ? coef(Nn) : [1];
     const lead = den[0];
     const dn = den.map((x) => x / lead), nm = num.map((x) => x / lead);
-    const r = { num: P.trim(nm), den: dn, poles: P.roots(dn), zeros: src != null ? P.roots(P.trim(nm)) : [] };
+    // 행렬식 표본으로 얻은 계수의 잡음이 중근을 ±j(√잡음)로 벌린다 → 가까운 근을 평균으로 묶는다
+    const tidy = (rs) => {
+      const out = rs.map((q) => C.of(q.re, q.im)), done = new Set();
+      for (let i = 0; i < out.length; i++) {
+        if (done.has(i)) continue;
+        const sc = Math.max(1e-300, C.abs(out[i])), grp = [i];
+        for (let j = i + 1; j < out.length; j++) if (!done.has(j) && C.abs(C.sub(out[j], out[i])) < 2e-3 * sc) grp.push(j);
+        if (grp.length < 2) continue;
+        const m = C.scale(grp.reduce((a, j) => C.add(a, out[j]), C.of(0)), 1 / grp.length);
+        if (Math.abs(m.im) < 1e-3 * sc) m.im = 0;
+        for (const j of grp) { out[j] = C.of(m.re, m.im); done.add(j); }
+      }
+      return out;
+    };
+    const r = { num: P.trim(nm), den: dn, poles: tidy(P.roots(dn)), zeros: src != null ? tidy(P.roots(P.trim(nm))) : [] };
     r.k = r.num[0];
     r.H = (s) => C.div(P.eval(r.num, s), P.eval(r.den, s));
     return r;
