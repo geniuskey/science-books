@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>커패시터와 인덕터 · 회로 이론 · SciBook</title>
+<meta name="description" content="i = C dv/dt와 v = L di/dt, 전압·전류의 연속성, 저장 에너지와 전하 나눔, 직렬·병렬 결합, ESR·ESL과 자기 공진, 연산 증폭기 적분기·미분기 — 파형을 직접 그리며 MLCC 디커플링과 플라이백 스파이크까지 익힌다.">
+<!-- sb:seo -->
+<link rel="canonical" href="https://science.euiyun.com/circuit-theory/chapters/capacitors-inductors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciBook">
+<meta property="og:title" content="커패시터와 인덕터 · 회로 이론 · SciBook">
+<meta property="og:description" content="i = C dv/dt와 v = L di/dt, 전압·전류의 연속성, 저장 에너지와 전하 나눔, 직렬·병렬 결합, ESR·ESL과 자기 공진, 연산 증폭기 적분기·미분기 — 파형을 직접 그리며 MLCC 디커플링과 플라이백 스파이크까지 익힌다.">
+<meta property="og:url" content="https://science.euiyun.com/circuit-theory/chapters/capacitors-inductors.html">
+<meta property="og:image" content="https://science.euiyun.com/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "name": "커패시터와 인덕터 · 회로 이론 · SciBook", "headline": "06 커패시터와 인덕터", "url": "https://science.euiyun.com/circuit-theory/chapters/capacitors-inductors.html", "inLanguage": "ko", "isAccessibleForFree": true, "image": "https://science.euiyun.com/og.png", "description": "i = C dv/dt와 v = L di/dt, 전압·전류의 연속성, 저장 에너지와 전하 나눔, 직렬·병렬 결합, ESR·ESL과 자기 공진, 연산 증폭기 적분기·미분기 — 파형을 직접 그리며 MLCC 디커플링과 플라이백 스파이크까지 익힌다.", "publisher": {"@type": "Organization", "name": "SciBook", "url": "https://science.euiyun.com/"}, "learningResourceType": "interactive textbook chapter", "position": 6, "dateModified": "2026-12-04", "isPartOf": {"@type": "Book", "@id": "https://science.euiyun.com/circuit-theory/#book", "name": "회로 이론", "url": "https://science.euiyun.com/circuit-theory/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SciBook", "item": "https://science.euiyun.com/"}, {"@type": "ListItem", "position": 2, "name": "회로 이론", "item": "https://science.euiyun.com/circuit-theory/"}, {"@type": "ListItem", "position": 3, "name": "06 커패시터와 인덕터", "item": "https://science.euiyun.com/circuit-theory/chapters/capacitors-inductors.html"}]}]}</script>
+<!-- /sb:seo -->
+<link rel="stylesheet" href="../../engine/css/scibook.css">
+<script src="../../engine/js/scibook.js"></script>
+<script src="../course.js"></script>
+<script src="../../engine/lib/circuit.js"></script>
+<style>
+  .fig-ci .pl { fill: var(--text); }
+  .fig-ci .die { fill: var(--accent-2); opacity: .16; }
+  .fig-ci .ef { stroke: var(--accent); stroke-width: 1.6; }
+  .fig-ci .coil { fill: none; stroke: var(--text); stroke-width: 2.4; }
+  .fig-ci .fl { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .fig-ci .sym { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
+  .fig-ci .cv { fill: none; stroke: var(--accent); stroke-width: 2.6; }
+  .fig-ci .ax { stroke: var(--text-dim); stroke-width: 1.2; }
+  .sim-view .hint.below { position: static; display: block; text-align: right; background: none; border-top: 1px solid var(--border); }
+  .pdn-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; font-size: 13.5px; }
+  .pdn-row .n { min-width: 2.2em; text-align: center; font: 600 14px var(--mono); }
+  .pdn-row .btn { padding: 2px 10px; min-width: 34px; }
+  .pdn-row small { color: var(--text-dim); display: block; font-size: 11.5px; }
+</style>
+</head>
+<body data-chapter="capacitors-inductors">
+<main class="chapter">
+  <header class="chapter-hero" data-prereq="circuit-variables op-amps">
+    <div class="eyebrow">Chapter 06</div>
+    <h1>커패시터와 인덕터</h1>
+    <p class="lead">1–5장의 저항 회로는 기억이 없다. 저항의 전압은 바로 그 순간의 전류만으로 정해지고, 전원을 끄면 모든 것이 즉시 0이 된다. 커패시터와 인덕터는 다르다. 커패시터는 전기장에, 인덕터는 자기장에 에너지를 담아 두었다가 돌려준다. 그래서 커패시터 전압은 지금까지 흘러 들어온 전류의 합(적분)이고, 인덕터 전압은 전류가 바뀌는 빠르기(미분)다. 이 장은 두 소자의 법칙 \(i = C\,dv/dt\), \(v = L\,di/dt\)에서 출발해 전압·전류의 연속성, 저장 에너지, 직렬·병렬 결합, 실제 부품의 ESR·ESL과 자기 공진, 연산 증폭기 적분기·미분기까지 간다. 칩 옆에 수백 개씩 붙는 MLCC 디커플링 커패시터, DC-DC 변환기의 인덕터, 게이트 구동 회로의 플라이백 스파이크가 모두 이 두 식에서 나온다. 먼저 아래 그래프의 점을 끌어 전류 파형을 그려 보자. 같은 전류가 커패시터에서는 쌓이고, 인덕터에서는 꺾이는 곳마다 전압으로 튄다.</p>
+    <div class="hero-live" id="hero"><canvas id="cv-hero"></canvas><span class="hint">점을 끌어 i(t)를 그린다 · 왼쪽 위 단추로 C ↔ L</span></div>
+    <ul class="objectives">
+      <li>평행판 \(C = \varepsilon A/d\)와 솔레노이드 \(L = \mu N^2A/\ell\)로 소자 값이 구조에서 나오는 원리를 설명하고, MLCC와 칩 커패시터의 값을 어림한다.</li>
+      <li>\(i = C\,dv/dt\), \(v = (1/C)\int i\,dt + v(t_0)\)와 그 쌍 \(v = L\,di/dt\), \(i = (1/L)\int v\,dt + i(t_0)\)로 주어진 파형에서 다른 파형을 구한다.</li>
+      <li>커패시터 전압과 인덕터 전류가 순간적으로 바뀔 수 없는 이유를 설명하고, 직류 정상 상태에서 커패시터는 개방, 인덕터는 단락으로 바꿔 회로를 푼다.</li>
+      <li>저장 에너지 \(w_C = \tfrac12Cv^2\), \(w_L = \tfrac12Li^2\)를 계산하고, 전하 나눔에서 사라지는 에너지와 인덕터를 끊을 때의 전압 스파이크를 해석한다.</li>
+      <li>직렬·병렬 커패시터와 인덕터의 등가 값을 구하고 직렬 커패시터의 전압 분배를 계산한다.</li>
+      <li>ESR·ESL·누설을 포함한 실제 소자 모형으로 \(|Z|\)–주파수 곡선의 V자 모양과 자기 공진 주파수 \(f_0 = 1/2\pi\sqrt{LC}\)를 계산하고, 여러 커패시터를 병렬로 써서 전원망 임피던스를 낮춘다.</li>
+      <li>연산 증폭기 적분기 \(v_o = -\tfrac{1}{RC}\int v_i\,dt\)와 미분기 \(v_o = -RC\,dv_i/dt\)의 출력을 계산하고, 실용 회로에 \(R_f\)·\(R_s\)를 넣는 이유를 설명한다.</li>
+    </ul>
+  </header>
+
+  <!-- ============================================================ -->
+  <section id="capacitor">
+    <h2>커패시터</h2>
+    <p>두 도체를 절연체로 떼어 놓은 것이 <span class="term">커패시터</span><span class="en">(capacitor)</span>다. 한쪽 도체에 전하 \(+q\)를 넣으면 다른 쪽에는 \(-q\)가 모이고, 두 도체 사이에 전기장과 전압 \(v\)가 생긴다. 전하와 전압은 비례하며, 그 비례 상수가 <span class="term">정전 용량</span><span class="en">(capacitance)</span>이다.</p>
+    <div class="formula">$$q = Cv,\qquad C = \frac{\varepsilon A}{d} = \frac{\varepsilon_r\varepsilon_0A}{d}\quad(\text{평행판})$$<div class="where">단위는 <span class="term">패럿</span><span class="en">(farad, F)</span> = C/V. \(A\): 판 넓이, \(d\): 간격, \(\varepsilon = \varepsilon_r\varepsilon_0\): 절연체의 <span class="term">유전율</span><span class="en">(permittivity)</span>, \(\varepsilon_0 = 8.854\times10^{-12}\) F/m. 1 F는 엄청나게 커서 회로에서는 pF(\(10^{-12}\))·nF·µF를 쓴다.</div></div>
+    <p>판 사이를 채운 절연체를 <span class="term">유전체</span><span class="en">(dielectric)</span>라 한다. 유전체 분자가 전기장 방향으로 분극해 판의 전하 일부를 상쇄하므로 같은 전압에 더 많은 전하를 담는다(\(\varepsilon_r\)배). \(C\)를 키우려면 넓이를 키우거나, 간격을 줄이거나, \(\varepsilon_r\)이 큰 재료를 쓴다. 휴대폰 한 대에 1000개 가까이 들어가는 <span class="term">적층 세라믹 커패시터</span><span class="en">(multilayer ceramic capacitor, MLCC)</span>는 세 가지를 모두 쓴다. \(\varepsilon_r\)이 수천인 BaTiO₃ 층을 1 µm 안팎으로 얇게 만들어 수백 층 쌓고, 전극을 양쪽 끝에 번갈아 이어 병렬로 묶는다. 물리적 배경은 <a href="../../general-physics/chapters/capacitance.html">일반물리 · 축전기와 유전체</a>에 있다.</p>
+    <figure class="diagram fig-ci">
+      <svg viewBox="0 0 800 270" role="img" aria-label="평행판 커패시터, MLCC 단면, 커패시터 회로 기호">
+        <defs><marker id="ci-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--accent)"/></marker>
+        <marker id="ci-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--text-dim)"/></marker></defs>
+        <line x1="160" y1="20" x2="160" y2="62" class="sym"/><line x1="160" y1="178" x2="160" y2="222" class="sym"/>
+        <rect x="60" y="62" width="200" height="10" class="pl"/><rect x="60" y="168" width="200" height="10" class="pl"/>
+        <rect x="60" y="72" width="200" height="96" class="die"/>
+        <g class="ef" marker-end="url(#ci-ar)"><line x1="80" y1="78" x2="80" y2="160"/><line x1="120" y1="78" x2="120" y2="160"/><line x1="200" y1="78" x2="200" y2="160"/><line x1="240" y1="78" x2="240" y2="160"/></g>
+        <text class="t" x="160" y="124" text-anchor="middle" style="font-weight:700">ε</text>
+        <text class="t t-acc" x="50" y="70" text-anchor="end" style="font-weight:700">+q</text><text class="t" x="50" y="178" text-anchor="end" style="font-weight:700;fill:var(--accent-2)">−q</text>
+        <line x1="282" y1="72" x2="282" y2="168" stroke="var(--text-dim)" stroke-width="1.2" marker-start="url(#ci-dm)" marker-end="url(#ci-dm)"/>
+        <text class="t t-dim" x="290" y="124">d</text>
+        <text class="t t-dim" x="160" y="52" text-anchor="start" dx="8">넓이 A</text>
+        <text class="t" x="160" y="250" text-anchor="middle" style="font-weight:700">평행판: C = εA/d</text>
+        <rect x="350" y="70" width="190" height="120" fill="var(--accent-2)" opacity=".12" stroke="var(--text-dim)"/>
+        <rect x="330" y="62" width="20" height="136" class="pl" opacity=".75"/><rect x="540" y="62" width="20" height="136" class="pl" opacity=".75"/>
+        <g stroke="var(--text)" stroke-width="3"><line x1="350" y1="82" x2="515" y2="82"/><line x1="375" y1="96" x2="540" y2="96"/><line x1="350" y1="110" x2="515" y2="110"/><line x1="375" y1="124" x2="540" y2="124"/><line x1="350" y1="138" x2="515" y2="138"/><line x1="375" y1="152" x2="540" y2="152"/><line x1="350" y1="166" x2="515" y2="166"/><line x1="375" y1="180" x2="540" y2="180"/></g>
+        <text class="t t-dim" x="340" y="52" text-anchor="middle">단자</text><text class="t t-dim" x="550" y="52" text-anchor="middle">단자</text>
+        <text class="t" x="445" y="230" text-anchor="middle" style="font-weight:700">MLCC 단면</text>
+        <text class="t t-dim" x="445" y="250" text-anchor="middle">얇은 BaTiO₃ 층 N개가 병렬: C ≈ N·εA/d</text>
+        <g class="sym"><line x1="610" y1="60" x2="650" y2="60"/><line x1="650" y1="44" x2="650" y2="76"/><line x1="662" y1="44" x2="662" y2="76"/><line x1="662" y1="60" x2="702" y2="60"/></g>
+        <text class="t" x="720" y="65">일반</text>
+        <g class="sym"><line x1="610" y1="130" x2="650" y2="130"/><line x1="650" y1="114" x2="650" y2="146"/><path d="M668 114 Q658 130 668 146"/><line x1="663" y1="130" x2="702" y2="130"/></g>
+        <text class="t t-acc" x="640" y="114" style="font-weight:700">+</text><text class="t" x="720" y="135">극성(전해)</text>
+        <g class="sym"><line x1="610" y1="200" x2="650" y2="200"/><line x1="650" y1="184" x2="650" y2="216"/><line x1="662" y1="184" x2="662" y2="216"/><line x1="662" y1="200" x2="702" y2="200"/></g>
+        <line x1="636" y1="222" x2="678" y2="178" stroke="var(--text)" stroke-width="1.6" marker-end="url(#ci-dm)"/>
+        <text class="t" x="720" y="205">가변</text>
+      </svg>
+      <figcaption>커패시터의 구조와 기호. 평행판 사이의 유전체가 분극해 같은 전압에 더 많은 전하를 담는다. MLCC는 얇은 유전층과 전극을 수백 번 번갈아 쌓아 층 하나하나를 병렬로 묶은 것이다. 전해 커패시터는 극성이 있어 거꾸로 걸면 망가진다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-mlcc">
+      <p>비유전율 <span class="tn" data-var="er" data-min="1" data-max="5000" data-step="10">3000</span>인 유전층을 두께 <span class="tn" data-var="d" data-min="0.3" data-max="10" data-step="0.1" data-unit=" µm">1.0</span>로 만들고, 전극 겹침 넓이 <span class="tn" data-var="A" data-min="0.05" data-max="2" data-step="0.05" data-unit=" mm²">0.50</span>인 층을 <span class="tn" data-var="N" data-min="1" data-max="800" data-step="1" data-unit=" 층">200</span> 쌓으면 \(C =\) <span class="tn-out" data-out="C"></span>이다. <span class="tn-out" data-out="note"></span></p>
+    </div>
+    <h3>전류–전압 관계</h3>
+    <p>커패시터에 들어가는 전류는 판에 전하가 쌓이는 빠르기다: \(i = dq/dt\). 여기에 \(q = Cv\)를 넣으면 커패시터의 소자 법칙이 된다. 전류 방향과 전압 극성은 수동 부호 규약(1장)을 따른다. 전류가 + 단자로 들어가면 \(i\)는 양수다.</p>
+    <div class="formula">$$i = C\frac{dv}{dt}\qquad\Longleftrightarrow\qquad v(t) = \frac1C\int_{t_0}^{t} i(\tau)\,d\tau + v(t_0)$$<div class="where">왼쪽: 전압이 <em>변할 때만</em> 전류가 흐른다. 오른쪽: 전압은 처음 값 \(v(t_0)\)에 지금까지 들어온 전하 \(\int i\,d\tau\)를 \(C\)로 나눈 만큼 더한 것이다. 커패시터는 과거를 기억한다.</div></div>
+    <p>두 식에서 세 가지가 곧바로 나온다. 첫째, 전압이 일정하면 \(dv/dt = 0\)이라 전류가 없다. 직류가 오래 걸린 커패시터는 <b>개방 회로</b>처럼 보인다. 둘째, 전압이 순간적으로 뛰려면 \(dv/dt = \infty\), 곧 무한한 전류가 필요하다. 실제 회로의 전류는 유한하므로 커패시터 전압은 끊기지 않고 이어진다. 이를 커패시터의 <span class="term">전압 연속성</span><span class="en">(continuity of capacitor voltage)</span>이라 한다. 반면 커패시터 <em>전류</em>는 얼마든지 순간적으로 바뀔 수 있다. 셋째, 같은 전류라도 \(C\)가 클수록 전압은 천천히 변한다. 큰 커패시터는 전압을 붙잡아 두는 "관성"이 크다.</p>
+    <figure class="diagram steps fig-ci" data-steps="4">
+      <svg viewBox="0 0 800 340" role="img" aria-label="전류 파형을 적분해 커패시터 전압을 구하는 네 단계">
+        <line x1="80" y1="95" x2="740" y2="95" class="ax"/><line x1="80" y1="25" x2="80" y2="135" class="ax"/>
+        <line x1="80" y1="300" x2="740" y2="300" class="ax"/><line x1="80" y1="160" x2="80" y2="310" class="ax"/>
+        <text class="t t-dim" x="70" y="30" text-anchor="end">i (mA)</text><text class="t t-dim" x="70" y="166" text-anchor="end">v (V)</text>
+        <text class="t t-dim" x="70" y="50" text-anchor="end">2</text><text class="t t-dim" x="70" y="99" text-anchor="end">0</text><text class="t t-dim" x="70" y="124" text-anchor="end">−1</text>
+        <text class="t t-dim" x="70" y="179" text-anchor="end">5</text><text class="t t-dim" x="70" y="229" text-anchor="end">3</text><text class="t t-dim" x="70" y="279" text-anchor="end">1</text><text class="t t-dim" x="70" y="304" text-anchor="end">0</text>
+        <g class="t t-dim" text-anchor="middle"><text x="80" y="322">0</text><text x="208" y="322">1</text><text x="336" y="322">2</text><text x="464" y="322">3</text><text x="592" y="322">4</text><text x="720" y="322">5 ms</text></g>
+        <g stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 4"><line x1="80" y1="175" x2="740" y2="175"/><line x1="80" y1="225" x2="740" y2="225"/><line x1="80" y1="275" x2="740" y2="275"/></g>
+        <path d="M80 95 L80 45 L336 45 L336 120 L592 120 L592 95 L740 95" fill="none" stroke="var(--accent-2)" stroke-width="2.6"/>
+        <circle cx="80" cy="275" r="5" fill="var(--accent)"/><text class="t t-acc" x="92" y="268" style="font-weight:700">v(0) = 1 V</text>
+        <g data-step="2"><rect x="80" y="45" width="256" height="50" fill="var(--accent)" opacity=".18"/><text class="t" x="208" y="78" text-anchor="middle" style="font-weight:700">+4 µC</text>
+          <line x1="80" y1="275" x2="336" y2="175" class="cv"/><text class="t t-acc" x="150" y="210">+4 µC ÷ 1 µF = +4 V</text></g>
+        <g data-step="3"><rect x="336" y="95" width="256" height="25" fill="var(--accent-2)" opacity=".22"/><text class="t" x="464" y="140" text-anchor="middle" style="font-weight:700">−2 µC</text>
+          <line x1="336" y1="175" x2="592" y2="225" class="cv"/><text class="t t-acc" x="470" y="190">−2 V → 3 V</text></g>
+        <g data-step="4"><line x1="592" y1="225" x2="740" y2="225" class="cv"/><text class="t" x="666" y="250" text-anchor="middle">i = 0이어도 3 V 유지</text></g>
+      </svg>
+      <ol class="steps-cap"><li>\(C = 1\) µF에 흐르는 전류 \(i(t)\)와 처음 전압 \(v(0) = 1\) V가 주어졌다.</li><li>0–2 ms에 2 mA가 들어와 전하 \(2\text{ mA}\times2\text{ ms} = 4\) µC가 쌓인다(넓이). 전압은 기울기 \(i/C = 2\) V/ms로 곧게 올라 5 V가 된다.</li><li>2–4 ms에 전류가 −1 mA로 바뀐다. 전류는 순간 뛰었지만 전압은 꺾일 뿐 끊기지 않는다. −2 µC만큼 내려가 3 V.</li><li>4 ms 뒤 전류가 0이 되어도 전압은 3 V로 남는다. 커패시터 전압은 지금까지 들어온 전하의 기록이다.</li></ol>
+      <figcaption>\(v(t) = v(0) + \frac1C\int_0^t i\,d\tau\): 전류 그래프 아래 넓이가 전압의 변화다. 전류가 계단이면 전압은 꺾은선, 전류가 꺾은선이면 전압은 매끈한 곡선이 된다.</figcaption>
+    </figure>
+    <div class="predict" data-for="sim-draw">
+      <p>1 nF 커패시터의 전압을 0 V에서 5 V로 <b>순간적으로</b>(시간 0 만에) 바꾸려면 어떤 전류가 필요할까?</p>
+      <div class="opts"><button class="opt">5 mA 정도의 일정한 전류</button><button class="opt">전류는 필요 없다 — 전압만 바뀐다</button><button class="opt" data-correct>무한히 큰 전류(순간에 5 nC를 밀어 넣는 펄스)</button><button class="opt">음의 전류</button></div>
+      <div class="quiz-exp">\(i = C\,dv/dt\)에서 \(dv/dt\)가 무한대다. 유한한 시간 \(\Delta t\) 동안 바꾸면 \(i = C\cdot5\text{ V}/\Delta t\)라 \(\Delta t\)가 짧을수록 전류가 커진다. 아래에서 "v(t)를 그린다"로 가파른 꺾은선을 그려 보고, 아래 그래프의 전류가 어떻게 커지는지 확인하라.</div>
+    </div>
+    <div class="sim" id="sim-draw">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>파형 그리기 실험실: 그리면 적분·미분이 된다</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-draw"></canvas><span class="hint top">위 그래프의 점을 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>소자</span><div class="seg" id="dr-el"><button data-value="C" class="on">커패시터</button><button data-value="L">인덕터</button></div></div>
+          <div class="ctrl"><span>그리는 파형</span><div class="seg" id="dr-in"><button data-value="v" class="on">v(t)를 그린다</button><button data-value="i">i(t)를 그린다</button></div></div>
+          <label class="ctrl"><span id="dr-val-k">C</span><span><output id="dr-val-out"></output></span><input type="range" id="dr-val" min="0.5" max="5" step="0.1" value="1"></label>
+          <label class="ctrl" id="dr-ic-wrap"><span id="dr-ic-k">처음 값</span><span><output id="dr-ic-out"></output></span><input type="range" id="dr-ic" min="-10" max="10" step="0.5" value="0"></label>
+          <div class="ctrl"><span>모양 바로 고르기</span><div class="seg" id="dr-pre"><button data-value="tri">삼각</button><button data-value="trap">사다리꼴</button><button data-value="zero">0</button></div></div>
+          <div class="ctrl"><span>과제(목표 파형 맞히기)</span><div class="seg" id="dr-task"><button data-value="0" class="on">자유</button><button data-value="1">1</button><button data-value="2">2</button><button data-value="3">3</button><button data-value="4">4</button></div></div>
+          <button class="btn" id="dr-play" type="button"></button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">t</span><span class="v" id="dr-t">—</span></div>
+        <div class="stat"><span class="k">v · i</span><span class="v" id="dr-vi">—</span></div>
+        <div class="stat"><span class="k">p = vi · w</span><span class="v" id="dr-pw">—</span></div>
+        <div class="stat"><span class="k">과제</span><span class="v" id="dr-goal">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 커패시터에서 v(t)를 삼각파로 그리면 전류는 사각파가 된다. 기울기를 두 배로 하면? ② "i(t)를 그린다"로 바꿔 전류를 0으로 두고 처음 값만 바꿔 보라 — 전압은 그대로 머문다(직류에서 개방). ③ 인덕터에서는 역할이 바뀐다: 전류의 꺾은선 기울기가 전압이다. 과제 1–4는 점선 목표를 맞히는 문제다. 과제 2에서 답이 하나가 아닌 이유는?</div>
+    </div>
+    <div class="example" data-title="전압 파형에서 전류 구하기">
+      <p>\(C = 2\) µF 커패시터 양단 전압이 0–1 ms에 0 V에서 10 V까지 곧게 오르고, 1–3 ms에 10 V를 유지하고, 3–4 ms에 −5 V까지 곧게 내려간 뒤 그대로 머문다. 각 구간의 전류, \(t = 0.5\) ms의 전력, \(t = 2\) ms의 저장 에너지를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 꺾은선 전압이면 구간마다 기울기가 일정하므로 \(i = C\,\Delta v/\Delta t\)가 구간별 상수다.</div>
+        <div class="step"><b>풀이</b> 0–1 ms: \(i = 2\times10^{-6}\times\dfrac{10}{10^{-3}} = 20\) mA. 1–3 ms: 기울기 0 → \(i = 0\). 3–4 ms: \(i = 2\times10^{-6}\times\dfrac{-15}{10^{-3}} = -30\) mA. 4 ms 뒤: 0. \(t = 0.5\) ms에서 \(v = 5\) V, \(p = vi = 5\times0.02 = 0.1\) W(흡수). \(t = 2\) ms의 에너지 \(w = \tfrac12Cv^2 = \tfrac12(2\times10^{-6})(10)^2 = 100\) µJ.</div>
+        <div class="answer">\(i\) = 20 mA, 0, −30 mA, 0 · \(p(0.5\text{ ms}) = 0.1\) W · \(w(2\text{ ms}) = 100\) µJ</div>
+        <div class="step"><b>검토</b> 전류는 구간 경계에서 계단처럼 뛰지만 전압은 이어져 있다. 3–4 ms의 전류가 음수인 것은 커패시터가 에너지를 내놓는다는 뜻이다(\(v > 0\)인 동안 \(p &lt; 0\)).</div>
+      </details>
+    </div>
+    <div class="example" data-title="지수 전류를 적분하기">
+      <p>\(C = 10\) µF 커패시터의 처음 전압이 \(v(0) = 2\) V이고, \(t \ge 0\)에서 전류 \(i(t) = 6e^{-2000t}\) mA가 들어간다. \(v(t)\), \(v(1\text{ ms})\), 그리고 충분히 오랜 뒤의 전압을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 적분형 \(v(t) = v(0) + \frac1C\int_0^t i\,d\tau\)를 쓴다.</div>
+        <div class="step"><b>풀이</b> \(\displaystyle\int_0^t 6\times10^{-3}e^{-2000\tau}d\tau = \frac{6\times10^{-3}}{2000}\left(1 - e^{-2000t}\right) = 3\times10^{-6}\left(1 - e^{-2000t}\right)\) C. \(C\)로 나누면 \(v(t) = 2 + 0.3\left(1 - e^{-2000t}\right)\) V. \(t = 1\) ms: \(v = 2 + 0.3(1 - e^{-2}) = 2.259\) V. \(t \to \infty\): 2.3 V.</div>
+        <div class="answer">\(v(t) = 2 + 0.3(1 - e^{-2000t})\) V, \(v(1\text{ ms}) = 2.26\) V, \(v(\infty) = 2.30\) V</div>
+        <div class="step"><b>검토</b> 전류가 0으로 줄어들면 전압은 멈추지만 처음 값으로 돌아가지 않는다. 들어온 전하 3 µC가 그대로 남기 때문이다.</div>
+      </details>
+    </div>
+    <div class="callout warn"><strong>부호를 먼저 정한다</strong><p>\(i = C\,dv/dt\)는 수동 부호 규약(전류가 + 단자로 들어감)일 때의 식이다. 회로도에서 전류 화살표가 − 단자로 들어가게 그려져 있으면 \(i = -C\,dv/dt\)로 쓴다. 전압이 올라가는데 전류가 음수로 나왔다면 대개 이 부호를 놓친 것이다.</p></div>
+    <div class="callout semi"><strong>칩 안의 커패시터: MOS, MIM, DRAM 셀</strong><p>칩 안에서는 게이트 산화막이 가장 흔한 커패시터다. 두께 \(t_{ox}\)인 SiO₂(\(\varepsilon_r = 3.9\))의 단위 넓이 용량 \(C_{ox} = \varepsilon_{ox}/t_{ox}\)는 \(t_{ox} = 2\) nm에서 약 17 fF/µm²다. 전원선 사이에 MOS 커패시터를 깔아 디커플링에 쓰고(뒤 절), 아날로그 회로는 전압에 덜 민감한 금속–절연체–금속(MIM) 커패시터(수 fF/µm²)를 배선층에 만든다. DRAM은 셀 하나에 10 fF 안팎의 커패시터를 두고 전하의 있고 없음으로 1비트를 기억한다. 좁은 면적에 이 용량을 얻으려고 원통을 수십 배 높이로 세우고 고유전율 박막(ZrO₂ 계열)을 쓴다 — \(C = \varepsilon A/d\)의 세 변수를 모두 밀어붙인 결과다. → <a href="https://semi.euiyun.com/device/chapters/mos.html">SemiBooks 소자 › MOS 커패시터</a> · <a href="https://semi.euiyun.com/memory/chapters/dram-cell.html">SemiBooks 메모리 › DRAM 셀</a></p></div>
+    <div class="drill" id="drill-cap" data-title="i = C dv/dt 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="inductor">
+    <h2>인덕터</h2>
+    <p>도선을 감아 만든 코일이 <span class="term">인덕터</span><span class="en">(inductor)</span>다. 전류 \(i\)가 흐르면 코일 안에 자기장이 생기고, 감은 \(N\)회 각각을 지나는 자속 \(\phi\)를 모두 더한 <span class="term">자속 쇄교</span><span class="en">(flux linkage)</span> \(\lambda = N\phi\)가 전류에 비례한다. 그 비례 상수가 <span class="term">인덕턴스</span><span class="en">(inductance)</span>다.</p>
+    <div class="formula">$$\lambda = Li,\qquad L = \frac{\mu N^2A}{\ell} = \frac{\mu_r\mu_0N^2A}{\ell}\quad(\text{긴 솔레노이드})$$<div class="where">단위는 <span class="term">헨리</span><span class="en">(henry, H)</span> = Wb/A = V·s/A. \(N\): 감은 수, \(A\): 단면적, \(\ell\): 길이, \(\mu = \mu_r\mu_0\): 심의 <span class="term">투자율</span><span class="en">(permeability)</span>, \(\mu_0 = 4\pi\times10^{-7}\) H/m. 감은 수의 <em>제곱</em>에 비례한다는 점이 중요하다. 페라이트나 철심(\(\mu_r\)이 수백–수천)을 넣으면 같은 크기에서 \(L\)이 크게 늘지만, 자기장이 세지면 심이 포화해 \(L\)이 떨어진다.</div></div>
+    <figure class="diagram fig-ci">
+      <svg viewBox="0 0 800 280" role="img" aria-label="솔레노이드 인덕터와 자기력선, 인덕터 기호">
+        <defs><marker id="ci-ar2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--accent-2)"/></marker></defs>
+        <path d="M70 92 C30 20, 370 20, 330 92" class="fl"/><path d="M70 158 C30 230, 370 230, 330 158" class="fl"/>
+        <path d="M60 110 C-5 60, 405 60, 340 110" class="fl" opacity=".6"/>
+        <rect x="80" y="104" width="240" height="42" rx="4" fill="var(--accent-2)" opacity=".16" stroke="var(--text-dim)"/>
+        <g stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ci-ar)"><line x1="110" y1="125" x2="300" y2="125"/></g>
+        <g class="coil"><path d="M96 150 L104 100 M124 150 L132 100 M152 150 L160 100 M180 150 L188 100 M208 150 L216 100 M236 150 L244 100 M264 150 L272 100 M292 150 L300 100"/>
+          <path d="M104 100 Q114 92 124 100 M132 100 Q142 92 152 100 M160 100 Q170 92 180 100 M188 100 Q198 92 208 100 M216 100 Q226 92 236 100 M244 100 Q254 92 264 100 M272 100 Q282 92 292 100" opacity=".55"/></g>
+        <path d="M60 150 L96 150" class="coil"/><path d="M300 100 L300 70 L345 70" class="coil"/>
+        <line x1="40" y1="150" x2="62" y2="150" stroke="var(--accent-2)" stroke-width="2" marker-end="url(#ci-ar2)"/><text class="t" x="26" y="146" style="fill:var(--accent-2);font-weight:700">i</text>
+        <line x1="96" y1="228" x2="300" y2="228" stroke="var(--text-dim)" stroke-width="1.2" marker-start="url(#ci-dm)" marker-end="url(#ci-dm)"/>
+        <text class="t t-dim" x="198" y="248" text-anchor="middle">길이 ℓ, N회, 단면적 A, 심 μ</text>
+        <text class="t t-acc" x="200" y="26" text-anchor="middle" style="font-weight:700">자속 φ</text>
+        <text class="t" x="200" y="272" text-anchor="middle" style="font-weight:700">λ = Nφ = Li,  L = μN²A/ℓ</text>
+        <g class="sym"><line x1="430" y1="70" x2="460" y2="70"/><path d="M460 70 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0"/><line x1="540" y1="70" x2="570" y2="70"/></g>
+        <text class="t" x="590" y="75">공심</text>
+        <g class="sym"><line x1="430" y1="140" x2="460" y2="140"/><path d="M460 140 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0"/><line x1="540" y1="140" x2="570" y2="140"/><line x1="460" y1="120" x2="540" y2="120"/><line x1="460" y1="114" x2="540" y2="114"/></g>
+        <text class="t" x="590" y="145">철심·페라이트</text>
+        <g class="sym"><line x1="430" y1="210" x2="460" y2="210"/><path d="M460 210 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0"/><line x1="540" y1="210" x2="570" y2="210"/></g>
+        <line x1="470" y1="232" x2="532" y2="186" stroke="var(--text)" stroke-width="1.6" marker-end="url(#ci-dm)"/>
+        <text class="t" x="590" y="215">가변</text>
+      </svg>
+      <figcaption>솔레노이드 인덕터. 전류가 만든 자속이 \(N\)회의 감김을 모두 지나므로 자속 쇄교는 \(N\phi\)이고, 자속 자체도 \(N\)에 비례해 \(L \propto N^2\)이다. 칩 인덕터·파워 인덕터·변압기 모두 같은 원리다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-sol">
+      <p>반지름 <span class="tn" data-var="r" data-min="0.5" data-max="10" data-step="0.1" data-unit=" mm">2.0</span>, 길이 <span class="tn" data-var="l" data-min="2" data-max="100" data-step="1" data-unit=" mm">10</span>인 원통에 <span class="tn" data-var="N" data-min="1" data-max="500" data-step="1" data-unit="회">100</span> 감고 비투자율 <span class="tn" data-var="mr" data-min="1" data-max="2000" data-step="1">1</span>인 심을 넣으면 \(L \approx\) <span class="tn-out" data-out="L"></span>. <span class="tn-out" data-out="note"></span></p>
+    </div>
+    <h3>전압–전류 관계</h3>
+    <p>패러데이 법칙에 따라 자속 쇄교가 변하면 코일 양단에 \(v = d\lambda/dt\)의 전압이 유도된다. \(\lambda = Li\)를 넣으면 인덕터의 소자 법칙이다(수동 부호 규약).</p>
+    <div class="formula">$$v = L\frac{di}{dt}\qquad\Longleftrightarrow\qquad i(t) = \frac1L\int_{t_0}^{t} v(\tau)\,d\tau + i(t_0)$$<div class="where">커패시터 식에서 \(v \leftrightarrow i\), \(C \leftrightarrow L\)을 맞바꾼 꼴이다. 유도 전압의 극성은 전류 변화를 막는 쪽이다(렌츠 법칙): 전류가 늘면 + 단자 쪽 전위가 높아져 전류를 밀어낸다.</div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>커패시터 \(C\)</th><th>인덕터 \(L\)</th></tr></thead>
+      <tbody>
+        <tr><td>소자 법칙</td><td>\(i = C\,dv/dt\)</td><td>\(v = L\,di/dt\)</td></tr>
+        <tr><td>적분형</td><td>\(v = \frac1C\int i\,dt + v(t_0)\)</td><td>\(i = \frac1L\int v\,dt + i(t_0)\)</td></tr>
+        <tr><td>연속인 양(순간 변화 불가)</td><td>전압 \(v_C\)</td><td>전류 \(i_L\)</td></tr>
+        <tr><td>직류 정상 상태</td><td>개방 (\(i = 0\))</td><td>단락 (\(v = 0\))</td></tr>
+        <tr><td>저장 에너지</td><td>\(\tfrac12Cv^2\) (전기장)</td><td>\(\tfrac12Li^2\) (자기장)</td></tr>
+        <tr><td>정상 상태 주기 파형</td><td>한 주기 평균 전류 0</td><td>한 주기 평균 전압 0</td></tr>
+      </tbody>
+    </table></div>
+    <p>표의 결론도 그대로 옮겨진다. 직류 전류가 오래 흐른 인덕터는 \(di/dt = 0\)이라 전압이 0, 곧 <b>단락 회로</b>로 보인다. 인덕터 전류가 순간적으로 바뀌려면 무한한 전압이 필요하므로 인덕터 전류는 이어진다 — <span class="term">전류 연속성</span><span class="en">(continuity of inductor current)</span>이다. 인덕터 <em>전압</em>은 순간적으로 뛸 수 있다.</p>
+    <p>마지막 줄은 스위칭 전원을 설계할 때 쓰는 규칙이다. 주기적인 정상 상태에서는 한 주기 뒤 인덕터 전류가 처음 값으로 돌아와야 하므로 \(\int_0^T v_L\,dt = 0\), 곧 전압의 양(+) 넓이와 음(−) 넓이가 같다. 이를 <span class="term">전압–초 균형</span><span class="en">(volt-second balance)</span>이라 한다(커패시터는 쌍둥이 규칙인 전하 균형 \(\int_0^T i_C\,dt = 0\)). 아래 미니 실험은 DC-DC 강압 변환기(<span class="term">벅 변환기</span><span class="en">(buck converter)</span>)의 인덕터다. 스위치가 켜진 동안 인덕터에 \(V_{in} - V_{out}\), 꺼진 동안 \(-V_{out}\)이 걸리고, 전류는 그 사이를 삼각파로 오르내린다. 이 오르내림을 <span class="term">리플</span><span class="en">(ripple)</span>이라 한다.</p>
+    <figure class="mini" id="mini-ripple">
+      <div class="mini-view"><canvas id="cv-rip"></canvas><span class="hint top">위 그래프의 꺼지는 순간(핸들)을 좌우로 끈다</span></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>L <output id="rip-L-out"></output></span><input type="range" id="rip-L" min="1" max="47" step="0.5" value="10"></label>
+        <label class="ctrl"><span>스위칭 f <output id="rip-f-out"></output></span><input type="range" id="rip-f" min="0.2" max="2" step="0.05" value="0.5"></label>
+        <span class="readout" id="rip-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>12 V를 받아 평균 2 A를 내는 벅 변환기의 인덕터 전압 \(v_L\)(위)과 전류 \(i_L\)(아래). 켜짐 비율 \(D\)를 바꾸면 출력 \(V_{out} = DV_{in}\)이 바뀌고, 두 색 넓이는 늘 같다(전압–초 균형). 리플 \(\Delta i = (V_{in} - V_{out})DT/L\)은 \(L\)과 \(f\)를 키울수록 줄고 \(D = 0.5\)에서 가장 크다.</figcaption>
+    </figure>
+    <h3>전류를 끊을 때: 유도성 킥</h3>
+    <p>전류가 흐르는 인덕터의 회로를 스위치로 갑자기 끊으면 어떻게 될까? 전류 연속성 때문에 인덕터 전류는 0으로 뛸 수 없다. 인덕터는 \(v = L\,di/dt\)로 필요한 만큼 큰 전압을 만들어 전류를 어디로든 계속 밀어낸다. 이 전압 스파이크를 <span class="term">유도성 킥</span><span class="en">(inductive kick)</span>이라 한다. 열린 스위치 양단에는 늘 작은 <span class="term">기생 커패시턴스</span><span class="en">(parasitic capacitance)</span>가 있어 전류가 그리로 흘러 들어가는데, 인덕터 에너지 \(\tfrac12LI^2\)가 이 작은 커패시터로 옮겨 가면 \(\tfrac12CV^2 = \tfrac12LI^2\)에서 \(V \approx I\sqrt{L/C}\) — 수백–수천 V가 된다. 그 뒤 에너지는 \(L\)과 \(C\) 사이를 오가며 진동한다(8장의 LC 진동). 막는 방법은 전류가 돌아 흐를 길을 미리 만들어 두는 것이다. 코일에 거꾸로 병렬 연결한 <span class="term">환류 다이오드</span><span class="en">(freewheeling diode)</span>는 평소에는 꺼져 있다가, 스위치가 열리면 켜져 코일 전류를 받아 돌린다. 스위치 전압은 전원보다 다이오드 전압(약 0.7 V)만큼만 높아지고, 전류는 코일 저항에서 서서히 줄어든다.</p>
+    <div class="predict" data-for="sim-fly">
+      <p>12 V 전원, 10 mH 코일(저항 10 Ω), 스위치가 직렬로 연결되어 1.2 A가 흐르고 있다. 스위치를 여는 순간 스위치 양단 전압은?</p>
+      <div class="opts"><button class="opt">0 V — 전류가 끊기니까</button><button class="opt">12 V — 전원 전압 그대로</button><button class="opt" data-correct>12 V보다 훨씬 큰 수백 V</button><button class="opt">−12 V</button></div>
+      <div class="quiz-exp">인덕터 전류 1.2 A는 순간적으로 사라질 수 없다. 열린 스위치의 작은 기생 용량으로 전류가 몰려 들어가 \(V \approx 12 + 1.2\sqrt{L/C}\)까지 치솟는다. 아래에서 \(C_p\)를 줄일수록 스파이크가 커지는지, 다이오드를 연결하면 사라지는지 보라.</div>
+    </div>
+    <div class="sim" id="sim-fly">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>인덕터 전류 끊기: 플라이백 스파이크와 환류 다이오드</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-fly"></canvas></div><div><canvas id="cv-fly2"></canvas></div></div><span class="hint below">L과 C<sub>p</sub>를 위아래로 끌고, 위쪽 스위치를 눌러 다이오드를 잇는다</span></div>
+        <div class="sim-controls">
+          <label class="check"><input type="checkbox" id="fly-d"> 환류 다이오드 연결</label>
+          <div class="ctrl"><span>그래프</span><div class="seg" id="fly-zoom"><button data-value="all" class="on">전체</button><button data-value="zoom">여는 순간 확대</button></div></div>
+          <button class="btn" id="fly-play" type="button"></button>
+          <button class="btn" id="fly-re" type="button">처음부터</button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">여는 순간 i<sub>L</sub></span><span class="v" id="fly-i">—</span></div>
+        <div class="stat"><span class="k">스위치 최대 전압</span><span class="v" id="fly-v">—</span></div>
+        <div class="stat"><span class="k">예측 12 + I√(L/C<sub>p</sub>)</span><span class="v" id="fly-p">—</span></div>
+        <div class="stat"><span class="k">저장 에너지 ½LI²</span><span class="v" id="fly-w">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 다이오드 없이 \(C_p\)를 1 µF에서 22 nF로 줄여 보라. 최대 전압이 \(\sqrt{L/C_p}\)를 따라 커지는가? ② 회로도 위 전류 점을 보라 — 스위치가 열린 뒤에도 코일 전류는 \(C_p\)로(또는 다이오드로) 계속 흐른다. ③ 다이오드를 연결하면 스위치 전압이 약 12.8 V에서 멈추고, 전류가 \(\tau = L/R\)로 줄어든다. \(L\)을 키우면 무엇이 느려지나?</div>
+    </div>
+    <div class="example" data-title="전류 파형에서 인덕터 전압 구하기">
+      <p>\(L = 0.2\) H 인덕터에 \(i(t) = 5te^{-10t}\) A(\(t \ge 0\))가 흐른다. 전압 \(v(t)\)를 구하고, 전압이 0이 되는 시각과 그때의 저장 에너지를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(v = L\,di/dt\)에 곱의 미분을 쓴다. \(v = 0\)인 순간은 \(di/dt = 0\), 곧 전류가 최대인 순간이다.</div>
+        <div class="step"><b>풀이</b> \(\dfrac{di}{dt} = 5e^{-10t} - 50te^{-10t} = 5(1 - 10t)e^{-10t}\). \(v = 0.2\times5(1 - 10t)e^{-10t} = (1 - 10t)e^{-10t}\) V. \(v = 0\) → \(t = 0.1\) s. 그때 \(i = 0.5e^{-1} = 0.1839\) A, \(w = \tfrac12(0.2)(0.1839)^2 = 3.38\) mJ.</div>
+        <div class="answer">\(v(t) = (1 - 10t)e^{-10t}\) V, \(t = 0.1\) s에서 \(v = 0\), \(w = 3.38\) mJ</div>
+        <div class="step"><b>검토</b> \(t = 0\)에서 전류는 0이지만 전압은 1 V로 시작한다 — 인덕터 전압은 전류와 달리 0에서 출발할 필요가 없다. \(t > 0.1\) s에서 \(v &lt; 0\)이고 \(i > 0\)이라 인덕터가 에너지를 돌려준다.</div>
+      </details>
+    </div>
+    <div class="example" data-title="릴레이 코일의 플라이백 전압">
+      <p>24 V로 구동하는 릴레이 코일이 \(L = 0.2\) H, 저항 480 Ω이다. 트랜지스터 스위치를 끄는 순간 스위치 양단 기생 용량은 100 pF다. (a) 코일 전류와 저장 에너지, (b) 다이오드가 없을 때 스위치 전압의 최댓값(코일 저항 무시), (c) 환류 다이오드를 달면 전류가 줄어드는 시정수를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 끄기 직전은 직류 정상 상태(인덕터 = 단락)다. 끈 뒤에는 인덕터 에너지가 기생 커패시터로 넘어간다고 보고 에너지 보존을 쓴다.</div>
+        <div class="step"><b>풀이</b> (a) \(I = 24/480 = 50\) mA, \(w = \tfrac12(0.2)(0.05)^2 = 0.25\) mJ. (b) \(\tfrac12C_pV^2 = \tfrac12LI^2\) → \(V = I\sqrt{L/C_p} = 0.05\sqrt{0.2/10^{-10}} = 0.05\times44{,}700 = 2.24\) kV. 스위치는 전원 위로 이만큼 더 올라가 약 2.26 kV를 견뎌야 한다. (c) 다이오드가 켜지면 코일은 자기 저항으로 방전한다: \(\tau = L/R = 0.2/480 = 0.417\) ms.</div>
+        <div class="answer">(a) 50 mA, 0.25 mJ · (b) 약 2.24 kV(+24 V) · (c) \(\tau \approx 0.42\) ms</div>
+        <div class="step"><b>검토</b> 수십 V 내압의 트랜지스터는 견디지 못하고 애벌란시 항복이나 아크로 에너지를 태운다. 다이오드를 달면 스위치 전압은 24.7 V 남짓으로 묶인다. 대가로 릴레이가 떨어지는 시간이 조금 길어진다. 회로 해석기로 같은 회로를 풀면 최댓값 2.24 kV, 다이오드가 있을 때 24.8 V가 나온다.</div>
+      </details>
+    </div>
+    <div class="callout semi"><strong>게이트 구동과 DC-DC 변환기의 인덕터</strong><p>전력 MOSFET·IGBT를 끄면 회로 배선과 패키지의 기생 인덕턴스(수–수십 nH)를 지나던 전류가 수십 ns 만에 0이 된다. \(v = L\,di/dt\)로 10 nH × 100 A/50 ns = 20 V의 서지가 소자 전압 위에 얹히고, 게이트 루프의 인덕턴스는 게이트 전압을 흔들어 원치 않는 켜짐을 부른다. 그래서 게이트 구동 회로는 루프를 짧게 만들고, 켤빈 소스 단자와 스너버로 \(di/dt\)의 영향을 줄인다. 같은 \(v = L\,di/dt\)를 거꾸로 이용하는 것이 DC-DC 변환기다. 칩 옆의 벅 변환기는 수 MHz로 스위칭하며 µH급 인덕터에 전압–초 균형으로 전력을 옮긴다. → <a href="https://semi.euiyun.com/power/chapters/gatedrive.html">SemiBooks 전력 반도체 › 게이트 구동</a> · <a href="https://semi.euiyun.com/power/chapters/converters.html">SemiBooks 전력 반도체 › 전력 변환기</a></p></div>
+    <div class="drill" id="drill-ind" data-title="v = L di/dt 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="energy">
+    <h2>저장 에너지와 연속성</h2>
+    <p>저항은 받은 에너지를 열로 바꾸지만, 이상적인 커패시터와 인덕터는 에너지를 담아 두었다가 고스란히 돌려준다. 커패시터가 받는 전력 \(p = vi = Cv\,dv/dt\)를 시간에 대해 적분하면, 전압이 0인 상태(에너지 0)에서 \(v\)까지 오는 동안 받은 에너지가 나온다. 인덕터도 같은 방법으로 구한다.</p>
+    <div class="formula">$$w_C = \int Cv\,\frac{dv}{dt}\,dt = \int_0^v Cv'\,dv' = \frac12Cv^2 = \frac{q^2}{2C},\qquad w_L = \int_0^i Li'\,di' = \frac12Li^2$$<div class="where">에너지는 지금의 \(v\)(또는 \(i\))만으로 정해지고, 거기까지 온 경로와 무관하다. 에너지는 늘 0 이상이고, 들어간 만큼 나온다(\(p &lt; 0\)이면 소자가 회로에 에너지를 돌려준다). 커패시터는 전기장에, 인덕터는 자기장에 담는다.</div></div>
+    <figure class="mini" id="mini-energy">
+      <div class="mini-view"><canvas id="cv-en"></canvas></div>
+      <div class="mini-ctrl">
+        <div class="seg" id="en-el"><button data-value="C" class="on">커패시터 10 µF</button><button data-value="L">인덕터 10 mH</button></div>
+        <label class="ctrl"><span id="en-k">전원 전류</span><span><output id="en-s-out"></output></span><input type="range" id="en-s" min="-5" max="5" step="0.5" value="3"></label>
+        <button class="btn" id="en-reset" type="button">0으로</button>
+        <span class="readout" id="en-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>전원이 커패시터에 일정한 전류를 넣으면(인덕터에는 일정한 전압을 걸면) 전압(전류)이 곧게 변하고, 에너지는 포물선 \(\tfrac12Cv^2\)을 따라 오른다. 전원의 부호를 바꾸면 전력 \(p = vi\)가 음수가 되며 담아 둔 에너지가 전원으로 되돌아간다. 화면의 1초는 실제 10 ms다.</figcaption>
+    </figure>
+    <p>에너지 관점에서 보면 연속성의 이유가 더 분명해진다. \(v_C\)가 순간적으로 뛰면 \(w_C\)도 순간적으로 바뀌어야 하고, 그러려면 무한한 전력 \(p = dw/dt\)가 필요하다. 그래서 스위치가 움직이는 순간 \(t = 0\)의 직전(\(0^-\))과 직후(\(0^+\))에 대해</p>
+    <div class="formula">$$v_C(0^+) = v_C(0^-),\qquad i_L(0^+) = i_L(0^-)$$<div class="where">반대로 \(i_C\), \(v_L\), 그리고 저항의 전압·전류는 순간적으로 바뀔 수 있다. 이 두 줄이 7·8장 과도 응답의 출발점이다. 예외는 전압원이 커패시터에 바로 붙거나 전류원이 인덕터와 직렬인 이상화된 회로뿐이다.</div></div>
+    <p>스위치가 오래 그대로 있었다면 회로는 <span class="term">직류 정상 상태</span><span class="en">(dc steady state)</span>에 있다. 모든 전압·전류가 일정하므로 커패시터는 개방, 인덕터는 단락으로 바꿔 저항 회로처럼 풀고, 그 결과로 \(v_C\), \(i_L\)과 저장 에너지를 구한다. 시험에 가장 자주 나오는 유형이다.</p>
+    <figure class="diagram steps" data-steps="3">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          V Vs 0,0 0,2 12 lp=l; R R1 0,0 2,0 4; C C1 2,0 2,2 50u; L L1 2,0 4,0 2m; R R2 4,0 4,2 2; W 0,2 4,2; GND 2,2; N a 2,0 pos=tl; N b 4,0'></div>
+        <div class="ckt" data-only="2" data-hl="L1" data-ckt='
+          V Vs 0,0 0,2 12 lp=l; R R1 0,0 2,0 4; W 2,0 2,0.7; P o1 2,0.7 ""; P o2 2,1.3 ""; W 2,1.3 2,2; TXT 1.35,1 "개방" color=acc; W 2,0 4,0; TXT 3,-0.45 "단락" color=acc; R R2 4,0 4,2 2; W 0,2 4,2; GND 2,2; N a 2,0 pos=tl; N b 4,0'></div>
+        <div class="ckt" data-only="3" data-solve="dc" data-show-v="a" data-show-i="L1" data-ckt='
+          V Vs 0,0 0,2 12 lp=l; R R1 0,0 2,0 4; C C1 2,0 2,2 50u; L L1 2,0 4,0 2m; R R2 4,0 4,2 2; W 0,2 4,2; GND 2,2; N a 2,0 pos=tl; N b 4,0; TXT 2,2.85 "w_C = ½(50 µF)(4 V)² = 0.4 mJ,  w_L = ½(2 mH)(2 A)² = 4 mJ" size=12'></div>
+      </div>
+      <ol class="steps-cap"><li>스위치가 없는(또는 오래전에 움직인) 회로. 모든 양이 일정해질 때까지 기다렸다.</li><li>직류 정상 상태: 커패시터 → 개방, 인덕터 → 단락. 남은 것은 4 Ω과 2 Ω의 직렬 회로다.</li><li>\(i_L = 12/(4 + 2) = 2\) A, \(v_C = v_a = 2\times2 = 4\) V. 이 값으로 두 에너지를 구한다.</li></ol>
+      <figcaption>직류 정상 상태 회로 풀기. 커패시터 전압은 그 양단 마디의 전압, 인덕터 전류는 단락선에 흐르는 전류다.</figcaption>
+    </figure>
+    <div class="example" data-title="직류 정상 상태의 저장 에너지">
+      <figure class="diagram"><div class="ckt" data-ckt='
+        V Vs 0,0 0,2 24; R R1 0,0 2,0 2; R R3 2,0 2,2 6 lp=l; W 2,0 3.5,0; C C1 3.5,0 3.5,2 100u lp=l; W 3.5,0 4,0; L L1 4,0 6,0 5m; R R2 6,0 6,2 3; W 0,2 6,2; GND 3,2; N a 2,0 pos=tl; N b 6,0'></div><figcaption>예제 회로. 스위치가 없고 전원이 오래 연결되어 있었다.</figcaption></figure>
+      <p>위 회로가 직류 정상 상태에 있다. 커패시터 전압, 인덕터 전류, 각각에 저장된 에너지를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> C를 개방, L을 단락으로 바꾸면 마디 a와 b가 같아지고 6 Ω과 3 Ω이 병렬이 된다.</div>
+        <div class="step"><b>풀이</b> \(6 \parallel 3 = 2\) Ω. 전원 전류 \(24/(2 + 2) = 6\) A, \(v_a = 6\times2 = 12\) V. 인덕터 전류 = 3 Ω 전류 = \(12/3 = 4\) A. \(w_C = \tfrac12(100\times10^{-6})(12)^2 = 7.2\) mJ, \(w_L = \tfrac12(5\times10^{-3})(4)^2 = 40\) mJ.</div>
+        <div class="answer">\(v_C = 12\) V, \(i_L = 4\) A, \(w_C = 7.2\) mJ, \(w_L = 40\) mJ</div>
+        <div class="step"><b>검토</b> 6 Ω에는 2 A, 3 Ω에는 4 A가 흘러 합이 6 A로 KCL이 맞는다. 커패시터와 인덕터에는 전력이 들어가지 않지만(\(i_C = 0\), \(v_L = 0\)) 에너지는 담겨 있다. 스위치로 전원을 끊으면 이 에너지가 저항에서 열로 풀려난다(7장).</div>
+      </details>
+    </div>
+    <h3>전하 나눔과 사라지는 에너지</h3>
+    <p>충전된 커패시터 \(C_1\)(전압 \(V_0\))을 빈 커패시터 \(C_2\)에 스위치로 이으면 전하가 나뉘어 두 전압이 같아진다. 이를 <span class="term">전하 나눔</span><span class="en">(charge sharing)</span>이라 한다. 전하는 보존되므로 나중 전압은 \(V_f = C_1V_0/(C_1 + C_2)\)다. 그런데 에너지를 계산해 보면 처음 \(\tfrac12C_1V_0^2\)보다 나중 \(\tfrac12(C_1 + C_2)V_f^2\)가 작다. 줄어든 몫은 정확히 \(C_2/(C_1 + C_2)\)이고, 두 커패시터가 같으면 절반이 사라진다. 어디로 갔을까?</p>
+    <div class="predict" data-for="mini-share">
+      <p>10 V로 충전된 1 µF를 빈 1 µF에 저항 \(R\)을 거쳐 연결한다. \(R\)을 10 Ω에서 10 kΩ으로 바꾸면 저항에서 열로 사라지는 에너지는?</p>
+      <div class="opts"><button class="opt">1000배로 늘어난다</button><button class="opt">1000분의 1로 줄어든다</button><button class="opt" data-correct>똑같다 — 처음 에너지 50 µJ의 절반인 25 µJ</button><button class="opt">\(R\)이 0이면 손실이 없으니 \(R\)에 비례한다</button></div>
+      <div class="quiz-exp">\(R\)이 크면 전류가 작지만 오래 흐르고, 작으면 크게 잠깐 흐른다. \(\int i^2R\,dt\)를 계산하면 \(R\)이 지워져 \(\tfrac12\frac{C_1C_2}{C_1 + C_2}V_0^2\)만 남는다. 아래에서 \(R\)을 바꿔 열 막대가 그대로인지 보라. \(R \to 0\)이라도 배선 인덕턴스와 복사가 같은 양을 가져간다.</div>
+    </div>
+    <figure class="mini" id="mini-share">
+      <div class="mini-view"><canvas id="cv-share"></canvas></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>R <output id="sh-r-out"></output></span><input type="range" id="sh-r" min="0" max="4" step="0.1" value="2"></label>
+        <label class="ctrl"><span>C₂ <output id="sh-c-out"></output></span><input type="range" id="sh-c" min="-1" max="1" step="0.05" value="0"></label>
+        <button class="btn primary" id="sh-go" type="button">스위치 닫기 ▶</button>
+        <span class="readout" id="sh-rd"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>\(C_1 = 1\) µF(10 V)과 \(C_2\)(0 V)를 \(R\)로 이어 전하를 나눈다. 왼쪽 막대는 두 커패시터와 저항(열)의 에너지, 오른쪽 그래프는 두 전압이다. \(R\)은 빠르기(\(\tau = RC_1C_2/(C_1 + C_2)\))만 바꾸고 손실은 바꾸지 못한다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-dram">
+      <p>DRAM 셀 커패시터 <span class="tn" data-var="cs" data-min="2" data-max="40" data-step="1" data-unit=" fF">10</span>에 <span class="tn" data-var="v" data-min="0.6" data-max="1.5" data-step="0.05" data-unit=" V">1.10</span>로 '1'을 쓰면 전자 <span class="tn-out" data-out="n"></span>를 담는다. 읽을 때 \(V_{DD}/2\)로 미리 충전한 비트선 <span class="tn" data-var="cb" data-min="10" data-max="200" data-step="5" data-unit=" fF">60</span>와 전하를 나누면 비트선이 <span class="tn-out" data-out="dv"></span> 오르고, 이때 <span class="tn-out" data-out="loss"></span>가 열로 사라진다.</p>
+    </div>
+    <p>DRAM의 읽기가 바로 전하 나눔이다. 셀 용량이 비트선보다 훨씬 작으므로 비트선 전압은 수십–100 mV만 흔들리고, 감지 증폭기가 이 작은 차이를 키워 0과 1을 가린다. 셀이 작아질수록 \(C_s/C_{BL}\)이 줄어 신호가 약해지는 것이 DRAM 미세화의 가장 큰 벽이다.</p>
+    <div class="drill" id="drill-energy" data-title="저장 에너지 반복 연습"></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="combinations">
+    <h2>직렬·병렬 결합</h2>
+    <p>저항처럼 커패시터와 인덕터도 여러 개를 하나의 등가 소자로 바꿀 수 있다. 규칙은 소자 법칙에 KCL·KVL을 쓰면 바로 나온다. 병렬 커패시터는 전압 \(v\)가 같으므로 전류를 더하면 \(i = \sum C_k\,dv/dt\), 곧 <span class="term">등가 정전 용량</span><span class="en">(equivalent capacitance)</span>은 합이다. 직렬 커패시터는 전류(그래서 전하 \(q\))가 같고 전압을 더하므로 \(v = \sum q/C_k\), 역수의 합이다. 커패시터의 규칙은 저항과 <em>반대</em>다. 인덕터는 \(v = L\,di/dt\)가 \(v = Ri\)와 꼴이 같아 저항과 <em>같은</em> 규칙을 따른다.</p>
+    <div class="formula">$$C_{\text{병렬}} = C_1 + C_2 + \cdots,\qquad \frac{1}{C_{\text{직렬}}} = \frac1{C_1} + \frac1{C_2} + \cdots$$
+    $$L_{\text{직렬}} = L_1 + L_2 + \cdots,\qquad \frac{1}{L_{\text{병렬}}} = \frac1{L_1} + \frac1{L_2} + \cdots$$<div class="where">두 개면 \(C_1C_2/(C_1 + C_2)\), \(L_1L_2/(L_1 + L_2)\)("곱 나누기 합"). 인덕터 규칙은 코일 사이에 자기 결합이 없을 때만 맞다(결합이 있으면 13장의 상호 인덕턴스). 초기값이 있으면 직렬 커패시터의 초기 전압은 더하고, 병렬 인덕터의 초기 전류는 더한다.</div></div>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        P a1 0,0 "a"; W 0,0 1,0; C C1 1,0 2.5,0 label="C_1" v=v_1; C C2 2.5,0 4,0 label="C_2" v=v_2; W 4,0 4,1.6; W 0,1.6 4,1.6; P b1 0,1.6 "b"; TXT 2.25,2.3 "직렬: 같은 전하 q, v = v_1 + v_2" size=12;
+        P a2 6,0 "a"; W 6,0 9,0; C C3 7.5,0 7.5,1.6 label="C_1" lp=l; C C4 9,0 9,1.6 label="C_2"; W 6,1.6 9,1.6; P b2 6,1.6 "b"; TXT 7.6,2.3 "병렬: 같은 전압 v, q = q_1 + q_2" size=12;
+        GND 4,1.6; GND 9,1.6'></div>
+      <figcaption>직렬 커패시터(왼쪽)는 같은 전하가 모든 판에 차례로 쌓이고 전압이 나뉜다. 그래서 작은 커패시터가 큰 전압을 받는다. 병렬 커패시터(오른쪽)는 판 넓이를 늘린 것과 같다.</figcaption>
+    </figure>
+    <div class="tangle" id="tg-series">
+      <p>\(C_1 =\) <span class="tn" data-var="c1" data-min="0.1" data-max="20" data-step="0.1" data-unit=" µF">2.0</span>와 \(C_2 =\) <span class="tn" data-var="c2" data-min="0.1" data-max="20" data-step="0.1" data-unit=" µF">3.0</span>를 직렬로 <span class="tn" data-var="V" data-min="1" data-max="100" data-step="1" data-unit=" V">12</span>에 연결하면 \(C_{eq} =\) <span class="tn-out" data-out="ceq"></span>, 각 판의 전하 <span class="tn-out" data-out="q"></span>, \(v_1 =\) <span class="tn-out" data-out="v1"></span>, \(v_2 =\) <span class="tn-out" data-out="v2"></span>.</p>
+    </div>
+    <p>직렬 커패시터의 전압 분배 \(v_1 = \dfrac{C_2}{C_1 + C_2}v\)는 저항 분압(\(v_1 = \frac{R_1}{R_1 + R_2}v\))과 첨자가 뒤바뀐다. 고전압 직류 버스에서 커패시터 두 개를 직렬로 쓸 때 용량 오차나 누설이 조금만 달라도 한쪽에 전압이 몰리므로, 같은 값의 균형 저항을 병렬로 달아 전압을 고르게 나눈다.</p>
+    <div class="sim" id="sim-combo">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>결합 퍼즐: 표준값으로 목표 등가 값 만들기</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><div id="cb-wrap-C"><canvas id="cv-cbC"></canvas></div><div id="cb-wrap-L" hidden><canvas id="cv-cbL"></canvas></div><span class="hint below">소자를 위아래로 끌어 표준값(E6)을 고른다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>소자</span><div class="seg" id="cb-el"><button data-value="C" class="on">커패시터</button><button data-value="L">인덕터</button></div></div>
+          <div class="ctrl"><span>목표</span><div class="seg" id="cb-goal"><button data-value="0" class="on">쉬움</button><button data-value="1">보통</button><button data-value="2">어려움</button></div></div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">등가 값</span><span class="v" id="cb-eq">—</span></div>
+        <div class="stat"><span class="k">목표</span><span class="v" id="cb-t">—</span></div>
+        <div class="stat"><span class="k">판정</span><span class="v" id="cb-ok">—</span></div>
+        <div class="stat"><span class="k" id="cb-k4">각 소자 전압 (C₁·C₂·C₃·C₄)</span><span class="v" id="cb-each">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 커패시터 회로에서 \(C_1\)을 아주 작게 하면 \(C_{eq}\)는 어디로 가나? 직렬에서는 가장 작은 값이 지배한다. ② 같은 모양의 인덕터 회로로 바꾸면 결합 규칙이 거꾸로 된다. 같은 값을 넣고 등가 값을 비교하라. ③ 회로도 위 작은 글(과 "각 소자" 칸)은 커패시터 회로에 10 V, 인덕터 회로에 총 1 A를 흘렸을 때 각 소자의 전압·전류다. 작은 커패시터가 큰 전압을, 작은 인덕터가 큰 전류를 받는다.</div>
+    </div>
+    <div class="example" data-title="커패시터망과 인덕터망">
+      <p>(a) \(C_3 = 30\) µF와 \(C_4 = 60\) µF를 직렬로 잇고, 이 조합에 \(C_2 = 40\) µF를 병렬로, 전체에 \(C_1 = 30\) µF를 직렬로 연결한 망에 60 V를 걸었다. 등가 용량과 각 커패시터 전압을 구하라(처음에 모두 비어 있었다). (b) \(L_2 = 6\) mH와 \(L_3 = 3\) mH를 병렬로 잇고 \(L_1 = 4\) mH를 직렬로 더한 뒤, 전체에 \(L_4 = 12\) mH를 병렬로 연결한 망의 등가 인덕턴스는?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 안쪽에서 바깥쪽으로 묶는다. 커패시터는 병렬이 합, 인덕터는 직렬이 합이다. 직렬 커패시터는 같은 전하를 받는다.</div>
+        <div class="step"><b>풀이</b> (a) \(C_3\)–\(C_4\) 직렬: \(30\cdot60/90 = 20\) µF. \(C_2\)와 병렬: 60 µF. \(C_1\)과 직렬: \(30\cdot60/90 = 20\) µF. 전체 전하 \(q = 20\,\mu\text{F}\times60\text{ V} = 1.2\) mC가 \(C_1\)에 있으므로 \(v_1 = 1.2\text{ mC}/30\,\mu\text{F} = 40\) V, 나머지 \(v_2 = 20\) V. \(C_3\)–\(C_4\) 가지의 전하 \(20\,\mu\text{F}\times20\text{ V} = 0.4\) mC → \(v_3 = 13.3\) V, \(v_4 = 6.67\) V. (b) \(6 \parallel 3 = 2\) mH, \(+4 = 6\) mH, \(6 \parallel 12 = 4\) mH.</div>
+        <div class="answer">(a) \(C_{eq} = 20\) µF, \(v_1 = 40\) V, \(v_2 = 20\) V, \(v_3 = 13.3\) V, \(v_4 = 6.67\) V · (b) \(L_{eq} = 4\) mH</div>
+        <div class="step"><b>검토</b> \(v_1 + v_2 = 60\) V, \(v_3 + v_4 = v_2\)로 KVL이 맞는다. 작은 \(C_3\)가 큰 \(C_4\)보다 큰 전압을 받는다. 회로 해석기의 교류 해석으로 입력 어드미턴스를 구해도 20 µF, 4 mH가 나온다.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="real-components">
+    <h2>실제 소자: ESR·ESL과 자기 공진</h2>
+    <p>지금까지의 \(C\)와 \(L\)은 이상 소자다. 실제 부품에는 전극과 리드의 저항, 전류 고리의 인덕턴스, 절연체의 누설이 함께 있다. 이 기생 성분은 주파수가 높아질수록 드러나므로, 먼저 정현파를 넣었을 때 두 소자가 어떻게 보이는지부터 보자. 커패시터에 \(v = V_m\sin\omega t\)를 걸면 \(i = C\,dv/dt = \omega CV_m\cos\omega t\)다. 전류의 진폭은 \(\omega CV_m\)이고 전압보다 90° 앞선다. 진폭의 비를 보면</p>
+    <div class="formula">$$\frac{V_m}{I_m}\bigg|_C = \frac{1}{\omega C} = \frac{1}{2\pi fC},\qquad \frac{V_m}{I_m}\bigg|_L = \omega L = 2\pi fL$$<div class="where">커패시터는 주파수가 높을수록 전류를 잘 통하고(직류에서 개방), 인덕터는 주파수가 높을수록 막는다(직류에서 단락). 이 비를 9장에서 리액턴스와 임피던스의 크기 \(|\mathbf Z|\)로 정식화한다. 여기서는 "진폭 1 A를 흘리려면 필요한 전압 진폭"으로 읽으면 된다.</div></div>
+    <figure class="mini" id="mini-sine">
+      <div class="mini-view"><canvas id="cv-sine"></canvas><span class="hint">아래 그래프의 점을 좌우로 끌어 주파수를 바꾼다</span></div>
+      <div class="mini-ctrl">
+        <div class="seg" id="sn-el"><button data-value="C" class="on">커패시터 1 µF</button><button data-value="L">인덕터 1 mH</button></div>
+        <span class="readout" id="sn-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>진폭 1 mA의 정현파 전류 \(i\)를 흘릴 때 필요한 전압 \(v\)(빨강). 커패시터 전압은 전류보다 90° 늦고 주파수에 반비례해 작아진다. 인덕터 전압은 90° 앞서고 주파수에 비례해 커진다. 두 직선이 만나는 \(f = 1/2\pi\sqrt{LC} \approx 5\) kHz는 8·14장의 공진 주파수다.</figcaption>
+    </figure>
+    <p>실제 커패시터는 이상 \(C\)에 <span class="term">등가 직렬 저항</span><span class="en">(equivalent series resistance, ESR)</span>과 <span class="term">등가 직렬 인덕턴스</span><span class="en">(equivalent series inductance, ESL)</span>이 직렬로 붙고, 절연체로 새는 <span class="term">누설 전류</span><span class="en">(leakage current)</span>를 나타내는 큰 저항 \(R_p\)가 \(C\)에 병렬로 붙은 모형으로 쓴다. 실제 인덕터는 도선의 <span class="term">직류 저항</span><span class="en">(dc resistance, DCR)</span>이 직렬로, 감김 사이의 정전 용량 \(C_p\)가 병렬로 붙는다.</p>
+    <figure class="diagram">
+      <div class="ckt" data-ckt='
+        P a 0,0 "1"; W 0,0 0.5,0; R ESR 0.5,0 2,0 label="ESR"; L ESL 2,0 3.5,0 label="ESL"; W 3.5,0 4,0; C C1 4,0 4,1.6 label="C" lp=l; W 4,0 5,0; R Rp 5,0 5,1.6 label="R_p" lp=r; W 4,1.6 5,1.6; W 0,1.6 4,1.6; P b 0,1.6 "2"; GND 2,1.6; TXT 2.5,2.45 "실제 커패시터" size=13;
+        P c 7,0.8 "1"; W 7,0.8 7.5,0.8; W 7.5,0.8 7.5,0; L L1 7.5,0 9,0 label="L"; R DCR 9,0 10.5,0 label="DCR"; W 10.5,0 10.5,0.8; W 7.5,0.8 7.5,1.6; C Cp 7.5,1.6 10.5,1.6 label="C_p" lp=t; W 10.5,1.6 10.5,0.8; W 10.5,0.8 11,0.8; P d 11,0.8 "2" pos=r; TXT 9,2.45 "실제 인덕터" size=13'></div>
+      <figcaption>실제 커패시터와 인덕터의 등가 회로. ESR은 전극·단자의 저항과 유전 손실, ESL은 전류가 부품을 지나며 만드는 고리의 인덕턴스(실장 패드와 비아 포함), \(R_p\)는 누설, DCR은 도선 저항, \(C_p\)는 감김 사이 용량이다.</figcaption>
+    </figure>
+    <p>커패시터 모형에서 \(R_p\)는 보통 MΩ–GΩ이라 고주파에서는 무시하고 ESR–ESL–\(C\) 직렬만 남긴다. 낮은 주파수에서는 \(1/\omega C\)가 커서 커패시터답게 보이고, 높은 주파수에서는 \(\omega\cdot\text{ESL}\)이 커서 인덕터처럼 보인다. 두 크기가 같아지는 주파수에서 리액턴스가 서로 지워지고 ESR만 남는다. 이 주파수를 <span class="term">자기 공진 주파수</span><span class="en">(self-resonant frequency, SRF)</span>라 한다.</p>
+    <div class="formula">$$|Z(f)| = \sqrt{\text{ESR}^2 + \left(2\pi f\,\text{ESL} - \frac{1}{2\pi fC}\right)^2},\qquad f_0 = \frac{1}{2\pi\sqrt{\text{ESL}\cdot C}},\qquad |Z(f_0)| = \text{ESR}$$<div class="where">로그–로그 그래프에서 \(|Z|\)는 왼쪽에서 기울기 −1(커패시터)로 내려와 \(f_0\)에서 ESR 바닥에 닿고, 오른쪽에서 기울기 +1(인덕터)로 올라가는 V자가 된다. 인덕터는 거꾸로 \(f_0 = 1/2\pi\sqrt{LC_p}\)에서 봉우리를 만들고 그 위에서는 커패시터처럼 보인다.</div></div>
+    <div class="sim" id="sim-esr">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>부품의 |Z|–주파수 곡선: 비탈과 바닥을 끌어 보기</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-esr"></canvas><span class="hint top">흰 핸들을 끌고, 빈 곳을 눌러 주파수를 읽는다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>소자</span><div class="seg" id="esr-el"><button data-value="C" class="on">커패시터</button><button data-value="L">인덕터</button></div></div>
+          <div class="ctrl"><span>부품 바로 고르기</span><div class="seg" id="esr-pre"></div></div>
+          <label class="check"><input type="checkbox" id="esr-ideal" checked> 이상 소자 곡선 함께 보기</label>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k" id="esr-k1">C · ESL · ESR</span><span class="v" id="esr-par">—</span></div>
+        <div class="stat"><span class="k">자기 공진 f₀</span><span class="v" id="esr-f0">—</span></div>
+        <div class="stat"><span class="k">커서의 |Z|</span><span class="v" id="esr-z">—</span></div>
+        <div class="stat"><span class="k">그 주파수에서</span><span class="v" id="esr-kind">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 100 nF와 10 µF를 번갈아 골라 보라. \(C\)가 100배 커지면 \(f_0\)은 약 10배 낮아진다(\(\sqrt{\ }\) — ESL이 같다면 정확히 10배). ② 오른쪽 비탈(ESL)을 끌어도 왼쪽 비탈은 그대로다 — 고주파 성능은 용량이 아니라 ESL이 정한다. 같은 ESL이면 0.1 µF나 10 µF나 100 MHz에서 \(|Z|\)가 같다. ③ 인덕터로 바꾸면 V자가 뒤집혀 봉우리가 된다. 10 µH 파워 인덕터는 몇 MHz까지 인덕터인가?</div>
+    </div>
+    <div class="example" data-title="MLCC의 자기 공진과 고주파 임피던스">
+      <p>0402 크기 100 nF MLCC의 ESR이 20 mΩ, 실장까지 포함한 ESL이 0.5 nH다. (a) 자기 공진 주파수, (b) 1 MHz와 100 MHz에서의 \(|Z|\), (c) 100 MHz에서 \(|Z| \le 10\) mΩ을 만들려면 같은 부품이 몇 개 병렬로 필요한가?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(f_0 = 1/2\pi\sqrt{LC}\)와 \(|Z|\) 공식을 쓴다. 같은 부품 \(N\)개 병렬이면 ESR, ESL, \(1/C\)가 모두 \(1/N\)이 되어 \(|Z|\)도 \(1/N\)이다.</div>
+        <div class="step"><b>풀이</b> (a) \(f_0 = 1/\left(2\pi\sqrt{0.5\times10^{-9}\times10^{-7}}\right) = 22.5\) MHz. (b) 1 MHz: \(2\pi f\,\text{ESL} = 3.1\) mΩ, \(1/2\pi fC = 1.592\) Ω → \(|Z| = \sqrt{0.02^2 + 1.588^2} = 1.59\) Ω. 100 MHz: \(0.314 - 0.0159 = 0.298\) Ω → \(|Z| = 0.299\) Ω. (c) \(N \ge 0.299/0.01 = 29.9\) → 30개.</div>
+        <div class="answer">(a) 22.5 MHz · (b) 1.59 Ω, 0.299 Ω · (c) 30개</div>
+        <div class="step"><b>검토</b> 100 MHz에서는 이미 인덕터 영역이라 용량을 키워도 소용없다. 그래서 수십 MHz 위의 디커플링은 보드가 아니라 패키지 기판과 칩 안의 커패시터(ESL 수 pH)가 맡는다.</div>
+      </details>
+    </div>
+    <div class="callout warn"><strong>MLCC의 표시 용량은 직류 바이어스에서 줄어든다</strong><p>BaTiO₃ 계열(X5R·X7R) MLCC는 유전율이 전기장에 따라 크게 떨어진다. 6.3 V 정격 10 µF 0603 부품에 3.3 V를 걸면 실제 용량이 4 µF 아래로 내려가기도 한다. 온도와 시간(노화)에 따른 변화도 있다. 정확한 용량이 필요한 필터·타이밍 회로에는 온도 보상형 C0G(NP0)를, 디커플링에는 바이어스 곡선을 확인한 X7R을 쓴다.</p></div>
+    <h3>여러 커패시터를 병렬로: 전원망 임피던스</h3>
+    <p>칩은 클록마다 전류를 갑자기 끌어간다. 전원 전압이 허용 범위 안에 머물려면 전원에서 칩까지의 <span class="term">전력 분배망</span><span class="en">(power distribution network, PDN)</span>이 보이는 \(|Z|\)가 넓은 주파수 범위에서 작아야 한다. 허용 리플 전압을 최대 전류 변화로 나눈 값을 <span class="term">목표 임피던스</span><span class="en">(target impedance)</span>라 한다: \(Z_t = V_{DD}\times(\text{허용 리플 비율})/\Delta I\). 1 V 전원, 리플 3%, 전류 변화 3 A면 10 mΩ이다. 낮은 주파수는 전압 조정기(VRM)가 맡지만 그 위로는 칩 가까이 둔 <span class="term">디커플링 커패시터</span><span class="en">(decoupling capacitor)</span>가 전하 저장소 노릇을 한다. 한 종류로는 넓은 대역을 덮을 수 없어 용량이 다른 부품을 섞는데, 큰 커패시터가 이미 인덕터가 된 주파수에서 작은 커패시터는 아직 커패시터라 둘이 병렬 공진해 \(|Z|\)가 솟는 <span class="term">반공진</span><span class="en">(anti-resonance)</span>이 생긴다.</p>
+    <div class="sim" id="sim-pdn">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>디커플링 설계: 목표 임피던스 아래로</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-pdn"></canvas><span class="hint top">그래프를 눌러 주파수별 |Z|를 읽는다</span></div>
+        <div class="sim-controls" id="pdn-ctrl">
+          <div class="ctrl"><span>부품 수 (−/+)</span></div>
+          <label class="check"><input type="checkbox" id="pdn-each" checked> 부품 종류별 곡선 보기</label>
+          <button class="btn" id="pdn-clr" type="button">모두 빼기</button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">대역 안 최대 |Z|</span><span class="v" id="pdn-max">—</span></div>
+        <div class="stat"><span class="k">그 주파수</span><span class="v" id="pdn-fw">—</span></div>
+        <div class="stat"><span class="k">부품 수</span><span class="v" id="pdn-n">—</span></div>
+        <div class="stat"><span class="k">판정</span><span class="v" id="pdn-ok">—</span></div>
+      </div>
+      <div class="sim-note">과제: 10 kHz–30 MHz(음영)에서 \(|Z|\)를 목표선 10 mΩ 아래로 눌러라. VRM(전압 조정기, 0.5 mΩ + 20 nH)은 늘 연결되어 있다. 해볼 것: ① 0402 2.2 µF만 늘려 보라. 높은 주파수는 내려가지만 수백 kHz가 뚫린다 — 큰 커패시터가 필요하다. ② 470 µF와 220 nF만 쓰면 그 사이에 반공진 봉우리가 생긴다. 중간 값을 넣어 메워라. ③ 최소 부품 수는 9개다. 도전해 보라.</div>
+    </div>
+    <div class="callout semi"><strong>MLCC 디커플링과 PDN 설계</strong><p>고성능 SoC의 전원은 VRM → 보드의 벌크·MLCC → 패키지 기판의 커패시터(랜드 쪽 LSC, 다이 아래 DSC) → 칩 안 MOS 디커플링으로 층층이 넘겨받는 구조다. 위 시뮬레이터처럼 층마다 맡는 주파수가 있고, 경계에서는 반공진을 피하도록 ESR이 적당히 큰 부품을 섞거나 값을 촘촘히 배치한다. 칩 쪽에서 보면 수십–수백 MHz의 공진(패키지 인덕턴스와 칩 용량)이 가장 까다로워 첫 번째 전압 강하(first droop)를 만든다. 그래서 부품의 ESL을 줄이는 실장(비아를 패드 안에, 역종횡비 0204 부품, 단자가 여러 개인 커패시터)이 용량만큼 중요하다. → <a href="https://semi.euiyun.com/soc/chapters/power.html">SemiBooks SoC › 전력 공급망</a> · <a href="https://semi.euiyun.com/packaging/chapters/substrate.html">SemiBooks 패키징 › 패키지 기판</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="integrator">
+    <h2>연산 증폭기 적분기와 미분기</h2>
+    <p>5장의 반전 증폭기에서 되먹임 저항을 커패시터로 바꾸면 출력이 입력의 적분이 된다. 이상 연산 증폭기의 두 규칙(입력 전류 0, 가상 단락)을 쓰면 반전 입력은 0 V(가상 접지)이고, 입력 저항을 지나는 전류 \(i = v_i/R\)가 모두 커패시터로 들어간다. 커패시터의 왼쪽 판은 0 V, 오른쪽 판은 \(v_o\)이므로 \(v_C = 0 - v_o\)다. 이 회로를 <span class="term">적분기</span><span class="en">(integrator)</span>라 한다.</p>
+    <figure class="diagram steps" data-steps="3">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='
+          V Vi 0,1.5 0,3.5 label="v_i"; R R1 0,1.5 2,1.5 label="R"; W 2,1.5 3,1.5; W 2,1.5 2,0.3; C C1 2,0.3 5,0.3 label="C"; W 5,0.3 5,2; OA U1 4,2; W 3,2.5 3,3.5; W 0,3.5 3,3.5; GND 1.5,3.5; W 5,2 6,2; P out 6,2 "v_o" pos=r'></div>
+        <div class="ckt" data-only="2" data-hl="R1" data-ckt='
+          V Vi 0,1.5 0,3.5 label="v_i"; R R1 0,1.5 2,1.5 label="R" i="i = v_i/R"; W 2,1.5 3,1.5; W 2,1.5 2,0.3; C C1 2,0.3 5,0.3 label="C"; W 5,0.3 5,2; OA U1 4,2; W 3,2.5 3,3.5; W 0,3.5 3,3.5; GND 1.5,3.5; W 5,2 6,2; P out 6,2 "v_o" pos=r; N n 2,1.5 "0 V (가상 접지)" pos=bl color=acc'></div>
+        <div class="ckt" data-only="3" data-hl="C1" data-ckt='
+          V Vi 0,1.5 0,3.5 label="v_i"; R R1 0,1.5 2,1.5 label="R" i="i"; W 2,1.5 3,1.5; W 2,1.5 2,0.3; C C1 2,0.3 5,0.3 label="C" i="i" v="v_C" lp=t; W 5,0.3 5,2; OA U1 4,2; W 3,2.5 3,3.5; W 0,3.5 3,3.5; GND 1.5,3.5; W 5,2 6,2; P out 6,2 "v_o" pos=r'></div>
+      </div>
+      <ol class="steps-cap"><li>반전 증폭기의 \(R_f\) 자리에 커패시터 \(C\)를 넣었다.</li><li>가상 접지: 반전 입력은 0 V. 입력 전류 \(i = v_i/R\)는 연산 증폭기로 들어갈 수 없다.</li><li>같은 전류가 커패시터를 충전한다: \(v_C = \frac1C\int i\,dt\), 그리고 \(v_o = -v_C = -\frac1{RC}\int v_i\,dt\).</li></ol>
+      <figcaption>반전 적분기의 유도. 출력은 입력을 적분하고 \(-1/RC\)를 곱한 것이다.</figcaption>
+    </figure>
+    <div class="formula">$$v_o(t) = -\frac{1}{RC}\int_0^t v_i(\tau)\,d\tau + v_o(0),\qquad\text{미분기: } v_o(t) = -RC\frac{dv_i}{dt}$$<div class="where">적분기의 \(R\)과 \(C\)를 맞바꾸면 <span class="term">미분기</span><span class="en">(differentiator)</span>다: 입력 커패시터 전류 \(C\,dv_i/dt\)가 되먹임 저항으로 흘러 \(v_o = -RC\,dv_i/dt\). \(RC\)는 시간의 차원을 갖는다. 사각파를 넣으면 적분기는 삼각파, 삼각파를 넣으면 미분기는 사각파를 낸다.</div></div>
+    <p>실제로 쓰려면 두 회로 모두 손을 봐야 한다. 이상 적분기는 직류 이득이 무한하다. 입력에 아주 작은 직류 성분(연산 증폭기의 오프셋 전압·바이어스 전류 포함)만 있어도 출력이 쉬지 않고 기울어 결국 전원 전압에서 포화한다. 그래서 \(C\)에 큰 저항 \(R_f\)(보통 \(10R\) 이상)를 병렬로 달아 직류 이득을 \(-R_f/R\)로 묶거나, 주기적으로 \(C\)를 방전시키는 리셋 스위치를 둔다. 미분기는 반대로 빠른 변화일수록 크게 키우므로 고주파 잡음과 계단 입력에 약하다. 입력 커패시터에 작은 저항 \(R_s\)를 직렬로 넣어 높은 주파수의 이득을 \(R/R_s\)로 제한한다. 실무에서는 미분기보다 적분기를 훨씬 많이 쓴다.</p>
+    <div class="sim" id="sim-integ">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>적분기·미분기: 사각파는 삼각파로</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-int-s"></canvas></div><div><canvas id="cv-int"></canvas></div></div><span class="hint below">그래프를 끌어 시각을 옮긴다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>회로</span><div class="seg" id="int-mode"><button data-value="int" class="on">적분기</button><button data-value="dif">미분기</button></div></div>
+          <div class="ctrl"><span>입력 ±1 V, 1 kHz</span><div class="seg" id="int-wave"><button data-value="sq" class="on">사각파</button><button data-value="tri">삼각파</button><button data-value="sin">사인파</button></div></div>
+          <label class="ctrl"><span>R <output id="int-R-out"></output></span><input type="range" id="int-R" min="0" max="2" step="0.01" value="1"></label>
+          <label class="ctrl"><span>C <output id="int-C-out"></output></span><input type="range" id="int-C" min="0" max="2" step="0.01" value="1"></label>
+          <label class="check"><input type="checkbox" id="int-dc"> 입력에 직류 0.1 V 섞기</label>
+          <label class="check"><input type="checkbox" id="int-fix"> <span id="int-fix-k">R<sub>f</sub> = 10R 병렬</span></label>
+          <button class="btn" id="int-play" type="button"></button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">RC</span><span class="v" id="int-rc">—</span></div>
+        <div class="stat"><span class="k">출력 피크–피크</span><span class="v" id="int-pp">—</span></div>
+        <div class="stat"><span class="k">이론값</span><span class="v" id="int-th">—</span></div>
+        <div class="stat"><span class="k">과제: 적분기 4 Vpp 삼각파</span><span class="v" id="int-goal">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 적분기에 사각파를 넣고 \(R\), \(C\)를 골라 출력 삼각파를 4 Vpp로 만들어라(\(V_{pp} = A/2fRC\)). ② "직류 0.1 V 섞기"를 켜면 출력이 한쪽으로 미끄러져 ±12 V 레일에 붙는다. \(R_f\)를 달면? ③ 미분기에 삼각파를 넣으면 사각파, 사각파를 넣으면 모서리마다 바늘 같은 펄스가 나온다. \(R_s\)를 넣으면 바늘이 어떻게 바뀌나? 이 시뮬레이터는 이상 연산 증폭기로 풀고 ±12 V 밖은 잘라서 보여 준다.</div>
+    </div>
+    <div class="tangle" id="tg-integ">
+      <p>진폭 ±<span class="tn" data-var="A" data-min="0.1" data-max="5" data-step="0.1" data-unit=" V">1.0</span>, 주파수 <span class="tn" data-var="f" data-min="50" data-max="20000" data-step="50" data-unit=" Hz">1000</span>의 사각파를 \(R =\) <span class="tn" data-var="R" data-min="1" data-max="200" data-step="1" data-unit=" kΩ">10</span>, \(C =\) <span class="tn" data-var="C" data-min="1" data-max="1000" data-step="1" data-unit=" nF">100</span>인 적분기에 넣으면 출력은 기울기 <span class="tn-out" data-out="s"></span>의 삼각파, 피크–피크 <span class="tn-out" data-out="pp"></span>이다. <span class="tn-out" data-out="note"></span></p>
+    </div>
+    <div class="example" data-title="적분기와 미분기의 출력 파형">
+      <p>\(R = 10\) kΩ, \(C = 0.1\) µF. (a) 적분기(\(v_o(0) = 0\))에 ±2 V, 500 Hz 사각파(처음 반주기 +2 V)를 넣었다. 출력 파형의 기울기와 최댓값·최솟값은? (b) 같은 \(R\), \(C\)로 만든 미분기에 ±1 V, 1 kHz 삼각파를 넣으면 출력은?</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 적분기: 일정한 입력 구간에서 \(v_o\)는 기울기 \(-v_i/RC\)의 직선이다. 미분기: 삼각파의 기울기에 \(-RC\)를 곱한다.</div>
+        <div class="step"><b>풀이</b> \(RC = 10^4\times10^{-7} = 1\) ms. (a) +2 V 반주기(1 ms) 동안 기울기 \(-2/1\text{ ms} = -2\) V/ms → \(v_o\): 0 → −2 V. −2 V 반주기에는 +2 V/ms → 0으로 돌아온다. 출력은 0과 −2 V 사이의 삼각파(2 Vpp). (b) 삼각파는 반주기 0.5 ms에 2 V 변하므로 기울기 ±4000 V/s. \(v_o = -RC\,dv_i/dt = \mp(10^{-3})(4000) = \mp4\) V의 사각파.</div>
+        <div class="answer">(a) 기울기 ∓2 V/ms, 0 V ~ −2 V 삼각파 · (b) ±4 V 사각파(입력이 오를 때 −4 V)</div>
+        <div class="step"><b>검토</b> 적분기 출력의 평균은 0이 아니라 −1 V다. 적분 시작 순간의 입력 위상이 평균을 정한다. 회로 해석기의 과도 해석도 최솟값 −2.00 V, 최댓값 0 V를 준다.</div>
+      </details>
+    </div>
+    <div class="callout semi"><strong>전하 적분기: 이미지 센서와 측정 장비의 판독 회로</strong><p>광다이오드나 MEMS 센서가 내는 신호는 아주 작은 전류다. 이를 저항으로 전압으로 바꾸면 잡음이 크므로, 적분기의 커패시터에 일정 시간 모아 전압으로 읽는다: \(v_o = -Q/C_f = -\frac{1}{C_f}\int i\,dt\). 이 회로를 용량성 트랜스임피던스 증폭기(CTIA) 또는 전하 증폭기라 한다. 적분 시간이 노출 시간이고, \(C_f\)가 작을수록 전하당 전압(변환 이득)이 크다. 매 프레임 리셋 스위치로 \(C_f\)를 비워 위에서 본 표류 문제를 피한다. → <a href="https://semi.euiyun.com/sensor/chapters/readout.html">SemiBooks 센서 › 판독 회로</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>커패시터: \(q = Cv\), 평행판 \(C = \varepsilon A/d\). \(i = C\,dv/dt\), \(v = \frac1C\int i\,dt + v(t_0)\). 전압이 일정하면 전류 0(직류에서 개방). 커패시터 <b>전압</b>은 순간적으로 바뀌지 않는다.</li>
+      <li>인덕터: \(\lambda = Li\), 솔레노이드 \(L = \mu N^2A/\ell\). \(v = L\,di/dt\), \(i = \frac1L\int v\,dt + i(t_0)\). 전류가 일정하면 전압 0(직류에서 단락). 인덕터 <b>전류</b>는 순간적으로 바뀌지 않는다. 주기 정상 상태에서 \(v_L\)의 평균은 0(전압–초 균형), \(i_C\)의 평균은 0.</li>
+      <li>저장 에너지 \(w_C = \tfrac12Cv^2\), \(w_L = \tfrac12Li^2\)는 현재 값만으로 정해지고 이상 소자는 에너지를 잃지 않는다. 전하 나눔은 \(R\)과 무관하게 \(\tfrac12\frac{C_1C_2}{C_1 + C_2}V_0^2\)를 잃는다. 직류 정상 상태 에너지는 C 개방·L 단락으로 풀어 구한다.</li>
+      <li>인덕터 전류를 갑자기 끊으면 \(v = L\,di/dt\)로 스파이크가 생기고, 기생 용량이 있으면 \(V \approx I\sqrt{L/C_p}\)까지 오른다. 환류 다이오드가 전류의 길을 만들어 전압을 묶는다.</li>
+      <li>결합: 커패시터는 병렬이 합, 직렬이 역수 합(저항과 반대). 인덕터는 저항과 같다. 직렬 커패시터의 전압은 \(C\)에 반비례해 나뉜다.</li>
+      <li>정현파 진폭비는 \(1/2\pi fC\), \(2\pi fL\). 실제 커패시터 = ESR + ESL + \(C\)(+ 누설 \(R_p\)): \(|Z|\)는 V자이고 \(f_0 = 1/2\pi\sqrt{\text{ESL}\,C}\) 위에서는 인덕터다. PDN은 용량이 다른 커패시터를 병렬로 써 목표 임피던스 아래로 누르되 반공진을 피한다.</li>
+      <li>적분기 \(v_o = -\frac1{RC}\int v_i\,dt\)(사각파 → 삼각파, \(V_{pp} = A/2fRC\)), 미분기 \(v_o = -RC\,dv_i/dt\). 적분기는 \(R_f\)나 리셋으로 직류 표류를, 미분기는 \(R_s\)로 고주파 이득을 막는다.</li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="problems" id="problems">
+    <h2>연습문제</h2>
+    <p>따로 말이 없으면 소자는 이상적이고 수동 부호 규약을 따른다. \(e = 1.602\times10^{-19}\) C. 답이 ±1% 이내면 정답이다.</p>
+    <div class="problem-set">
+      <div class="problem" data-level="1" data-topic="i = C dv/dt" data-answer="11.8" data-label="i =" data-unit="mA">
+        <div class="prob-q"><p>4.7 µF 커패시터의 전압이 2 ms 동안 0 V에서 5 V로 일정하게 오른다. 그동안 흐르는 전류는?</p></div>
+        <div class="prob-sol"><p>\(i = C\,\Delta v/\Delta t = 4.7\times10^{-6}\times5/(2\times10^{-3}) = 11.75\) mA ≈ 11.8 mA.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="커패시터 에너지" data-answer="0.688" data-label="w =" data-unit="J">
+        <div class="prob-q"><p>2200 µF 전해 커패시터가 25 V로 충전되어 있다. 저장 에너지는?</p></div>
+        <div class="prob-sol"><p>\(w = \tfrac12Cv^2 = \tfrac12(2200\times10^{-6})(25)^2 = 0.6875\) J ≈ 0.688 J.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="v = L di/dt" data-answer="-900" data-label="v =" data-unit="V">
+        <div class="prob-q"><p>15 mH 인덕터의 전류가 50 µs 동안 2 A에서 −1 A로 일정하게 바뀐다. 그동안의 인덕터 전압은?</p></div>
+        <div class="prob-sol"><p>\(v = L\,\Delta i/\Delta t = 15\times10^{-3}\times(-3)/(50\times10^{-6}) = -900\) V. 짧은 시간에 전류를 바꾸면 작은 인덕터도 큰 전압을 만든다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="직류 정상 상태">
+        <div class="prob-q"><p>직류 전원만 있는 회로가 오랫동안 그대로 있었다. 커패시터와 인덕터에 대해 옳은 것은?</p></div>
+        <div class="prob-choices"><button>커패시터 전압 0, 인덕터 전류 0</button><button data-correct>커패시터 전류 0(개방), 인덕터 전압 0(단락)</button><button>커패시터 단락, 인덕터 개방</button><button>둘 다 저항처럼 전압과 전류가 비례한다</button></div>
+        <div class="prob-sol"><p>모든 양이 일정하면 \(dv/dt = 0\) → \(i_C = 0\), \(di/dt = 0\) → \(v_L = 0\). 커패시터 전압과 인덕터 전류는 0이 아닐 수 있고, 그래서 에너지가 남아 있다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="적분형" data-answer="7; 3" data-label="v(1 ms) =; v(3 ms) =" data-unit="V; V">
+        <div class="prob-q"><p>0.5 µF 커패시터의 처음 전압은 3 V다. 0–1 ms에 2 mA, 1–3 ms에 −1 mA의 전류가 들어간다. \(t = 1\) ms와 3 ms의 전압은?</p></div>
+        <div class="prob-hint">\(\Delta v = \Delta q/C\), 전하는 전류 × 시간.</div>
+        <div class="prob-sol"><p>0–1 ms: \(\Delta q = 2\) µC → \(\Delta v = 4\) V → 7 V. 1–3 ms: \(\Delta q = -2\) µC → −4 V → 3 V.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="인덕터 적분형" data-answer="0.6; 9" data-label="i(4 ms) =; w =" data-unit="A; mJ">
+        <div class="prob-q"><p>50 mH 인덕터의 처음 전류가 −0.2 A다. 0–4 ms 동안 10 V가 걸리면 4 ms에서의 전류와 저장 에너지는?</p></div>
+        <div class="prob-sol"><p>\(i = -0.2 + \frac{1}{0.05}(10)(4\times10^{-3}) = -0.2 + 0.8 = 0.6\) A. \(w = \tfrac12(0.05)(0.6)^2 = 9\) mJ. 처음 전류가 음수라 에너지는 먼저 줄어(0까지) 들었다가 다시 늘었다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="결합" data-answer="6" data-label="C_eq =" data-unit="µF">
+        <div class="prob-q"><p>12 µF와 4 µF를 직렬로 잇고, 이 조합에 6 µF를 병렬로 연결한 뒤, 전체에 18 µF를 직렬로 연결했다. 등가 정전 용량은?</p></div>
+        <div class="prob-sol"><p>\(12 \cdot 4/16 = 3\) µF, \(+6 = 9\) µF, \(9\cdot18/27 = 6\) µF.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="정상 상태 에너지" data-answer="160; 4" data-label="w_C =; w_L =" data-unit="µJ; mJ">
+        <div class="prob-q"><p>12 V 전원이 3 Ω을 거쳐 마디 a에 연결된다. a와 접지 사이에 6 Ω과 20 µF가 병렬로 있고, a에서 2 mH 인덕터와 2 Ω 저항을 직렬로 지나 접지로 간다. 직류 정상 상태에서 커패시터와 인덕터의 에너지는?</p></div>
+        <div class="prob-hint">L을 단락하면 a에서 접지까지 6 Ω ∥ 2 Ω = 1.5 Ω.</div>
+        <div class="prob-sol"><p>전원 전류 \(12/(3 + 1.5) = 2.667\) A, \(v_a = 2.667\times1.5 = 4\) V. \(i_L = 4/2 = 2\) A. \(w_C = \tfrac12(20\times10^{-6})(16) = 160\) µJ, \(w_L = \tfrac12(2\times10^{-3})(4) = 4\) mJ.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="연속성">
+        <div class="prob-q"><p>유한한 전원과 저항, 커패시터, 인덕터로 된 회로에서 스위치가 움직였다. 스위칭 순간 <b>순간적으로 바뀔 수 있는</b> 것은?</p></div>
+        <div class="prob-choices"><button>커패시터 전압</button><button>인덕터 전류</button><button data-correct>커패시터 전류</button><button>커패시터에 저장된 에너지</button></div>
+        <div class="prob-sol"><p>\(v_C\)가 뛰려면 무한한 전류, \(i_L\)이 뛰려면 무한한 전압이 필요하다. 에너지 \(\tfrac12Cv^2\)도 \(v_C\)를 따라 이어진다. \(i_C = C\,dv/dt\)는 기울기가 바뀌면 즉시 바뀐다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="전하 나눔" data-answer="100; 2.5" data-label="ΔV =; 손실 =" data-unit="mV; fJ">
+        <div class="prob-q"><p>25 fF 셀 커패시터가 1.0 V로 충전되어 있다. 0.5 V로 미리 충전한 100 fF 비트선에 연결하면 비트선 전압 변화 \(\Delta V\)와 열로 사라지는 에너지는?</p></div>
+        <div class="prob-hint">전하 보존: \(V_f = (C_sV_s + C_{BL}V_{BL})/(C_s + C_{BL})\). 손실은 \(\tfrac12\frac{C_sC_{BL}}{C_s + C_{BL}}(V_s - V_{BL})^2\).</div>
+        <div class="prob-sol"><p>\(V_f = (25\times1 + 100\times0.5)/125 = 0.6\) V → \(\Delta V = 100\) mV. 처음 에너지 \(\tfrac12(25)(1)^2 + \tfrac12(100)(0.25) = 25\) fJ, 나중 \(\tfrac12(125)(0.36) = 22.5\) fJ. 손실 2.5 fJ \(= \tfrac12(20\text{ fF})(0.5)^2\).</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="자기 공진" data-answer="5.63" data-label="f₀ =" data-unit="MHz">
+        <div class="prob-q"><p>1 µF MLCC의 ESL이 0.8 nH다. 자기 공진 주파수는?</p></div>
+        <div class="prob-sol"><p>\(f_0 = 1/(2\pi\sqrt{0.8\times10^{-9}\times10^{-6}}) = 1/(2\pi\times2.828\times10^{-8}) = 5.63\) MHz. 그 위에서는 인덕터로 보인다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="PDN" data-answer="12" data-label="N =" data-unit="개">
+        <div class="prob-q"><p>30 MHz에서 전원망 \(|Z|\)를 8 mΩ 이하로 만들려고 ESR 10 mΩ, ESL 0.5 nH인 0402 커패시터를 병렬로 단다. 30 MHz에서는 용량 성분을 무시할 수 있다고 할 때 최소 몇 개가 필요한가?</p></div>
+        <div class="prob-hint">한 개의 \(|Z| \approx |\text{ESR} + j2\pi f\,\text{ESL}|\), \(N\)개 병렬이면 \(1/N\).</div>
+        <div class="prob-sol"><p>\(2\pi(3\times10^7)(0.5\times10^{-9}) = 94.2\) mΩ, \(|Z_1| = \sqrt{10^2 + 94.2^2} = 94.8\) mΩ. \(N \ge 94.8/8 = 11.8\) → 12개.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="적분기" data-answer="-2.5; 48" data-label="v_o(10 ms) =; t_sat =" data-unit="V; ms">
+        <div class="prob-q"><p>\(R = 20\) kΩ, \(C = 0.1\) µF인 적분기(\(v_o(0) = 0\))에 \(t = 0\)부터 0.5 V 직류가 들어간다. 10 ms 뒤 출력과, 출력이 −12 V 레일에 닿는 시각은?</p></div>
+        <div class="prob-sol"><p>\(RC = 2\) ms. \(v_o = -(0.5/0.002)t = -250t\) V. 10 ms: −2.5 V. −12 V: \(t = 12/250 = 48\) ms.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="미분기" data-answer="0.88" data-label="|v_o| =" data-unit="V">
+        <div class="prob-q"><p>\(R = 10\) kΩ, \(C = 22\) nF인 미분기에 2 Vpp, 1 kHz 삼각파를 넣었다. 출력 사각파의 크기 \(|v_o|\)는?</p></div>
+        <div class="prob-sol"><p>삼각파 기울기 = 2 V/0.5 ms = 4000 V/s. \(|v_o| = RC\times4000 = (2.2\times10^{-4})(4000) = 0.88\) V.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="유도성 킥" data-answer="2.5; 5000" data-label="w_L =; V_peak =" data-unit="mJ; V">
+        <div class="prob-q"><p>0.5 A가 흐르는 20 mH 코일의 회로를 스위치로 갑자기 끊었다. 열린 스위치 양단의 기생 용량은 200 pF다. 코일의 저장 에너지와, 그 에너지가 모두 기생 용량으로 옮겨 갈 때의 전압(손실과 전원 무시)은?</p></div>
+        <div class="prob-sol"><p>\(w = \tfrac12(0.02)(0.5)^2 = 2.5\) mJ. \(\tfrac12C_pV^2 = w\) → \(V = \sqrt{2w/C_p} = \sqrt{5\times10^{-3}/2\times10^{-10}} = 5000\) V \(= I\sqrt{L/C_p}\).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="quiz-sec" id="quiz">
+    <h2>개념 확인 퀴즈</h2>
+    <div class="quiz">
+      <div class="quiz-q"><p>직류 전압이 오랫동안 걸린 커패시터에 대해 옳은 것은?</p><div class="opts">
+        <button class="opt">전하가 계속 쌓이므로 전류도 계속 흐른다</button><button class="opt" data-correct>전압은 일정하고 전류는 0이며, 에너지 \(\tfrac12Cv^2\)를 담고 있다</button><button class="opt">전압과 전류가 모두 0이다</button><button class="opt">단락 회로처럼 큰 전류가 흐른다</button>
+      </div><div class="quiz-exp">\(i = C\,dv/dt\)이고 \(v\)가 일정하니 \(i = 0\). 전류가 없다고 에너지가 없는 것은 아니다. 전원을 끊어도 전압이 남아 있어 위험할 수 있다(큰 전원 커패시터의 방전 저항).</div></div>
+      <div class="quiz-q"><p>릴레이 코일에 환류 다이오드를 다는 가장 중요한 이유는?</p><div class="opts">
+        <button class="opt">코일에 흐르는 직류 전류를 늘리려고</button><button class="opt">릴레이가 더 빨리 떨어지게 하려고</button><button class="opt" data-correct>스위치를 끌 때 코일 전류가 돌아 흐를 길을 만들어 전압 스파이크를 막으려고</button><button class="opt">코일의 인덕턴스를 줄이려고</button>
+      </div><div class="quiz-exp">인덕터 전류는 연속이어야 하므로 길이 없으면 \(L\,di/dt\)로 길을 만든다(아크, 항복). 다이오드는 오히려 릴레이가 떨어지는 시간을 늘린다 — 전류가 코일 저항에서만 천천히 줄기 때문이다.</div></div>
+      <div class="quiz-q"><p>1 µF와 1 nF 커패시터를 직렬로 연결하면 등가 정전 용량은?</p><div class="opts">
+        <button class="opt">약 1 µF</button><button class="opt" data-correct>1 nF보다 조금 작다</button><button class="opt">1.001 µF</button><button class="opt">약 0.5 µF</button>
+      </div><div class="quiz-exp">\(C_1C_2/(C_1 + C_2) = 1\text{ nF}\times1000/1001 = 0.999\) nF. 직렬 커패시터는 가장 작은 값보다도 작다. 병렬이었다면 1.001 µF.</div></div>
+      <div class="quiz-q"><p>자기 공진 주파수가 20 MHz인 MLCC를 100 MHz 잡음을 걸러 내는 데 쓴다. 이 주파수에서 부품은 무엇처럼 보이나?</p><div class="opts">
+        <button class="opt">더 큰 커패시터</button><button class="opt">ESR만 남은 저항</button><button class="opt" data-correct>ESL로 정해지는 인덕터</button><button class="opt">개방 회로</button>
+      </div><div class="quiz-exp">\(f > f_0\)이면 \(2\pi f\,\text{ESL} > 1/2\pi fC\)라 유도성이다. 이 대역에서 \(|Z|\)를 낮추려면 용량이 아니라 ESL을 줄여야 한다(작은 부품, 짧은 실장, 여러 개 병렬, 칩 안 커패시터).</div></div>
+      <div class="quiz-q"><p>\(R_f\) 없는 적분기의 출력이 입력을 0 V로 두었는데도 천천히 한쪽 레일로 가서 붙었다. 원인은?</p><div class="opts">
+        <button class="opt">커패시터의 ESL</button><button class="opt" data-correct>연산 증폭기의 오프셋 전압·바이어스 전류 같은 작은 직류가 계속 적분되기 때문</button><button class="opt">커패시터가 너무 작아서</button><button class="opt">출력 부하 저항이 커서</button>
+      </div><div class="quiz-exp">이상 적분기의 직류 이득은 무한대라 작은 직류 오차도 시간에 비례해 쌓인다. \(R_f\)를 병렬로 달아 직류 이득을 \(R_f/R\)로 제한하거나, 리셋 스위치로 주기적으로 \(C\)를 비운다.</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const X = Ckt.cx, TAU = 2 * Math.PI;
+  const pal = () => SB.palette();
+  const $ = (id) => document.getElementById(id);
+  const font = (px, bold) => (bold ? "600 " : "") + px + "px " + SB.color("font");
+  const handle = (ctx, x, y, col, r = 10) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  const dot = (ctx, x, y, col, r = 5) => { ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore(); };
+  const F = (x, u = "", d = 3) => Ckt.fmt(x, u, d);
+  /** 유효 d자리 수(음수는 −) */
+  const fx = (x, d = 3) => { if (!isFinite(x)) return "—"; if (Math.abs(x) < 1e-9) return "0"; const s = String(Number(Math.abs(x).toPrecision(d))); return (x < 0 ? "−" : "") + s; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const nice = (m) => { for (const s of [1, 1.5, 2, 2.5, 5, 10, 15, 20, 25, 50, 100, 150, 200, 250, 500, 1000]) if (m <= s) return s; return Math.ceil(m / 1000) * 1000; };
+  const invY = (ch, r, py) => r[0] + ((ch.box.y + ch.box.h - py) / ch.box.h) * (r[1] - r[0]);
+  const invX = (ch, r, px) => r[0] + ((px - ch.box.x) / ch.box.w) * (r[1] - r[0]);
+  const invXlog = (ch, r, px) => Math.pow(10, Math.log10(r[0]) + ((px - ch.box.x) / ch.box.w) * (Math.log10(r[1]) - Math.log10(r[0])));
+  const invYlog = (ch, r, py) => Math.pow(10, Math.log10(r[0]) + ((ch.box.y + ch.box.h - py) / ch.box.h) * (Math.log10(r[1]) - Math.log10(r[0])));
+  const fLab = (v) => Ckt.fmt(v, "", 2).replace(" ", "");
+  /** 구간 선형 파형 도구: ys[k]는 t = k·h의 값 */
+  const PW = {
+    at(ys, h, t) { const n = ys.length - 1, k = clamp(Math.floor(t / h), 0, n - 1), f = clamp(t / h - k, 0, 1); return ys[k] + (ys[k + 1] - ys[k]) * f; },
+    /** y0 + k∫ys dt (구간마다 m점, 2차 곡선) */
+    integ(ys, h, y0, k, m = 12) {
+      const out = [[0, y0]]; let acc = y0;
+      for (let i = 0; i < ys.length - 1; i++) {
+        const a = ys[i], b = ys[i + 1];
+        for (let j = 1; j <= m; j++) { const u = j / m; out.push([(i + u) * h, acc + k * h * (a * u + ((b - a) * u * u) / 2)]); }
+        acc += (k * h * (a + b)) / 2;
+      }
+      return out;
+    },
+    /** k·dy/dt (구간마다 상수, 경계에서 같은 t로 두 점) */
+    deriv(ys, h, k) { const out = []; for (let i = 0; i < ys.length - 1; i++) { const s = (k * (ys[i + 1] - ys[i])) / h; out.push([i * h, s], [(i + 1) * h, s]); } return out; },
+    sample(pts, t) {
+      let lo = 0, hi = pts.length - 1;
+      if (t <= pts[0][0]) return pts[0][1];
+      if (t >= pts[hi][0]) return pts[hi][1];
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m][0] <= t) lo = m; else hi = m; }
+      const [x0, y0] = pts[lo], [x1, y1] = pts[hi];
+      return x1 > x0 ? y0 + ((y1 - y0) * (t - x0)) / (x1 - x0) : y1;
+    },
+    upto(pts, t) { const out = []; for (const p of pts) { if (p[0] > t) break; out.push(p); } out.push([t, PW.sample(pts, t)]); return out; },
+  };
+  /** 회로도를 상자 안에 그리기 */
+  function ckDraw(ctx, S, b, box, o) {
+    ctx.save(); ctx.translate(box.x, box.y);
+    const L = S.layout(box.w, box.h, { bounds: b, pad: 4, maxUnit: o.maxUnit || 64 });
+    Ckt.draw(ctx, S, L, o);
+    ctx.restore();
+    return L;
+  }
+  const fakeSol = (v, i) => ({ mode: "tran", v: (n) => (n === "0" ? 0 : v), i: () => i });
+  const pill = (ctx, txt, x, y, col, align = "center") => Ckt.pill(ctx, txt, x, y, Ckt.pal(), align, col);
+
+  /* ================================================================ 머리: 전류를 그리면 C는 적분, L은 미분 */
+  {
+    const H = 2, TN = 10;
+    const st = { mode: "C", ys: [0, 2, 2, -2, -2, 0], t: 0, dt: 0 };
+    const SC = Ckt.schematic('I Is 0,2 0,0 1m label="i(t)" lp=l; W 0,0 2,0; C C1 2,0 2,2 1n label="1 nF"; W 0,2 2,2; GND 1,2');
+    const SL = Ckt.schematic('I Is 0,2 0,0 1m label="i(t)" lp=l; W 0,0 2,0; L L1 2,0 2,2 1m label="1 mH"; W 0,2 2,2; GND 1,2');
+    const bC = SC.tightBounds(), bL = SL.tightBounds();
+    const cv = SB.canvas("cv-hero", (ctx, w, h, self) => {
+      const P = pal(), narrow = w < 640, isC = st.mode === "C", t = Math.min(st.t, TN);
+      const vpts = isC ? PW.integ(st.ys, H, 0, 1) : PW.deriv(st.ys, H, 1);
+      const ipts = st.ys.map((y, k) => [k * H, y]);
+      const iNow = PW.at(st.ys, H, t), vNow = PW.sample(vpts, t);
+      let pl, cb, b1, b2, rx, ry;
+      if (!narrow) {
+        const lw = Math.min(300, w * 0.32);
+        pl = { x: 14, y: 12, w: lw - 28, h: 30 };
+        cb = { x: 14, y: 52, w: lw - 28, h: Math.min(170, h * 0.42) };
+        rx = 22; ry = cb.y + cb.h + 18;
+        const gx = lw + 40, gw = w - gx - 24, gh = (h - 84) / 2;
+        b1 = { x: gx, y: 28, w: gw, h: gh - 10 }; b2 = { x: gx, y: 28 + gh + 16, w: gw, h: gh - 10 };
+      } else {
+        pl = { x: 10, y: 8, w: Math.min(220, w - 20), h: 28 };
+        cb = { x: 6, y: 42, w: w * 0.46, h: 118 };
+        rx = w * 0.5 + 4; ry = 52;
+        const gh = (h - 226) / 2;
+        b1 = { x: 40, y: 182, w: w - 64, h: gh - 14 }; b2 = { x: 40, y: 182 + gh + 8, w: w - 64, h: gh - 14 };
+      }
+      // C ↔ L 단추
+      ctx.save(); ctx.font = font(13, true); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ["C", "L"].forEach((m, k) => {
+        const x = pl.x + (k * pl.w) / 2, on = st.mode === m;
+        ctx.fillStyle = on ? P.accent : P.surface; ctx.strokeStyle = P.accent; ctx.lineWidth = 1.5;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, pl.y, pl.w / 2, pl.h, 8); else ctx.rect(x, pl.y, pl.w / 2, pl.h); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = on ? "#fff" : P.text; ctx.fillText(m === "C" ? "커패시터 C" : "인덕터 L", x + pl.w / 4, pl.y + pl.h / 2 + 1);
+      });
+      ctx.restore();
+      // 회로
+      ckDraw(ctx, isC ? SC : SL, isC ? bC : bL, cb, { sol: fakeSol(vNow, iNow * 1e-3), flow: true, flowDt: st.dt, iref: 4e-3, maxUnit: 56 });
+      st.dt = 0;
+      // 값과 에너지
+      let wmax = 1e-9;
+      if (isC) vpts.forEach((p) => (wmax = Math.max(wmax, 0.5 * p[1] * p[1]))); else st.ys.forEach((y) => (wmax = Math.max(wmax, 0.5 * y * y)));
+      const wn = isC ? 0.5 * vNow * vNow : 0.5 * iNow * iNow;
+      const lines = [[`t = ${t.toFixed(1)} µs`, P.dim], [`i = ${fx(iNow, 3)} mA`, P.accent2], [`v = ${fx(vNow, 3)} V`, P.accent], [`w = ${isC ? "½Cv²" : "½Li²"} = ${fx(wn, 3)} nJ`, P.text]];
+      lines.forEach(([s, c], k) => SB.label(ctx, s, rx, ry + k * 19, { align: "left", size: 13, bold: k > 0 && k < 3, color: c }));
+      const bw = narrow ? w - rx - 14 : cb.w - 16, by = ry + 4 * 19;
+      ctx.save(); ctx.fillStyle = P.grid; ctx.fillRect(rx, by, bw, 10); ctx.fillStyle = P.warn; ctx.fillRect(rx, by, (bw * wn) / wmax, 10); ctx.restore();
+      if (!narrow) SB.label(ctx, isC ? "에너지는 전압으로 정해진다" : "에너지는 전류로 정해진다", rx, by + 24, { align: "left", size: 11, color: P.dim });
+      // 전류 그래프
+      const r1 = [-4.6, 4.6];
+      const ch1 = SB.chart(ctx, b1, { x: [0, TN], y: r1, xTicks: [0, 2, 4, 6, 8, 10], yTicks: [-4, -2, 0, 2, 4], xFmt: () => "", series: [{ data: ipts, color: P.accent2, width: 2.6 }], vlines: [{ x: t, color: P.faint, dash: [3, 3] }] });
+      if (isC) {
+        ctx.save(); ctx.fillStyle = P.accent2; ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.moveTo(ch1.X(0), ch1.Y(0));
+        for (const [x, y] of PW.upto(ipts, t)) ctx.lineTo(ch1.X(x), ch1.Y(y));
+        ctx.lineTo(ch1.X(t), ch1.Y(0)); ctx.closePath(); ctx.fill(); ctx.restore();
+      } else {
+        const k = clamp(Math.floor(t / H), 0, st.ys.length - 2);
+        ctx.save(); ctx.strokeStyle = P.accent2; ctx.globalAlpha = 0.35; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(ch1.X(k * H), ch1.Y(st.ys[k])); ctx.lineTo(ch1.X((k + 1) * H), ch1.Y(st.ys[k + 1])); ctx.stroke(); ctx.restore();
+      }
+      const hs = st.ys.map((y, k) => ({ id: "p" + k, x: ch1.X(k * H), y: ch1.Y(y), r: 14 }));
+      hs.forEach((q) => handle(ctx, q.x, q.y, P.accent2, 9));
+      dot(ctx, ch1.X(t), ch1.Y(iNow), P.accent2, 5);
+      SB.label(ctx, "전류 i(t) (mA) — 점을 끈다", b1.x + 4, b1.y - 13, { align: "left", size: 12, bold: true, color: P.accent2 });
+      // 전압 그래프
+      let m = 2; vpts.forEach((p) => (m = Math.max(m, Math.abs(p[1])))); m = nice(m * 1.02);
+      const ch2 = SB.chart(ctx, b2, { x: [0, TN], y: [-m * 1.12, m * 1.12], xTicks: [0, 2, 4, 6, 8, 10], yTicks: [-m, -m / 2, 0, m / 2, m], xFmt: (v) => (v === 10 ? "10 µs" : String(v)), series: [{ data: vpts, color: P.accent, width: 1.3, dash: [3, 3] }, { data: PW.upto(vpts, t), color: P.accent, width: 2.8 }], vlines: [{ x: t, color: P.faint, dash: [3, 3] }] });
+      dot(ctx, ch2.X(t), ch2.Y(vNow), P.accent, 5);
+      SB.label(ctx, isC ? "전압 v(t) = (1/C)∫i dt — 넓이가 쌓인다" : "전압 v(t) = L di/dt — 기울기가 전압", b2.x + 4, b2.y - 13, { align: "left", size: 12, bold: true, color: P.accent });
+      self._ch1 = ch1; self._hs = hs; self._pl = pl; self._cb = cb;
+    }, { aspect: 0.5, minHeight: 460, maxHeight: 480 });
+    SB.drag(cv, {
+      handles: () => cv._hs || [],
+      free: true,
+      down: (id, x, y) => {
+        if (id != null) return;
+        const p = cv._pl, c = cv._cb;
+        if (p && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) st.mode = x < p.x + p.w / 2 ? "C" : "L";
+        else if (c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) st.mode = st.mode === "C" ? "L" : "C";
+      },
+      move: (id, x, y) => { if (id == null || !cv._ch1) return; st.ys[+id.slice(1)] = clamp(Math.round(invY(cv._ch1, [-4.6, 4.6], y) * 4) / 4, -4, 4); },
+    });
+    SB.loop("hero", (dt) => { st.dt = dt; st.t += dt * 1.6; if (st.t > TN + 2) st.t = 0; cv.redraw(); });
+  }
+
+  /* ================================================================ 드래그 숫자: MLCC */
+  SB.tangle("tg-mlcc", (v) => {
+    const C = (v.er * 8.854e-12 * v.A * 1e-6 * v.N) / (v.d * 1e-6);
+    const th = (v.N * (v.d + 0.6)) / 1000;
+    return { C: F(C, "F"), note: `유전층과 전극(0.6 µm)을 합친 두께가 약 ${fx(th, 2)} mm다${th > 0.5 ? " — 0402(두께 0.5 mm)에는 들어가지 않는다." : "."}` };
+  });
+
+  /* ================================================================ 시뮬레이터: 파형 그리기 */
+  {
+    const H = 1, TN = 8, NP = 9;
+    const st = { el: "C", inp: "v", ys: [-5, 0, 5, 0, -5, 0, 5, 0, -5], t: 0, task: 0 };
+    const TASKS = {
+      1: { el: "C", inp: "v", pts: [[0, 2.5], [4, 2.5], [4, -2.5], [8, -2.5]], txt: "목표: 전류 ±2.5 mA 사각파" },
+      2: { el: "L", inp: "i", pts: PW.deriv([0, 2, 4, 6, 6, 6, 3, 0, 0], 1, 1), txt: "목표: 전압 +2 → 0 → −3 V" },
+      3: { el: "C", inp: "i", pts: PW.integ([0, 4, 0, -2, -2, 0, 0, 2, 0], 1, 0, 1), txt: "목표: 매끈한 전압 곡선(v(0) = 0)" },
+      4: { el: "L", inp: "v", pts: PW.integ([0, 3, 3, 0, -3, -3, 0, 0, 0], 1, 0, 1), txt: "목표: 종 모양 전류(i(0) = 0)" },
+    };
+    const integMode = () => (st.el === "C") === (st.inp === "i");
+    const gVal = SB.range("dr-val", (v) => v.toFixed(1) + (st.el === "C" ? " nF" : " mH"), () => upd());
+    const gIc = SB.range("dr-ic", (v) => fx(v, 3) + (st.el === "C" ? " V" : " mA"), () => upd());
+    const gEl = SB.seg("dr-el", (v) => { st.el = v; clearTask(); upd(); });
+    const gIn = SB.seg("dr-in", (v) => { st.inp = v; clearTask(); upd(); });
+    const gPre = SB.seg("dr-pre", (v) => { st.ys = v === "tri" ? [-5, 0, 5, 0, -5, 0, 5, 0, -5] : v === "trap" ? [0, 4, 8, 8, 8, 4, 0, 0, 0] : Array(NP).fill(0); upd(); });
+    const gTask = SB.seg("dr-task", (v) => {
+      st.task = +v;
+      if (st.task) { const T = TASKS[st.task]; st.el = T.el; st.inp = T.inp; gEl.set(T.el, false); gIn.set(T.inp, false); gVal.set(1, true); gIc.set(0, true); st.ys = Array(NP).fill(0); gPre.set("zero", false); }
+      upd();
+    });
+    function clearTask() { if (st.task) { st.task = 0; gTask.set("0", false); } }
+    const calc = () => { const k = gVal(); return integMode() ? PW.integ(st.ys, H, gIc(), 1 / k) : PW.deriv(st.ys, H, k); };
+    function score(out) {
+      if (!st.task) return null;
+      const T = TASKS[st.task]; let se = 0, mx = 0;
+      for (let j = 0; j < 160; j++) { const t = ((j + 0.5) * TN) / 160, a = PW.sample(T.pts, t), d = PW.sample(out, t) - a; se += d * d; mx = Math.max(mx, Math.abs(a)); }
+      return Math.sqrt(se / 160) / mx;
+    }
+    const cv = SB.canvas("cv-draw", (ctx, w, h, self) => {
+      const P = pal(), out = calc(), T = st.task ? TASKS[st.task] : null, inV = st.inp === "v", isC = st.el === "C", integ = integMode();
+      const inCol = inV ? P.accent : P.accent2, outCol = inV ? P.accent2 : P.accent;
+      const gh = (h - 54) / 2, b1 = { x: 50, y: 28, w: w - 64, h: gh - 14 }, b2 = { x: 50, y: 28 + gh + 12, w: w - 64, h: gh - 14 };
+      const t = Math.min(st.t, TN), ipts = st.ys.map((y, k) => [k * H, y]);
+      let m = 4; out.forEach((p) => (m = Math.max(m, Math.abs(p[1])))); if (T) T.pts.forEach((p) => (m = Math.max(m, Math.abs(p[1])))); m = nice(m * 1.01);
+      const ch1 = SB.chart(ctx, b1, { x: [0, TN], y: [-10.8, 10.8], xTicks: [0, 1, 2, 3, 4, 5, 6, 7, 8], yTicks: [-10, -5, 0, 5, 10], xFmt: () => "", series: [{ data: ipts, color: inCol, width: 2.6 }], vlines: [{ x: t, color: P.faint, dash: [3, 3] }] });
+      if (integ) {
+        ctx.save(); ctx.fillStyle = inCol; ctx.globalAlpha = 0.16; ctx.beginPath(); ctx.moveTo(ch1.X(0), ch1.Y(0));
+        for (const [x, y] of PW.upto(ipts, t)) ctx.lineTo(ch1.X(x), ch1.Y(y));
+        ctx.lineTo(ch1.X(t), ch1.Y(0)); ctx.closePath(); ctx.fill(); ctx.restore();
+      } else {
+        const k = clamp(Math.floor(t / H), 0, NP - 2);
+        ctx.save(); ctx.strokeStyle = inCol; ctx.globalAlpha = 0.3; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(ch1.X(k * H), ch1.Y(st.ys[k])); ctx.lineTo(ch1.X((k + 1) * H), ch1.Y(st.ys[k + 1])); ctx.stroke(); ctx.restore();
+      }
+      const hs = st.ys.map((y, k) => ({ id: "p" + k, x: ch1.X(k * H), y: ch1.Y(y), r: 14 }));
+      hs.forEach((q) => handle(ctx, q.x, q.y, inCol, 9));
+      dot(ctx, ch1.X(t), ch1.Y(PW.at(st.ys, H, t)), inCol, 5);
+      const series = [];
+      if (T) series.push({ data: T.pts, color: P.dim, width: 2.2, dash: [7, 5] });
+      series.push({ data: out, color: outCol, width: 1.3, dash: [2, 3] }, { data: PW.upto(out, t), color: outCol, width: 2.8 });
+      const ch2 = SB.chart(ctx, b2, { x: [0, TN], y: [-m * 1.1, m * 1.1], xTicks: [0, 1, 2, 3, 4, 5, 6, 7, 8], yTicks: [-m, -m / 2, 0, m / 2, m], xFmt: (v) => (v === 8 ? "8 µs" : String(v)), series, vlines: [{ x: t, color: P.faint, dash: [3, 3] }] });
+      dot(ctx, ch2.X(t), ch2.Y(PW.sample(out, t)), outCol, 5);
+      const inLab = inV ? "그리는 파형 v(t) (V)" : "그리는 파형 i(t) (mA)";
+      const outLab = isC ? (inV ? "결과 i = C dv/dt (mA)" : "결과 v = v(0) + (1/C)∫i dt (V)") : inV ? "결과 i = i(0) + (1/L)∫v dt (mA)" : "결과 v = L di/dt (V)";
+      SB.label(ctx, inLab, b1.x + 4, b1.y - 14, { align: "left", size: 12, bold: true, color: inCol });
+      SB.label(ctx, outLab, b2.x + 4, b2.y - 13, { align: "left", size: 12, bold: true, color: outCol });
+      if (T) SB.label(ctx, T.txt, b2.x + b2.w - 4, b2.y + 10, { align: "right", size: 11, color: P.dim });
+      self._ch1 = ch1; self._hs = hs;
+    }, { aspect: 0.82, minHeight: 400, maxHeight: 540 });
+    function stats() {
+      const out = calc(), t = Math.min(st.t, TN), k = gVal(), a = PW.at(st.ys, H, t), b = PW.sample(out, t);
+      const v = st.inp === "v" ? a : b, i = st.inp === "i" ? a : b, w = st.el === "C" ? 0.5 * k * v * v : 0.5 * k * i * i;
+      SB.stat("dr-t", t.toFixed(2) + " µs");
+      SB.stat("dr-vi", `${fx(v)} V · ${fx(i)} mA`);
+      SB.stat("dr-pw", `${fx(v * i)} mW · ${fx(w)} nJ`);
+    }
+    function upd() {
+      const integ = integMode();
+      $("dr-ic-wrap").style.display = integ ? "" : "none";
+      $("dr-val-k").textContent = st.el === "C" ? "C" : "L";
+      $("dr-ic-k").textContent = st.el === "C" ? "처음 전압 v(0)" : "처음 전류 i(0)";
+      gVal.set(gVal(), true); gIc.set(gIc(), true);
+      cv.redraw(); stats();
+      const sc = score(calc());
+      SB.stat("dr-goal", sc == null ? "자유 모드" : sc < 0.04 ? `✔ 과제 ${st.task} 성공!` : `과제 ${st.task} · 오차 ${Math.min(999, sc * 100).toFixed(0)}%`);
+    }
+    SB.drag(cv, { handles: () => cv._hs || [], move: (id, x, y) => { if (id == null || !cv._ch1) return; st.ys[+id.slice(1)] = clamp(Math.round(invY(cv._ch1, [-10.8, 10.8], y) * 2) / 2, -10, 10); upd(); } });
+    const loop = SB.loop("sim-draw", (dt) => { st.t += dt * 1.2; if (st.t > TN + 1.2) st.t = 0; cv.redraw(); stats(); });
+    SB.play("dr-play", loop);
+    upd();
+  }
+
+  /* ================================================================ 드릴: i = C dv/dt */
+  SB.drill("drill-cap", () => {
+    const C = pick([1, 2.2, 4.7, 10, 22, 47, 100]);
+    if (Math.random() < 0.55) {
+      const dv = pick([-1, 1]) * ri(1, 24), dt = pick([0.5, 1, 2, 5, 10, 20]);
+      const i = (C * dv) / dt;
+      return { q: `<p>\\(C = ${C}\\) µF 커패시터의 전압이 \\(${dt}\\) ms 동안 일정한 비율로 \\(${dv > 0 ? "+" : ""}${dv}\\) V 변했다. 그동안 커패시터 전류(수동 부호 규약)는 몇 mA인가?</p>`, answer: i, label: "i =", unit: "mA", tol: "1%",
+        sol: `\\(i = C\\dfrac{\\Delta v}{\\Delta t} = \\dfrac{(${C}\\times10^{-6})(${dv})}{${dt}\\times10^{-3}} = ${Ckt.num(i, 4)}\\) mA. 전압이 ${dv > 0 ? "오르면 전류가 + 단자로 들어간다" : "내려가면 전류가 + 단자에서 나온다(음수)"}.` };
+    }
+    const I = pick([0.5, 1, 2, 5, 10, 20]), dt = pick([0.1, 0.5, 1, 2, 5]);
+    const dv = (I * dt) / C;
+    return { q: `<p>처음에 비어 있던 \\(C = ${C}\\) µF 커패시터에 일정한 전류 \\(${I}\\) mA가 \\(${dt}\\) ms 동안 들어갔다. 커패시터 전압은 몇 V가 되었나?</p>`, answer: dv, label: "v =", unit: "V", tol: "1%",
+      sol: `\\(v = \\dfrac{1}{C}\\int i\\,dt = \\dfrac{I\\,\\Delta t}{C} = \\dfrac{(${I}\\times10^{-3})(${dt}\\times10^{-3})}{${C}\\times10^{-6}} = ${Ckt.num(dv, 4)}\\) V` };
+  });
+
+  /* ================================================================ 드래그 숫자: 솔레노이드 */
+  SB.tangle("tg-sol", (v) => {
+    const A = Math.PI * Math.pow(v.r * 1e-3, 2), L = (4e-7 * Math.PI * v.mr * v.N * v.N * A) / (v.l * 1e-3);
+    const note = v.l < 2 * v.r ? "길이가 지름보다 짧아 긴 솔레노이드 근사가 나빠진다(실제 L은 더 작다)." : v.mr > 1 ? "심이 포화하지 않는다고 가정했다." : `감은 수를 두 배로 하면 ${F(4 * L, "H")}.`;
+    return { L: F(L, "H"), note };
+  });
+
+  /* ================================================================ 미니: 벅 변환기 인덕터 리플 */
+  {
+    const Vin = 12, Io = 2;
+    let D = 0.3;
+    const gL = SB.range("rip-L", (v) => v.toFixed(1) + " µH", () => upd());
+    const gf = SB.range("rip-f", (v) => v.toFixed(2) + " MHz", () => upd());
+    const cv = SB.canvas("cv-rip", (ctx, w, h, self) => {
+      const P = pal(), L = gL() * 1e-6, Tu = 1 / gf(), Vo = D * Vin, di = ((Vin - Vo) * D * Tu * 1e-6) / L;
+      const gh = (h - 48) / 2, b1 = { x: 46, y: 22, w: w - 60, h: gh - 10 }, b2 = { x: 46, y: 22 + gh + 8, w: w - 60, h: gh - 10 };
+      const span = 2 * Tu, vp = [], ip = [];
+      for (let k = 0; k < 2; k++) { const t0 = k * Tu; vp.push([t0, Vin - Vo], [t0 + D * Tu, Vin - Vo], [t0 + D * Tu, -Vo], [t0 + Tu, -Vo]); ip.push([t0, Io - di / 2], [t0 + D * Tu, Io + di / 2]); }
+      ip.push([span, Io - di / 2]);
+      const ch1 = SB.chart(ctx, b1, { x: [0, span], y: [-13, 13], yTicks: [-12, -6, 0, 6, 12], xFmt: () => "", series: [{ data: vp, color: P.accent, width: 2.4 }] });
+      for (let k = 0; k < 2; k++) {
+        const t0 = k * Tu;
+        ctx.save(); ctx.globalAlpha = 0.2;
+        ctx.fillStyle = P.accent; ctx.fillRect(ch1.X(t0), ch1.Y(Vin - Vo), ch1.X(t0 + D * Tu) - ch1.X(t0), ch1.Y(0) - ch1.Y(Vin - Vo));
+        ctx.fillStyle = P.accent2; ctx.fillRect(ch1.X(t0 + D * Tu), ch1.Y(0), ch1.X(t0 + Tu) - ch1.X(t0 + D * Tu), ch1.Y(-Vo) - ch1.Y(0));
+        ctx.restore();
+      }
+      SB.label(ctx, "A₁", ch1.X(D * Tu * 0.5), ch1.Y((Vin - Vo) / 2), { size: 12, bold: true, color: P.accent });
+      SB.label(ctx, "A₂", ch1.X(D * Tu + (1 - D) * Tu * 0.5), ch1.Y(-Vo / 2), { size: 12, bold: true, color: P.accent2 });
+      const iy = [Math.min(-0.5, Io - di / 2 - 0.3), Math.max(4.5, Io + di / 2 + 0.3)];
+      const ch2 = SB.chart(ctx, b2, { x: [0, span], y: iy, xFmt: (v) => fx(v, 2), series: [{ data: ip, color: P.accent2, width: 2.6 }], hlines: [{ y: Io, color: P.faint, label: "평균 2 A" }] });
+      SB.label(ctx, "v_L (V)", b1.x + 6, b1.y - 10, { align: "left", size: 12, bold: true, color: P.accent });
+      SB.label(ctx, "i_L (A)   t (µs)", b2.x + 6, b2.y - 8, { align: "left", size: 12, bold: true, color: P.accent2 });
+      const hx = ch1.X(D * Tu), hy = ch1.Y(0);
+      handle(ctx, hx, hy, P.warn, 11);
+      self._ch1 = ch1; self._h = [hx, hy]; self._span = span; self._Tu = Tu;
+    }, { aspect: 0.62, minHeight: 300, maxHeight: 400 });
+    function upd() {
+      cv.redraw();
+      const L = gL() * 1e-6, Tu = 1 / gf(), Vo = D * Vin, di = ((Vin - Vo) * D * Tu * 1e-6) / L;
+      SB.stat("rip-r", `D = ${D.toFixed(2)} · V_out = ${fx(Vo)} V · Δi = ${fx(di)} A · i_max = ${fx(Io + di / 2)} A · A₁ = A₂ = ${fx((Vin - Vo) * D * Tu)} V·µs`);
+    }
+    SB.drag(cv, { handles: () => (cv._h ? [{ id: "d", x: cv._h[0], y: cv._h[1], r: 14 }] : []), move: (id, x) => { if (!id || !cv._ch1) return; let t = invX(cv._ch1, [0, cv._span], x); if (t > cv._Tu) t -= cv._Tu; D = clamp(Math.round((t / cv._Tu) * 100) / 100, 0.1, 0.9); upd(); } });
+    upd();
+  }
+
+  /* ================================================================ 시뮬레이터: 인덕터 전류 끊기 */
+  {
+    const spec = `
+      V Vs 0,0 0,3 12
+      W 0,0 1,0
+      L L1 1,0 3,0 10m lp=b show=both
+      R R1 3,0 4.5,0 10 lp=b
+      W 4.5,0 5,0
+      S S1 5,0 5,1.8 on at=1 tl="t₀에 열림"
+      W 5,1.8 5,3
+      W 5,0 6.5,0
+      C Cp 6.5,0 6.5,3 100n show=both
+      W 0,3 6.5,3
+      GND 3,3
+      W 5,0 5,-1.2
+      S S2 5,-1.2 3.5,-1.2 off label="다이오드 연결"
+      D D1 3.5,-1.2 1.8,-1.2
+      W 1.8,-1.2 1,-1.2
+      W 1,-1.2 1,0
+      N sw 5,0 "v_sw" pos=br`;
+    const G = { R: null, key: "", t: 0, hold: 0, info: null };
+    function run(S) {
+      const ck = S.circuit, L = ck.get("L1"), C = ck.get("Cp"), dOn = !!ck.get("S2"), k = [L, C, dOn].join();
+      if (k === G.key && G.R) return;
+      G.key = k;
+      const tau = L / 10, t0 = 0.4 * tau, Tr = TAU * Math.sqrt(L * C), tstop = t0 + 3 * tau;
+      ck.set("S1", { at: t0 });
+      G.R = ck.tran(tstop, { dt: Math.min(Tr / 40, tstop / 600) });
+      const R = G.R, vs = R.v("sw");
+      G.vs = R.xy(vs, 1e3); G.il = R.xy(R.i("L1"), 1e3);
+      G.info = { L, C, dOn, tau, t0, Tr, tstop, vmax: R.max(vs), vmin: R.min(vs), I0: R.sample(R.i("L1"), t0 * 0.999) };
+      if (G.t > tstop) G.t = 0;
+    }
+    const V = Ckt.view("cv-fly", spec, {
+      analysis: (ck, view) => { run(view.S); return G.R && G.R.ok ? G.R.at(Math.min(G.t, G.info.tstop)) : null; },
+      flow: true, iref: 1.2, toggle: false, t: 0, minHeight: 220, maxHeight: 340,
+      edit: { L1: { min: 1e-3, max: 30e-3, log: true }, Cp: { min: 22e-9, max: 1e-6, log: true } },
+      onClick: (name, view) => { if (name === "S2") { view.S.toggle("S2"); $("fly-d").checked = !!view.S.get("S2"); view.update(); } else if (name === "S1") G.t = 0; },
+      onChange: () => { chart.redraw(); stats(); },
+      onFrame: (dt, view) => { if (!G.info) return; G.t += (dt * G.info.tstop) / 5.5; if (G.t > G.info.tstop) { G.hold += dt; G.t = G.info.tstop; if (G.hold > 1.2) { G.t = 0; G.hold = 0; } } view.t = G.t; view.solve(); chart.redraw(); },
+    });
+    const zoom = SB.seg("fly-zoom", () => chart.redraw());
+    $("fly-d").addEventListener("change", (e) => { V.S.set("S2", e.target.checked); V.update(); });
+    $("fly-re").addEventListener("click", () => { G.t = 0; G.hold = 0; });
+    const chart = SB.canvas("cv-fly2", (ctx, w, h, self) => {
+      const P = pal(), R = G.R, I = G.info;
+      if (!R || !R.ok || !I) return;
+      let x0 = 0, x1 = I.tstop;
+      if (zoom() === "zoom") { const wz = I.dOn ? 0.5 * I.tau : Math.min(3 * I.Tr, 2 * I.tau); x0 = Math.max(0, I.t0 - 0.15 * wz); x1 = Math.min(I.tstop, I.t0 + wz); }
+      const vmx = Math.max(15, I.vmax * 1.08), vmn = Math.min(-2, I.vmin * 1.08);
+      const gh = (h - 50) / 2, b1 = { x: 54, y: 22, w: w - 66, h: gh - 12 }, b2 = { x: 54, y: 22 + gh + 10, w: w - 66, h: gh - 12 };
+      const tc = Math.min(G.t, I.tstop), inR = tc >= x0 && tc <= x1;
+      const vl1 = [{ x: I.t0 * 1e3, color: P.warn, label: "열림" }], vl2 = [{ x: I.t0 * 1e3, color: P.warn }];
+      if (inR) { vl1.push({ x: tc * 1e3, color: P.faint, dash: [3, 3] }); vl2.push({ x: tc * 1e3, color: P.faint, dash: [3, 3] }); }
+      const ch1 = SB.chart(ctx, b1, { x: [x0 * 1e3, x1 * 1e3], y: [vmn, vmx], xFmt: () => "", series: [{ data: G.vs, color: P.accent, width: 2 }], hlines: [{ y: 12, color: P.faint }], vlines: vl1 });
+      const ch2 = SB.chart(ctx, b2, { x: [x0 * 1e3, x1 * 1e3], y: [-1.4, 1.4], yTicks: [-1.2, 0, 1.2], xFmt: (v) => fx(v, 3), series: [{ data: G.il, color: P.accent2, width: 2 }], hlines: [{ y: 0, color: P.faint }], vlines: vl2 });
+      if (inR) { dot(ctx, ch1.X(tc * 1e3), ch1.Y(PW.sample(G.vs, tc * 1e3)), P.accent, 5); dot(ctx, ch2.X(tc * 1e3), ch2.Y(PW.sample(G.il, tc * 1e3)), P.accent2, 5); }
+      SB.label(ctx, "스위치 전압 v_sw (V)", b1.x + 4, b1.y - 10, { align: "left", size: 12, bold: true, color: P.accent });
+      SB.label(ctx, "코일 전류 i_L (A)    t (ms)", b2.x + 4, b2.y - 6, { align: "left", size: 12, bold: true, color: P.accent2 });
+    }, { aspect: 0.75, minHeight: 300, maxHeight: 400 });
+    function stats() {
+      const I = G.info; if (!I) return;
+      SB.stat("fly-i", F(I.I0, "A"));
+      SB.stat("fly-v", F(I.vmax, "V"));
+      SB.stat("fly-p", I.dOn ? "≈ 12.8 V (다이오드)" : F(12 + I.I0 * Math.sqrt(I.L / I.C), "V"));
+      SB.stat("fly-w", F(0.5 * I.L * I.I0 * I.I0, "J"));
+    }
+    SB.play("fly-play", V.loop);
+    stats();
+  }
+
+  /* ================================================================ 드릴: v = L di/dt */
+  SB.drill("drill-ind", () => {
+    const L = pick([0.1, 0.22, 0.47, 1, 2.2, 4.7, 10]);
+    if (Math.random() < 0.55) {
+      const di = pick([-1, 1]) * pick([0.2, 0.5, 1, 2, 3, 5]), dt = pick([1, 2, 5, 10, 20, 50, 100]);
+      const v = (L * 1e-3 * di) / (dt * 1e-6);
+      return { q: `<p>\\(L = ${L}\\) mH 인덕터의 전류가 \\(${dt}\\) µs 동안 일정한 비율로 \\(${di > 0 ? "+" : ""}${di}\\) A 변했다. 그동안 인덕터 전압(수동 부호 규약)은 몇 V인가?</p>`, answer: v, label: "v =", unit: "V", tol: "1%",
+        sol: `\\(v = L\\dfrac{\\Delta i}{\\Delta t} = \\dfrac{(${L}\\times10^{-3})(${di})}{${dt}\\times10^{-6}} = ${Ckt.num(v, 4)}\\) V` };
+    }
+    const Vv = pick([1, 2, 3.3, 5, 12, 24]), dt = pick([1, 2, 5, 10, 20]), i0 = pick([0, 0, 0.5, -0.5, 1]);
+    const i = i0 + (Vv * dt * 1e-6) / (L * 1e-3);
+    return { q: `<p>\\(L = ${L}\\) mH 인덕터의 처음 전류가 \\(${i0}\\) A다. 일정한 전압 \\(${Vv}\\) V가 \\(${dt}\\) µs 동안 걸리면 전류는 몇 A가 되나?</p>`, answer: i, label: "i =", unit: "A", tol: "1%",
+      sol: `\\(i = i(0) + \\dfrac{V\\,\\Delta t}{L} = ${i0} + \\dfrac{(${Vv})(${dt}\\times10^{-6})}{${L}\\times10^{-3}} = ${Ckt.num(i, 4)}\\) A` };
+  });
+
+  /* ================================================================ 미니: 저장 에너지 */
+  {
+    const CV = 10e-6, LV = 10e-3;
+    const st = { el: "C", x: 0, hist: [[0, 0]], t: 0, lim: false };
+    const gS = SB.range("en-s", (v) => (st.el === "C" ? `${fx(v)} mA` : `${fx(v / 10, 2)} V`), () => stats());
+    const XM = () => (st.el === "C" ? 10 : 1);
+    const reset = () => { st.x = 0; st.t = 0; st.hist = [[0, 0]]; st.lim = false; cv.redraw(); stats(); };
+    /** 실제 1 ms당 변화: C는 V/ms, L은 A/ms */
+    const rate = () => (st.el === "C" ? (gS() * 1e-3) / CV : gS() / 10 / LV) * 1e-3;
+    const energy = (x) => (st.el === "C" ? 0.5 * CV * x * x : 0.5 * LV * x * x);
+    const power = () => (st.lim ? 0 : st.el === "C" ? st.x * gS() * 1e-3 : (gS() / 10) * st.x);
+    const cv = SB.canvas("cv-en", (ctx, w, h) => {
+      const P = pal(), isC = st.el === "C", xm = XM(), narrow = w < 560, col = isC ? P.accent : P.accent2;
+      const b1 = narrow ? { x: 46, y: 26, w: w - 60, h: h * 0.42 - 36 } : { x: 46, y: 26, w: w * 0.5 - 70, h: h - 62 };
+      const b2 = narrow ? { x: 46, y: h * 0.42 + 44, w: w - 60, h: h * 0.58 - 76 } : { x: w * 0.5 + 34, y: 26, w: w * 0.5 - 50, h: h - 62 };
+      const t1 = Math.max(40, st.t);
+      SB.chart(ctx, b1, { x: [t1 - 40, t1], y: [-xm * 1.12, xm * 1.12], yTicks: [-xm, -xm / 2, 0, xm / 2, xm], xFmt: (v) => fx(v, 3), series: [{ data: st.hist, color: col, width: 2.6 }] });
+      SB.label(ctx, isC ? "커패시터 전압 v (V) · t (ms)" : "인덕터 전류 i (A) · t (ms)", b1.x + 2, b1.y - 13, { align: "left", size: 12, bold: true, color: col });
+      const k = isC ? 1e6 : 1e3, un = isC ? "µJ" : "mJ", wm = energy(xm) * k, par = [];
+      for (let j = 0; j <= 80; j++) { const x = -xm + (2 * xm * j) / 80; par.push([x, energy(x) * k]); }
+      const ch = SB.chart(ctx, b2, { x: [-xm * 1.05, xm * 1.05], y: [0, wm * 1.1], xTicks: [-xm, -xm / 2, 0, xm / 2, xm], series: [{ data: par, color: P.warn, width: 2.2 }] });
+      const wx = ch.X(st.x), wy = ch.Y(energy(st.x) * k), p = power();
+      ctx.save(); ctx.strokeStyle = P.warn; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx, ch.Y(0)); ctx.stroke(); ctx.restore();
+      dot(ctx, wx, wy, P.warn, 7);
+      if (Math.abs(p) > 1e-12) {
+        const d = Math.sign(rate()) * xm * 0.18, x2 = clamp(st.x + d, -xm, xm);
+        Ckt.arrow(ctx, wx, wy, ch.X(x2), ch.Y(energy(x2) * k), { color: p > 0 ? P.ok : P.bad, width: 2.4 });
+      }
+      SB.label(ctx, `저장 에너지 w = ${isC ? "½Cv²" : "½Li²"} (${un})`, b2.x + 2, b2.y - 13, { align: "left", size: 12, bold: true, color: P.warn });
+      const msg = st.lim ? "전원 한계에 닿아 멈춤" : p > 0 ? "p > 0: 전원 → 소자, 에너지가 쌓인다" : p < 0 ? "p < 0: 소자 → 전원, 에너지를 돌려준다" : "p = 0: 에너지 그대로";
+      SB.label(ctx, msg, b2.x + b2.w / 2, b2.y + 12, { size: 12, bold: true, color: st.lim ? P.dim : p > 0 ? P.ok : p < 0 ? P.bad : P.dim });
+    }, { aspect: 0.46, minHeight: 300, maxHeight: 360 });
+    function stats() {
+      const isC = st.el === "C", p = power();
+      SB.stat("en-r", `${isC ? "v" : "i"} = ${F(st.x, isC ? "V" : "A")} · p = ${F(p, "W")} · w = ${F(energy(st.x), "J")}`);
+    }
+    SB.seg("en-el", (v) => { st.el = v; $("en-k").textContent = v === "C" ? "전원 전류" : "전원 전압"; gS.set(gS(), true); reset(); });
+    $("en-reset").addEventListener("click", reset);
+    SB.loop("mini-energy", (dt) => {
+      const dms = dt * 10, xm = XM();
+      st.t += dms;
+      const nx = st.x + rate() * dms;
+      st.lim = Math.abs(nx) > xm && Math.sign(rate()) === Math.sign(st.x);
+      st.x = clamp(nx, -xm, xm);
+      st.hist.push([st.t, st.x]);
+      while (st.hist.length > 2 && st.hist[1][0] < st.t - 40) st.hist.shift();
+      cv.redraw(); stats();
+    });
+    stats();
+  }
+
+  /* ================================================================ 미니: 전하 나눔 */
+  {
+    const C1 = 1e-6, V0 = 10;
+    const st = { tn: 0, run: false };
+    const par = () => { const R = Math.pow(10, gR()), C2 = Math.pow(10, gC()) * 1e-6, Cs = (C1 * C2) / (C1 + C2); return { R, C2, Cs, tau: R * Cs, Vf: (C1 * V0) / (C1 + C2) }; };
+    const at = (tn) => {
+      const p = par(), e = Math.exp(-tn), v1 = p.Vf + (V0 - p.Vf) * e, v2 = p.Vf * (1 - e);
+      return { v1, v2, w1: 0.5 * C1 * v1 * v1, w2: 0.5 * p.C2 * v2 * v2, wR: 0.5 * p.Cs * V0 * V0 * (1 - Math.exp(-2 * tn)) };
+    };
+    const gR = SB.range("sh-r", (v) => F(Math.pow(10, v), "Ω"), () => restart(false));
+    const gC = SB.range("sh-c", (v) => F(Math.pow(10, v) * 1e-6, "F"), () => restart(false));
+    const btn = $("sh-go");
+    function restart(go) { st.tn = 0; st.run = go; btn.textContent = "스위치 닫기 ▶"; cv.redraw(); stats(); }
+    btn.addEventListener("click", () => { if (st.tn > 0 && !st.run) restart(false); else st.run = true; });
+    const cv = SB.canvas("cv-share", (ctx, w, h) => {
+      const P = pal(), p = par(), s = at(st.tn), W0 = 0.5 * C1 * V0 * V0, narrow = w < 520;
+      const bb = narrow ? { x: 16, y: 34, w: w - 32, h: h * 0.42 - 44 } : { x: 18, y: 34, w: w * 0.38 - 24, h: h - 70 };
+      const gb = narrow ? { x: 40, y: h * 0.42 + 26, w: w - 52, h: h * 0.58 - 56 } : { x: w * 0.38 + 44, y: 30, w: w * 0.62 - 58, h: h - 64 };
+      SB.label(ctx, "에너지 (처음 50 µJ)", bb.x, bb.y - 18, { align: "left", size: 12, bold: true });
+      const bars = [["C₁", s.w1, P.accent], ["C₂", s.w2, P.accent2], ["R 열", s.wR, P.bad]];
+      const bw = bb.w / 3, base = bb.y + bb.h - 16;
+      ctx.save(); ctx.strokeStyle = P.faint; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(bb.x, base - (bb.h - 30)); ctx.lineTo(bb.x + bb.w, base - (bb.h - 30)); ctx.stroke(); ctx.restore();
+      bars.forEach(([lab, v, c], k) => {
+        const hh = ((bb.h - 30) * v) / W0, x = bb.x + k * bw + bw * 0.2;
+        ctx.fillStyle = c; ctx.globalAlpha = 0.85; ctx.fillRect(x, base - hh, bw * 0.6, hh); ctx.globalAlpha = 1;
+        SB.label(ctx, lab, x + bw * 0.3, base + 9, { size: 12, bold: true, color: c });
+        SB.label(ctx, fx(v * 1e6, 3), x + bw * 0.3, base - hh - 9, { size: 11, color: P.text });
+      });
+      const N = 120, d1 = [], d2 = [];
+      for (let j = 0; j <= N; j++) { const tn = (6 * j) / N, q = at(tn); d1.push([tn, q.v1]); d2.push([tn, q.v2]); }
+      const cut = (d) => d.filter((q) => q[0] <= st.tn).concat([[st.tn, PW.sample(d, st.tn)]]);
+      const ch = SB.chart(ctx, gb, { x: [0, 6], y: [0, 10.8], yTicks: [0, 2.5, 5, 7.5, 10], xTicks: [0, 1, 2, 3, 4, 5, 6], xFmt: (v) => (v ? v + "τ" : "0"), series: [{ data: d1, color: P.accent, width: 1.2, dash: [3, 3] }, { data: d2, color: P.accent2, width: 1.2, dash: [3, 3] }, { data: cut(d1), color: P.accent, width: 2.6 }, { data: cut(d2), color: P.accent2, width: 2.6 }], hlines: [{ y: p.Vf, color: P.faint, label: `V_f = ${fx(p.Vf)} V` }] });
+      dot(ctx, ch.X(st.tn), ch.Y(s.v1), P.accent, 5); dot(ctx, ch.X(st.tn), ch.Y(s.v2), P.accent2, 5);
+      SB.label(ctx, `v₁, v₂ (V) · τ = ${F(p.tau, "s")}`, gb.x + 2, gb.y - 13, { align: "left", size: 12, bold: true });
+    }, { aspect: 0.45, minHeight: 300, maxHeight: 360 });
+    function stats() {
+      const p = par(), wR = 0.5 * p.Cs * V0 * V0;
+      SB.stat("sh-rd", `V_f = ${fx(p.Vf)} V · τ = ${F(p.tau, "s")} · 열 ${F(wR, "J")} = 처음의 ${fx((100 * p.C2) / (C1 + p.C2), 3)}%`);
+    }
+    SB.loop("mini-share", (dt) => {
+      if (!st.run) return;
+      st.tn += dt * 2;
+      if (st.tn >= 6) { st.tn = 6; st.run = false; btn.textContent = "다시 ↺"; }
+      cv.redraw();
+    });
+    stats();
+  }
+
+  /* ================================================================ 드래그 숫자: DRAM 셀 */
+  SB.tangle("tg-dram", (v) => {
+    const cs = v.cs * 1e-15, cb = v.cb * 1e-15, n = (cs * v.v) / 1.602e-19, dv = (cs / (cs + cb)) * (v.v / 2), loss = 0.5 * ((cs * cb) / (cs + cb)) * Math.pow(v.v / 2, 2);
+    return { n: n < 1e4 ? `약 ${Math.round(n / 10) * 10}개` : `약 ${fx(n / 1e4, 3)}만 개`, dv: F(dv, "V"), loss: F(loss, "J") };
+  });
+
+  /* ================================================================ 드릴: 저장 에너지 */
+  SB.drill("drill-energy", () => {
+    const r = Math.random();
+    if (r < 0.35) {
+      const C = pick([1, 2.2, 4.7, 10, 22, 47, 100, 470]), V = pick([3.3, 5, 12, 15, 24, 48]), wv = 0.5 * C * 1e-6 * V * V * 1e3;
+      return { q: `<p>\\(C = ${C}\\) µF 커패시터가 \\(${V}\\) V로 충전되어 있다. 저장 에너지는 몇 mJ인가?</p>`, answer: wv, label: "w =", unit: "mJ", tol: "1%",
+        sol: `\\(w = \\tfrac12Cv^2 = \\tfrac12(${C}\\times10^{-6})(${V})^2 = ${Ckt.num(wv, 4)}\\) mJ` };
+    }
+    if (r < 0.7) {
+      const L = pick([0.1, 0.47, 1, 2.2, 10, 47]), I = pick([0.5, 1, 2, 3, 5, 10]), wv = 0.5 * L * 1e-3 * I * I * 1e3;
+      return { q: `<p>\\(L = ${L}\\) mH 인덕터에 \\(${I}\\) A가 흐른다. 저장 에너지는 몇 mJ인가?</p>`, answer: wv, label: "w =", unit: "mJ", tol: "1%",
+        sol: `\\(w = \\tfrac12Li^2 = \\tfrac12(${L}\\times10^{-3})(${I})^2 = ${Ckt.num(wv, 4)}\\) mJ` };
+    }
+    const C1 = pick([1, 2, 4.7, 10]), C2 = pick([1, 2.2, 3.3, 10]), V0 = pick([5, 10, 12, 20]);
+    const loss = 0.5 * ((C1 * C2) / (C1 + C2)) * V0 * V0;
+    return { q: `<p>\\(${V0}\\) V로 충전된 \\(C_1 = ${C1}\\) µF를 빈 \\(C_2 = ${C2}\\) µF에 저항을 거쳐 연결했다. 전하 나눔이 끝날 때까지 열로 사라진 에너지는 몇 µJ인가?</p>`, answer: loss, label: "손실 =", unit: "µJ", tol: "1%",
+      sol: `\\(\\Delta w = \\tfrac12\\dfrac{C_1C_2}{C_1 + C_2}V_0^2 = \\tfrac12\\cdot\\dfrac{(${C1})(${C2})}{${C1} + ${C2}}\\cdot${V0}^2 = ${Ckt.num(loss, 4)}\\) µJ (저항값과 무관)` };
+  });
+
+  /* ================================================================ 드래그 숫자: 직렬 커패시터 */
+  SB.tangle("tg-series", (v) => {
+    const s = v.c1 + v.c2, ceq = (v.c1 * v.c2) / s;
+    return { ceq: `${fx(ceq)} µF`, q: `${fx(ceq * v.V)} µC`, v1: `${fx((v.c2 / s) * v.V)} V`, v2: `${fx((v.c1 / s) * v.V)} V` };
+  });
+
+  /* ================================================================ 시뮬레이터: 결합 퍼즐 */
+  {
+    const GO = { C: [5e-6, 10e-6, 2e-6], L: [2e-3, 1e-3, 4e-3] };
+    const mk = (t, u, src) => `${src}; W 0,0 1.5,0; ${t} ${t}4 1.5,0 1.5,3.2 2.2${u} lp=r; W 1.5,0 4.4,0; ${t} ${t}1 4.4,0 4.4,1.6 2.2${u} lp=r; ${t} ${t}2 4.4,1.6 4.4,3.2 2.2${u} lp=r; W 4.4,1.6 7.7,1.6; ${t} ${t}3 7.7,1.6 7.7,3.2 2.2${u} lp=r; W 0,3.2 7.7,3.2; GND 0,3.2`;
+    const st = { el: "C", goal: 0 };
+    const val = (V, t) => [1, 2, 3, 4].map((k) => V.S.get(t + k));
+    const eqC = ([a, b, c, d]) => d + (a * (b + c)) / (a + b + c);
+    const eqL = ([a, b, c, d]) => 1 / (1 / d + 1 / (a + (b * c) / (b + c)));
+    /** 10 V를 건 커패시터 전압, 1 A를 흘린 인덕터 전류 (소자 1–4) */
+    function share(t, x) {
+      if (t === "C") { const s = x[0] + x[1] + x[2], v1 = (10 * (x[1] + x[2])) / s, v2 = (10 * x[0]) / s; return [v1, v2, v2, 10]; }
+      const lb = x[0] + (x[1] * x[2]) / (x[1] + x[2]), i4 = lb / (x[3] + lb), i1 = 1 - i4;
+      return [i1, (i1 * x[2]) / (x[1] + x[2]), (i1 * x[1]) / (x[1] + x[2]), i4];
+    }
+    function overlay(t) {
+      return (ctx, V) => {
+        const P = pal(), q = share(t, val(V, t)).map((v) => F(v, t === "C" ? "V" : "A"));
+        if (ctx.canvas.clientWidth < 480) return;
+        q.forEach((s, k) => {
+          const g = V.S.by[t + (k + 1)]._geom; if (!g || !g.M) return;
+          pill(ctx, s, g.M[0] + g.hw + 8, g.M[1] + 21, P.accent2, "left");
+        });
+      };
+    }
+    const mkView = (t) => Ckt.view("cv-cb" + t, mk(t, t === "C" ? "u" : "m", t === "C" ? 'V Vt 0,0 0,3.2 10 label="10 V" lp=l' : 'I It 0,3.2 0,0 1 label="1 A" lp=l'), {
+      analysis: false, maxHeight: 330, bounds: [-1.7, -0.5, 9.6, 3.8], edit: Object.fromEntries([1, 2, 3, 4].map((k) => [t + k, t === "C" ? { min: 1e-6, max: 1e-5, snap: "E6" } : { min: 1e-3, max: 1e-2, snap: "E6" }])),
+      overlay: overlay(t), onChange: () => stats(),
+    });
+    const VC = mkView("C"), VL = mkView("L");
+    function stats() {
+      const t = st.el, V = t === "C" ? VC : VL, eq = (t === "C" ? eqC : eqL)(val(V, t)), tg = GO[t][st.goal], err = Math.abs(eq / tg - 1);
+      SB.stat("cb-eq", F(eq, t === "C" ? "F" : "H"));
+      SB.stat("cb-t", F(tg, t === "C" ? "F" : "H") + " ± 1%");
+      SB.stat("cb-ok", err < 0.01 ? "✔ 성공!" : `오차 ${fx(err * 100, 2)}%`);
+      $("cb-k4").textContent = t === "C" ? "각 소자 전압 (C₁·C₂·C₃·C₄)" : "각 소자 전류 (L₁·L₂·L₃·L₄)";
+      SB.stat("cb-each", share(t, val(V, t)).map((v) => fx(v, 3)).join(" · ") + (t === "C" ? " V" : " A"));
+    }
+    SB.seg("cb-el", (v) => { st.el = v; $("cb-wrap-C").hidden = v !== "C"; $("cb-wrap-L").hidden = v !== "L"; stats(); });
+    SB.seg("cb-goal", (v) => { st.goal = +v; stats(); });
+    stats();
+  }
+
+  /* ================================================================ 미니: 정현파 전압과 전류 */
+  {
+    const Cc = 1e-6, Ll = 1e-3, FR = [100, 1e5], ZR = [0.3, 3000], f0 = 1 / (TAU * Math.sqrt(Ll * Cc));
+    const st = { el: "C", f: 1000, ph: 0 };
+    const Xf = (f) => (st.el === "C" ? 1 / (TAU * f * Cc) : TAU * f * Ll);
+    const cv = SB.canvas("cv-sine", (ctx, w, h, self) => {
+      const P = pal(), isC = st.el === "C", z = Xf(st.f);
+      const top = { x: 46, y: 26, w: w - 60, h: h * 0.36 - 26 }, bot = { x: 52, y: h * 0.36 + 44, w: w - 84, h: h * 0.64 - 98 };
+      const iS = [], vS = [];
+      for (let k = 0; k <= 200; k++) { const u = k / 100, a = TAU * u - st.ph; iS.push([u, Math.sin(a)]); vS.push([u, Math.sin(a + (isC ? -Math.PI / 2 : Math.PI / 2))]); }
+      SB.chart(ctx, top, { x: [0, 2], y: [-1.25, 1.25], yTicks: [-1, 0, 1], xTicks: [0, 0.5, 1, 1.5, 2], xFmt: (v) => (v ? v + "T" : "0"), yFmt: () => "", series: [{ data: iS, color: P.accent, width: 2.4 }, { data: vS, color: P.bad, width: 2.4 }] });
+      SB.label(ctx, "i: 진폭 1 mA", top.x + 2, top.y - 13, { align: "left", size: 12, bold: true, color: P.accent });
+      SB.label(ctx, `v: 진폭 ${F(z * 1e-3, "V")} · ${isC ? "90° 늦음" : "90° 앞섬"}`, top.x + top.w, top.y - 13, { align: "right", size: 12, bold: true, color: P.bad });
+      const fs = Ckt.logspace(FR[0], FR[1], 100);
+      const ch = SB.chart(ctx, bot, { x: FR, y: ZR, logX: true, logY: true, xFmt: (v) => fLab(v) + (w < 520 ? "" : "Hz"), yFmt: (v) => fLab(v) + "Ω",
+        series: [{ data: fs.map((f) => [f, 1 / (TAU * f * Cc)]), color: isC ? P.bad : P.faint, width: isC ? 2.6 : 1.4 }, { data: fs.map((f) => [f, TAU * f * Ll]), color: isC ? P.faint : P.bad, width: isC ? 1.4 : 2.6 }],
+        vlines: [{ x: f0, color: P.faint, label: "5.03 kHz" }] });
+      SB.label(ctx, "1/ωC", ch.X(160), ch.Y(1 / (TAU * 160 * Cc)) + 16, { align: "left", size: 12, bold: isC, color: isC ? P.bad : P.dim });
+      SB.label(ctx, "ωL", ch.X(4e4), ch.Y(TAU * 4e4 * Ll) + 16, { align: "left", size: 12, bold: !isC, color: isC ? P.dim : P.bad });
+      SB.label(ctx, "V_m/I_m (Ω)", bot.x + 2, bot.y - 13, { align: "left", size: 12, bold: true });
+      const hx = ch.X(st.f), hy = ch.Y(z);
+      handle(ctx, hx, hy, P.bad);
+      self._ch = ch; self._h = [hx, hy];
+    }, { aspect: 0.62, minHeight: 330, maxHeight: 420 });
+    function stats() { const z = Xf(st.f); SB.stat("sn-r", `f = ${F(st.f, "Hz")} · V_m/I_m = ${F(z, "Ω")} · v가 i보다 90° ${st.el === "C" ? "늦다" : "앞선다"}`); }
+    SB.seg("sn-el", (v) => { st.el = v; cv.redraw(); stats(); });
+    SB.drag(cv, { handles: () => (cv._h ? [{ id: "f", x: cv._h[0], y: cv._h[1], r: 16 }] : []), move: (id, x) => { if (!id || !cv._ch) return; st.f = Number(clamp(invXlog(cv._ch, FR, x), FR[0], FR[1]).toPrecision(3)); stats(); } });
+    SB.loop("mini-sine", (dt) => { st.ph = (st.ph + dt * 2.2) % TAU; cv.redraw(); });
+    stats();
+  }
+
+  /* ================================================================ 시뮬레이터: 실제 부품의 |Z| */
+  {
+    const PRE = {
+      C: [{ k: "100 nF 0402", a: 100e-9, b: 0.5e-9, c: 0.02 }, { k: "10 µF 0805", a: 10e-6, b: 0.8e-9, c: 0.005 }, { k: "100 µF 전해", a: 100e-6, b: 8e-9, c: 0.15 }, { k: "1 nF C0G", a: 1e-9, b: 0.25e-9, c: 0.1 }],
+      L: [{ k: "10 µH 파워", a: 10e-6, b: 5e-12, c: 0.02, d: 20e3 }, { k: "1 µH 칩", a: 1e-6, b: 0.5e-12, c: 0.3, d: 5e3 }],
+    };
+    const LIM = { C: { a: [100e-12, 1e-3], b: [0.05e-9, 20e-9], c: [0.5e-3, 5] }, L: { a: [0.1e-6, 1e-3], b: [0.1e-12, 50e-12], c: [1e-3, 5], d: [100, 1e5] } };
+    const FR = [1e3, 1e9], ZR = [1e-3, 1e5], fA = 1e4, fB = 5e8, fD = 2e3;
+    const st = { el: "C", p: Object.assign({}, PRE.C[0]), fc: 1e6 };
+    const ideal = $("esr-ideal");
+    function Z(f) {
+      const w = TAU * f, p = st.p;
+      if (st.el === "C") return X.of(p.c, w * p.b - 1 / (w * p.a));
+      const y = X.add(X.add(X.inv(X.of(p.c, w * p.a)), X.of(0, w * p.b)), X.of(1 / p.d, 0));
+      return X.inv(y);
+    }
+    const f0 = () => 1 / (TAU * Math.sqrt(st.p.a * st.p.b));
+    function buildPre() {
+      const box = $("esr-pre");
+      box.innerHTML = PRE[st.el].map((q, k) => `<button type="button" data-k="${k}"${k === 0 ? ' class="on"' : ""}>${q.k}</button>`).join("");
+    }
+    $("esr-pre").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      st.p = Object.assign({}, PRE[st.el][+b.dataset.k]);
+      [...$("esr-pre").children].forEach((x) => x.classList.toggle("on", x === b));
+      cv.redraw(); stats();
+    });
+    const cv = SB.canvas("cv-esr", (ctx, w, h, self) => {
+      const P = pal(), isC = st.el === "C", p = st.p, ff = f0();
+      const box = { x: 58, y: 34, w: w - 86, h: h - 68 };
+      const fs = Ckt.logspace(FR[0], FR[1], 400), series = [];
+      const line = (fn) => fs.map((f) => [f, fn(TAU * f)]);
+      if (ideal.checked) series.push({ data: line((om) => (isC ? 1 / (om * p.a) : om * p.a)), color: P.dim, width: 1.4, dash: [6, 4] });
+      if (isC) series.push({ data: line((om) => om * p.b), color: P.faint, width: 1.2, dash: [3, 4] }, { data: [[FR[0], p.c], [FR[1], p.c]], color: P.faint, width: 1.2, dash: [3, 4] });
+      else series.push({ data: line((om) => 1 / (om * p.b)), color: P.faint, width: 1.2, dash: [3, 4] }, { data: [[FR[0], p.c], [FR[1], p.c]], color: P.faint, width: 1.2, dash: [3, 4] }, { data: [[FR[0], p.d], [FR[1], p.d]], color: P.faint, width: 1.2, dash: [3, 4] });
+      series.push({ data: fs.map((f) => [f, X.abs(Z(f))]), color: P.accent, width: 2.8 });
+      const zc = Z(st.fc);
+      const ch = SB.chart(ctx, box, { x: FR, y: ZR, logX: true, logY: true, xFmt: (v) => fLab(v) + (w < 520 ? "" : "Hz"), yFmt: (v) => fLab(v) + "Ω", series,
+        vlines: [{ x: ff, color: P.warn }, { x: st.fc, color: P.faint, dash: [2, 3] }], points: [{ x: st.fc, y: X.abs(zc), color: P.accent, r: 5 }] });
+      const hs = isC
+        ? [["a", fA, 1 / (TAU * fA * p.a), "C"], ["b", fB, TAU * fB * p.b, "ESL"], ["c", ff, p.c, "ESR"]]
+        : [["a", fA, TAU * fA * p.a, "L"], ["b", fB, 1 / (TAU * fB * p.b), "C_p"], ["c", fD, p.c, "DCR"], ["d", ff, p.d, "R_p"]];
+      self._hs = [];
+      hs.forEach(([id, f, z, lab]) => {
+        const x = ch.X(f), y = ch.Y(clamp(z, ZR[0], ZR[1]));
+        handle(ctx, x, y, id === "c" || id === "d" ? P.warn : P.accent2);
+        SB.label(ctx, lab, x + (id === "b" ? -14 : 14), y - 16, { align: id === "b" ? "right" : "left", size: 12, bold: true, color: P.text });
+        self._hs.push({ id, x, y, r: 16 });
+      });
+      SB.label(ctx, isC ? "용량성(−90°)" : "유도성(+90°)", ch.X(3e3), ch.Y(ZR[0]) - 12, { align: "left", size: 11, color: P.dim });
+      SB.label(ctx, isC ? "유도성(+90°)" : "용량성(−90°)", ch.X(6e8), ch.Y(ZR[0]) - 12, { align: "right", size: 11, color: P.dim });
+      SB.label(ctx, "f₀ " + F(ff, "Hz"), ch.X(ff) + 5, isC ? box.y + 10 : box.y + box.h - 40, { align: "left", size: 11, bold: true, color: P.warn });
+      self._ch = ch;
+    }, { aspect: 0.7, minHeight: 320, maxHeight: 440 });
+    function stats() {
+      const p = st.p, isC = st.el === "C", z = Z(st.fc), ph = (Math.atan2(z.im, z.re) * 180) / Math.PI;
+      $("esr-k1").textContent = isC ? "C · ESL · ESR" : "L · Cp · DCR · Rp";
+      SB.stat("esr-par", isC ? `${F(p.a, "F")} · ${F(p.b, "H")} · ${F(p.c, "Ω")}` : `${F(p.a, "H")} · ${F(p.b, "F")} · ${F(p.c, "Ω")} · ${F(p.d, "Ω")}`);
+      SB.stat("esr-f0", F(f0(), "Hz"));
+      SB.stat("esr-z", `${F(X.abs(z), "Ω")} @ ${F(st.fc, "Hz")}`);
+      SB.stat("esr-kind", ph < -45 ? `커패시터처럼 (${fx(ph, 2)}°)` : ph > 45 ? `인덕터처럼 (+${fx(ph, 2)}°)` : `저항처럼 (${fx(ph, 2)}°)`);
+    }
+    SB.drag(cv, {
+      handles: () => cv._hs || [], free: true,
+      move: (id, x, y) => {
+        const ch = cv._ch; if (!ch) return;
+        if (id == null) { if (x >= ch.box.x && x <= ch.box.x + ch.box.w) st.fc = invXlog(ch, FR, x); stats(); return; }
+        const z = invYlog(ch, ZR, y), isC = st.el === "C", L = LIM[st.el];
+        let v;
+        if (id === "a") v = isC ? 1 / (TAU * fA * z) : z / (TAU * fA);
+        else if (id === "b") v = isC ? z / (TAU * fB) : 1 / (TAU * fB * z);
+        else v = z;
+        st.p[id] = Number(clamp(v, L[id][0], L[id][1]).toPrecision(2));
+        [...$("esr-pre").children].forEach((b) => b.classList.remove("on"));
+        stats();
+      },
+    });
+    ideal.addEventListener("change", () => cv.redraw());
+    SB.seg("esr-el", (v) => { st.el = v; st.p = Object.assign({}, PRE[v][0]); st.fc = 1e6; buildPre(); cv.redraw(); stats(); });
+    buildPre(); cv.redraw(); stats();
+  }
+
+  /* ================================================================ 시뮬레이터: 디커플링 설계 */
+  {
+    const PARTS = [
+      { k: "470 µF 폴리머", s: "470µ", C: 470e-6, r: 8e-3, l: 2.5e-9 },
+      { k: "22 µF 0805", s: "22µ", C: 22e-6, r: 3e-3, l: 0.8e-9 },
+      { k: "2.2 µF 0402", s: "2.2µ", C: 2.2e-6, r: 8e-3, l: 0.5e-9 },
+      { k: "220 nF 0201", s: "220n", C: 220e-9, r: 20e-3, l: 0.3e-9 },
+    ];
+    const VRM = { r: 0.5e-3, l: 20e-9 }, BAND = [1e4, 30e6], ZT = 10e-3, FR = [1e4, 1e8], ZR = [1e-4, 10];
+    const n = [1, 0, 2, 2], fs = Ckt.logspace(FR[0], FR[1], 300);
+    let cur = 1e6;
+    const zPart = (q, f, m) => { const w = TAU * f; return X.scale(X.of(q.r, w * q.l - 1 / (w * q.C)), 1 / m); };
+    function Ztot(f) {
+      let y = X.inv(X.of(VRM.r, TAU * f * VRM.l));
+      PARTS.forEach((q, k) => { if (n[k] > 0) y = X.add(y, X.inv(zPart(q, f, n[k]))); });
+      return X.abs(X.inv(y));
+    }
+    const ctrl = $("pdn-ctrl");
+    let anchor = ctrl.firstElementChild;
+    PARTS.forEach((q, k) => {
+      const row = document.createElement("div");
+      row.className = "pdn-row";
+      row.innerHTML = `<span>${q.k}<small>ESR ${F(q.r, "Ω")} · ESL ${F(q.l, "H")}</small></span><button class="btn" type="button" data-k="${k}" data-d="-1" aria-label="${q.k} 빼기">−</button><span class="n" id="pdn-c${k}">${n[k]}</span><button class="btn" type="button" data-k="${k}" data-d="1" aria-label="${q.k} 더하기">+</button>`;
+      anchor.after(row); anchor = row;
+    });
+    ctrl.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-k]"); if (!b) return;
+      const k = +b.dataset.k; n[k] = clamp(n[k] + +b.dataset.d, 0, 20); $("pdn-c" + k).textContent = n[k]; cv.redraw(); stats();
+    });
+    $("pdn-clr").addEventListener("click", () => { n.fill(0); PARTS.forEach((q, k) => ($("pdn-c" + k).textContent = 0)); cv.redraw(); stats(); });
+    const each = $("pdn-each");
+    each.addEventListener("change", () => cv.redraw());
+    function worst() { let m = 0, wf = 0; for (const f of fs) { if (f < BAND[0] || f > BAND[1]) continue; const z = Ztot(f); if (z > m) { m = z; wf = f; } } return [m, wf]; }
+    const cv = SB.canvas("cv-pdn", (ctx, w, h, self) => {
+      const P = pal(), box = { x: 58, y: 34, w: w - 88, h: h - 68 }, series = [];
+      series.push({ data: fs.map((f) => [f, X.abs(X.of(VRM.r, TAU * f * VRM.l))]), color: P.dim, width: 1.2, dash: [5, 4] });
+      if (each.checked) PARTS.forEach((q, k) => { if (n[k]) series.push({ data: fs.map((f) => [f, X.abs(zPart(q, f, n[k]))]), color: P.series[(k + 1) % 5], width: 1.3 }); });
+      series.push({ data: fs.map((f) => [f, Ztot(f)]), color: P.accent, width: 3 });
+      const [m, wf] = worst(), zc = Ztot(cur);
+      const ch = SB.chart(ctx, box, { x: FR, y: ZR, logX: true, logY: true, xFmt: (v) => fLab(v) + (w < 520 ? "" : "Hz"), yFmt: (v) => fLab(v) + "Ω", series,
+        bands: [{ x0: BAND[0], x1: BAND[1], color: "rgba(127,127,127,0.10)" }], hlines: [{ y: ZT, color: P.bad, dash: [6, 4], label: "목표 10 mΩ", width: 1.6 }],
+        vlines: [{ x: cur, color: P.faint, dash: [2, 3] }], points: [{ x: wf, y: m, color: m > ZT ? P.bad : P.ok, r: 5 }, { x: cur, y: zc, color: P.accent, r: 4 }] });
+      SB.label(ctx, `${F(zc, "Ω")} @ ${F(cur, "Hz")}`, clamp(ch.X(cur) + 6, box.x + 4, box.x + box.w - 120), box.y + 12, { align: "left", size: 11, color: P.text });
+      SB.label(ctx, "VRM", ch.X(4e7), ch.Y(TAU * 4e7 * VRM.l) + 14, { size: 11, color: P.dim });
+      if (each.checked) PARTS.forEach((q, k) => { if (!n[k]) return; const f = 1 / (TAU * Math.sqrt(q.l * q.C)); SB.label(ctx, q.s, ch.X(f), ch.Y(q.r / n[k]) + 14, { size: 10.5, color: P.series[(k + 1) % 5] }); });
+      self._ch = ch;
+    }, { aspect: 0.66, minHeight: 320, maxHeight: 440 });
+    function stats() {
+      const [m, wf] = worst(), tot = n.reduce((a, b) => a + b, 0), ok = m <= ZT;
+      SB.stat("pdn-max", F(m, "Ω"));
+      SB.stat("pdn-fw", F(wf, "Hz"));
+      SB.stat("pdn-n", `${tot}개 (${n.join("·")})`);
+      SB.stat("pdn-ok", ok ? (tot <= 9 ? "✔ 통과 — 최소 개수!" : "✔ 통과") : `✗ 목표의 ${fx(m / ZT, 2)}배`);
+    }
+    SB.drag(cv, { handles: () => [], free: true, move: (id, x) => { const ch = cv._ch; if (!ch) return; cur = clamp(invXlog(ch, FR, x), FR[0], FR[1]); } });
+    stats();
+  }
+
+  /* ================================================================ 시뮬레이터: 적분기·미분기 */
+  {
+    const f = 1000, T = 1 / f, A = 1, VS = 12;
+    const SI = Ckt.schematic('V Vi 0,1.5 0,3.5 label="v_i"; R R1 0,1.5 2,1.5 10k; W 2,1.5 3,1.5; W 2,1.5 2,0.3; C C1 2,0.3 5,0.3 10n; W 5,0.3 5,2; OA U1 4,2; W 3,2.5 3,3.5; W 0,3.5 3,3.5; GND 1.5,3.5; W 5,2 6,2; P out 6,2 "v_o" pos=r; W 2,0.3 2,-0.9; R Rf 2,-0.9 5,-0.9 100k; W 5,-0.9 5,0.3');
+    const SD = Ckt.schematic('V Vi 0,1.5 0,3.5 label="v_i"; R Rs 0,1.5 1.2,1.5 1k lp=b; C C1 1.2,1.5 2.4,1.5 10n; W 2.4,1.5 3,1.5; W 2.4,1.5 2.4,0.3; R R1 2.4,0.3 5,0.3 10k; W 5,0.3 5,2; OA U1 4,2; W 3,2.5 3,3.5; W 0,3.5 3,3.5; GND 1.5,3.5; W 5,2 6,2; P out 6,2 "v_o" pos=r');
+    const bI = SI.tightBounds(), bD = SD.tightBounds();
+    const st = { mode: "int", wave: "sq", t: 0, key: "", res: null };
+    const tri0 = (off) => ({ fn: (t) => { const x = (((t / T) % 1) + 1) % 1; return off + (x < 0.25 ? 4 * A * x : x < 0.75 ? 2 * A - 4 * A * x : -4 * A + 4 * A * x); } });
+    const src = (w, off) => (w === "sq" ? { pulse: [A + off, -A + off, T / 2, 1e-6, 1e-6, T / 2 - 1e-6, T] } : w === "tri" ? tri0(off) : { sin: [off, A, f] });
+    const gR = SB.range("int-R", (v) => F(Math.pow(10, v) * 1e3, "Ω"), () => upd());
+    const gC = SB.range("int-C", (v) => F(Math.pow(10, v) * 1e-9, "F"), () => upd());
+    const cDC = $("int-dc"), cFix = $("int-fix");
+    const par = () => ({ R: Number((Math.pow(10, gR()) * 1e3).toPrecision(3)), C: Number((Math.pow(10, gC()) * 1e-9).toPrecision(3)), off: cDC.checked ? 0.1 : 0, fix: cFix.checked, isI: st.mode === "int" });
+    function compute() {
+      const p = par(), key = [st.mode, st.wave, p.R, p.C, p.off, p.fix].join();
+      if (key === st.key) return;
+      st.key = key;
+      const nP = p.isI && p.off ? 20 : 4, tstop = nP * T;
+      let list, opt;
+      if (p.isI) {
+        list = [["V", "Vi", "in", "0", src(st.wave, p.off)], ["R", "R1", "in", "n", p.R], ["C", "C1", "n", "out", p.C, { ic: 0 }], ["R", "Rf", "n", "out", p.fix ? 10 * p.R : 1e12], ["OA", "U1", "0", "n", "out", {}]];
+        opt = { dt: T / (p.off ? 200 : 400), uic: true, method: "trap" };
+      } else {
+        const tauS = (p.R * p.C) / 10;
+        list = [["V", "Vi", "in", "0", src(st.wave, p.off)], ["R", "Rs", "in", "a", p.fix ? p.R / 10 : 1e-3], ["C", "C1", "a", "n", p.C], ["R", "R1", "n", "out", p.R], ["OA", "U1", "0", "n", "out", {}]];
+        opt = { dt: p.fix ? Math.max(T / 2000, Math.min(T / 400, tauS / 10)) : T / 400, method: "be" };
+      }
+      const r = Ckt.circuit(list).tran(tstop, opt);
+      st.res = r; st.tstop = tstop * 1e3;
+      if (!r.ok) return;
+      st.vi = r.xy(r.v("in"), 1e3);
+      st.vo = r.xy(r.v("out"), 1e3).map(([t, v]) => [t, clamp(v, -VS, VS)]);
+      let lo = Infinity, hi = -Infinity;
+      for (const [t, v] of st.vo) if (t >= st.tstop - 1 - 1e-9) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      st.pp = hi - lo; st.sat = Math.max(Math.abs(lo), Math.abs(hi)) >= VS - 1e-6;
+      if (st.t > st.tstop) st.t = 0;
+    }
+    function theory(p) {
+      const RC = p.R * p.C;
+      if (p.isI) return st.wave === "sq" ? A / (2 * f * RC) : st.wave === "tri" ? A / (4 * f * RC) : A / (Math.PI * f * RC);
+      return st.wave === "tri" ? 8 * A * f * RC : st.wave === "sin" ? 2 * TAU * f * RC * A : p.fix ? 2 * A * 10 : Infinity;
+    }
+    const cs = SB.canvas("cv-int-s", (ctx, w, h) => {
+      const p = par(), S = p.isI ? SI : SD;
+      S.set("R1", p.R); S.set("C1", p.C);
+      if (p.isI) { S.set("Rf", 10 * p.R); S.by.Rf.kv.label = p.fix ? undefined : "R_f 없음"; }
+      else { S.set("Rs", p.R / 10); S.by.Rs.kv.label = p.fix ? undefined : "R_s = 0"; }
+      ckDraw(ctx, S, p.isI ? bI : bD, { x: 6, y: 26, w: w - 12, h: h - 54 }, { dim: p.fix ? [] : [p.isI ? "Rf" : "Rs"], maxUnit: 60 });
+      SB.label(ctx, p.isI ? "적분기: v_o = −(1/RC)∫v_i dt" : "미분기: v_o = −RC dv_i/dt", 10, 14, { align: "left", size: 12, bold: true, color: pal().accent });
+    }, { aspect: 0.72, minHeight: 270, maxHeight: 340 });
+    const cv = SB.canvas("cv-int", (ctx, w, h, self) => {
+      const P = pal(), r = st.res;
+      if (!r || !r.ok) { SB.label(ctx, "계산 실패: " + (r && r.error), w / 2, h / 2, { color: P.bad }); return; }
+      let m = 1.2; st.vo.forEach(([, v]) => (m = Math.max(m, Math.abs(v)))); m = Math.min(13, nice(m));
+      const box = { x: 46, y: 28, w: w - 70, h: h - 58 }, tc = Math.min(st.t, st.tstop);
+      const ch = SB.chart(ctx, box, { x: [0, st.tstop], y: [-m * 1.08, m * 1.08], xFmt: (v) => (v === st.tstop ? v + " ms" : String(v)),
+        series: [{ data: st.vi, color: P.accent2, width: 1.6, dash: [5, 3] }, { data: st.vo, color: P.accent, width: 2.4 }],
+        hlines: m >= 12 ? [{ y: 12, color: P.bad, label: "+12 V 레일" }, { y: -12, color: P.bad }] : [], vlines: [{ x: tc, color: P.faint, dash: [3, 3] }] });
+      dot(ctx, ch.X(tc), ch.Y(PW.sample(st.vi, tc)), P.accent2, 4.5); dot(ctx, ch.X(tc), ch.Y(PW.sample(st.vo, tc)), P.accent, 5.5);
+      SB.label(ctx, "v_i (점선)", box.x + 2, box.y - 14, { align: "left", size: 12, bold: true, color: P.accent2 });
+      SB.label(ctx, `v_o = ${fx(PW.sample(st.vo, tc))} V`, box.x + box.w, box.y - 14, { align: "right", size: 12, bold: true, color: P.accent });
+      self._ch = ch;
+    }, { aspect: 0.72, minHeight: 270, maxHeight: 340 });
+    function stats() {
+      const p = par(), th = theory(p), r = st.res;
+      SB.stat("int-rc", F(p.R * p.C, "s"));
+      if (!r || !r.ok) { SB.stat("int-pp", "—"); return; }
+      SB.stat("int-pp", F(st.pp, "V") + (st.sat ? " (포화)" : ""));
+      SB.stat("int-th", isFinite(th) ? F(th, "V") : "∞ (바늘)");
+      const tryIt = p.isI && st.wave === "sq" && !p.off;
+      SB.stat("int-goal", !tryIt ? "적분기·사각파·직류 끔에서" : Math.abs(st.pp / 4 - 1) < 0.03 ? "✔ 성공! 4 Vpp" : `${fx(st.pp)} Vpp → 4 Vpp로`);
+    }
+    function upd() {
+      $("int-fix-k").innerHTML = st.mode === "int" ? "R<sub>f</sub> = 10R 병렬" : "R<sub>s</sub> = R/10 직렬";
+      compute(); cs.redraw(); cv.redraw(); stats();
+    }
+    SB.seg("int-mode", (v) => { st.mode = v; upd(); });
+    SB.seg("int-wave", (v) => { st.wave = v; upd(); });
+    cDC.addEventListener("change", upd); cFix.addEventListener("change", upd);
+    SB.drag(cv, { handles: () => [], free: true, move: (id, x) => { const ch = cv._ch; if (!ch) return; st.t = clamp(invX(ch, [0, st.tstop], x), 0, st.tstop); } });
+    const loop = SB.loop("sim-integ", (dt) => { if (!st.tstop) return; st.t += (dt * st.tstop) / 6; if (st.t > st.tstop) st.t = 0; cv.redraw(); });
+    SB.play("int-play", loop);
+    upd();
+  }
+
+  /* ================================================================ 드래그 숫자: 적분기 출력 */
+  SB.tangle("tg-integ", (v) => {
+    const RC = v.R * 1e3 * v.C * 1e-9, s = v.A / RC, pp = v.A / (2 * v.f * RC);
+    const note = pp > 24 ? "±12 V 전원이면 포화한다 — RC를 키워라." : `RC = ${F(RC, "s")}, 반주기 = ${F(1 / (2 * v.f), "s")}.`;
+    return { s: `${fx(s / 1000)} V/ms`, pp: F(pp, "V"), note };
+  });
+})();
+</script>
+</body>
+</html>
