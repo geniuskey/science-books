@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<title>마디 해석과 메시 해석 · 회로 이론 · SciBook</title>
+<meta name="description" content="마디 해석과 초마디, 메시 해석과 초메시, 종속 전원이 있는 회로, 행렬 형식과 수정 마디 해석(MNA)을 회로도를 누르고 끌며 익힌다 — 컨덕턴스 행렬 쌓기, 가우스 소거, 칩 전원망 IR 강하까지.">
+<!-- sb:seo -->
+<link rel="canonical" href="https://science.euiyun.com/circuit-theory/chapters/analysis-methods.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SciBook">
+<meta property="og:title" content="마디 해석과 메시 해석 · 회로 이론 · SciBook">
+<meta property="og:description" content="마디 해석과 초마디, 메시 해석과 초메시, 종속 전원이 있는 회로, 행렬 형식과 수정 마디 해석(MNA)을 회로도를 누르고 끌며 익힌다 — 컨덕턴스 행렬 쌓기, 가우스 소거, 칩 전원망 IR 강하까지.">
+<meta property="og:url" content="https://science.euiyun.com/circuit-theory/chapters/analysis-methods.html">
+<meta property="og:image" content="https://science.euiyun.com/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "name": "마디 해석과 메시 해석 · 회로 이론 · SciBook", "headline": "03 마디 해석과 메시 해석", "url": "https://science.euiyun.com/circuit-theory/chapters/analysis-methods.html", "inLanguage": "ko", "isAccessibleForFree": true, "image": "https://science.euiyun.com/og.png", "description": "마디 해석과 초마디, 메시 해석과 초메시, 종속 전원이 있는 회로, 행렬 형식과 수정 마디 해석(MNA)을 회로도를 누르고 끌며 익힌다 — 컨덕턴스 행렬 쌓기, 가우스 소거, 칩 전원망 IR 강하까지.", "publisher": {"@type": "Organization", "name": "SciBook", "url": "https://science.euiyun.com/"}, "learningResourceType": "interactive textbook chapter", "position": 3, "dateModified": "2026-12-04", "isPartOf": {"@type": "Book", "@id": "https://science.euiyun.com/circuit-theory/#book", "name": "회로 이론", "url": "https://science.euiyun.com/circuit-theory/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "SciBook", "item": "https://science.euiyun.com/"}, {"@type": "ListItem", "position": 2, "name": "회로 이론", "item": "https://science.euiyun.com/circuit-theory/"}, {"@type": "ListItem", "position": 3, "name": "03 마디 해석과 메시 해석", "item": "https://science.euiyun.com/circuit-theory/chapters/analysis-methods.html"}]}]}</script>
+<!-- /sb:seo -->
+<link rel="stylesheet" href="../../engine/css/scibook.css">
+<script src="../../engine/js/scibook.js"></script>
+<script src="../course.js"></script>
+<script src="../../engine/lib/circuit.js"></script>
+<style>
+  .mtx { border-collapse: collapse; font: 600 13px var(--mono); margin: 0 auto; font-variant-numeric: tabular-nums; }
+  .mtx th { font: 600 12px var(--font); color: var(--text-dim); padding: 3px 5px; white-space: nowrap; }
+  .mtx thead th { text-align: center; }
+  .mtx tbody th { text-align: right; }
+  .mtx td { min-width: 40px; height: 30px; text-align: center; border: 1px solid var(--border); background: var(--bg-elev); padding: 2px 4px; color: var(--text); transition: background .25s; }
+  .mtx td.eq { border: 0; background: transparent; min-width: 12px; color: var(--text-dim); padding: 0 2px; }
+  .mtx td.zero { color: var(--text-faint); }
+  .mtx td.hot { background: var(--accent-soft); color: var(--accent); }
+  .mtx.pickmode td[data-k] { cursor: pointer; }
+  .mtx.pickmode td[data-k]:hover { border-color: var(--accent-2); }
+  .mtx td.pick { box-shadow: inset 0 0 0 2px var(--accent-2); }
+  .mtx td.ok { background: var(--accent-soft); color: var(--accent); }
+  .mtx td.miss { background: color-mix(in srgb, var(--warn) 28%, transparent); }
+  .mtx td.bad { background: color-mix(in srgb, var(--bad) 24%, transparent); }
+  .stamp-box { padding: 12px 10px 14px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+  .stamp-box .table-wrap { margin: 0; border: 0; }
+  .stamp-msg { font-size: 14px; color: var(--text-dim); text-align: center; min-height: 1.4em; }
+  .stamp-msg.right { color: var(--ok); font-weight: 600; }
+  .stamp-msg.wrong { color: var(--bad); font-weight: 600; }
+  .netlist { font: 12.5px/1.55 var(--mono); margin: 0; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; white-space: pre; overflow-x: auto; color: var(--text-faint); }
+  .netlist b { color: var(--accent); }
+  .netlist span.on { color: var(--text); }
+  .ckt-mini { margin: 10px auto 4px; max-width: 520px; }
+  .gauss .katex-display { margin: 0.4em 0; }
+  .gauss .ckt-stack > div { min-width: 0; overflow-x: auto; }
+  .gauss-op { text-align: center; font-size: 14px; color: var(--text-dim); margin: 0; }
+  .stampfig .t-mono { font-size: 13px; fill: var(--text); }
+</style>
+</head>
+<body data-chapter="analysis-methods">
+<main class="chapter">
+  <header class="chapter-hero" data-prereq="resistive-circuits">
+    <div class="eyebrow">Chapter 03</div>
+    <h1>마디 해석과 메시 해석</h1>
+    <p class="lead">2장에서는 회로를 직렬·병렬로 묶고 펴서 풀었다. 그러나 다리 회로처럼 직렬도 병렬도 아닌 연결이 하나만 섞여도 그 방법은 막힌다. 이 장은 어떤 선형 회로에도 통하는 두 가지 체계적인 방법을 배운다. 마디 해석은 마디 전압을 미지수로 놓고 KCL을, 메시 해석은 메시 전류를 미지수로 놓고 KVL을 쓴다. 어느 쪽이든 결과는 연립 일차 방정식 \(\mathbf A\mathbf x = \mathbf b\)이고, 저항만 있으면 그 행렬을 회로도에서 눈으로 바로 적을 수 있다. 전압원·전류원·종속 전원이 끼어들 때의 요령(초마디·초메시)을 익힌 뒤, SPICE 같은 회로 시뮬레이터가 실제로 세우는 수정 마디 해석(MNA) 행렬과 그 풀이까지 간다. 마지막에는 마디가 수백 개인 칩 전원망의 IR 강하를 같은 방법으로 직접 풀어 본다. 먼저 아래 회로의 손잡이를 끌어 전원과 저항을 바꾸며 행렬 방정식이 어떻게 따라 바뀌는지 보자.</p>
+    <div class="hero-live" id="hero"><canvas id="cv-hero"></canvas><span class="hint">손잡이를 위아래로 끌고, 마디를 눌러 보세요</span></div>
+    <ul class="objectives">
+      <li>기준 마디를 정하고 마디 전압으로 KCL을 써서 마디 방정식을 세운다. 저항과 전류원만 있는 회로의 컨덕턴스 행렬 \(\mathbf G\)와 전류 벡터 \(\mathbf i\)를 회로도에서 눈으로 바로 적는다.</li>
+      <li>접지에 붙은 전압원은 마디 전압을 정해 주고, 떠 있는 전압원은 초마디(닫힌 면의 KCL 하나 + 구속식 하나)로 처리한다.</li>
+      <li>평면 회로에서 메시 전류로 KVL을 써서 저항 행렬 \(\mathbf R\)을 세우고, 공유 가지의 전류가 두 메시 전류의 차임을 이용해 가지 전류와 전압을 구한다. 전류원은 이미 아는 메시 전류나 초메시로 처리한다.</li>
+      <li>종속 전원이 있으면 제어 변수를 미지수로 표현해 넣고, 그 결과 행렬이 비대칭이 되며 특이해질 수도 있음을 설명한다.</li>
+      <li>미지수 개수(마디 \((N-1)-n_V\), 메시 \((B-N+1)-n_I\))를 세어 더 쉬운 방법을 고르고, 회로 시뮬레이터가 늘 마디 해석을 택하는 이유를 말한다.</li>
+      <li>소자 스탬프로 수정 마디 해석(MNA) 행렬을 세우고 전압원 가지 전류의 부호(SPICE 규약)를 해석하며, 가우스 소거로 \(\mathbf G\mathbf v = \mathbf i\)를 푼다. 칩 전원망의 IR 강하를 큰 희소 행렬로 계산한다.</li>
+    </ul>
+  </header>
+
+  <!-- ============================================================ -->
+  <section id="nodal">
+    <h2>마디 해석</h2>
+    <p>2장의 직렬·병렬 줄이기는 회로를 한 덩어리씩 지워 나가는 방법이다. 손으로는 빠르지만 무엇을 먼저 묶을지 매번 눈으로 찾아야 하고, 다리 회로 앞에서는 멈춘다. 체계적인 방법은 거꾸로 간다. 회로를 줄이지 않고, 몇 개의 미지수를 정해 키르히호프 법칙을 빠짐없이 적은 다음 연립 방정식을 푼다. 미지수를 무엇으로 고르느냐에 따라 마디 해석과 메시 해석으로 나뉜다.</p>
+    <p><span class="term">마디 해석</span><span class="en">(nodal analysis)</span>은 마디 전압을 미지수로 삼는다. 먼저 마디 하나를 골라 <span class="term">기준 마디</span><span class="en">(reference node)</span>로 정하고 그 전위를 0 V로 둔다. 회로도에서는 접지 기호로 표시하며, 보통 가지가 가장 많이 모이는 마디나 전원의 음극을 고른다. 나머지 마디 \(k\)의 기준 마디에 대한 전압이 <span class="term">마디 전압</span><span class="en">(node voltage)</span> \(v_k\)다. 마디가 \(N\)개(기준 포함)면 미지수는 \(N - 1\)개다. 기준 마디를 다른 곳으로 옮기면 모든 마디 전압이 같은 상수만큼 바뀌지만, 두 마디 사이의 전압과 가지 전류는 하나도 바뀌지 않는다.</p>
+    <p>마디 전압을 알면 모든 가지의 전압이 정해진다. 마디 \(a\)와 \(b\) 사이 저항의 전압은 \(v_a - v_b\)이고, 옴의 법칙으로 그 전류도 마디 전압으로 쓸 수 있다.</p>
+    <div class="formula">$$i_{a\to b} = \frac{v_a - v_b}{R} = G\,(v_a - v_b)$$<div class="where">저항 \(R\)을 지나 \(a\)에서 \(b\)로 흐르는 전류. \(G = 1/R\)은 컨덕턴스(S). 접지로 가는 저항이면 \(v_b = 0\). 이 한 줄 덕분에 KCL을 마디 전압만으로 쓸 수 있다.</div></div>
+    <p>그러므로 기준이 아닌 마디마다 "저항으로 나가는 전류의 합 = 전류원이 넣어 주는 전류의 합"을 쓰면 \(N - 1\)개의 미지수에 \(N - 1\)개의 방정식이 생긴다. 기준 마디의 KCL은 따로 쓰지 않는다. 나머지 식을 모두 더하면 나오는 식이라 새 정보가 없다. 아래 네 단계가 마디 해석의 전부다.</p>
+    <figure class="diagram steps" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='I Is1 0,2 0,0 3m; W 0,0 1.5,0; R R1 1.5,0 1.5,2 2k show=both; R R2 1.5,0 4,0 4k show=both; R R3 4,0 4,2 4k show=both; W 4,0 5.5,0; I Is2 5.5,2 5.5,0 1m show=both lp=r; W 0,2 5.5,2; GND 2.75,2; N 1 1.5,0 "마디 1" color=acc; N 2 4,0 "마디 2" color=acc; TXT 4.6,2.45 "기준 마디 (0 V)" color=acc'></div>
+        <div class="ckt" data-only="2" data-ckt='I Is1 0,2 0,0 3m; W 0,0 1.5,0; R R1 1.5,0 1.5,2 2k show=both; R R2 1.5,0 4,0 4k show=both; R R3 4,0 4,2 4k show=both; W 4,0 5.5,0; I Is2 5.5,2 5.5,0 1m show=both lp=r; W 0,2 5.5,2; GND 2.75,2; N 1 1.5,0 "v_1" color=acc; N 2 4,0 "v_2" color=acc; TXT 4.6,2.45 "기준 마디 (0 V)" color=dim'></div>
+        <div class="ckt" data-only="3" data-hl="R1,R2,R3" data-ckt='I Is1 0,2 0,0 3m; W 0,0 1.5,0; R R1 1.5,0 1.5,2 2k i=i_1; R R2 1.5,0 4,0 4k i=i_2; R R3 4,0 4,2 4k i=i_3; W 4,0 5.5,0; I Is2 5.5,2 5.5,0 1m lp=r; W 0,2 5.5,2; GND 2.75,2; N 1 1.5,0 "v_1" pos=tl; N 2 4,0 "v_2"'></div>
+        <div class="ckt" data-only="4" data-solve="dc" data-show="v" data-ckt='I Is1 0,2 0,0 3m; W 0,0 1.5,0; R R1 1.5,0 1.5,2 2k; R R2 1.5,0 4,0 4k; R R3 4,0 4,2 4k; W 4,0 5.5,0; I Is2 5.5,2 5.5,0 1m lp=r; W 0,2 5.5,2; GND 2.75,2; N 1 1.5,0 "v_1"; N 2 4,0 "v_2"'></div>
+      </div>
+      <ol class="steps-cap">
+        <li>마디를 센다. 같은 도선으로 이어진 점은 모두 한 마디다. 위 왼쪽, 위 오른쪽, 아래 전체 — 마디는 세 개다. 아래 마디를 기준(0 V)으로 정한다.</li>
+        <li>기준이 아닌 두 마디의 전압 \(v_1\), \(v_2\)를 미지수로 둔다. 미지수는 \(N - 1 = 2\)개다.</li>
+        <li>저항마다 전류를 마디 전압으로 쓴다: \(i_1 = v_1/R_1\), \(i_2 = (v_1 - v_2)/R_2\), \(i_3 = v_2/R_3\). 마디마다 KCL: 마디 1에서 \(i_1 + i_2 = I_{s1}\), 마디 2에서 \(-i_2 + i_3 = I_{s2}\).</li>
+        <li>두 식을 연립해 풀면 \(v_1 = 5.6\) V, \(v_2 = 4.8\) V(예제 3.1). 마디 전압이 정해지면 모든 가지 전류와 전력이 바로 나온다.</li>
+      </ol>
+      <figcaption>마디 해석의 네 단계. 전류원 \(I_{s1} = 3\) mA, \(I_{s2} = 1\) mA가 각각 마디 1, 2로 전류를 넣는다.</figcaption>
+    </figure>
+    <div class="example" data-title="두 마디 회로">
+      <p>위 그림의 회로(\(R_1 = 2\) kΩ, \(R_2 = R_3 = 4\) kΩ, \(I_{s1} = 3\) mA, \(I_{s2} = 1\) mA)에서 마디 전압 \(v_1\), \(v_2\)와 \(R_2\)의 전류를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 마디 2개(기준 제외) → 미지수 2개. 마디마다 "저항으로 나가는 전류 = 전류원이 넣는 전류". 저항은 kΩ, 전류는 mA, 전압은 V로 쓰면 1 kΩ × 1 mA = 1 V라 10의 거듭제곱이 모두 사라진다(컨덕턴스는 mS).</div>
+        <div class="step"><b>풀이</b> 마디 1: \(\dfrac{v_1}{2} + \dfrac{v_1 - v_2}{4} = 3\), 마디 2: \(\dfrac{v_2 - v_1}{4} + \dfrac{v_2}{4} = 1\). 정리하면 \(0.75v_1 - 0.25v_2 = 3\), \(-0.25v_1 + 0.5v_2 = 1\). 둘째 식에서 \(v_1 = 2v_2 - 4\)를 첫째에 넣으면 \(1.5v_2 - 3 - 0.25v_2 = 3\), \(v_2 = 4.8\) V, \(v_1 = 5.6\) V. \(i_{R_2} = (5.6 - 4.8)/4 = 0.2\) mA(마디 1 → 2).</div>
+        <div class="answer">\(v_1 = 5.6\) V, \(v_2 = 4.8\) V, \(i_{R_2} = 0.2\) mA (마디 1에서 2로)</div>
+        <div class="step"><b>검토</b> 마디 1: \(R_1\)으로 2.8 mA, \(R_2\)로 0.2 mA, 합 3 mA ✓. 마디 2: 들어오는 0.2 + 1 = 1.2 mA가 \(R_3\)으로 나간다(\(4.8/4 = 1.2\)) ✓. 두 전류원이 내는 전력 \(3(5.6) + 1(4.8) = 21.6\) mW는 세 저항의 소비 \(15.68 + 0.16 + 5.76\) mW와 같다.</div>
+      </details>
+    </div>
+    <h3>컨덕턴스 행렬을 눈으로 세우기</h3>
+    <p>예제 3.1의 두 식을 행렬로 쓰면 규칙이 보인다.</p>
+    <div class="formula">$$\begin{bmatrix} G_1 + G_2 & -G_2 \\ -G_2 & G_2 + G_3 \end{bmatrix}\begin{bmatrix} v_1 \\ v_2\end{bmatrix} = \begin{bmatrix} I_{s1} \\ I_{s2}\end{bmatrix},\qquad G_k = \frac{1}{R_k}$$</div>
+    <div class="def"><span class="def-k"><span class="term">컨덕턴스 행렬</span><span class="en">(conductance matrix)</span></span>
+      <p>저항과 독립 전류원만 있는 회로의 마디 방정식은 \(\mathbf G\mathbf v = \mathbf i\) 꼴이고, 각 성분은 회로도에서 바로 읽힌다.</p>
+      <ul>
+        <li>대각 성분 \(G_{kk}\) = 마디 \(k\)에 붙은 모든 컨덕턴스의 합. <span class="term">자기 컨덕턴스</span><span class="en">(self-conductance)</span>라 한다</li>
+        <li>비대각 성분 \(G_{kj}\) = −(마디 \(k\)와 \(j\)를 직접 잇는 컨덕턴스의 합). <span class="term">상호 컨덕턴스</span><span class="en">(mutual conductance)</span>라 하며, 직접 이어지지 않으면 0</li>
+        <li>오른쪽 \(i_k\) = 마디 \(k\)로 들어가는 전류원 전류의 합(나가는 방향이면 −)</li>
+      </ul>
+    </div>
+    <p>이렇게 회로도를 보고 바로 적는 방법을 <span class="term">관찰법</span><span class="en">(inspection method)</span>이라 한다. 규칙에서 두 성질이 곧바로 나온다. 마디 \(k\)–\(j\) 사이 저항은 \(G_{kj}\)와 \(G_{jk}\)에 똑같이 들어가므로 \(\mathbf G\)는 <b>대칭</b>이다. 또 대각 성분은 같은 행 비대각 성분의 절댓값 합보다 작지 않고, 접지로 가는 저항이 있으면 더 크다 — <span class="term">대각 우세</span><span class="en">(diagonal dominance)</span>. 대각 우세 행렬은 행 교환 없이도 가우스 소거가 안정하게 돌아간다(7절). 단, 관찰법은 종속 전원이나 전압원이 없을 때만 그대로 맞는다(2절·5절).</p>
+    <div class="tangle" id="tg-nodal">
+      <p>예제 3.1에서 \(I_{s1} =\) <span class="tn" data-var="I1" data-min="0" data-max="10" data-step="0.5" data-unit=" mA">3.0</span>, \(R_1 =\) <span class="tn" data-var="R1" data-min="0.5" data-max="10" data-step="0.5" data-unit=" kΩ">2.0</span>, \(R_2 =\) <span class="tn" data-var="R2" data-min="0.5" data-max="20" data-step="0.5" data-unit=" kΩ">4.0</span>, \(R_3 =\) <span class="tn" data-var="R3" data-min="0.5" data-max="10" data-step="0.5" data-unit=" kΩ">4.0</span>, \(I_{s2} =\) <span class="tn" data-var="I2" data-min="-5" data-max="5" data-step="0.5" data-unit=" mA">1.0</span>이면 \(G_{11} =\) <span class="tn-out" data-out="G11"></span>, \(G_{12} = G_{21} =\) <span class="tn-out" data-out="G12"></span>, \(G_{22} =\) <span class="tn-out" data-out="G22"></span>, \(\det\mathbf G =\) <span class="tn-out" data-out="det"></span>이고, \(v_1 =\) <span class="tn-out" data-out="v1"></span>, \(v_2 =\) <span class="tn-out" data-out="v2"></span>이다. \(R_2\)에는 <span class="tn-out" data-out="i2"></span>가 흐른다.</p>
+    </div>
+    <div class="example" data-title="세 마디 회로를 관찰법으로">
+      <figure class="diagram"><div class="ckt" data-ckt='I I1 0,2 0,0 6m lp=l; W 0,0 1.5,0; R R1 1.5,0 1.5,2 2k show=both; R R2 1.5,0 3.5,0 2k show=both; R R3 3.5,0 3.5,2 4k show=both; R R4 3.5,0 5.5,0 2k show=both; R R5 5.5,0 5.5,2 1k show=both; W 5.5,0 7,0; I I2 7,2 7,0 3m; W 0,2 7,2; GND 3.5,2; N 1 1.5,0 "v_1"; N 2 3.5,0 "v_2"; N 3 5.5,0 "v_3"'></div><figcaption>머리 그림의 회로(처음 값). 마디 2에는 전류원이 없다.</figcaption></figure>
+      <p>위 회로의 마디 방정식을 관찰법으로 행렬 꼴로 적고 마디 전압을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 컨덕턴스(mS): \(G_1 = G_2 = G_4 = 0.5\), \(G_3 = 0.25\), \(G_5 = 1\). 대각 = 마디에 붙은 컨덕턴스 합, 비대각 = −(사이 컨덕턴스), 우변 = 들어오는 전류원.</div>
+        <div class="step"><b>풀이</b> \(G_{11} = 0.5 + 0.5 = 1\), \(G_{22} = 0.5 + 0.25 + 0.5 = 1.25\), \(G_{33} = 0.5 + 1 = 1.5\), \(G_{12} = G_{21} = -0.5\), \(G_{23} = G_{32} = -0.5\), \(G_{13} = 0\)(마디 1과 3을 직접 잇는 저항이 없다).
+          $$\begin{bmatrix} 1 & -0.5 & 0 \\ -0.5 & 1.25 & -0.5 \\ 0 & -0.5 & 1.5\end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ v_3\end{bmatrix} = \begin{bmatrix} 6 \\ 0 \\ 3\end{bmatrix}$$
+          가우스 소거(7절에서 한 단계씩 본다)로 풀면 \(v_3 = 3.6\), \(v_2 = 4.8\), \(v_1 = 8.4\) V.</div>
+        <div class="answer">\(v_1 = 8.4\) V, \(v_2 = 4.8\) V, \(v_3 = 3.6\) V</div>
+        <div class="step"><b>검토</b> 마디 2: \(R_2\)로 들어오는 \((8.4 - 4.8)/2 = 1.8\) mA가 \(R_3\)(\(4.8/4 = 1.2\) mA)과 \(R_4\)(\((4.8 - 3.6)/2 = 0.6\) mA)로 나뉜다 ✓. 머리 그림의 처음 값과 같은지 확인하라.</div>
+      </details>
+    </div>
+    <div class="sim" id="sim-stamp">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>G 행렬 쌓기: 저항 하나가 남기는 네 칸</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-stamp"></canvas><span class="hint">소자를 누른다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>모드</span><div class="seg" id="stamp-mode"><button data-value="build" class="on">쌓기</button><button data-value="quiz">도전</button></div></div>
+          <div class="ctrl-row"><button class="btn" id="stamp-all" type="button">모두 쌓기</button><button class="btn" id="stamp-clear" type="button">비우기</button></div>
+          <div class="ctrl-row"><button class="btn primary" id="stamp-check" type="button">확인</button><button class="btn" id="stamp-next" type="button">다음 문제</button></div>
+          <pre class="netlist" id="stamp-net"></pre>
+        </div>
+      </div>
+      <div class="stamp-box"><div class="stamp-msg" id="stamp-msg"></div><div class="table-wrap"><table class="mtx" id="stamp-tbl"></table></div></div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">쌓은 소자</span><span class="v" id="stamp-count">—</span></div>
+        <div class="stat"><span class="k">해 v (V)</span><span class="v" id="stamp-sol">—</span></div>
+        <div class="stat"><span class="k">도전 점수</span><span class="v" id="stamp-score">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 마디 1과 3을 잇는 \(R_e\)를 눌러 네 칸 \((1,1), (3,3), (1,3), (3,1)\)에 \(\pm 0.1\) mS가 생기는지 보라. 접지로 가는 \(R_a\)는 왜 한 칸뿐인가? ② 전류원 \(I_a\), \(I_b\)는 행렬이 아니라 오른쪽 벡터에 들어간다. ③ "도전"에서는 강조된 소자가 건드리는 칸(우변 포함)을 모두 고르고 확인을 누른다. 다섯 번 연속으로 맞히면 관찰법은 끝이다.</div>
+    </div>
+    <div class="drill" id="drill-nodal" data-title="마디 방정식 계수 반복 연습"></div>
+    <div class="callout semi"><strong>떠 있는 마디와 SPICE의 GMIN</strong><p>회로 시뮬레이터도 이 절과 똑같이 기준 마디(넷리스트의 0번 마디)를 정하고 나머지 마디마다 KCL 한 줄을 세운다. 그래서 어떤 마디에서 접지까지 직류 경로가 없으면 — 커패시터로만 이어진 MOSFET 게이트, 끊긴 배선 조각, 전류원 두 개가 직렬로 물린 마디 — \(\mathbf G\)의 그 행이 0이거나 다른 행에 종속되어 행렬이 특이해지고 "singular matrix"나 "no DC path to ground" 오류가 난다. SPICE는 모든 마디와 접지 사이에 아주 작은 컨덕턴스 GMIN(기본 \(10^{-12}\) S)을 달아 이를 피한다. 대각 성분에 \(10^{-12}\)을 더하는 것과 같다(이 책의 회로 해석기도 같은 방법을 쓴다). 다만 GMIN은 증상을 가릴 뿐이라, 떠 있는 마디의 전압은 GMIN에 따라 아무 값이나 될 수 있다. 특이에 가까운 행렬에서 수치 해법이 어떻게 흔들리는지는 → <a href="https://semi.euiyun.com/tcad/chapters/numerics.html">SemiBooks TCAD › 수치 해법</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="supernode">
+    <h2>전압원과 초마디</h2>
+    <p>전압원은 마디 해석의 골칫거리다. 저항과 달리 전압원의 전류는 양단 전압으로 정해지지 않는다. 같은 12 V 전원이 1 mA를 낼 수도, 1 A를 낼 수도 있다. 그래서 "나가는 전류를 마디 전압으로 쓴다"는 1절의 요령이 전압원 가지에서 막힌다. 대신 전압원은 마디 전압 사이의 관계를 직접 알려 준다. 경우는 둘이다.</p>
+    <div class="compare">
+      <div><h4>접지에 붙은 전압원</h4><p>한 단자가 기준 마디에 붙어 있으면 다른 단자의 마디 전압이 곧바로 정해진다(\(v_k = V_s\)). 그 마디는 미지수에서 빠지고, 이웃 마디의 식에서 \(v_k\) 자리에 숫자가 들어간다. 미지수가 하나 준다.</p></div>
+      <div><h4>떠 있는 전압원</h4><p>두 단자가 모두 기준이 아닌 마디에 붙어 있으면 두 마디 전압의 차만 정해진다(\(v_a - v_b = V_s\)). 이때는 전압원과 두 끝 마디를 한 덩어리로 묶은 초마디를 쓴다.</p></div>
+    </div>
+    <div class="def"><span class="def-k"><span class="term">초마디</span><span class="en">(supernode)</span></span>
+      <p>떠 있는 전압원(과 그에 병렬인 소자)과 그 두 끝 마디를 둘러싼 닫힌 면. KCL은 마디뿐 아니라 닫힌 면에도 성립하므로(2장) 초마디를 떠나는 전류의 합은 전류원이 넣어 주는 전류와 같다. 전압원의 전류는 면 안에서만 돌기 때문에 식에 나타나지 않는다. 여기에 <span class="term">구속 방정식</span><span class="en">(constraint equation)</span> \(v_a - v_b = V_s\)를 더하면 미지수와 방정식의 수가 맞는다.</p>
+    </div>
+    <figure class="diagram steps" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='I Is 0,2 0,0 6m lp=l; W 0,0 1.5,0; R R1 1.5,0 1.5,2 1k show=both; R R2 1.5,0 3.5,0 2k show=both; R R3 3.5,0 3.5,2 4k show=both; V Vs 3.5,0 5.5,0 2 show=both; R R4 5.5,0 5.5,2 4k show=both; W 0,2 5.5,2; GND 2.5,2; N 1 1.5,0 "v_1"; N 2 3.5,0 "v_2"; N 3 5.5,0 "v_3"'></div>
+        <div class="ckt" data-only="2" data-hl="Vs" data-dim="Is,R1" data-ckt='I Is 0,2 0,0 6m lp=l; W 0,0 1.5,0; R R1 1.5,0 1.5,2 1k show=both; R R2 1.5,0 3.5,0 2k show=both i=i_2; R R3 3.5,0 3.5,2 4k show=both i=i_3; V Vs 3.5,0 5.5,0 2 show=both color=acc; R R4 5.5,0 5.5,2 4k show=both i=i_4; W 0,2 5.5,2; GND 2.5,2; N 1 1.5,0 "v_1" pos=tl; N 2 3.5,0 "v_2" color=acc; N 3 5.5,0 "v_3" color=acc; TXT 4.5,-1.15 "초마디" color=acc'></div>
+        <div class="ckt" data-only="3" data-hl="Vs" data-ckt='I Is 0,2 0,0 6m lp=l; W 0,0 1.5,0; R R1 1.5,0 1.5,2 1k; R R2 1.5,0 3.5,0 2k; R R3 3.5,0 3.5,2 4k; V Vs 3.5,0 5.5,0 2; R R4 5.5,0 5.5,2 4k; W 0,2 5.5,2; GND 2.5,2; N 1 1.5,0 "v_1"; N 2 3.5,0 "v_2"; N 3 5.5,0 "v_3"; TXT 4.5,-0.85 "v_2 − v_3 = 2 V" color=acc'></div>
+        <div class="ckt" data-only="4" data-solve="dc" data-show="v" data-show-i="Vs" data-ckt='I Is 0,2 0,0 6m lp=l; W 0,0 1.5,0; R R1 1.5,0 1.5,2 1k; R R2 1.5,0 3.5,0 2k; R R3 3.5,0 3.5,2 4k lp=l; V Vs 3.5,0 5.5,0 2; R R4 5.5,0 5.5,2 4k; W 0,2 5.5,2; GND 2.5,2; N 1 1.5,0 "v_1"; N 2 3.5,0 "v_2"; N 3 5.5,0 "v_3"'></div>
+      </div>
+      <ol class="steps-cap">
+        <li>전압원 \(V_s\)가 마디 2와 3 사이에 떠 있다. 마디 2의 KCL을 쓰려면 \(V_s\)를 지나는 전류가 필요한데, 그 값은 옴의 법칙으로 쓸 수 없다.</li>
+        <li>마디 2, 3과 \(V_s\)를 하나로 묶어 초마디로 본다. 이 덩어리를 드나드는 전류는 \(i_2\), \(i_3\), \(i_4\)뿐이다. 마디 1은 보통 마디처럼 둔다.</li>
+        <li>식 세 개(kΩ·mA·V): 마디 1 \(\;v_1/1 + (v_1 - v_2)/2 = 6\), 초마디 \(\;(v_2 - v_1)/2 + v_2/4 + v_3/4 = 0\), 구속식 \(\;v_2 - v_3 = 2\).</li>
+        <li>풀면 \(v_1 = 5\) V, \(v_2 = 3\) V, \(v_3 = 1\) V. 전압원 전류는 나중에 마디 3의 KCL로 따로 구한다: \(i_{V_s} = v_3/4 = 0.25\) mA.</li>
+      </ol>
+      <figcaption>초마디로 떠 있는 전압원 처리하기(예제 3.3). 미지수 셋(\(v_1, v_2, v_3\))에 마디 KCL 하나, 초마디 KCL 하나, 구속식 하나.</figcaption>
+    </figure>
+    <div class="example" data-title="초마디">
+      <p>위 그림의 회로(\(I_s = 6\) mA, \(R_1 = 1\) kΩ, \(R_2 = 2\) kΩ, \(R_3 = R_4 = 4\) kΩ, \(V_s = 2\) V)에서 세 마디 전압과 전압원 \(V_s\)가 흡수하는 전력을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 떠 있는 \(V_s\) → 마디 2·3을 초마디로 묶는다. 미지수 3개: 마디 1 KCL + 초마디 KCL + 구속식.</div>
+        <div class="step"><b>풀이</b> 마디 1: \(1.5v_1 - 0.5v_2 = 6\). 초마디: \(-0.5v_1 + 0.75v_2 + 0.25v_3 = 0\). 구속식 \(v_3 = v_2 - 2\)를 넣으면 \(-0.5v_1 + v_2 = 0.5\), 곧 \(v_2 = 0.5 + 0.5v_1\). 마디 1 식에 넣으면 \(1.25v_1 - 0.25 = 6\), \(v_1 = 5\) V, \(v_2 = 3\) V, \(v_3 = 1\) V. 마디 3의 KCL: \(R_4\)로 나가는 \(1/4 = 0.25\) mA는 \(V_s\)에서 와야 하므로 \(V_s\)의 + 단자로 0.25 mA가 들어가 − 단자로 나온다.</div>
+        <div class="answer">\(v_1 = 5\) V, \(v_2 = 3\) V, \(v_3 = 1\) V. \(V_s\)는 \(2 \times 0.25 = 0.5\) mW를 흡수한다.</div>
+        <div class="step"><b>검토</b> 초마디 KCL: \(R_2\)로 들어오는 \((5 - 3)/2 = 1\) mA = \(R_3\)의 0.75 mA + \(R_4\)의 0.25 mA ✓. 전압원이 늘 전력을 내는 것은 아니다. 주변 회로가 + 단자로 전류를 밀어 넣으면 충전되는 전지처럼 흡수한다.</div>
+      </details>
+    </div>
+    <div class="predict" data-for="mini-super">
+      <p>같은 회로에서 \(V_s\)를 2 V에서 4 V로 올렸다. \(v_2\)와 \(v_3\)는 어떻게 될까?</p>
+      <div class="opts"><button class="opt">\(v_2\)만 2 V 오르고 \(v_3\)는 그대로다</button><button class="opt">\(v_3\)만 2 V 내려가고 \(v_2\)는 그대로다</button><button class="opt" data-correct>\(v_2\)는 조금 오르고 \(v_3\)는 더 많이 내려가, 차가 4 V가 된다</button><button class="opt">둘 다 2 V씩 오른다</button></div>
+      <div class="quiz-exp">구속식은 차만 정한다. 초마디 전체가 어디에 자리 잡을지는 초마디 KCL과 마디 1의 식이 함께 정한다. 풀면 \(v_2 = 3.6\) V, \(v_3 = -0.4\) V. 아래에서 \(V_s\) 손잡이를 끌어 확인하라.</div>
+    </div>
+    <figure class="mini" id="mini-super">
+      <div class="mini-view"><canvas id="cv-super"></canvas><span class="hint">V<sub>s</sub>·I<sub>s</sub> 손잡이를 위아래로 끈다</span></div>
+      <div class="mini-ctrl">
+        <label class="check"><input type="checkbox" id="super-box" checked> 초마디 경계 보기</label>
+        <span class="readout" id="super-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>점선 상자가 초마디다. 상자를 가로지르는 전류는 \(R_2\), \(R_3\), \(R_4\)의 세 개뿐이고 그 합(나가는 쪽 +)은 늘 0이다. 전압원 전류는 상자 안에서만 돌아 초마디 KCL에 나타나지 않는다. \(V_s\)를 음수로 내리거나 \(I_s\)를 바꾸며 전압원이 전력을 내는지 흡수하는지도 보라.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="mesh">
+    <h2>메시 해석</h2>
+    <p>이번에는 미지수를 전류로 잡는다. 가지가 서로 건너지 않게 종이 위에 그릴 수 있는 회로를 <span class="term">평면 회로</span><span class="en">(planar circuit)</span>, 어떻게 다시 그려도 건너는 곳이 남는 회로를 <span class="term">비평면 회로</span><span class="en">(nonplanar circuit)</span>라 한다. 평면 회로의 가지들은 종이를 여러 개의 창으로 나눈다. 안에 다른 가지를 품지 않은 창의 테두리 고리가 <span class="term">메시</span><span class="en">(mesh)</span>다. 메시마다 테두리를 따라 도는 가상의 전류 <span class="term">메시 전류</span><span class="en">(mesh current)</span> \(i_1, i_2, \dots\)를 둔다. 이 책은 모두 시계 방향으로 잡는다.</p>
+    <p><span class="term">메시 해석</span><span class="en">(mesh analysis)</span>이 편한 까닭은 KCL이 저절로 만족되기 때문이다. 메시 전류는 어느 마디로 들어가든 같은 크기로 다시 나오니까. 바깥 테두리에만 속한 가지에는 그 메시 전류 하나가 흐르고, 두 메시가 함께 쓰는 가지에는 두 메시 전류가 반대 방향으로 지나가므로 실제 전류는 둘의 차다. 남은 일은 메시마다 KVL을 쓰는 것뿐이다. 가지 \(B\)개, 마디 \(N\)개인 연결된 평면 회로의 메시 수는 \(B - N + 1\)이다.</p>
+    <div class="formula">$$i_{\text{공유}} = i_1 - i_2,\qquad \sum_{\text{메시 }k}(\text{저항 전압 강하}) = \sum_{\text{메시 }k}(\text{전원 전압 상승})$$<div class="where">공유 가지의 전류는 \(i_1\)의 방향을 양으로 잰 값. KVL은 메시를 시계 방향으로 한 바퀴 돌며, 저항에서 떨어지는 전압 \(R \times\)(그 가지의 실제 전류)의 합이 같은 방향으로 만나는 전원의 전압 상승(− 극에서 + 극으로)의 합과 같다는 식이다.</div></div>
+    <figure class="diagram">
+      <svg viewBox="0 0 800 290" role="img" aria-label="평면 회로의 세 메시와 비평면 회로 K33의 비교">
+        <g>
+          <path d="M200 50 L80 150 L200 250 C-20 260 -20 40 200 50 Z" class="f-acc2-soft" opacity="0.8"/>
+          <path d="M200 50 L320 150 L80 150 Z" class="f-acc-soft"/>
+          <path d="M80 150 L320 150 L200 250 Z" fill="var(--accent-2-soft)" opacity="0.45"/>
+          <g stroke="var(--text)" stroke-width="2.4" fill="none">
+            <path d="M200 50 L80 150 L200 250 L320 150 Z"/><path d="M80 150 L320 150"/>
+            <path d="M200 50 C-20 40 -20 260 200 250"/>
+          </g>
+          <g fill="var(--bg-elev)" stroke="var(--text)" stroke-width="2">
+            <rect x="126" y="86" width="26" height="14" transform="rotate(-40 139 93)"/><rect x="248" y="86" width="26" height="14" transform="rotate(40 261 93)"/>
+            <rect x="126" y="200" width="26" height="14" transform="rotate(40 139 207)"/><rect x="248" y="200" width="26" height="14" transform="rotate(-40 261 207)"/>
+            <rect x="187" y="143" width="26" height="14"/>
+          </g>
+          <circle cx="35" cy="150" r="14" fill="var(--bg-elev)" stroke="var(--text)" stroke-width="2"/><text class="t" x="35" y="148" text-anchor="middle" style="font-size:12px">+</text><text class="t" x="35" y="160" text-anchor="middle" style="font-size:12px">−</text>
+          <g fill="var(--text)"><circle cx="200" cy="50" r="5"/><circle cx="80" cy="150" r="5"/><circle cx="320" cy="150" r="5"/><circle cx="200" cy="250" r="5"/></g>
+          <text class="t t-acc" x="200" y="122" text-anchor="middle" style="font-weight:700">1</text>
+          <text class="t" x="200" y="200" text-anchor="middle" style="font-weight:700;fill:var(--accent-2)">2</text>
+          <text class="t" x="80" y="95" text-anchor="middle" style="font-weight:700;fill:var(--accent-2)">3</text>
+          <text class="t" x="200" y="282" text-anchor="middle" style="font-weight:700">평면: 마디 4, 가지 6, 메시 3</text>
+        </g>
+        <g>
+          <g stroke="var(--canvas-bg)" stroke-width="9" fill="none">
+            <path d="M470 60 L600 220 M470 60 L730 220 M600 60 L470 220 M600 60 L730 220 M730 60 L470 220 M730 60 L600 220"/>
+          </g>
+          <g stroke="var(--text)" stroke-width="2.4" fill="none">
+            <path d="M470 60 L470 220 M600 60 L600 220 M730 60 L730 220"/>
+            <path d="M470 60 L600 220"/><path d="M600 60 L470 220"/>
+            <path d="M600 60 L730 220"/><path d="M730 60 L600 220"/>
+            <path d="M470 60 L730 220"/><path d="M730 60 L470 220"/>
+          </g>
+          <g fill="var(--text)"><circle cx="470" cy="60" r="6"/><circle cx="600" cy="60" r="6"/><circle cx="730" cy="60" r="6"/><circle cx="470" cy="220" r="6"/><circle cx="600" cy="220" r="6"/><circle cx="730" cy="220" r="6"/></g>
+          <g fill="none" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="3 3"><circle cx="535" cy="140" r="11"/><circle cx="665" cy="140" r="11"/><circle cx="600" cy="140" r="11"/></g>
+          <text class="t" x="600" y="30" text-anchor="middle" style="font-weight:700">비평면: 어떻게 다시 그려도 건너는 곳이 남는다</text>
+          <text class="t" x="600" y="260" text-anchor="middle">마디 6, 가지 9 — 마디 해석만 된다</text>
+          <text class="t t-dim" x="600" y="282" text-anchor="middle">(점선 동그라미: 연결되지 않은 교차)</text>
+        </g>
+      </svg>
+      <figcaption>왼쪽은 휘트스톤 다리에 전원 가지를 더한 평면 회로다. 가지 여섯 개가 평면을 세 창(메시 1–3)으로 나눈다. 오른쪽 회로(그래프 \(K_{3,3}\))는 어떻게 다시 배치해도 가지가 적어도 한 번은 건너므로 "창"이 정의되지 않는다. 메시 해석은 평면 회로에만 쓰이고, 마디 해석은 어느 회로에나 쓰인다.</figcaption>
+    </figure>
+    <h3>저항 행렬</h3>
+    <p>메시 방정식도 저항과 독립 전압원만 있으면 회로도에서 바로 적힌다. 마디 해석과 정확히 짝을 이루는(쌍대) 규칙이다.</p>
+    <div class="def"><span class="def-k"><span class="term">저항 행렬</span><span class="en">(resistance matrix)</span></span>
+      <p>메시 방정식 \(\mathbf R\mathbf i = \mathbf v\)에서(메시 전류는 모두 시계 방향)</p>
+      <ul>
+        <li>\(R_{kk}\) = 메시 \(k\)를 이루는 모든 저항의 합</li>
+        <li>\(R_{kj}\) = −(메시 \(k\)와 \(j\)가 공유하는 저항의 합)</li>
+        <li>\(v_k\) = 메시 \(k\)를 시계 방향으로 돌며 만나는 전원 전압 상승(− → +)의 합</li>
+      </ul>
+    </div>
+    <p>\(\mathbf G\)처럼 \(\mathbf R\)도 대칭이고 대각 우세다. 메시 전류를 일부는 시계, 일부는 반시계로 잡으면 공유 저항의 부호가 +로 바뀌어 규칙이 흐트러지므로 방향을 통일하는 편이 낫다.</p>
+    <div class="tangle" id="tg-mesh">
+      <div class="ckt ckt-mini" data-ckt='V V1 0,0 0,2 10 label="V_1"; R R1 0,0 2.5,0 2k; R R3 2.5,0 2.5,2 3k label="R_3" i=i_3 lp=r; R R2 2.5,0 5,0 1k; V V2 5,0 5,2 2 label="V_2" lp=r; W 0,2 5,2; GND 2.5,2; MESH 1.25,1 "i_1"; MESH 3.75,1 "i_2"'></div>
+      <p>왼쪽 \(V_1 =\) <span class="tn" data-var="V1" data-min="0" data-max="20" data-step="0.5" data-unit=" V">10.0</span>, 오른쪽 \(V_2 =\) <span class="tn" data-var="V2" data-min="-10" data-max="20" data-step="0.5" data-unit=" V">2.0</span>(둘 다 + 위), \(R_1 = 2\) kΩ, \(R_2 = 1\) kΩ, 공유 \(R_3 =\) <span class="tn" data-var="R3" data-min="0.5" data-max="20" data-step="0.5" data-unit=" kΩ">3.0</span>이면 \(R_{11} =\) <span class="tn-out" data-out="R11"></span>, \(R_{12} =\) <span class="tn-out" data-out="R12"></span>, \(R_{22} =\) <span class="tn-out" data-out="R22"></span>이고 \(i_1 =\) <span class="tn-out" data-out="i1"></span>, \(i_2 =\) <span class="tn-out" data-out="i2"></span>, 공유 가지 전류 \(i_3 = i_1 - i_2 =\) <span class="tn-out" data-out="i3"></span>이다.</p>
+    </div>
+    <div class="example" data-title="세 메시 회로">
+      <figure class="diagram"><div class="ckt" data-ckt='V V1 0,0 0,2 15 show=both; R Ra 0,0 2,0 1k show=both; R Rd 2,0 2,2 3k show=both lp=r; R Rb 2,0 4,0 1k show=both; R Re 4,0 4,2 4k show=both lp=r; R Rc 4,0 6,0 2k show=both; V V2 6,0 6,2 3 show=both lp=r; W 0,2 6,2; GND 3,2; MESH 1,1 "i_1"; MESH 3,1 "i_2"; MESH 5,1 "i_3"'></div><figcaption>메시 세 개가 가로로 이어진 회로. \(R_d\)는 메시 1·2가, \(R_e\)는 메시 2·3이 함께 쓴다.</figcaption></figure>
+      <p>세 메시 전류, \(R_d\)와 \(R_e\)의 전류(아래 방향), \(V_2\)의 전력을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 관찰법으로 \(\mathbf R\)(kΩ)과 \(\mathbf v\)(V)를 적는다. 메시 3은 시계 방향으로 돌며 \(V_2\)를 + 에서 − 로 지나므로 전압 강하, 곧 우변에 \(-V_2\).</div>
+        <div class="step"><b>풀이</b>
+          $$\begin{bmatrix} 4 & -3 & 0 \\ -3 & 8 & -4 \\ 0 & -4 & 6\end{bmatrix}\begin{bmatrix} i_1 \\ i_2 \\ i_3\end{bmatrix} = \begin{bmatrix} 15 \\ 0 \\ -3\end{bmatrix}$$
+          셋째 식에서 \(i_3 = (4i_2 - 3)/6\), 첫째에서 \(i_1 = (15 + 3i_2)/4\). 둘째에 넣으면 \(-\tfrac{3}{4}(15 + 3i_2) + 8i_2 - \tfrac{4}{6}(4i_2 - 3) = 0\) → \(\left(8 - 2.25 - 2.667\right)i_2 = 11.25 - 2\) → \(i_2 = 3\) mA. 따라서 \(i_1 = 6\) mA, \(i_3 = 1.5\) mA. \(i_{R_d} = i_1 - i_2 = 3\) mA, \(i_{R_e} = i_2 - i_3 = 1.5\) mA. \(V_2\)에는 + 단자로 \(i_3 = 1.5\) mA가 들어간다.</div>
+        <div class="answer">\(i_1 = 6\) mA, \(i_2 = 3\) mA, \(i_3 = 1.5\) mA; \(R_d\) 3 mA, \(R_e\) 1.5 mA(아래로); \(V_2\)는 4.5 mW를 흡수</div>
+        <div class="step"><b>검토</b> 메시 2의 KVL: \(1(3) + 3(3 - 6) + 4(3 - 1.5) = 3 - 9 + 6 = 0\) ✓. 전력: \(V_1\)이 \(15 \times 6 = 90\) mW를 내고, 저항들이 \(36 + 27 + 9 + 9 + 4.5 = 85.5\) mW, \(V_2\)가 4.5 mW를 받는다 ✓.</div>
+      </details>
+    </div>
+    <div class="predict" data-for="sim-mesh">
+      <p>예제 3.4 회로에서 \(i_1 = 6\) mA, \(i_2 = 3\) mA다(둘 다 시계 방향). 공유 저항 \(R_d\)(3 kΩ)에 아래로 흐르는 전류와 그 양단 전압은?</p>
+      <div class="opts"><button class="opt">9 mA, 27 V</button><button class="opt" data-correct>3 mA, 9 V</button><button class="opt">6 mA, 18 V</button><button class="opt">0 — 두 메시 전류가 서로 지운다</button></div>
+      <div class="quiz-exp">\(R_d\)의 왼쪽 메시는 \(R_d\)를 아래로, 오른쪽 메시는 위로 지난다. 실제 전류는 \(6 - 3 = 3\) mA(아래), 전압 \(3 \times 3 = 9\) V. 아래 시뮬레이터에서 "메시 전류"와 "가지 전류" 보기를 번갈아 눌러 두 그림이 같은 흐름임을 확인하라.</div>
+    </div>
+    <div class="sim" id="sim-mesh">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>메시 전류: 공유 가지에는 차가 흐른다</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-mesh"></canvas><span class="hint">전원·저항 손잡이를 위아래로 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>보기</span><div class="seg" id="mesh-view"><button data-value="mesh" class="on">메시 전류</button><button data-value="branch">가지 전류</button></div></div>
+          <div class="table-wrap"><table class="mtx" id="mesh-tbl"></table></div>
+          <button class="btn" id="mesh-reset" type="button">예제 3.4 값으로</button>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">메시 전류 i₁ · i₂ · i₃</span><span class="v" id="mesh-i">—</span></div>
+        <div class="stat"><span class="k">R<sub>d</sub> 전류 i₁ − i₂</span><span class="v" id="mesh-d">—</span></div>
+        <div class="stat"><span class="k">R<sub>e</sub> 전류 i₂ − i₃</span><span class="v" id="mesh-e">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① "메시 전류" 보기에서 세 고리의 점이 각자 돈다. "가지 전류"로 바꾸면 공유 가지에서는 두 고리의 차만 남는다. ② \(V_2\)를 키워 \(i_3\)을 0으로 만들어 보라. 그때 \(R_e\)의 전류는 \(i_2\)와 같다. 더 키우면 메시 3이 거꾸로 돈다(\(i_3 &lt; 0\)). ③ \(R_d\)를 아주 작게 하면 메시 1과 2가 거의 따로 논다. 오른쪽 \(\mathbf R\)의 어느 칸이 바뀌는지 보라.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="supermesh">
+    <h2>전류원과 초메시</h2>
+    <p>메시 해석의 골칫거리는 전류원이다. 마디 해석의 전압원과 정확히 짝을 이룬다. 전류원 양단 전압은 그 전류로 정해지지 않으므로 KVL에 그 전압을 쓸 수 없다. 대신 전류원은 메시 전류 사이의 관계를 알려 준다.</p>
+    <div class="compare">
+      <div><h4>바깥 가지의 전류원</h4><p>한 메시에만 속한 가지에 전류원이 있으면 그 메시 전류가 곧 전원 전류다(방향이 같으면 +, 반대면 −). 그 메시의 KVL은 필요 없고 미지수가 하나 준다.</p></div>
+      <div><h4>공유 가지의 전류원</h4><p>두 메시가 함께 쓰는 가지에 있으면 두 메시 전류의 차만 정해진다(예: \(i_2 - i_1 = I_s\)). 이때는 초메시를 쓴다.</p></div>
+    </div>
+    <div class="def"><span class="def-k"><span class="term">초메시</span><span class="en">(supermesh)</span></span>
+      <p>공유 전류원 가지(와 그에 직렬인 소자)를 빼고 두 메시를 합친 큰 고리. 이 고리를 따라 KVL을 쓰면 전류원의 모르는 전압이 나타나지 않는다. 여기에 구속식(메시 전류의 차 = 전원 전류)을 더한다.</p>
+    </div>
+    <figure class="diagram steps" data-steps="4">
+      <div class="ckt-stack">
+        <div class="ckt" data-only="1" data-ckt='V V1 0,0 0,2 24 show=both; R R1 0,0 2.5,0 1k show=both; I Is 2.5,2 2.5,0 1m show=both lp=r; R R2 2.5,0 5,0 1k show=both; R R3 5,0 5,2 2k show=both lp=r; R R4 2.5,2 0,2 3k show=both lp=b; W 2.5,2 5,2; GND 3.75,2; MESH 1.25,1 "i_1"; MESH 3.75,1 "i_2"'></div>
+        <div class="ckt" data-only="2" data-hl="V1,R1,R2,R3,R4" data-dim="Is" data-ckt='V V1 0,0 0,2 24 show=both; R R1 0,0 2.5,0 1k show=both; I Is 2.5,2 2.5,0 1m show=both lp=r; R R2 2.5,0 5,0 1k show=both; R R3 5,0 5,2 2k show=both lp=r; R R4 2.5,2 0,2 3k show=both lp=b; W 2.5,2 5,2; GND 3.75,2; ARROW 0.45,0.32 2.1,0.32 color=acc; ARROW 2.9,0.32 4.55,0.32 color=acc; ARROW 4.68,0.45 4.68,1.55 color=acc; ARROW 4.55,1.68 2.9,1.68 color=acc; ARROW 2.1,1.68 0.45,1.68 color=acc; ARROW 0.32,1.55 0.32,0.45 color=acc; TXT 4.0,1.3 "초메시" color=acc'></div>
+        <div class="ckt" data-only="3" data-hl="Is" data-ckt='V V1 0,0 0,2 24; R R1 0,0 2.5,0 1k; I Is 2.5,2 2.5,0 1m lp=r; R R2 2.5,0 5,0 1k; R R3 5,0 5,2 2k lp=r; R R4 2.5,2 0,2 3k lp=b; W 2.5,2 5,2; GND 3.75,2; MESH 1.25,1 "i_1"; MESH 3.75,1 "i_2"; TXT 2.5,-0.75 "i_2 − i_1 = 1 mA" color=acc'></div>
+        <div class="ckt" data-only="4" data-solve="dc" data-show-i="R1,R2" data-show-v="t" data-ckt='V V1 0,0 0,2 24; R R1 0,0 2.5,0 1k; I Is 2.5,2 2.5,0 1m lp=r; R R2 2.5,0 5,0 1k; R R3 5,0 5,2 2k lp=r; R R4 2.5,2 0,2 3k lp=b; W 2.5,2 5,2; GND 3.75,2; N t 2.5,0 "v_x" pos=t'></div>
+      </div>
+      <ol class="steps-cap">
+        <li>가운데 1 mA 전류원을 메시 1과 2가 함께 쓴다. 메시 1의 KVL에는 전류원 양단 전압 \(v_x\)가 들어가는데, 그 값은 모른다.</li>
+        <li>전류원 가지를 지우고 두 메시를 합친 초메시(바깥 테두리)를 따라 돈다. 이 고리에는 \(V_1\)과 저항 넷만 있다.</li>
+        <li>식 두 개(kΩ·mA·V): 초메시 KVL \(\;1i_1 + 1i_2 + 2i_2 + 3i_1 = 24\), 곧 \(4i_1 + 3i_2 = 24\). 구속식(전류원은 위로 흐르고 메시 2는 그 가지를 위로, 메시 1은 아래로 지난다) \(\;i_2 - i_1 = 1\).</li>
+        <li>풀면 \(i_1 = 3\) mA, \(i_2 = 4\) mA. 전류원 전압은 메시 2의 KVL로 따로: \(v_x = 1(4) + 2(4) = 12\) V(위가 +).</li>
+      </ol>
+      <figcaption>초메시로 공유 전류원 처리하기(예제 3.5). 미지수 둘(\(i_1, i_2\))에 초메시 KVL 하나와 구속식 하나.</figcaption>
+    </figure>
+    <div class="example" data-title="초메시">
+      <p>위 그림의 회로(\(V_1 = 24\) V, \(R_1 = R_2 = 1\) kΩ, \(R_3 = 2\) kΩ, \(R_4 = 3\) kΩ, 가운데 \(I_s = 1\) mA 위쪽)에서 두 메시 전류, 전류원 양단 전압, 전류원이 내는 전력을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 공유 가지에 전류원 → 초메시 KVL + 구속식. \(v_x\)는 메시 전류를 구한 뒤 한 메시의 KVL로.</div>
+        <div class="step"><b>풀이</b> \(4i_1 + 3i_2 = 24\), \(i_2 = i_1 + 1\) → \(7i_1 + 3 = 24\) → \(i_1 = 3\) mA, \(i_2 = 4\) mA. 메시 2 KVL(전류원 가지를 위로 지날 때의 전압 상승 \(v_x\)): \(v_x = R_2i_2 + R_3i_2 = 4 + 8 = 12\) V. 전류원은 아래에서 위로 1 mA를 밀어 올리며 + 단자(위)로 내보내므로 전력을 낸다.</div>
+        <div class="answer">\(i_1 = 3\) mA, \(i_2 = 4\) mA, \(v_x = 12\) V, 전류원이 \(12 \times 1 = 12\) mW를 낸다</div>
+        <div class="step"><b>검토</b> 메시 1 KVL로도: \(24 = 1(3) + v_x + 3(3)\) → \(v_x = 12\) V ✓. 전력: \(V_1\) 72 mW + \(I_s\) 12 mW = 저항 \(9 + 16 + 32 + 27 = 84\) mW ✓.</div>
+      </details>
+    </div>
+    <figure class="mini" id="mini-smesh">
+      <div class="mini-view"><canvas id="cv-smesh"></canvas><span class="hint">I<sub>s</sub>·V<sub>1</sub> 손잡이를 위아래로 끈다</span></div>
+      <div class="mini-ctrl">
+        <label class="check"><input type="checkbox" id="smesh-hl" checked> 초메시 강조</label>
+        <span class="readout" id="smesh-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>전류원 \(I_s\)를 끌면 두 메시 전류가 함께 움직이되 차 \(i_2 - i_1\)은 늘 \(I_s\)와 같다. \(V_1\)을 바꾸면 두 메시 전류가 같은 양만큼 함께 오르내린다(초메시 KVL). 전류원 양단 전압 \(v_x\)는 메시 해석의 미지수가 아니라 나중에 계산하는 값이다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="dependent">
+    <h2>종속 전원이 있는 회로</h2>
+    <p>트랜지스터와 연산 증폭기의 등가 회로에는 종속 전원이 나온다(1장). 마디·메시 해석은 그대로 쓰되 한 단계가 더 붙는다.</p>
+    <ol>
+      <li>종속 전원을 독립 전원처럼 두고 마디(메시) 방정식을 쓴다. 종속 전압원이면 초마디, 종속 전류원이면 초메시 규칙도 그대로다.</li>
+      <li>종속 전원의 <span class="term">제어 변수</span><span class="en">(controlling variable)</span> \(v_x\), \(i_x\)를 미지수로 표현한다. 예: \(v_x = v_1 - v_2\), \(i_x = i_1 - i_2\).</li>
+      <li>그 식을 대입하고 미지수 항을 모두 왼쪽으로 옮긴다.</li>
+    </ol>
+    <p>3단계에서 종속 전원의 계수가 행렬로 넘어오는데, 한 자리에만 들어가므로 <b>대칭이 깨진다</b>. 예를 들어 마디 \(k\)로 \(g_mv_j\)를 넣는 <span class="term">전압 제어 전류원</span><span class="en">(VCCS)</span>은 \(G_{kj}\)에만 \(-g_m\)을 더하고 \(G_{jk}\)는 그대로 둔다. 대칭과 대각 우세가 사라지면 행렬식이 0인 <span class="term">특이 행렬</span><span class="en">(singular matrix)</span>이 될 수도 있다. 출력이 입력을 더 키우는 쪽으로 되돌아가는 <span class="term">양의 되먹임</span><span class="en">(positive feedback)</span>이 어떤 세기를 넘으면 유일한 직류 해가 없어진다. 그 경계를 아래 시뮬레이터에서 직접 찾아본다.</p>
+    <div class="example" data-title="소스 접지 증폭기의 소신호 회로 (VCCS)">
+      <figure class="diagram"><div class="ckt" data-ckt='V vs 0,0 0,2 0.12 label="v_s"; R Rs 0,0 2,0 1k show=both; W 2,0 2,-1; R RF 2,-1 4.5,-1 10k show=both; W 4.5,-1 4.5,0; G Gm 4.5,0 4.5,2 4m ctrl=1,0 label="g_{m}v_1" lp=l; W 4.5,0 6,0; R RD 6,0 6,2 5k show=both lp=r; W 0,2 6,2; GND 3,2; N 1 2,0 "v_1" pos=b; N 2 4.5,0 "v_2" pos=tr'></div><figcaption>MOSFET 증폭기의 소신호 등가 회로. 게이트 마디 1과 드레인 마디 2 사이를 되먹임 저항 \(R_F\)가 잇는다. 트랜지스터는 \(g_mv_1\)(\(g_m = 4\) mS)을 드레인에서 접지로 흘리는 VCCS다.</figcaption></figure>
+      <p>\(v_s = 0.12\) V일 때 \(v_1\), \(v_2\)와 전압 이득 \(v_2/v_s\)를 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> \(v_s\)는 접지에 붙은 전압원이라 마디 전압이 정해진 마디다. 미지수는 \(v_1\), \(v_2\). 제어 변수는 \(v_1\) 자체라 2단계가 바로 끝난다.</div>
+        <div class="step"><b>풀이</b> 마디 1: \(\dfrac{v_1 - v_s}{1} + \dfrac{v_1 - v_2}{10} = 0\). 마디 2: \(\dfrac{v_2 - v_1}{10} + \dfrac{v_2}{5} + 4v_1 = 0\)(VCCS 전류는 마디 2에서 나간다).
+          $$\begin{bmatrix} 1.1 & -0.1 \\ 3.9 & 0.3\end{bmatrix}\begin{bmatrix} v_1 \\ v_2\end{bmatrix} = \begin{bmatrix} v_s \\ 0\end{bmatrix},\qquad \det = 0.33 + 0.39 = 0.72$$
+          \(v_1 = 0.3v_s/0.72 = 0.4167v_s = 0.05\) V, \(v_2 = -3.9v_s/0.72 = -5.417v_s = -0.65\) V.</div>
+        <div class="answer">\(v_1 = 50\) mV, \(v_2 = -650\) mV, 이득 \(v_2/v_s = -5.42\)</div>
+        <div class="step"><b>검토</b> 행렬이 비대칭이다(\(G_{12} = -0.1\), \(G_{21} = -0.1 + 4 = 3.9\)). \(R_F\)가 없으면 이득은 \(-g_mR_D = -20\)이다. 출력의 일부를 입력으로 되돌리는 \(R_F\)(음의 되먹임)가 이득을 줄이는 대신 입력 저항을 낮추고 이득을 트랜지스터 특성에 덜 민감하게 만든다.</div>
+      </details>
+    </div>
+    <div class="example" data-title="전류 제어 전압원 (CCVS)이 있는 메시 회로">
+      <figure class="diagram"><div class="ckt" data-ckt='V V1 0,0 0,2 15 show=both; R R1 0,0 2.5,0 1k show=both; R R3 2.5,0 2.5,2 5k show=both i=i_x lp=r; R R2 2.5,0 5,0 2k show=both; H H1 5,0 5,2 2k ctrl=R3 label="(2 kΩ)i_x" lp=r; W 0,2 5,2; GND 2.5,2; MESH 1.25,1 "i_1"; MESH 3.75,1 "i_2"'></div><figcaption>오른쪽 가지의 CCVS는 가운데 저항 전류 \(i_x\)에 비례하는 전압(+가 위)을 낸다.</figcaption></figure>
+      <p>메시 전류 \(i_1\), \(i_2\)와 CCVS가 흡수하는 전력을 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> CCVS를 독립 전원처럼 두고 KVL을 쓴 뒤 \(i_x = i_1 - i_2\)를 대입한다.</div>
+        <div class="step"><b>풀이</b> 메시 1: \(1i_1 + 5(i_1 - i_2) = 15\). 메시 2: \(2i_2 + 5(i_2 - i_1) + 2i_x = 0\)(CCVS를 + 에서 − 로 지나므로 강하). \(i_x = i_1 - i_2\)를 넣으면 \(-3i_1 + 5i_2 = 0\).
+          $$\begin{bmatrix} 6 & -5 \\ -3 & 5\end{bmatrix}\begin{bmatrix} i_1 \\ i_2\end{bmatrix} = \begin{bmatrix} 15 \\ 0\end{bmatrix}\;\Rightarrow\; i_1 = \frac{75}{15} = 5\ \text{mA},\quad i_2 = \frac{45}{15} = 3\ \text{mA}$$
+          \(i_x = 2\) mA, CCVS 전압 \(2 \times 2 = 4\) V. \(i_2 = 3\) mA가 + 단자로 들어간다.</div>
+        <div class="answer">\(i_1 = 5\) mA, \(i_2 = 3\) mA, CCVS는 \(4 \times 3 = 12\) mW를 흡수한다</div>
+        <div class="step"><b>검토</b> \(\mathbf R\)의 비대칭(\(-5\)와 \(-3\))은 CCVS가 메시 2 식에만 \(+2i_1 - 2i_2\)를 더했기 때문이다. 전력: \(V_1\)이 75 mW를 내고 저항들이 \(25 + 20 + 18 = 63\) mW, CCVS가 12 mW를 받는다 ✓.</div>
+      </details>
+    </div>
+    <div class="predict" data-for="sim-dep">
+      <p>아래 회로에서 VCCS \(g_mv_2\)는 출력 쪽 전압 \(v_2\)를 보고 마디 1로 전류를 되돌려 넣는다(양의 되먹임). \(g_m\)을 0부터 천천히 키우면 \(v_1\)은?</p>
+      <div class="opts"><button class="opt">\(g_m\)에 비례해 일정하게 커진다</button><button class="opt" data-correct>어떤 값에 다가가면 끝없이 커지고, 그 값을 넘으면 부호가 뒤집힌다</button><button class="opt">\(g_m\)과 무관하다 — 종속 전원은 독립 전원이 아니므로</button><button class="opt">점점 줄어 0으로 간다</button></div>
+      <div class="quiz-exp">\(v_1 = I_s G_{22}/\det\mathbf G\)이고 \(\det\mathbf G = 3 - g_m\)(mS 단위)이라 \(g_m = 3\) mS에서 0이 된다. 행렬이 특이해지는 그 점에서는 유일한 해가 없고, 실제 회로라면 출력이 전원 한계까지 치닫거나(래치) 발진한다.</div>
+    </div>
+    <div class="sim" id="sim-dep">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>양의 되먹임과 특이 행렬</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><div class="sim-split"><div><canvas id="cv-dep"></canvas></div><div><canvas id="cv-dep-ch"></canvas><span class="hint">g<sub>m</sub> 손잡이를 끈다</span></div></div></div>
+        <div class="sim-controls">
+          <label class="ctrl"><span>되먹임 g<sub>m</sub> <output id="dep-gm-out"></output></span><input type="range" id="dep-gm" min="-4" max="5" step="0.05" value="0"></label>
+          <div class="ctrl"><span>바로 가기</span><div class="seg" id="dep-pre"><button data-value="-2">−2 mS</button><button data-value="0" class="on">0</button><button data-value="2">2 mS</button><button data-value="2.9">2.9 mS</button><button data-value="3.5">3.5 mS</button></div></div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">G (mS)</span><span class="v" id="dep-G">—</span></div>
+        <div class="stat"><span class="k">det G (mS²)</span><span class="v" id="dep-det">—</span></div>
+        <div class="stat"><span class="k">v₁ · v₂</span><span class="v" id="dep-v">—</span></div>
+        <div class="stat"><span class="k">상태</span><span class="v" id="dep-st">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① \(g_m = 0\)이면 \(\mathbf G\)가 대칭이다. \(g_m\)을 올리면 어느 칸만 바뀌나? ② \(\det\mathbf G = 0\)이 되는 \(g_m\)을 찾아라. 그 근처에서는 1 mA 입력이 수십 V를 만든다 — 회로가 스스로 증폭하는 상태다. ③ \(g_m &lt; 0\)(음의 되먹임)이면 \(v_1\)이 오히려 줄고, 저항값이 조금 바뀌어도 결과가 덜 흔들린다. 연산 증폭기 회로(5장)가 음의 되먹임을 쓰는 이유다.</div>
+    </div>
+    <div class="callout semi"><strong>트랜지스터는 VCCS로 해석된다</strong><p>증폭기를 설계할 때는 바이어스(직류 동작점)를 잡은 뒤 각 트랜지스터를 그 점에서 선형화한 소신호 모형으로 바꾼다. MOSFET의 핵심은 게이트–소스 전압에 비례하는 드레인 전류 \(g_mv_{gs}\), 곧 VCCS이고 여기에 출력 저항 \(r_o\)와 기생 커패시턴스가 붙는다. 그다음은 이 장의 마디 해석 그대로다. SPICE의 교류(.AC) 해석도 동작점에서 \(g_m\), \(r_o\) 스탬프를 찍은 비대칭 행렬을 주파수마다 푼다. 거꾸로 양의 되먹임이 강하면 해가 여럿이 된다. SRAM 셀의 교차 결합 인버터가 바로 \(\det\mathbf G\)가 부호를 바꾸는 쪽에 일부러 놓인 회로로, 그래서 0과 1 두 안정 상태를 기억한다. → <a href="https://semi.euiyun.com/analog/chapters/smallsignal.html">SemiBooks 아날로그 회로 › 소신호 모형</a> · <a href="https://semi.euiyun.com/memory/chapters/sram.html">SemiBooks 메모리 › SRAM</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="choosing">
+    <h2>마디 해석과 메시 해석 고르기</h2>
+    <p>두 방법은 같은 답을 준다. 다른 것은 풀어야 할 연립 방정식의 크기다. 미지수를 세어 적은 쪽을 고르면 된다.</p>
+    <div class="formula">$$n_{\text{마디}} = (N - 1) - n_V,\qquad n_{\text{메시}} = (B - N + 1) - n_I$$<div class="where">\(N\): 마디 수(기준 포함), \(B\): 가지 수(전원도 가지 하나), \(n_V\): 전압원 수(접지에 붙었든 떠 있든 하나에 미지수가 하나씩 준다), \(n_I\): 전류원 수(바깥 가지든 공유 가지든 하나씩 준다). 종속 전원도 센다. 전압원만으로 고리를 이루거나 전류원만으로 마디를 둘러싸는 회로는 KVL·KCL이 모순되거나 해가 하나로 정해지지 않으므로 처음부터 그리지 않는다.</div></div>
+    <div class="compare">
+      <div><h4>마디 해석이 유리할 때</h4><p>전류원이 많다. 병렬 가지가 많아 마디가 메시보다 적다. 회로가 비평면이다. 마디 전압 자체가 궁금하다(전원 레일, 출력 전압 — 대부분의 전자 회로).</p></div>
+      <div><h4>메시 해석이 유리할 때</h4><p>전압원이 많다. 직렬로 길게 이어져 메시가 마디보다 적다. 가지 전류가 궁금하다(전력선, 전동기·변압기 회로).</p></div>
+      <div><h4>컴퓨터는 늘 마디</h4><p>비평면 회로에도 쓰이고, 마디 목록만 있으면 기계적으로 세울 수 있으며(메시를 찾으려면 그래프를 평면에 다시 그려야 한다), 행렬이 희소하다. 그래서 SPICE는 마디 해석을 확장한 MNA를 쓴다(7절).</p></div>
+    </div>
+    <figure class="mini" id="mini-choose">
+      <div class="mini-view"><canvas id="cv-choose"></canvas><span class="hint">가지를 눌러 R → V → I로 바꾼다</span></div>
+      <div class="mini-ctrl">
+        <button class="btn" id="choose-reset" type="button">처음 회로</button>
+        <span class="readout" id="choose-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>마디 4개(기준 포함), 가지 6개, 메시 3개인 회로. 가지를 누를 때마다 저항 → 전압원 → 전류원 → 저항으로 바뀌고, 두 방법의 미지수 수가 따라 바뀐다. 마디 전압은 실제로 풀어 표시한다. 전압원 고리나 전류원 컷셋을 만들면 경고가 뜬다.</figcaption>
+    </figure>
+    <div class="drill" id="drill-count" data-title="미지수 세기 반복 연습"></div>
+    <div class="callout semi"><strong>TCAD 격자도 같은 연립 방정식이다</strong><p>소자 시뮬레이터(TCAD)는 포아송 방정식 \(\nabla\cdot(\varepsilon\nabla\psi) = -\rho\)와 전류 연속 방정식을 격자 위에서 푼다. 유한 체적법으로 이산화하면 격자점마다 "이웃 점과의 차 × (\(\varepsilon\) × 단면적 / 간격)의 합 = 그 칸의 전하"라는 식이 나온다. 이웃과의 계수를 컨덕턴스로 읽으면 이것은 저항 격자의 KCL, 곧 이 장의 마디 방정식 그 자체다. 3차원 격자는 비평면이라 메시 해석은 아예 불가능하고, 점이 수백만 개라도 한 행에 0이 아닌 성분은 이웃 수(6–20개)뿐인 희소 행렬이 된다. → <a href="https://semi.euiyun.com/tcad/chapters/equations.html">SemiBooks TCAD › 지배 방정식</a> · <a href="https://semi.euiyun.com/tcad/chapters/mesh.html">SemiBooks TCAD › 격자</a> · 같은 생각의 전자기 버전: <a href="../../electromagnetics/chapters/computational-em.html">전자기학 › 수치 전자기학</a></p></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="mna">
+    <h2>행렬 형식과 수정 마디 해석(MNA)</h2>
+    <h3>행렬 방정식 풀기</h3>
+    <p>저항 회로의 마디 방정식 \(\mathbf G\mathbf v = \mathbf i\)는 \(n\)원 연립 일차 방정식이다. 2×2는 <span class="term">크라메르 공식</span><span class="en">(Cramer's rule)</span>이 가장 빠르다.</p>
+    <div class="formula">$$v_1 = \frac{i_1G_{22} - G_{12}i_2}{G_{11}G_{22} - G_{12}G_{21}},\qquad v_2 = \frac{G_{11}i_2 - G_{21}i_1}{G_{11}G_{22} - G_{12}G_{21}}$$<div class="where">분모는 \(\det\mathbf G\). 저항 회로라면 늘 양수다. 0이 되면 해가 없거나 무수히 많다(떠 있는 마디, 5절의 양의 되먹임).</div></div>
+    <p>셋 이상이면 크라메르 공식은 행렬식 계산이 감당할 수 없이 늘어 쓰지 않는다. 대신 <span class="term">가우스 소거법</span><span class="en">(Gaussian elimination)</span>을 쓴다. 첫 열의 대각 성분을 <span class="term">피벗</span><span class="en">(pivot)</span>으로 삼아 그 아래 성분을 지우고, 둘째 열에서 또 지워 위삼각 행렬을 만든 뒤, 아래 행부터 거꾸로 대입한다. 곱셈은 약 \(n^3/3\)번이다. 같은 \(\mathbf G\)에 우변만 바꿔 여러 번 풀 때는 소거 과정을 \(\mathbf G = \mathbf L\mathbf U\)(<span class="term">LU 분해</span><span class="en">(LU decomposition)</span>)로 저장해 두고 대입만 다시 한다 — 회로 시뮬레이터가 시간 간격마다 하는 일이다. 예제 3.2를 한 단계씩 풀어 보자(단위 mS·mA·V).</p>
+    <figure class="diagram steps gauss" data-steps="4">
+      <div class="ckt-stack">
+        <div data-only="1">$$\left[\begin{array}{rrr|r} \mathbf{1} & -0.5 & 0 & 6 \\ -0.5 & 1.25 & -0.5 & 0 \\ 0 & -0.5 & 1.5 & 3\end{array}\right]$$</div>
+        <div data-only="2">$$\left[\begin{array}{rrr|r} 1 & -0.5 & 0 & 6 \\ 0 & \mathbf{1} & -0.5 & 3 \\ 0 & -0.5 & 1.5 & 3\end{array}\right]$$<p class="gauss-op">행 2 ← 행 2 + 0.5 × 행 1</p></div>
+        <div data-only="3">$$\left[\begin{array}{rrr|r} 1 & -0.5 & 0 & 6 \\ 0 & 1 & -0.5 & 3 \\ 0 & 0 & \mathbf{1.25} & 4.5\end{array}\right]$$<p class="gauss-op">행 3 ← 행 3 + 0.5 × 행 2</p></div>
+        <div data-only="4">$$\begin{aligned} v_3 &= 4.5/1.25 = 3.6 \\ v_2 &= 3 + 0.5\,v_3 = 4.8 \\ v_1 &= 6 + 0.5\,v_2 = 8.4\ \text{V}\end{aligned}$$</div>
+      </div>
+      <ol class="steps-cap">
+        <li><span class="term">첨가 행렬</span><span class="en">(augmented matrix)</span> \([\mathbf G\,|\,\mathbf i]\)에서 시작한다. 첫 피벗은 \(G_{11} = 1\). 셋째 행의 첫 성분은 이미 0이다(마디 1과 3은 직접 이어지지 않았다).</li>
+        <li>둘째 행에 첫째 행의 0.5배를 더해 \(G_{21}\)을 지운다. 새 피벗 \(1.25 - 0.25 = 1\). 마디 1을 "없애고" 그 영향을 마디 2에 접어 넣은 것과 같다.</li>
+        <li>셋째 행에 둘째 행의 0.5배를 더해 \(G_{32}\)를 지운다. 위삼각 행렬이 되었다. 마지막 피벗 1.25.</li>
+        <li>아래에서부터 거꾸로 대입한다. 피벗이 모두 양수이고 행 교환이 필요 없었다 — 대칭·대각 우세 행렬의 성질이다.</li>
+      </ol>
+      <figcaption>예제 3.2의 \(3\times3\) 마디 방정식을 가우스 소거로 풀기. 굵은 글씨가 그 단계의 피벗이다. 소거하는 동안 0이던 칸(1행 3열)은 끝까지 0으로 남았다 — 큰 희소 행렬을 빨리 푸는 열쇠다.</figcaption>
+    </figure>
+    <h3>수정 마디 해석과 스탬프</h3>
+    <p>컴퓨터가 마디 해석을 하려면 전압원이 걸린다. 초마디는 사람이 회로를 보고 묶는 요령이라 프로그램으로 만들기 번거롭고, 무엇보다 전압원의 전류(전원이 내는 전류, 전류계 읽음)를 알려 주지 않는다. <span class="term">수정 마디 해석</span><span class="en">(modified nodal analysis, MNA)</span>은 1975년 호(C.-W. Ho) 등이 제안한 방법으로, 전압원마다 그 가지 전류를 미지수로 하나 더 두고 전압원의 식 \(v_a - v_b = V\)를 행 하나로 더한다.</p>
+    <div class="formula">$$\begin{bmatrix} \mathbf G & \mathbf B \\ \mathbf B^{\mathsf T} & \mathbf 0 \end{bmatrix}\begin{bmatrix}\mathbf v \\ \mathbf j\end{bmatrix} = \begin{bmatrix}\mathbf i \\ \mathbf e\end{bmatrix}$$<div class="where">\(\mathbf v\): 마디 전압, \(\mathbf j\): 전압원 가지 전류(+ 단자로 들어가 − 단자로 나오는 방향, 곧 수동 부호 규약), \(\mathbf e\): 전압원 값, \(\mathbf B\): 전압원이 어느 마디에 + 와 − 로 붙었는지 \(\pm1\)로 적은 표. 마디 \(n\)개, 전압원 \(m\)개면 \((n + m)\times(n + m)\) 행렬이다.</div></div>
+    <p>행렬은 소자 하나씩 그 자국을 더해 만든다. 소자 하나가 행렬에 남기는 작은 무늬를 <span class="term">스탬프</span><span class="en">(stamp)</span>라 한다. <span class="term">넷리스트</span><span class="en">(netlist)</span>를 한 줄씩 읽으며 스탬프를 찍으면 끝이다. 순서도, 회로 모양(평면이든 아니든)도 상관없다.</p>
+    <figure class="diagram">
+      <svg class="stampfig" viewBox="0 0 800 300" role="img" aria-label="저항, 접지 저항, 전류원, 전압원, VCCS의 MNA 스탬프">
+        <defs><marker id="am-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--accent-2)"/></marker></defs>
+        <g class="t" style="font-size:13px">
+          <text x="85" y="22" text-anchor="middle" style="font-weight:700">저항 a–b</text>
+          <text x="85" y="40" text-anchor="middle" class="t-dim" style="font-size:12px">G = 1/R</text>
+          <text x="60" y="66" text-anchor="middle" class="t-dim">a</text><text x="110" y="66" text-anchor="middle" class="t-dim">b</text>
+          <text x="22" y="95" class="t-dim">a</text><text x="22" y="145" class="t-dim">b</text>
+          <rect x="35" y="72" width="50" height="40" class="f-acc-soft" stroke="var(--border)"/><rect x="85" y="72" width="50" height="40" fill="var(--bg-elev)" stroke="var(--border)"/>
+          <rect x="35" y="122" width="50" height="40" fill="var(--bg-elev)" stroke="var(--border)"/><rect x="85" y="122" width="50" height="40" class="f-acc-soft" stroke="var(--border)"/>
+          <text x="60" y="97" text-anchor="middle" class="t-mono">+G</text><text x="110" y="97" text-anchor="middle" class="t-mono">−G</text>
+          <text x="60" y="147" text-anchor="middle" class="t-mono">−G</text><text x="110" y="147" text-anchor="middle" class="t-mono">+G</text>
+          <text x="85" y="190" text-anchor="middle" class="t-dim" style="font-size:12px">대칭 2×2 네 칸</text>
+
+          <text x="225" y="22" text-anchor="middle" style="font-weight:700">저항 a–접지</text>
+          <text x="225" y="40" text-anchor="middle" class="t-dim" style="font-size:12px">접지 행·열은 없다</text>
+          <text x="225" y="66" text-anchor="middle" class="t-dim">a</text><text x="187" y="95" class="t-dim">a</text>
+          <rect x="200" y="72" width="50" height="40" class="f-acc-soft" stroke="var(--border)"/>
+          <text x="225" y="97" text-anchor="middle" class="t-mono">+G</text>
+          <text x="225" y="190" text-anchor="middle" class="t-dim" style="font-size:12px">대각 한 칸</text>
+
+          <text x="355" y="22" text-anchor="middle" style="font-weight:700">전류원 a→b</text>
+          <text x="355" y="40" text-anchor="middle" class="t-dim" style="font-size:12px">소자 안에서 a → b로 I</text>
+          <text x="355" y="66" text-anchor="middle" class="t-dim">우변</text>
+          <text x="317" y="95" class="t-dim">a</text><text x="317" y="145" class="t-dim">b</text>
+          <rect x="330" y="72" width="50" height="40" fill="var(--accent-2-soft)" stroke="var(--border)"/><rect x="330" y="122" width="50" height="40" fill="var(--accent-2-soft)" stroke="var(--border)"/>
+          <text x="355" y="97" text-anchor="middle" class="t-mono">−I</text><text x="355" y="147" text-anchor="middle" class="t-mono">+I</text>
+          <text x="355" y="190" text-anchor="middle" class="t-dim" style="font-size:12px">행렬은 그대로</text>
+
+          <text x="530" y="22" text-anchor="middle" style="font-weight:700">전압원 (+a, −b)</text>
+          <text x="530" y="40" text-anchor="middle" class="t-dim" style="font-size:12px">가지 전류 j 열과 행 추가</text>
+          <text x="485" y="66" text-anchor="middle" class="t-dim">a</text><text x="525" y="66" text-anchor="middle" class="t-dim">b</text><text x="565" y="66" text-anchor="middle" class="t-acc">j</text><text x="612" y="66" text-anchor="middle" class="t-dim">우변</text>
+          <text x="452" y="95" class="t-dim">a</text><text x="452" y="135" class="t-dim">b</text><text x="452" y="175" class="t-acc">j</text>
+          <g stroke="var(--border)">
+            <rect x="465" y="72" width="40" height="40" fill="var(--bg-elev)"/><rect x="505" y="72" width="40" height="40" fill="var(--bg-elev)"/><rect x="545" y="72" width="40" height="40" class="f-acc-soft"/>
+            <rect x="465" y="112" width="40" height="40" fill="var(--bg-elev)"/><rect x="505" y="112" width="40" height="40" fill="var(--bg-elev)"/><rect x="545" y="112" width="40" height="40" class="f-acc-soft"/>
+            <rect x="465" y="152" width="40" height="40" class="f-acc-soft"/><rect x="505" y="152" width="40" height="40" class="f-acc-soft"/><rect x="545" y="152" width="40" height="40" fill="var(--bg-elev)"/>
+            <rect x="592" y="152" width="40" height="40" fill="var(--accent-2-soft)"/>
+          </g>
+          <text x="565" y="97" text-anchor="middle" class="t-mono">+1</text><text x="565" y="137" text-anchor="middle" class="t-mono">−1</text>
+          <text x="485" y="177" text-anchor="middle" class="t-mono">+1</text><text x="525" y="177" text-anchor="middle" class="t-mono">−1</text><text x="612" y="177" text-anchor="middle" class="t-mono">V</text>
+          <text x="540" y="218" text-anchor="middle" class="t-dim" style="font-size:12px">KCL a·b에 +j, −j / 새 행: v_a − v_b = V</text>
+
+          <text x="720" y="22" text-anchor="middle" style="font-weight:700">VCCS a→b</text>
+          <text x="720" y="40" text-anchor="middle" class="t-dim" style="font-size:12px">gₘ(v_c − v_d)</text>
+          <text x="700" y="66" text-anchor="middle" class="t-dim">c</text><text x="745" y="66" text-anchor="middle" class="t-dim">d</text>
+          <text x="660" y="95" class="t-dim">a</text><text x="660" y="140" class="t-dim">b</text>
+          <g stroke="var(--border)"><rect x="677" y="72" width="45" height="40" fill="var(--accent-2-soft)"/><rect x="722" y="72" width="45" height="40" fill="var(--accent-2-soft)"/><rect x="677" y="117" width="45" height="40" fill="var(--accent-2-soft)"/><rect x="722" y="117" width="45" height="40" fill="var(--accent-2-soft)"/></g>
+          <text x="700" y="97" text-anchor="middle" class="t-mono">+gₘ</text><text x="745" y="97" text-anchor="middle" class="t-mono">−gₘ</text>
+          <text x="700" y="142" text-anchor="middle" class="t-mono">−gₘ</text><text x="745" y="142" text-anchor="middle" class="t-mono">+gₘ</text>
+          <text x="720" y="190" text-anchor="middle" class="t-dim" style="font-size:12px">행 a,b × 열 c,d</text>
+          <text x="720" y="208" text-anchor="middle" class="t-dim" style="font-size:12px">→ 비대칭</text>
+        </g>
+        <g class="t" style="font-size:13px">
+          <text x="400" y="258" text-anchor="middle">행렬 = 모든 소자 스탬프의 합. KCL 행은 "마디를 떠나는 전류 = 전류원이 넣는 전류"</text>
+          <text x="400" y="282" text-anchor="middle" class="t-dim">접지(0번 마디)에 해당하는 행과 열은 처음부터 지운다 — 그래서 a나 b가 접지면 그 줄의 칸은 찍지 않는다</text>
+        </g>
+      </svg>
+      <figcaption>소자별 MNA 스탬프. 초록 칸은 대칭으로 찍히는 칸, 주황 칸은 우변 또는 비대칭으로 찍히는 칸이다. 전압원 하나가 행과 열을 하나씩 늘리지만, 초마디를 찾을 필요가 없어지고 전원 전류까지 한 번에 나온다.</figcaption>
+    </figure>
+    <div class="example" data-title="초마디 회로를 MNA로">
+      <p>예제 3.3의 회로(2절의 단계 그림)를 MNA로 세우고 풀어, 전압원 가지 전류 \(j\)를 SPICE 부호로 구하라.</p>
+      <details><summary>풀이 보기</summary>
+        <div class="step"><b>전략</b> 미지수 \([v_1, v_2, v_3, j]\). 저항·전류원 스탬프로 \(\mathbf G\)와 \(\mathbf i\)를 채우고, \(V_s\)(+ 가 마디 2, − 가 마디 3)는 열 \(j\)에 \(+1\)(행 2), \(-1\)(행 3), 새 행에 \(v_2 - v_3 = 2\).</div>
+        <div class="step"><b>풀이</b>
+          $$\begin{bmatrix} 1.5 & -0.5 & 0 & 0 \\ -0.5 & 0.75 & 0 & 1 \\ 0 & 0 & 0.25 & -1 \\ 0 & 1 & -1 & 0\end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ v_3 \\ j\end{bmatrix} = \begin{bmatrix} 6 \\ 0 \\ 0 \\ 2\end{bmatrix}$$
+          셋째 행에서 \(j = 0.25v_3\). 둘째와 셋째 행을 더하면 \(j\)가 사라지며 초마디 KCL \(-0.5v_1 + 0.75v_2 + 0.25v_3 = 0\)이 나온다. 이후는 예제 3.3과 같아 \(v_1 = 5\), \(v_2 = 3\), \(v_3 = 1\) V, \(j = 0.25\) mA.</div>
+        <div class="answer">\(\mathbf x = [5,\ 3,\ 1\ \text{V},\ 0.25\ \text{mA}]\). \(j > 0\): 전류가 + 단자로 들어간다 → \(V_s\)는 전력을 흡수한다</div>
+        <div class="step"><b>검토</b> 초마디는 "행 2 + 행 3"으로 \(j\)를 지운 결과일 뿐이다. MNA는 그 덧셈을 사람 대신 소거 과정이 하게 두고, 덤으로 \(j\)를 준다. SPICE 출력에서 전력을 내는 전원의 전류가 음수로 찍히는 것도 이 부호 규약 때문이다(예: 12 V 전원이 8 mA를 내면 \(j = -8\) mA).</div>
+      </details>
+    </div>
+    <div class="sim" id="sim-mna">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>MNA 행렬 쌓기: 전압원은 행과 열을 하나씩 더한다</h3></div>
+      <div class="sim-body side">
+        <div class="sim-view"><canvas id="cv-mna"></canvas><span class="hint">소자를 누른다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>모드</span><div class="seg" id="mna-mode"><button data-value="build" class="on">쌓기</button><button data-value="quiz">도전</button></div></div>
+          <div class="ctrl-row"><button class="btn" id="mna-all" type="button">모두 쌓기</button><button class="btn" id="mna-clear" type="button">비우기</button></div>
+          <div class="ctrl-row"><button class="btn primary" id="mna-check" type="button">확인</button><button class="btn" id="mna-next" type="button">다음 문제</button></div>
+          <pre class="netlist" id="mna-net"></pre>
+        </div>
+      </div>
+      <div class="stamp-box"><div class="stamp-msg" id="mna-msg"></div><div class="table-wrap"><table class="mtx" id="mna-tbl"></table></div></div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">쌓은 소자</span><span class="v" id="mna-count">—</span></div>
+        <div class="stat"><span class="k">해 [v (V); j (mA)]</span><span class="v" id="mna-sol">—</span></div>
+        <div class="stat"><span class="k">도전 점수</span><span class="v" id="mna-score">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 접지에 붙은 \(V_1\)을 누르면 \(j_{V1}\) 열에는 한 칸, 새 행에는 \(v_1\) 한 칸만 생긴다. 떠 있는 \(V_2\)는 두 칸씩이다. ② 모두 쌓으면 해가 나온다. \(j_{V1}\)이 음수인 까닭은? (전원이 전력을 낸다.) ③ \(V_2\)를 빼고 풀면 행렬의 그 행이 비어 특이해진다 — 쌓기에서 \(V_2\)만 빼 보라.</div>
+    </div>
+    <h3>큰 회로: 칩 전원망</h3>
+    <p>칩의 전원 배선은 위층 두꺼운 금속을 가로세로로 엮은 격자, 곧 <span class="term">전원망</span><span class="en">(power delivery network, PDN)</span>이다. 패키지 범프(패드)가 격자의 몇 점에 전원 전압 \(V_{DD}\)를 대고, 그 아래 수십억 개 트랜지스터가 곳곳에서 전류를 빼 간다. 배선 저항 때문에 패드에서 먼 곳일수록 전압이 떨어지는데, 이를 <span class="term">IR 강하</span><span class="en">(IR drop)</span>라 한다. 계산은 이 장의 마디 해석 그대로다. 격자점마다 마디 하나, 배선 토막마다 저항 하나, 셀마다 전류원 하나, 패드마다 \(V_{DD}\)로 가는 작은 저항 하나. 마디 \(n\)개 격자의 \(\mathbf G\)는 \(n\times n\)이지만 한 행에 0이 아닌 칸은 자기와 이웃 넷, 다섯 개뿐이다 — <span class="term">희소 행렬</span><span class="en">(sparse matrix)</span>.</p>
+    <div class="sim" id="sim-grid">
+      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>전원망 IR 강하: 패드를 옮겨 최악 강하를 5% 아래로</h3></div>
+      <div class="sim-body">
+        <div class="sim-view"><canvas id="cv-grid"></canvas><span class="hint">패드(■)와 핫스폿(◎)을 끈다</span></div>
+        <div class="sim-controls">
+          <div class="ctrl"><span>패드 수</span><div class="seg" id="grid-np"><button data-value="2">2</button><button data-value="3">3</button><button data-value="4" class="on">4</button><button data-value="6">6</button></div></div>
+          <label class="ctrl"><span>고른 전류(전체) <output id="grid-it-out"></output></span><input type="range" id="grid-it" min="0.2" max="1.0" step="0.05" value="0.6"></label>
+          <label class="ctrl"><span>핫스폿 전류 <output id="grid-ih-out"></output></span><input type="range" id="grid-ih" min="0" max="0.6" step="0.05" value="0.4"></label>
+          <label class="ctrl"><span>배선 토막 저항 <output id="grid-rs-out"></output></span><input type="range" id="grid-rs" min="0.04" max="0.3" step="0.01" value="0.1"></label>
+          <div class="ctrl-row"><button class="btn primary" id="grid-new" type="button">새 도전</button><button class="btn" id="grid-reset" type="button">패드 모으기</button></div>
+        </div>
+      </div>
+      <div class="sim-readout">
+        <div class="stat"><span class="k">최악 강하</span><span class="v" id="grid-worst">—</span></div>
+        <div class="stat"><span class="k">목표 (V<sub>DD</sub> 0.75 V의 5%)</span><span class="v" id="grid-goal">—</span></div>
+        <div class="stat"><span class="k">미지수 · 0 아닌 칸</span><span class="v" id="grid-nz">—</span></div>
+        <div class="stat"><span class="k">한 번 풀이</span><span class="v" id="grid-t">—</span></div>
+      </div>
+      <div class="sim-note">해볼 것: ① 처음에는 패드 넷이 한 귀퉁이에 몰려 있다. 패드를 끌어 퍼뜨리면 최악 강하가 얼마나 주나? 목표(37.5 mV) 아래로 내려라. ② 핫스폿을 옮기면 강하의 봉우리가 따라간다. 패드 하나를 핫스폿 가까이 두는 것과 고르게 퍼뜨리는 것 중 어느 쪽이 나은가? ③ 패드 3개로도 목표를 맞출 수 있나? 배선 저항을 두 배로 하면(금속을 얇게) 강하는 정확히 두 배가 되지 않는다. 왜일까? (패드 저항은 그대로다.) 오른쪽 그림은 \(\mathbf G\)의 0이 아닌 칸이다.</div>
+    </div>
+    <div class="callout semi"><strong>사인오프의 IR 강하 분석</strong><p>실제 칩의 전원망 해석은 이 시뮬레이터를 수억 배로 키운 것이다. 추출 도구가 배치·배선 결과에서 금속 토막과 비아를 저항으로 뽑아 넷리스트를 만들고, 각 셀의 평균(정적) 또는 시간에 따라 변하는(동적) 전류를 전류원으로 단 뒤 \(\mathbf G\mathbf v = \mathbf i\)를 희소 행렬 해법(희소 LU, 사전 조건화 켤레 기울기법)으로 푼다. 보통 \(V_{DD}\)의 5% 안팎을 정적 IR 강하 한계로 둔다. 강하가 크면 그 근처 셀의 지연이 늘어 타이밍이 깨지므로, 범프·스트랩을 더하거나 전류가 큰 블록을 옮겨 고친다. 같은 해에서 토막마다 전류 밀도를 읽어 전자 이동(EM) 수명도 함께 검사한다. → <a href="https://semi.euiyun.com/design/chapters/power.html">SemiBooks 설계 흐름 › 전력</a> · <a href="https://semi.euiyun.com/soc/chapters/power.html">SemiBooks SoC › 전력 공급</a> · <a href="https://semi.euiyun.com/design/chapters/signoff.html">SemiBooks 설계 흐름 › 사인오프</a></p></div>
+    <p>이 장의 결과 \(\mathbf G\mathbf v = \mathbf i\)는 선형이다. 전원 값을 두 배로 하면 모든 해가 두 배가 되고, 전원 여러 개의 효과는 따로 구해 더할 수 있다. 이 성질에서 중첩의 원리와 테브난·노턴 등가가 나온다(<a href="circuit-theorems.html">4장</a>). 커패시터·인덕터·다이오드·트랜지스터가 들어오면 SPICE는 같은 MNA 행렬에 시간 간격마다 동반 모형 스탬프를 찍고, 비선형 소자는 뉴턴 반복으로 선형화해 같은 풀이를 되풀이한다(<a href="circuit-simulation.html">19장</a>).</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="keypoints" id="summary">
+    <h2>핵심 정리</h2>
+    <ol>
+      <li>마디 해석: 기준 마디(0 V)를 정하고 \(N - 1\)개 마디 전압을 미지수로 삼아, 마디마다 "저항으로 나가는 전류 = 전류원이 넣는 전류"를 쓴다. 저항 전류는 \(G(v_a - v_b)\).</li>
+      <li>관찰법: \(G_{kk}\) = 마디 \(k\)에 붙은 컨덕턴스의 합, \(G_{kj}\) = −(\(k\)–\(j\) 사이 컨덕턴스), \(i_k\) = 들어오는 전류원의 합. 저항과 독립 전원만 있으면 \(\mathbf G\)는 대칭·대각 우세.</li>
+      <li>전압원: 접지에 붙으면 그 마디 전압이 정해지고, 떠 있으면 초마디(닫힌 면의 KCL + 구속식 \(v_a - v_b = V_s\))로 푼다. 전압원 전류는 나중에 마디 KCL로 구한다.</li>
+      <li>메시 해석: 평면 회로의 \(B - N + 1\)개 메시 전류(시계 방향)로 KVL. 공유 가지 전류 = 메시 전류의 차. \(R_{kk}\) = 메시 저항 합, \(R_{kj}\) = −(공유 저항). 전류원은 바깥 가지면 메시 전류를 정하고, 공유 가지면 초메시(합친 고리의 KVL + 구속식).</li>
+      <li>종속 전원: 독립 전원처럼 식을 쓴 뒤 제어 변수를 미지수로 표현해 대입한다. 행렬은 비대칭이 되고, 양의 되먹임이 강하면 \(\det = 0\)이 되어 유일한 해가 없다.</li>
+      <li>미지수: 마디 \((N - 1) - n_V\), 메시 \((B - N + 1) - n_I\). 적은 쪽을 고른다. 비평면 회로는 마디 해석만 된다. 컴퓨터는 일반성·자동화·희소성 때문에 늘 마디(MNA)를 쓴다.</li>
+      <li>MNA = 소자 스탬프의 합. 전압원마다 가지 전류 미지수와 행이 하나씩 붙는다(SPICE: + 단자로 들어가는 전류가 양 → 전력을 내는 전원은 음). 가우스 소거는 약 \(n^3/3\), 같은 행렬은 LU로 재사용, 칩 전원망 같은 큰 회로는 희소 해법으로 푼다.</li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="problems" id="problems">
+    <h2>연습문제</h2>
+    <p>저항은 kΩ, 전류는 mA, 전압은 V로 계산하면 편하다(컨덕턴스 mS, 전력 mW). 메시 전류는 모두 시계 방향이다. 답이 ±1% 이내면 정답이다.</p>
+    <div class="problem-set">
+      <div class="problem" data-level="1" data-topic="마디 해석" data-answer="3; 4" data-label="v₁ =; v₂ =" data-unit="V; V">
+        <div class="prob-q"><p>다음 회로의 마디 전압 \(v_1\), \(v_2\)를 구하라.</p><div class="ckt ckt-mini" data-ckt='I Is1 0,2 0,0 2m; W 0,0 1.5,0; R R1 1.5,0 1.5,2 1k; R R2 1.5,0 4,0 1k; R R3 4,0 4,2 2k; W 4,0 5.5,0; I Is2 5.5,2 5.5,0 3m lp=r; W 0,2 5.5,2; GND 2.75,2; N 1 1.5,0 "v_1"; N 2 4,0 "v_2"'></div></div>
+        <div class="prob-hint">\(\mathbf G = \begin{bmatrix} 2 & -1 \\ -1 & 1.5\end{bmatrix}\) mS, \(\mathbf i = [2,\ 3]\) mA.</div>
+        <div class="prob-sol"><p>\(2v_1 - v_2 = 2\), \(-v_1 + 1.5v_2 = 3\). \(\det = 3 - 1 = 2\). \(v_1 = (2 \times 1.5 + 1 \times 3)/2 = 3\) V, \(v_2 = (2 \times 3 + 1 \times 2)/2 = 4\) V. \(v_2 > v_1\)이라 \(R_2\)의 전류(1 mA)는 마디 2에서 1로 흐른다.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="관찰법" data-answer="3.5; -0.25; 1.75" data-label="G₁₁ =; G₂₃ =; G₃₃ =" data-unit="mS; mS; mS">
+        <div class="prob-q"><p>다음 회로의 컨덕턴스 행렬에서 \(G_{11}\), \(G_{23}\), \(G_{33}\)을 mS 단위로 적어라.</p><div class="ckt ckt-mini" data-ckt='I Is 0,3 0,1 2m; W 0,1 1.5,1; R R10 1.5,1 1.5,3 500 lp=r; R R12 1.5,1 3.5,1 1k; R R20 3.5,1 3.5,3 2k lp=r; R R23 3.5,1 5.5,1 4k; R R30 5.5,1 5.5,3 1k lp=r; W 1.5,1 1.5,0 2.5,0; R R13 2.5,0 4.5,0 2k; W 4.5,0 5.5,0 5.5,1; W 0,3 5.5,3; GND 3.5,3; N 1 1.5,1 "1" pos=bl; N 2 3.5,1 "2" pos=t; N 3 5.5,1 "3" pos=br'></div></div>
+        <div class="prob-sol"><p>컨덕턴스: 1–접지 2 mS, 1–2 1 mS, 2–접지 0.5 mS, 2–3 0.25 mS, 1–3 0.5 mS, 3–접지 1 mS. \(G_{11} = 2 + 1 + 0.5 = 3.5\) mS, \(G_{23} = -0.25\) mS, \(G_{33} = 0.25 + 0.5 + 1 = 1.75\) mS.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="메시 해석" data-answer="5; 2.5" data-label="i₁ =; i₂ =" data-unit="mA; mA">
+        <div class="prob-q"><p>\(V_1 = 15\) V, \(V_2 = 5\) V(둘 다 + 가 위), \(R_1 = 1\) kΩ, \(R_2 = 2\) kΩ, 공유 \(R_3 = 4\) kΩ인 두 메시 회로(그림은 3절 드래그 문단의 회로와 같은 모양)의 메시 전류를 구하라.</p></div>
+        <div class="prob-sol"><p>\(\begin{bmatrix} 5 & -4 \\ -4 & 6\end{bmatrix}\begin{bmatrix} i_1 \\ i_2\end{bmatrix} = \begin{bmatrix} 15 \\ -5\end{bmatrix}\). \(\det = 14\). \(i_1 = (90 - 20)/14 = 5\) mA, \(i_2 = (-25 + 60)/14 = 2.5\) mA. \(R_3\)에는 2.5 mA가 아래로 흐른다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="접지 전압원" data-answer="4; 3; 30" data-label="v₂ =; v₃ =; P =" data-unit="V; V; mW">
+        <div class="prob-q"><p>마디 전압 \(v_2\), \(v_3\)와 전압원 \(V_1\)이 내는 전력 \(P\)를 구하라.</p><div class="ckt ckt-mini" data-ckt='V V1 0,0 0,2 10; R R1 0,0 2,0 2k; R R2 2,0 2,2 2k lp=r; R R3 2,0 4,0 1k; R R4 4,0 4,2 1k lp=r; W 4,0 5.5,0; I Is 5.5,2 5.5,0 2m lp=r; W 0,2 5.5,2; GND 3,2; N 2 2,0 "v_2"; N 3 4,0 "v_3"'></div></div>
+        <div class="prob-hint">\(v_1 = 10\) V는 이미 안다. 미지수는 둘.</div>
+        <div class="prob-sol"><p>마디 2: \((v_2 - 10)/2 + v_2/2 + (v_2 - v_3)/1 = 0\) → \(2v_2 - v_3 = 5\). 마디 3: \((v_3 - v_2) + v_3 = 2\) → \(-v_2 + 2v_3 = 2\). 풀면 \(v_2 = 4\) V, \(v_3 = 3\) V. \(V_1\)의 전류 \((10 - 4)/2 = 3\) mA, \(P = 30\) mW.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="초마디" data-answer="7; 1" data-label="v₁ =; v₂ =" data-unit="V; V">
+        <div class="prob-q"><p>떠 있는 6 V 전압원이 있는 회로의 마디 전압을 구하라.</p><div class="ckt ckt-mini" data-ckt='I Is 0,2 0,0 4m; W 0,0 1.5,0; R R1 1.5,0 1.5,2 2k lp=r; V Vs 1.5,0 3.5,0 6; R R2 3.5,0 3.5,2 2k lp=r; W 0,2 3.5,2; GND 2.5,2; N 1 1.5,0 "v_1" pos=tl; N 2 3.5,0 "v_2"'></div></div>
+        <div class="prob-sol"><p>초마디 {1, 2}: \(v_1/2 + v_2/2 = 4\), 구속식 \(v_1 - v_2 = 6\). 더하면 \(v_1 = 7\) V, \(v_2 = 1\) V. (전압원 전류: 마디 1에서 \(4 - 3.5 = 0.5\) mA가 + 단자로 들어간다.)</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="초메시" data-answer="2.8; 0.8" data-label="i₁ =; i₂ =" data-unit="mA; mA">
+        <div class="prob-q"><p>가운데 공유 가지에 2 mA 전류원(아래쪽)이 있는 회로의 메시 전류를 구하라.</p><div class="ckt ckt-mini" data-ckt='V V1 0,0 0,2 10; R R1 0,0 2.5,0 3k; I Is 2.5,0 2.5,2 2m lp=r; R R2 2.5,0 5,0 1k; R R3 5,0 5,2 1k lp=r; W 0,2 5,2; GND 2.5,2; MESH 1.25,1 "i_1"; MESH 3.75,1 "i_2"'></div></div>
+        <div class="prob-hint">메시 1은 가운데 가지를 아래로 지난다. 구속식은 \(i_1 - i_2 = 2\).</div>
+        <div class="prob-sol"><p>초메시 KVL: \(3i_1 + 1i_2 + 1i_2 = 10\), 구속식 \(i_1 = i_2 + 2\). \(3i_2 + 6 + 2i_2 = 10\) → \(i_2 = 0.8\) mA, \(i_1 = 2.8\) mA. 전류원 양단 전압은 \(2(0.8) = 1.6\) V(위 +)로 전류원은 3.2 mW를 흡수한다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="바깥 전류원" data-answer="1; 18" data-label="i₂ =; v_x =" data-unit="mA; V">
+        <div class="prob-q"><p>왼쪽 바깥 가지에 3 mA 전류원이 있다. 메시 전류 \(i_2\)와 전류원 양단 전압 \(v_x\)(위가 +)를 구하라.</p><div class="ckt ckt-mini" data-ckt='I Is 0,2 0,0 3m lp=l; R R1 0,0 2.5,0 2k; R R3 2.5,0 2.5,2 6k lp=r; R R2 2.5,0 5,0 3k; V V2 5,0 5,2 9 lp=r; W 0,2 5,2; GND 2.5,2; MESH 1.25,1 "i_1"; MESH 3.75,1 "i_2"'></div></div>
+        <div class="prob-sol"><p>\(i_1 = 3\) mA(전류원과 같은 방향). 메시 2: \(-6i_1 + 9i_2 = -9\) → \(9i_2 = 9\), \(i_2 = 1\) mA. 메시 1의 KVL(전류원 전압 \(v_x\)를 상승으로): \(v_x = 2(3) + 6(3 - 1) = 18\) V.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="VCCS" data-answer="3; 1" data-label="v₁ =; v₂ =" data-unit="V; V">
+        <div class="prob-q"><p>VCCS가 마디 2에서 접지로 \(0.5v_1\) mA(\(v_1\)은 V)를 흘린다. 마디 전압을 구하라.</p><div class="ckt ckt-mini" data-ckt='I Is 0,2 0,0 5m; W 0,0 1.5,0; R R1 1.5,0 1.5,2 1k lp=r; R R2 1.5,0 4,0 1k; R R3 4,0 4,2 2k lp=l; W 4,0 5.5,0; G Gm 5.5,0 5.5,2 0.5m ctrl=1,0 label="0.5v_1" lp=r; W 0,2 5.5,2; GND 2.75,2; N 1 1.5,0 "v_1"; N 2 4,0 "v_2"'></div></div>
+        <div class="prob-sol"><p>마디 1: \(2v_1 - v_2 = 5\). 마디 2: \(-v_1 + 1.5v_2 + 0.5v_1 = 0\) → \(-0.5v_1 + 1.5v_2 = 0\), \(v_1 = 3v_2\). \(6v_2 - v_2 = 5\) → \(v_2 = 1\) V, \(v_1 = 3\) V. 행렬 \(\begin{bmatrix} 2 & -1 \\ -0.5 & 1.5\end{bmatrix}\)는 비대칭이다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="CCVS" data-answer="-1; 18" data-label="i₂ =; P =" data-unit="mA; mW">
+        <div class="prob-q"><p>오른쪽 가지의 CCVS는 \(R_1\)의 전류 \(i_x\)에 비례해 \((3\ \text{k}\Omega)\,i_x\)를 낸다(+ 가 위). 메시 전류 \(i_2\)와 CCVS가 <b>내는</b> 전력 \(P\)를 구하라.</p><div class="ckt ckt-mini" data-ckt='V V1 0,0 0,2 20; R R1 0,0 2.5,0 1k i=i_x; R R2 2.5,0 2.5,2 2k lp=r; R R3 2.5,0 5,0 4k; H H1 5,0 5,2 3k ctrl=R1 label="(3 kΩ)i_x" lp=r; W 0,2 5,2; GND 2.5,2; MESH 1.25,1 "i_1"; MESH 3.75,1 "i_2"'></div></div>
+        <div class="prob-hint">\(i_x = i_1\). 메시 2는 CCVS를 + 에서 − 로 지난다.</div>
+        <div class="prob-sol"><p>메시 1: \(3i_1 - 2i_2 = 20\). 메시 2: \(-2i_1 + 6i_2 + 3i_1 = 0\) → \(i_1 = -6i_2\). \(-18i_2 - 2i_2 = 20\) → \(i_2 = -1\) mA, \(i_1 = 6\) mA. CCVS 전압 \(3 \times 6 = 18\) V. 메시 2 전류가 −1 mA라 실제로는 1 mA가 CCVS를 아래에서 위로(− → +) 지난다 → 18 mW를 낸다.</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="미지수 세기" data-answer="1; 3" data-label="마디 =; 메시 =" data-unit="개; 개">
+        <div class="prob-q"><p>다음 회로를 마디 해석과 메시 해석으로 풀 때 각각 연립해야 할 미지수는 몇 개인가?</p><div class="ckt ckt-mini" data-ckt='V Va 0,1 0,3 5; R Rb 0,1 2.5,1 1k; R Rc 2.5,1 2.5,3 2k lp=r; V Vd 2.5,1 5,1 3; R Re 5,1 5,3 1k lp=r; W 0,1 0,-0.2 1.5,-0.2; R Rf 1.5,-0.2 3.5,-0.2 2k; W 3.5,-0.2 5,-0.2 5,1; W 0,3 5,3; GND 2.5,3'></div></div>
+        <div class="prob-sol"><p>마디 \(N = 4\)(위 셋 + 아래), 가지 \(B = 6\), 메시 \(B - N + 1 = 3\). 전압원 2개(접지 1, 떠 있는 것 1), 전류원 0개. 마디: \(3 - 2 = 1\)개(초마디 하나의 KCL), 메시: \(3 - 0 = 3\)개. 마디 해석이 훨씬 쉽다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="MNA" data-answer="10; 0.333" data-label="v₂ =; j =" data-unit="V; mA">
+        <div class="prob-q"><p>\(V_1 = 9\) V(마디 1–접지, + 가 마디 1), \(R_1 = 3\) kΩ(1–2), \(R_2 = 6\) kΩ(2–접지), 마디 2로 들어가는 2 mA 전류원으로 된 회로를 MNA로 세워(미지수 \(v_1, v_2, j\)) \(v_2\)와 전압원 가지 전류 \(j\)(SPICE 부호: + 단자로 들어가는 방향)를 구하라.</p></div>
+        <div class="prob-sol"><p>\(\begin{bmatrix} 1/3 & -1/3 & 1 \\ -1/3 & 1/2 & 0 \\ 1 & 0 & 0\end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ j\end{bmatrix} = \begin{bmatrix} 0 \\ 2 \\ 9\end{bmatrix}\). \(v_1 = 9\). 둘째 행: \(-3 + 0.5v_2 = 2\) → \(v_2 = 10\) V. 첫째 행: \(3 - 10/3 + j = 0\) → \(j = 1/3 = 0.333\) mA. \(j > 0\): 전류원이 밀어 올린 마디 2가 9 V보다 높아 전류가 전압원의 + 단자로 들어간다. 전압원은 3 mW를 흡수한다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="다리 회로" data-answer="5.71; 1.43" data-label="v_B =; i₅ =" data-unit="V; mA">
+        <div class="prob-q"><p>10 V로 구동되는 다리 회로에서 \(R_1 = 1\) kΩ(A–B), \(R_2 = 2\) kΩ(A–C), \(R_3 = 2\) kΩ(B–접지), \(R_4 = 1\) kΩ(C–접지), 다리 \(R_5 = 1\) kΩ(B–C)이다. \(v_B\)와 \(R_5\)에 B에서 C로 흐르는 전류 \(i_5\)를 구하라(A는 전원의 + 단자).</p></div>
+        <div class="prob-hint">2장의 휘트스톤 다리를 직렬·병렬로는 풀 수 없다. 미지수는 \(v_B\), \(v_C\) 둘.</div>
+        <div class="prob-sol"><p>마디 B: \((v_B - 10) + v_B/2 + (v_B - v_C) = 0\) → \(2.5v_B - v_C = 10\). 마디 C: \((v_C - 10)/2 + v_C + (v_C - v_B) = 0\) → \(-v_B + 2.5v_C = 5\). \(\det = 5.25\). \(v_B = (25 + 5)/5.25 = 5.714\) V, \(v_C = (12.5 + 10)/5.25 = 4.286\) V, \(i_5 = 1.429\) mA.</p></div>
+      </div>
+      <div class="problem" data-level="1" data-topic="G 행렬의 성질">
+        <div class="prob-q"><p>저항과 독립 전류원만 있는 회로의 마디 컨덕턴스 행렬 \(\mathbf G\)에 대해 옳은 것은?</p></div>
+        <div class="prob-choices"><button>비대각 성분은 늘 양수다</button><button data-correct>대칭이고, 대각 성분은 양수, 비대각 성분은 0 이하다</button><button>전류원의 크기에 따라 대각 성분이 바뀐다</button><button>기준 마디를 바꾸어도 \(\mathbf G\)는 전혀 바뀌지 않는다</button></div>
+        <div class="prob-sol"><p>저항 하나는 \(+G\)를 두 대각 칸에, \(-G\)를 대칭인 두 비대각 칸에 찍는다. 전류원은 우변에만 들어간다. 기준 마디를 바꾸면 지우는 행·열이 달라지므로 \(\mathbf G\) 자체는 바뀐다(해의 가지 전압은 같다).</p></div>
+      </div>
+      <div class="problem" data-level="2" data-topic="비평면 회로">
+        <div class="prob-q"><p>메시 해석을 쓸 수 없고 마디 해석은 쓸 수 있는 회로는?</p></div>
+        <div class="prob-choices"><button>전압원이 셋 이상인 회로</button><button>종속 전원이 있는 회로</button><button data-correct>어떻게 다시 그려도 가지가 건너는 비평면 회로</button><button>전류원이 공유 가지에 있는 회로</button></div>
+        <div class="prob-sol"><p>메시는 평면 그림의 "창"으로 정의되므로 비평면 회로에는 없다(일반적인 고리 해석은 가능하지만 메시 해석은 아니다). 나머지 경우는 초메시나 제어 변수 대입으로 메시 해석도 된다.</p></div>
+      </div>
+      <div class="problem" data-level="3" data-topic="IR 강하" data-answer="50; 10" data-label="한쪽 패드 =; 양쪽 패드 =" data-unit="mV; mV">
+        <div class="prob-q"><p>전원 레일이 같은 길이 토막 네 개(각 0.1 Ω)로 마디 1–4를 잇고, 마디 0은 이상적인 패드(\(V_{DD}\))다. 마디 1–4의 셀이 각각 50 mA를 쓴다. (가) 패드가 마디 0에만 있을 때 최악 IR 강하는? (나) 마디 4에도 같은 패드를 하나 더 달면?</p></div>
+        <div class="prob-hint">(가) 토막 전류는 패드에서 멀수록 줄어든다: 200, 150, 100, 50 mA. (나) 마디 4의 셀은 오른쪽 패드가 맡고, 마디 1–3은 대칭이라 가운데 마디 2의 전류가 반씩 나뉜다.</div>
+        <div class="prob-sol"><p>(가) \(0.1(0.2 + 0.15 + 0.1 + 0.05) = 0.05\) V = 50 mV(마디 4). (나) 토막 0–1에는 \(50 + 25 = 75\) mA → 7.5 mV, 토막 1–2에는 25 mA → 2.5 mV 더. 최악은 마디 2의 10 mV. 패드를 하나 더하면 최악 강하가 1/5로 준다 — 위 시뮬레이터에서 패드를 퍼뜨리는 효과와 같다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="quiz-sec" id="quiz">
+    <h2>개념 확인 퀴즈</h2>
+    <div class="quiz">
+      <div class="quiz-q"><p>마디 해석에서 기준 마디를 다른 마디로 바꾸면?</p><div class="opts">
+        <button class="opt">모든 가지 전류가 바뀐다</button><button class="opt" data-correct>마디 전압은 모두 같은 상수만큼 바뀌지만, 가지 전압과 전류는 그대로다</button><button class="opt">해가 없어진다</button><button class="opt">미지수 수가 하나 는다</button>
+      </div><div class="quiz-exp">전위의 기준점만 옮긴 것이다. 회로에서 물리적인 것은 전위차와 전류뿐이다. 계산이 쉬워지도록 가지가 많이 모이거나 전압원 음극이 붙은 마디를 고르면 된다.</div></div>
+      <div class="quiz-q"><p>떠 있는 전압원에 초마디를 쓰는 근본 이유는?</p><div class="opts">
+        <button class="opt">전압원의 양단 전압을 모르기 때문</button><button class="opt" data-correct>전압원의 전류를 마디 전압으로 쓸 수 없어, 그 전류가 나타나지 않는 닫힌 면의 KCL을 쓰기 위해</button><button class="opt">전압원이 접지에 붙어 있어야 마디 해석을 할 수 있기 때문</button><button class="opt">초마디를 쓰면 미지수가 늘어 더 정확해지기 때문</button>
+      </div><div class="quiz-exp">전압원의 전압은 알지만 전류는 모른다. 두 끝 마디의 KCL을 더하면 그 전류가 지워진다 — 그게 초마디 KCL이다. 빠진 식 하나는 구속식 \(v_a - v_b = V_s\)가 채운다. MNA는 반대로 그 전류를 미지수로 남겨 둔다.</div></div>
+      <div class="quiz-q"><p>메시 1(\(i_1 = 5\) mA)과 메시 2(\(i_2 = -2\) mA)가 공유하는 저항에 흐르는 실제 전류의 크기는? (둘 다 시계 방향 기준)</p><div class="opts">
+        <button class="opt">3 mA</button><button class="opt" data-correct>7 mA</button><button class="opt">2.5 mA</button><button class="opt">10 mA</button>
+      </div><div class="quiz-exp">공유 가지 전류 = \(i_1 - i_2 = 5 - (-2) = 7\) mA(\(i_1\) 방향). 메시 2가 음수라는 것은 실제로 반시계로 돈다는 뜻이고, 그러면 공유 가지에서 두 메시 전류가 같은 방향이 되어 더해진다.</div></div>
+      <div class="quiz-q"><p>종속 전원이 들어간 회로의 마디 행렬에 대해 옳은 것은?</p><div class="opts">
+        <button class="opt">여전히 대칭이고 대각 우세다</button><button class="opt">종속 전원은 우변 벡터에만 들어간다</button><button class="opt" data-correct>제어 변수의 계수가 한쪽 칸에만 들어가 비대칭이 되고, 되먹임이 강하면 특이해질 수 있다</button><button class="opt">종속 전원이 있으면 마디 해석을 쓸 수 없다</button>
+      </div><div class="quiz-exp">종속 전원의 값은 미지수의 함수라 우변이 아니라 행렬로 옮겨 간다. VCCS 스탬프는 행(출력 마디) × 열(제어 마디)에 찍혀 대칭 짝이 없다. \(\det\mathbf G = 0\)은 양의 되먹임의 루프 이득이 1이 되는 지점이다.</div></div>
+      <div class="quiz-q"><p>SPICE 같은 회로 시뮬레이터가 메시 해석이 아니라 마디 해석(MNA)을 쓰는 이유로 가장 알맞은 것은?</p><div class="opts">
+        <button class="opt">마디 해석이 늘 미지수가 더 적기 때문</button><button class="opt">메시 해석은 전압원을 다룰 수 없기 때문</button><button class="opt" data-correct>비평면 회로에도 쓰이고 넷리스트에서 스탬프로 기계적으로 세울 수 있으며 행렬이 희소하기 때문</button><button class="opt">마디 해석만 정확한 답을 주기 때문</button>
+      </div><div class="quiz-exp">미지수가 더 적은 쪽은 회로마다 다르다. 결정적인 것은 일반성(비평면, 종속 전원, 비선형 소자의 선형화)과 자동화(소자마다 스탬프)다. 칩 회로는 거의 늘 비평면이고 마디가 수백만 개라 희소성도 중요하다.</div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const pal = () => SB.palette();
+  const TAU = 2 * Math.PI;
+  const font = (px, mono, bold) => (bold ? "600 " : "") + px + "px " + SB.color(mono ? "mono" : "font");
+  const mn = (s) => String(s).replace(/-/g, "−");
+  /** 유효 d자리, 끝의 0 없이 */
+  const sn = (x, d = 3) => (!isFinite(x) ? "—" : Math.abs(x) < 1e-9 ? "0" : mn(String(Number(x.toPrecision(d)))));
+  /** 소수 d자리 고정 */
+  const fx = (x, d = 2) => (!isFinite(x) ? "—" : mn((Math.abs(x) < 0.5 * Math.pow(10, -d) ? 0 : x).toFixed(d)));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const spiceVal = (x) => { const a = Math.abs(x); const s = (v) => String(Number(v.toPrecision(4))); return a >= 1e3 ? s(x / 1e3) + "k" : a > 0 && a < 1 ? s(x * 1e3) + "m" : s(x); };
+  const knob = (ctx, x, y, P, on) => {
+    ctx.save(); ctx.fillStyle = P.bg; ctx.strokeStyle = on ? P.accent2 : P.accent; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = on ? P.accent2 : P.accent; ctx.beginPath();
+    ctx.moveTo(x, y - 6); ctx.lineTo(x - 3.5, y - 1.8); ctx.lineTo(x + 3.5, y - 1.8); ctx.closePath();
+    ctx.moveTo(x, y + 6); ctx.lineTo(x - 3.5, y + 1.8); ctx.lineTo(x + 3.5, y + 1.8); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  const handle = (ctx, x, y, col, r = 10) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  /** 끌기로 값 바꾸기(Ckt.view와 같은 규칙) */
+  const dragVal = (sp, v0, dy) => {
+    let v = v0;
+    if (sp.log) v = v0 * Math.pow(10, dy / 110);
+    else v = v0 + (dy / 8) * sp.step;
+    v = Math.min(sp.max, Math.max(sp.min, v));
+    return sp.log ? Number(v.toPrecision(2)) : Math.round(v / sp.step) * sp.step;
+  };
+  /** 매트릭스 괄호 */
+  const bracket = (ctx, x, y0, y1, left, col) => {
+    const t = 5; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+    if (left) { ctx.moveTo(x + t, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x + t, y1); }
+    else { ctx.moveTo(x - t, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x - t, y1); }
+    ctx.stroke(); ctx.restore();
+  };
+
+  /* ================================================================ MNA 행렬 만들기(소자별 스탬프)
+     단위: 컨덕턴스 mS, 전류 mA, 전압 V → 미지수는 마디 전압(V)과 전압원 가지 전류(mA) */
+  function mnaOf(ck, nodes) {
+    const idx = new Map(nodes.map((nm, i) => [nm, i]));
+    const vs = ck.els.filter((e) => e.type === "V");
+    const n = nodes.length + vs.length, stamps = {};
+    const N = (nm) => (idx.has(nm) ? idx.get(nm) : -1);
+    for (const e of ck.els) {
+      const s = { cells: [], rhs: [] }, a = N(e.nodes[0]), b = N(e.nodes[1]);
+      const A = (r, c, v) => { if (r >= 0 && c >= 0) s.cells.push([r, c, v]); };
+      const B = (r, v) => { if (r >= 0) s.rhs.push([r, v]); };
+      if (e.type === "R") { const g = 1e3 / e.value; A(a, a, g); A(b, b, g); A(a, b, -g); A(b, a, -g); }
+      else if (e.type === "I") { const I = 1e3 * Ckt.parseVal(ck.get(e.name)); B(a, -I); B(b, I); }
+      else if (e.type === "V") { const k = nodes.length + vs.indexOf(e); A(a, k, 1); A(b, k, -1); A(k, a, 1); A(k, b, -1); B(k, Ckt.parseVal(ck.get(e.name))); }
+      else if (e.type === "G") { const c = N(e.ctrlNodes[0]), d = N(e.ctrlNodes[1]), g = 1e3 * e.value; A(a, c, g); A(a, d, -g); A(b, c, -g); A(b, d, g); }
+      stamps[e.name] = s;
+    }
+    const build = (names) => {
+      const M = Array.from({ length: n }, () => new Array(n).fill(0)), r = new Array(n).fill(0);
+      const used = Array.from({ length: n }, () => new Array(n + 1).fill(false));
+      for (const nm of names) { const s = stamps[nm]; for (const [i, j, v] of s.cells) { M[i][j] += v; used[i][j] = true; } for (const [i, v] of s.rhs) { r[i] += v; used[i][n] = true; } }
+      return { M, r, used };
+    };
+    return { n, nodes, vs: vs.map((e) => e.name), stamps, build };
+  }
+
+  /* ================================================================ 스탬프 쌓기 시뮬레이터(두 곳에서 씀) */
+  function stampSim(pre, spec, nodes, title) {
+    const S = Ckt.schematic(spec), ck = S.circuit, M = mnaOf(ck, nodes), n = M.n;
+    const names = ck.els.map((e) => e.name);
+    const st = { on: new Set(), last: null, mode: "build", target: null, picks: new Set(), checked: false, right: 0, tries: 0, streak: 0 };
+    const tbl = $(pre + "-tbl"), msg = $(pre + "-msg");
+    const lab = (j) => (j < nodes.length ? nodes[j] : "j" + M.vs[j - nodes.length]);
+    const colL = [...nodes.map((x) => `v<sub>${x}</sub>`), ...M.vs.map((x) => `j<sub>${x}</sub>`)];
+    const rowL = [...nodes.map((x) => `KCL ${x}`), ...M.vs.map((x) => `${x} 식`)];
+    const cellsOf = (nm) => { const s = M.stamps[nm]; return new Set([...s.cells.map(([r, c]) => r + "," + c), ...s.rhs.map(([r]) => r + ",b")]); };
+    const lineOf = (e) => `${e.name} ${e.nodes[0]} ${e.nodes[1]} ${spiceVal(e.type === "R" ? e.value : Ckt.parseVal(ck.get(e.name)))}`;
+    const descr = (nm) => {
+      const s = M.stamps[nm], parts = s.cells.map(([r, c, v]) => `(${lab(r)},${lab(c)}) ${v > 0 ? "+" : "−"}${sn(Math.abs(v), 3)}`);
+      s.rhs.forEach(([r, v]) => parts.push(`우변 ${lab(r)} ${v > 0 ? "+" : "−"}${sn(Math.abs(v), 3)}`));
+      return parts.join(" · ");
+    };
+    const V = Ckt.view("cv-" + pre, S, { analysis: "dc", maxHeight: 330, hl: {}, dim: names.slice(), onClick: (nm) => click(nm) });
+    function click(nm) {
+      if (!M.stamps[nm]) return;
+      if (st.mode !== "build") return;
+      if (st.on.has(nm) && st.last === nm) { st.on.delete(nm); st.last = null; msg.className = "stamp-msg"; msg.textContent = `${nm}을(를) 뺐다.`; }
+      else { st.on.add(nm); st.last = nm; msg.className = "stamp-msg"; msg.innerHTML = `<b>${nm}</b> 스탬프: ${descr(nm)}`; }
+      render();
+    }
+    function newTarget() {
+      let t; do { t = pick(names); } while (t === st.target && names.length > 1);
+      st.target = t; st.picks.clear(); st.checked = false;
+      msg.className = "stamp-msg"; msg.innerHTML = `강조된 <b>${t}</b>가 바꾸는 칸을 표에서 모두 골라(우변 포함) 확인을 누르세요.`;
+    }
+    function render() {
+      const { M: A, r, used } = M.build([...st.on]);
+      const hot = st.mode === "build" && st.last && st.on.has(st.last) ? cellsOf(st.last) : new Set();
+      const truth = st.mode === "quiz" && st.target ? cellsOf(st.target) : new Set();
+      let h = `<thead><tr><th></th>${colL.map((l) => `<th>${l}</th>`).join("")}<th></th><th>우변</th></tr></thead><tbody>`;
+      for (let i = 0; i < n; i++) {
+        h += `<tr><th>${rowL[i]}</th>`;
+        for (let j = 0; j <= n; j++) {
+          const key = i + "," + (j === n ? "b" : j), cls = [];
+          let txt = "";
+          if (st.mode === "build") { if (used[i][j]) txt = sn(j === n ? r[i] : A[i][j], 3); if (hot.has(key)) cls.push("hot"); if (used[i][j] && Math.abs(j === n ? r[i] : A[i][j]) < 1e-12) cls.push("zero"); }
+          else {
+            const p = st.picks.has(key);
+            if (p) cls.push("pick");
+            if (st.checked) { const t = truth.has(key); if (t && p) cls.push("ok"); else if (t) cls.push("miss"); else if (p) cls.push("bad"); }
+          }
+          if (j === n) h += `<td class="eq">=</td>`;
+          h += `<td data-k="${key}" class="${cls.join(" ")}">${txt}</td>`;
+        }
+        h += "</tr>";
+      }
+      tbl.innerHTML = h + "</tbody>";
+      tbl.classList.toggle("pickmode", st.mode === "quiz");
+      const lines = ck.els.map((e) => {
+        const L = lineOf(e);
+        if (st.mode === "quiz") return e.name === st.target ? `<b>${L}</b>` : L;
+        return st.on.has(e.name) ? (e.name === st.last ? `<b>${L}</b>` : `<span class="on">${L}</span>`) : L;
+      });
+      $(pre + "-net").innerHTML = `* ${title}\n${lines.join("\n")}\n.end`;
+      V.o.dim = st.mode === "build" ? names.filter((x) => !st.on.has(x)) : [];
+      V.o.hl = st.mode === "build" ? (st.last && st.on.has(st.last) ? { [st.last]: "acc" } : {}) : st.target ? { [st.target]: "acc2" } : {};
+      V.redraw();
+      SB.stat(pre + "-count", `${st.on.size} / ${names.length}`);
+      if (st.mode === "build" && st.on.size) {
+        const x = Ckt.solve(A, r);
+        if (!x) SB.stat(pre + "-sol", "특이 행렬 — 풀 수 없음");
+        else {
+          const vs = x.slice(0, nodes.length).map((v) => fx(v, 2)).join(", "), js = x.slice(nodes.length).map((v) => fx(v, 2)).join(", ");
+          let s = js ? `[${vs}; ${js}]` : `[${vs}]`;
+          if (st.on.size === names.length && V.sol) { const ok = nodes.every((nd, i) => Math.abs(V.sol.v(nd) - x[i]) < 1e-5) && M.vs.every((nm, k) => Math.abs(V.sol.i(nm) * 1e3 - x[nodes.length + k]) < 1e-4); s += ok ? " ✓" : ""; }
+          else s += " (일부)";
+          SB.stat(pre + "-sol", s);
+        }
+      } else SB.stat(pre + "-sol", "—");
+      SB.stat(pre + "-score", st.tries ? `${st.right}/${st.tries} · 연속 ${st.streak}` : "—");
+      $(pre + "-check").disabled = st.mode !== "quiz"; $(pre + "-next").disabled = st.mode !== "quiz";
+      $(pre + "-all").disabled = st.mode !== "build"; $(pre + "-clear").disabled = st.mode !== "build";
+    }
+    tbl.addEventListener("click", (e) => {
+      const td = e.target.closest("td[data-k]");
+      if (!td || st.mode !== "quiz" || st.checked) return;
+      const k = td.dataset.k; if (st.picks.has(k)) st.picks.delete(k); else st.picks.add(k);
+      render();
+    });
+    SB.seg(pre + "-mode", (v) => { st.mode = v; if (v === "quiz") newTarget(); else { msg.className = "stamp-msg"; msg.textContent = "회로의 소자를 눌러 하나씩 쌓는다. 같은 소자를 한 번 더 누르면 뺀다."; } render(); });
+    $(pre + "-all").addEventListener("click", () => { names.forEach((x) => st.on.add(x)); st.last = null; msg.className = "stamp-msg"; msg.textContent = "모든 스탬프를 더했다. 아래 해가 회로 해석기의 답과 같으면 ✓가 붙는다."; render(); });
+    $(pre + "-clear").addEventListener("click", () => { st.on.clear(); st.last = null; msg.className = "stamp-msg"; msg.textContent = "비웠다. 소자를 눌러 다시 쌓아 보라."; render(); });
+    $(pre + "-check").addEventListener("click", () => {
+      if (st.mode !== "quiz" || !st.target || st.checked) return;
+      const truth = cellsOf(st.target), ok = truth.size === st.picks.size && [...truth].every((k) => st.picks.has(k));
+      st.checked = true; st.tries++;
+      if (ok) { st.right++; st.streak++; } else st.streak = 0;
+      msg.className = "stamp-msg " + (ok ? "right" : "wrong");
+      msg.innerHTML = ok ? `정답! ${st.target} 스탬프: ${descr(st.target)}${st.streak >= 5 ? " — 다섯 번 연속, 관찰법 완성!" : ""}` : `아깝다. 초록 = 맞힌 칸, 노랑 = 빠뜨린 칸, 빨강 = 아닌 칸. 정답: ${descr(st.target)}`;
+      render();
+    });
+    $(pre + "-next").addEventListener("click", () => { if (st.mode === "quiz") { newTarget(); render(); } });
+    msg.textContent = "회로의 소자를 눌러 하나씩 쌓는다. 같은 소자를 한 번 더 누르면 뺀다.";
+    render();
+    return { V, st };
+  }
+
+  /* ================================================================ 머리: 회로 + 살아 있는 G v = i */
+  {
+    const spec = `I I1 0,2 0,0 6m lp=l
+W 0,0 2,0
+R R1 2,0 2,2 2k show=both lp=r
+R R2 2,0 4,0 2k show=both lp=b
+R R3 4,0 4,2 4k show=both lp=r
+R R4 4,0 6,0 2k show=both lp=b
+R R5 6,0 6,2 1k show=both lp=r
+W 6,0 8,0
+I I2 8,2 8,0 3m lp=r
+W 0,2 8,2
+GND 4,2
+N 1 2,0 "v_1" pos=t
+N 2 4,0 "v_2" pos=t
+N 3 6,0 "v_3" pos=t`;
+    const S = Ckt.schematic(spec), ck = S.circuit;
+    let sol = ck.dc();
+    const tb = S.tightBounds({ sol, showV: ["1", "2", "3"] });
+    const B = [tb[0] - 0.1, tb[1] - 0.1, tb[2] + 0.1, tb[3] + 0.05];
+    // 좁은 화면용: 같은 회로를 촘촘하게 그리고 값 글자만 남긴다(해는 위 회로의 것을 그대로 쓴다)
+    const SN = Ckt.schematic(`I I1 0,2.4 0,0 6m show=none
+W 0,0 1.4,0
+R R1 1.4,0 1.4,2.4 2k show=value lp=r
+R R2 1.4,0 3.4,0 2k show=value lp=b
+R R3 3.4,0 3.4,2.4 4k show=value lp=r
+R R4 3.4,0 5.4,0 2k show=value lp=b
+R R5 5.4,0 5.4,2.4 1k show=value lp=r
+W 5.4,0 7.2,0
+I I2 7.2,2.4 7.2,0 3m show=none
+W 0,2.4 7.2,2.4
+GND 3.4,2.4
+N 1 1.4,0 "v_1" pos=t
+N 2 3.4,0 "v_2" pos=t
+N 3 5.4,0 "v_3" pos=t`);
+    const tn = SN.tightBounds({ sol, showV: ["1", "2", "3"] }), BN = [tn[0] - 0.42, tn[1] - 0.1, tn[2] + 0.42, tn[3] + 0.05];
+    const ED = {
+      I1: { min: 0, max: 0.012, step: 0.0005 }, I2: { min: -0.006, max: 0.012, step: 0.0005 },
+      R1: { min: 200, max: 20000, log: true }, R2: { min: 200, max: 20000, log: true }, R3: { min: 200, max: 20000, log: true },
+      R4: { min: 200, max: 20000, log: true }, R5: { min: 200, max: 20000, log: true },
+    };
+    const rowEls = [["I1", "R1", "R2"], ["R2", "R3", "R4"], ["R4", "R5", "I2"]];
+    const symb = ["(G₁+G₂)v₁ − G₂v₂ = I₁", "−G₂v₁ + (G₂+G₃+G₄)v₂ − G₄v₃ = 0", "−G₄v₂ + (G₄+G₅)v₃ = I₂"];
+    const st = { row: 0, t: 0, hold: 0, drag: null, dt: 0 };
+    const Gm = () => {
+      const g = (nm) => 1e3 / S.get(nm), I = (nm) => 1e3 * Ckt.parseVal(S.get(nm));
+      const g1 = g("R1"), g2 = g("R2"), g3 = g("R3"), g4 = g("R4"), g5 = g("R5");
+      return { G: [[g1 + g2, -g2, 0], [-g2, g2 + g3 + g4, -g4], [0, -g4, g4 + g5]], i: [I("I1"), 0, I("I2")] };
+    };
+    function drawPanel(ctx, box, P, wide) {
+      const { G, i } = Gm(), v = sol ? ["1", "2", "3"].map((k) => sol.v(k)) : [NaN, NaN, NaN];
+      const cw = Math.max(40, Math.min(58, (box.w - 56) / 5)), rh = wide ? 30 : 26, fs = cw < 48 ? 12 : 13;
+      const x0 = box.x + Math.max(6, (box.w - (5 * cw + 56)) / 2), y0 = box.y + (wide ? 44 : 30);
+      ctx.save(); ctx.textBaseline = "middle";
+      ctx.font = font(13, false, true); ctx.fillStyle = P.text; ctx.textAlign = "left";
+      ctx.fillText("G v = i", x0, box.y + (wide ? 14 : 10));
+      ctx.font = font(11); ctx.fillStyle = P.dim; ctx.textAlign = "right";
+      ctx.fillText("G: mS · v: V · i: mA", box.x + box.w - 4, box.y + (wide ? 14 : 10));
+      // 선택 행 띠
+      ctx.fillStyle = SB.color("accent-soft"); ctx.fillRect(x0 - 6, y0 + st.row * rh - rh / 2 + 1, 5 * cw + 62, rh - 2);
+      const xs = [x0 + cw / 2, x0 + 1.5 * cw, x0 + 2.5 * cw], xv = x0 + 3 * cw + 18 + cw / 2, xe = xv + cw / 2 + 12, xi = xe + 12 + cw / 2;
+      for (let r = 0; r < 3; r++) {
+        const y = y0 + r * rh, on = r === st.row;
+        ctx.font = font(fs, true, on);
+        for (let c = 0; c < 3; c++) { ctx.fillStyle = G[r][c] === 0 ? P.faint : on ? P.accent : P.text; ctx.textAlign = "center"; ctx.fillText(G[r][c] === 0 ? "0" : fx(G[r][c], 2), xs[c], y); }
+        ctx.fillStyle = on ? P.accent : P.text; ctx.fillText(fx(v[r], 2), xv, y);
+        ctx.fillStyle = i[r] === 0 ? P.faint : on ? P.accent : P.text; ctx.fillText(i[r] === 0 ? "0" : fx(i[r], 2), xi, y);
+      }
+      ctx.font = font(15); ctx.fillStyle = P.text; ctx.textAlign = "center"; ctx.fillText("=", xe, y0 + rh);
+      const ya = y0 - rh / 2 + 2, yb = y0 + 2.5 * rh - 2;
+      bracket(ctx, x0 - 8, ya, yb, true, P.dim); bracket(ctx, x0 + 3 * cw + 2, ya, yb, false, P.dim);
+      bracket(ctx, xv - cw / 2 - 2, ya, yb, true, P.dim); bracket(ctx, xv + cw / 2 + 2, ya, yb, false, P.dim);
+      bracket(ctx, xi - cw / 2 - 2, ya, yb, true, P.dim); bracket(ctx, xi + cw / 2 + 2, ya, yb, false, P.dim);
+      // 선택 행의 KCL
+      const r = st.row, yt = yb + (wide ? 30 : 20);
+      ctx.textAlign = "left"; ctx.font = font(12, false, true); ctx.fillStyle = P.accent;
+      ctx.fillText(`마디 ${r + 1}의 KCL (나가는 전류 = 들어오는 전원 전류)`, box.x + 6, yt);
+      ctx.font = font(wide ? 13 : 12, true); ctx.fillStyle = P.text;
+      ctx.fillText(symb[r], box.x + 6, yt + (wide ? 22 : 18));
+      const terms = []; for (let c = 0; c < 3; c++) if (G[r][c] !== 0) terms.push(`${terms.length ? (G[r][c] < 0 ? " − " : " + ") : G[r][c] < 0 ? "−" : ""}${fx(Math.abs(G[r][c]), 2)}×${fx(v[c], 2)}`);
+      const lhs = G[r].reduce((s, g, c) => s + g * v[c], 0);
+      ctx.font = font(wide ? 12 : 11, true); ctx.fillStyle = P.dim;
+      ctx.fillText(`${terms.join("")} = ${fx(lhs, 2)} mA`, box.x + 6, yt + (wide ? 42 : 34));
+      if (wide) {
+        const ib = (nm) => sol ? sol.i(nm) * 1e3 : NaN;
+        const out = rowEls[r].filter((nm) => nm[0] === "R").map((nm) => { const e = ck.by[nm], sgn = e.nodes[0] === String(r + 1) ? 1 : -1; return `${nm} ${fx(sgn * ib(nm), 2)}`; });
+        ctx.fillText(`저항으로 나가는 전류(mA): ${out.join(", ")}`, box.x + 6, yt + 62);
+      }
+      ctx.restore();
+    }
+    const cv = SB.canvas("cv-hero", (ctx, w, h, self) => {
+      const P = pal(), wide = w >= 640;
+      const cw = wide ? Math.round(w * 0.56) : w, ch = wide ? h - 10 : Math.round(h * 0.45);
+      const SS = wide ? S : SN, L = SS.layout(cw, ch, { bounds: wide ? B : BN, pad: 6, maxUnit: 74 });
+      self._L = L; self._wide = wide; self._S = SS;
+      const hl = {}; rowEls[st.row].forEach((nm) => (hl[nm] = "acc"));
+      if (st.drag) hl[st.drag.name] = "acc2";
+      Ckt.draw(ctx, SS, L, { sol, flow: true, flowDt: st.dt, showV: ["1", "2", "3"], hl });
+      st.dt = 0;
+      // 선택 마디 고리
+      const [nx, ny] = L.P(SS.by[String(st.row + 1)].pts[0]), ph = (performance.now() / 1000) % 1;
+      ctx.save(); ctx.strokeStyle = P.accent; ctx.globalAlpha = 0.85 - 0.6 * ph; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(nx, ny, 8 + 14 * ph, 0, TAU); ctx.stroke(); ctx.restore();
+      // 손잡이
+      self._knobs = [];
+      for (const nm in ED) {
+        const g = SS.by[nm]._geom; if (!g) continue;
+        const x = g.M[0] - g.nx * (g.hw + 13), y = g.M[1] - g.ny * (g.hw + 13);
+        knob(ctx, x, y, P, st.drag && st.drag.name === nm); self._knobs.push({ id: nm, x, y, r: 13 });
+      }
+      if (st.drag) { const p = S.by[st.drag.name]; Ckt.pill(ctx, `${st.drag.name} = ${p.type === "I" ? Ckt.fmt(Ckt.parseVal(S.get(st.drag.name)), "A") : Ckt.fmt(S.get(st.drag.name), "Ω")}`, st.drag.x, st.drag.y - 26, Ckt.pal(), "center", P.accent2); }
+      // 행렬 판
+      const box = wide ? { x: cw + 6, y: 16, w: w - cw - 16, h: h - 30 } : { x: 6, y: ch + 4, w: w - 12, h: h - ch - 10 };
+      if (wide) { ctx.save(); ctx.strokeStyle = P.border; ctx.beginPath(); ctx.moveTo(cw, 16); ctx.lineTo(cw, h - 16); ctx.stroke(); ctx.restore(); }
+      else { ctx.save(); ctx.strokeStyle = P.border; ctx.beginPath(); ctx.moveTo(12, ch); ctx.lineTo(w - 12, ch); ctx.stroke(); ctx.restore(); }
+      self._box = box;
+      drawPanel(ctx, box, P, wide);
+    }, { get height() { const pw = $("cv-hero").parentElement.clientWidth; return pw >= 640 ? 330 : 400; } });
+    SB.drag(cv, {
+      handles: () => cv._knobs || [],
+      free: true,
+      down: (id, x, y) => {
+        if (id) { st.drag = { name: id, y0: y, v0: Ckt.parseVal(S.get(id)), x, y }; return; }
+        const L = cv._L; if (!L) return;
+        for (let k = 0; k < 3; k++) { const [px, py] = L.P(cv._S.by[String(k + 1)].pts[0]); if (Math.hypot(px - x, py - y) < 30) { st.row = k; st.t = 0; st.hold = 8; return; } }
+        const b = cv._box; if (b && x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) { const rh = cv._wide ? 30 : 26, y0 = b.y + (cv._wide ? 44 : 30); const k = Math.round((y - y0) / rh); if (k >= 0 && k < 3) { st.row = k; st.t = 0; st.hold = 8; } }
+      },
+      move: (id, x, y) => {
+        if (!st.drag || id !== st.drag.name) return;
+        const v = dragVal(ED[id], st.drag.v0, st.drag.y0 - y);
+        st.drag.x = x; st.drag.y = y;
+        S.set(id, v); SN.set(id, v); sol = ck.dc();
+        st.row = rowEls.findIndex((r) => r.includes(id)); st.hold = 6;
+      },
+      up: () => { st.drag = null; },
+    });
+    SB.loop("hero", (dt) => { st.t += dt; if (st.hold > 0) st.hold -= dt; else if (st.t > 2.8) { st.row = (st.row + 1) % 3; st.t = 0; } st.dt = dt; cv.redraw(); });
+  }
+
+  /* ================================================================ 드래그 숫자: 두 마디 */
+  SB.tangle("tg-nodal", (v) => {
+    const g1 = 1 / v.R1, g2 = 1 / v.R2, g3 = 1 / v.R3, G11 = g1 + g2, G12 = -g2, G22 = g2 + g3, det = G11 * G22 - G12 * G12;
+    const v1 = (v.I1 * G22 - G12 * v.I2) / det, v2 = (G11 * v.I2 - G12 * v.I1) / det, i2 = (v1 - v2) / v.R2;
+    return { G11: sn(G11, 3) + " mS", G12: sn(G12, 3) + " mS", G22: sn(G22, 3) + " mS", det: sn(det, 3) + " mS²", v1: fx(v1, 2) + " V", v2: fx(v2, 2) + " V", i2: `${fx(Math.abs(i2), 3)} mA(${i2 >= 0 ? "1 → 2" : "2 → 1"})` };
+  }, { fmt: { I1: (x) => x.toFixed(1), I2: (x) => mn(x.toFixed(1)), R1: (x) => x.toFixed(1), R2: (x) => x.toFixed(1), R3: (x) => x.toFixed(1) } });
+
+  /* ================================================================ 시뮬레이터: G 행렬 쌓기 */
+  stampSim("stamp", `I Ia 0,3 0,1 3m show=both lp=l
+W 0,1 1.5,1
+R Ra 1.5,1 1.5,3 1k show=both lp=r
+R Rb 1.5,1 3.5,1 2k show=both lp=b
+R Rc 3.5,1 3.5,3 5k show=both lp=r
+R Rd 3.5,1 5.5,1 4k show=both lp=b
+R Rf 5.5,1 5.5,3 2.5k show=both lp=r
+W 5.5,1 7,1
+I Ib 7,3 7,1 2m show=both lp=r
+W 1.5,1 1.5,0 2.5,0
+R Re 2.5,0 4.5,0 10k show=both
+W 4.5,0 5.5,0 5.5,1
+W 0,3 7,3
+GND 3.5,3
+N 1 1.5,1 "1" pos=tl
+N 2 3.5,1 "2" pos=tl
+N 3 5.5,1 "3" pos=tr`, ["1", "2", "3"], "관찰법 예제");
+
+  /* ================================================================ 드릴: 마디 방정식 계수 */
+  SB.drill("drill-nodal", () => {
+    const Rv = [0.5, 1, 2, 2.5, 4, 5, 10], r = () => pick(Rv);
+    const R = { a: r(), b: r(), c: r(), d: r(), e: Math.random() < 0.7 ? r() : null, f: r() };
+    const Ia = pick([1, 2, 3, 4, 5]) * (Math.random() < 0.75 ? 1 : -1), Ib = pick([1, 2, 3, 4]) * (Math.random() < 0.6 ? 1 : -1);
+    const kv = (x) => (x >= 1 ? x + "k" : x * 1000);
+    const L = [
+      Ia > 0 ? `I Ia 0,3 0,1 ${Ia}m lp=l` : `I Ia 0,1 0,3 ${-Ia}m lp=l`, "W 0,1 1.5,1",
+      `R Ra 1.5,1 1.5,3 ${kv(R.a)} lp=r`, `R Rb 1.5,1 3.5,1 ${kv(R.b)} lp=b`, `R Rc 3.5,1 3.5,3 ${kv(R.c)} lp=r`, `R Rd 3.5,1 5.5,1 ${kv(R.d)} lp=b`, `R Rf 5.5,1 5.5,3 ${kv(R.f)} lp=r`,
+      "W 5.5,1 7,1", Ib > 0 ? `I Ib 7,3 7,1 ${Ib}m lp=r` : `I Ib 7,1 7,3 ${-Ib}m lp=r`, "W 0,3 7,3", "GND 3.5,3",
+      'N 1 1.5,1 "1" pos=tl', 'N 2 3.5,1 "2" pos=tl', 'N 3 5.5,1 "3" pos=tr',
+    ];
+    if (R.e) L.push("W 1.5,1 1.5,0 2.5,0", `R Re 2.5,0 4.5,0 ${kv(R.e)}`, "W 4.5,0 5.5,0 5.5,1");
+    const g = (x) => (x ? 1 / x : 0), ga = g(R.a), gb = g(R.b), gc = g(R.c), gd = g(R.d), ge = g(R.e), gf = g(R.f);
+    const G = [[ga + gb + ge, -gb, -ge], [-gb, gb + gc + gd, -gd], [-ge, -gd, gd + ge + gf]], iv = [Ia, 0, Ib];
+    const k = pick([0, 1, 2]), row = G[k], ans = [...row, iv[k]].map((x) => Number(x.toFixed(4)));
+    const why = [
+      `\\(G_{11} = G_a + G_b${R.e ? " + G_e" : ""} = ${sn(row[0], 4)}\\), \\(G_{12} = -G_b = ${sn(-gb, 4).replace("−", "-")}\\), \\(G_{13} = ${R.e ? "-G_e = " + (-ge).toFixed(3) : "0"}\\)(마디 1과 3 사이 저항${R.e ? "" : "이 없다"}), \\(i_1 = ${Ia}\\)(${Ia > 0 ? "들어오는" : "나가는"} 전류원)`,
+      `\\(G_{22} = G_b + G_c + G_d = ${sn(row[1], 4)}\\), \\(G_{21} = -G_b = ${(-gb).toFixed(3)}\\), \\(G_{23} = -G_d = ${(-gd).toFixed(3)}\\), \\(i_2 = 0\\)(마디 2에는 전류원이 없다)`,
+      `\\(G_{33} = G_d${R.e ? " + G_e" : ""} + G_f = ${sn(row[2], 4)}\\), \\(G_{31} = ${R.e ? "-G_e = " + (-ge).toFixed(3) : "0"}\\), \\(G_{32} = -G_d = ${(-gd).toFixed(3)}\\), \\(i_3 = ${Ib}\\)(${Ib > 0 ? "들어오는" : "나가는"} 전류원)`,
+    ][k];
+    return {
+      q: `<p>다음 회로에서 마디 ${k + 1}의 KCL을 \\(G_{${k + 1}1}v_1 + G_{${k + 1}2}v_2 + G_{${k + 1}3}v_3 = i_${k + 1}\\) 꼴로 쓸 때 네 계수를 구하라(컨덕턴스는 mS, 전류는 mA).</p><div class="ckt-mini">${Ckt.svg(L.join("\n"), { label: "드릴 회로" })}</div>`,
+      answer: ans, label: [`G<sub>${k + 1}1</sub> =`, `G<sub>${k + 1}2</sub> =`, `G<sub>${k + 1}3</sub> =`, `i<sub>${k + 1}</sub> =`], unit: ["mS", "mS", "mS", "mA"], tol: "1%",
+      sol: `컨덕턴스(mS): \\(G_a = ${sn(ga, 3)}\\), \\(G_b = ${sn(gb, 3)}\\), \\(G_c = ${sn(gc, 3)}\\), \\(G_d = ${sn(gd, 3)}\\)${R.e ? `, \\(G_e = ${sn(ge, 3)}\\)` : ""}, \\(G_f = ${sn(gf, 3)}\\). ${why}.`,
+    };
+  });
+
+  /* ================================================================ 미니: 초마디 */
+  {
+    const V = Ckt.view("cv-super", `I Is 0,2 0,0 6m lp=l
+W 0,0 1.5,0
+R R1 1.5,0 1.5,2 1k lp=r
+R R2 1.5,0 3.5,0 2k
+R R3 3.5,0 3.5,2 4k lp=r
+V Vs 3.5,0 5.5,0 2 lp=t
+R R4 5.5,0 5.5,2 4k lp=r
+W 0,2 5.5,2
+GND 2.5,2
+N 1 1.5,0 "v_1"
+N 2 3.5,0 "v_2" pos=tr
+N 3 5.5,0 "v_3"`, {
+      showV: ["1", "2", "3"], showI: ["R2", "R3", "R4"], flow: true, maxHeight: 360,
+      onFrame: (dt, V) => { V.o.showI = V.L && V.L.u < 52 ? false : ["R2", "R3", "R4"]; },
+      edit: { Vs: { min: -6, max: 10, step: 0.5 }, Is: { min: 0, max: 0.012, step: 0.0005 } },
+      overlay: (ctx, V) => {
+        if (!$("super-box").checked) return;
+        const P = pal(), [x0, ya] = V.L.P([3.12, -0.66]), [x1, y1] = V.L.P([6.4, 0.68]), wy = V.L.P([0, 0])[1], y0 = Math.max(2, Math.min(ya, wy - 40));
+        ctx.save(); ctx.strokeStyle = P.accent; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 14); else ctx.rect(x0, y0, x1 - x0, y1 - y0);
+        ctx.stroke(); ctx.restore();
+        SB.label(ctx, "초마디", x1 - 24, y1 - 9, { size: 12, color: P.accent, bold: true });
+      },
+      onChange: () => upd(),
+    });
+    function upd() {
+      const s = V.sol; if (!s) return;
+      const a = -s.i("R2") * 1e3, b = s.i("R3") * 1e3, c = s.i("R4") * 1e3, iv = s.i("Vs") * 1e3, pv = s.p("Vs") * 1e3;
+      SB.stat("super-r", `초마디에서 나가는 전류: ${fx(a, 3)} + ${fx(b, 3)} + ${fx(c, 3)} = ${fx(a + b + c, 3)} mA · 전압원 전류 ${fx(iv, 3)} mA(${pv >= 0 ? "흡수" : "공급"} ${fx(Math.abs(pv), 2)} mW)`);
+    }
+    $("super-box").addEventListener("change", () => V.redraw());
+    upd();
+  }
+
+  /* ================================================================ 드래그 숫자: 두 메시 */
+  SB.tangle("tg-mesh", (v) => {
+    const R1 = 2, R2 = 1, a = R1 + v.R3, b = -v.R3, d = R2 + v.R3, det = a * d - b * b, r1 = v.V1, r2 = -v.V2;
+    const i1 = (r1 * d - b * r2) / det, i2 = (a * r2 - b * r1) / det;
+    return { R11: sn(a, 3) + " kΩ", R12: sn(b, 3) + " kΩ", R22: sn(d, 3) + " kΩ", i1: fx(i1, 3) + " mA", i2: fx(i2, 3) + " mA", i3: fx(i1 - i2, 3) + " mA" };
+  }, { fmt: { V1: (x) => x.toFixed(1), V2: (x) => mn(x.toFixed(1)), R3: (x) => x.toFixed(1) } });
+
+  /* ================================================================ 시뮬레이터: 메시 전류 */
+  {
+    const spec = `V V1 0,0 0,2 15 show=both
+R Ra 0,0 2,0 1k show=both
+R Rd 2,0 2,2 3k show=both lp=l
+R Rb 2,0 4,0 1k show=both
+R Re 4,0 4,2 4k show=both lp=l
+R Rc 4,0 6,0 2k show=both
+V V2 6,0 6,2 3 show=both lp=r
+W 0,2 6,2
+GND 3,2
+MESH 1,0.85 "i_1"
+MESH 3,0.85 "i_2"
+MESH 5,0.85 "i_3"`;
+    const init = { V1: 15, V2: 3, Ra: 1e3, Rb: 1e3, Rc: 2e3, Rd: 3e3, Re: 4e3 };
+    let mode = "mesh", last = performance.now();
+    const ph = [0, 0, 0];
+    const meshI = (s) => [-s.i("V1") * 1e3, s.i("Rb") * 1e3, s.i("Rc") * 1e3];
+    const V = Ckt.view("cv-mesh", spec, {
+      flow: true, maxHeight: 380,
+      edit: { V1: { min: 0, max: 30, step: 0.5 }, V2: { min: -15, max: 20, step: 0.5 }, Rd: { min: 100, max: 20000, log: true }, Re: { min: 100, max: 20000, log: true } },
+      overlay: (ctx, V) => {
+        const s = V.sol; if (!s) return;
+        const P = pal(), I = meshI(s), now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const cols = [P.accent, P.accent2, P.blue];
+        const iref = Math.max(0.5, ...I.map(Math.abs));
+        [[0, 2], [2, 4], [4, 6]].forEach(([xa, xb], k) => {
+          const i = I[k], [cx, cy] = V.L.P([(xa + xb) / 2, 1.42]);
+          if (V.L.u >= 56) Ckt.pill(ctx, `${fx(i, 2)} mA`, cx, cy, Ckt.pal(), "center", cols[k]);
+          if (mode !== "mesh") return;
+          const [x0, y0] = V.L.P([xa + 0.62, 0.32]), [x1, y1] = V.L.P([xb - 0.62, 1.68]), w = x1 - x0, h = y1 - y0, per = 2 * (w + h);
+          ph[k] = (ph[k] + (70 * i / iref) * dt) % 18;
+          ctx.save(); ctx.fillStyle = cols[k]; ctx.globalAlpha = 0.9;
+          for (let d = ((ph[k] % 18) + 18) % 18; d < per; d += 18) {
+            let x, y;
+            if (d < w) { x = x0 + d; y = y0; } else if (d < w + h) { x = x1; y = y0 + d - w; } else if (d < 2 * w + h) { x = x1 - (d - w - h); y = y1; } else { x = x0; y = y1 - (d - 2 * w - h); }
+            ctx.beginPath(); ctx.arc(x, y, 2.8, 0, TAU); ctx.fill();
+          }
+          ctx.restore();
+        });
+      },
+      onChange: () => upd(),
+    });
+    V.o.flow = false;
+    SB.seg("mesh-view", (v) => { mode = v; V.o.flow = v === "branch"; V.o.showI = v === "branch" && V.L && V.L.u >= 56 ? ["Rd", "Re"] : false; V.redraw(); });
+    function upd() {
+      const s = V.sol; if (!s) return;
+      const I = meshI(s), k = (nm) => S.get(nm) / 1e3, S = V.S;
+      const Ra = k("Ra"), Rb = k("Rb"), Rc = k("Rc"), Rd = k("Rd"), Re = k("Re"), V1 = Ckt.parseVal(S.get("V1")), V2 = Ckt.parseVal(S.get("V2"));
+      const R = [[Ra + Rd, -Rd, 0], [-Rd, Rb + Rd + Re, -Re], [0, -Re, Rc + Re]], vv = [V1, 0, -V2];
+      let h = `<thead><tr><th></th><th>i₁</th><th>i₂</th><th>i₃</th><th></th><th>v</th></tr></thead><tbody>`;
+      for (let r = 0; r < 3; r++) h += `<tr><th>메시 ${r + 1}</th>${R[r].map((x) => `<td class="${x === 0 ? "zero" : ""}">${sn(x, 3)}</td>`).join("")}<td class="eq">=</td><td>${sn(vv[r], 3)}</td></tr>`;
+      $("mesh-tbl").innerHTML = h + "</tbody>";
+      SB.stat("mesh-i", `${fx(I[0], 2)} · ${fx(I[1], 2)} · ${fx(I[2], 2)} mA`);
+      SB.stat("mesh-d", `${fx(I[0] - I[1], 2)} mA`); SB.stat("mesh-e", `${fx(I[1] - I[2], 2)} mA`);
+    }
+    $("mesh-reset").addEventListener("click", () => { for (const nm in init) V.S.set(nm, init[nm]); V.update(); });
+    upd();
+  }
+
+  /* ================================================================ 미니: 초메시 */
+  {
+    const V = Ckt.view("cv-smesh", `V V1 0,0 0,2 24
+R R1 0,0 2.5,0 1k
+I Is 2.5,2 2.5,0 1m lp=r
+R R2 2.5,0 5,0 1k
+R R3 5,0 5,2 2k lp=r
+R R4 2.5,2 0,2 3k lp=b
+W 2.5,2 5,2
+GND 3.75,2
+N t 2.5,0 hide
+MESH 1.25,0.8 "i_1"
+MESH 3.75,0.8 "i_2"`, {
+      flow: true, maxHeight: 340, hl: { V1: "acc", R1: "acc", R2: "acc", R3: "acc", R4: "acc" },
+      edit: { Is: { min: -0.003, max: 0.006, step: 0.0005 }, V1: { min: 0, max: 36, step: 1 } },
+      overlay: (ctx, V) => {
+        const s = V.sol; if (!s) return;
+        const P = pal(), i1 = s.i("R1") * 1e3, i2 = s.i("R2") * 1e3;
+        const [a, b] = V.L.P([1.25, 1.35]), [c, d] = V.L.P([3.75, 1.35]);
+        Ckt.pill(ctx, `${fx(i1, 2)} mA`, a, b, Ckt.pal(), "center", P.accent);
+        Ckt.pill(ctx, `${fx(i2, 2)} mA`, c, d, Ckt.pal(), "center", P.accent);
+      },
+      onChange: () => upd(),
+    });
+    function upd() {
+      const s = V.sol; if (!s) return;
+      const i1 = s.i("R1") * 1e3, i2 = s.i("R2") * 1e3, vx = s.v("t"), Is = Ckt.parseVal(V.S.get("Is")) * 1e3;
+      SB.stat("smesh-r", `i₂ − i₁ = ${fx(i2 - i1, 2)} mA (= Iₛ ${fx(Is, 2)}) · vₓ = ${fx(vx, 2)} V · 전류원 ${-s.p("Is") >= 0 ? "공급" : "흡수"} ${fx(Math.abs(s.p("Is")) * 1e3, 2)} mW`);
+    }
+    $("smesh-hl").addEventListener("change", () => { V.o.hl = $("smesh-hl").checked ? { V1: "acc", R1: "acc", R2: "acc", R3: "acc", R4: "acc" } : {}; V.redraw(); });
+    upd();
+  }
+
+  /* ================================================================ 시뮬레이터: 양의 되먹임 */
+  {
+    const V = Ckt.view("cv-dep", `I Is 0,2 0,0 1m show=both lp=l
+W 0,0 3,0
+G Gm 1.5,2 1.5,0 0 ctrl=2,0 label="g_{m}v_2" lp=r
+R R1 3,0 3,2 1k lp=r
+R R2 3,0 5.5,0 1k
+R R3 5.5,0 5.5,2 1k lp=r
+W 0,2 5.5,2
+GND 3,2
+N 1 3,0 "v_1"
+N 2 5.5,0 "v_2"`, { showV: ["1", "2"], flow: true, maxHeight: 300, minHeight: 200, iMin: 1e-6 });
+    let gm = 0;
+    const X = [-4, 5], Y = [-20, 20];
+    const curve = (f) => { const segs = []; let seg = []; for (let i = 0; i <= 360; i++) { const g = X[0] + ((X[1] - X[0]) * i) / 360, d = 3 - g; if (Math.abs(d) < 1e-3) { if (seg.length) segs.push(seg); seg = []; continue; } const y = f(d); if (Math.abs(y) <= Y[1]) seg.push([g, y]); else { if (seg.length) segs.push(seg); seg = []; } } if (seg.length) segs.push(seg); return segs; };
+    const s1 = curve((d) => 2 / d), s2 = curve((d) => 1 / d);
+    const ch = SB.canvas("cv-dep-ch", (ctx, w, h, self) => {
+      const P = pal(), d = 3 - gm, v1 = 2 / d, v2 = 1 / d;
+      const series = [...s1.map((dd) => ({ data: dd, color: P.accent, width: 2.4 })), ...s2.map((dd) => ({ data: dd, color: P.accent2, width: 2.4, dash: [6, 4] }))];
+      const pts = []; if (Math.abs(d) > 1e-3 && Math.abs(v1) <= 20) pts.push({ x: gm, y: v1, color: P.accent, r: 6 }); if (Math.abs(d) > 1e-3 && Math.abs(v2) <= 20) pts.push({ x: gm, y: v2, color: P.accent2, r: 5 });
+      const c = SB.chart(ctx, { x: 52, y: 18, w: w - 66, h: h - 64 }, { x: X, y: Y, xLabel: "되먹임 gm (mS)", yLabel: "마디 전압 (V)", xTicks: [-4, -2, 0, 2, 3, 4], yTicks: [-20, -10, 0, 10, 20], series, points: pts, vlines: [{ x: 3, color: P.bad, label: "det G = 0", dash: [5, 4] }, { x: gm, color: P.faint }], hlines: [{ y: 0, color: P.faint }] });
+      SB.label(ctx, "v₁", c.box.x + 18, c.box.y + 12, { size: 12, color: P.accent, bold: true });
+      SB.label(ctx, "v₂", c.box.x + 46, c.box.y + 12, { size: 12, color: P.accent2, bold: true });
+      const hx = c.X(gm), hy = c.box.y + c.box.h;
+      handle(ctx, hx, hy, P.warn, 12);
+      self._c = c; self._h = [hx, hy];
+    }, { aspect: 0.66, minHeight: 260, maxHeight: 340 });
+    const rg = SB.range("dep-gm", (x) => mn(x.toFixed(2)) + " mS", (x) => setGm(x, true));
+    const pre = SB.seg("dep-pre", (x) => setGm(+x, false, true));
+    function setGm(g, fromRange, fromSeg) {
+      gm = Math.abs(g - 3) < 0.012 ? 3 : g;
+      if (!fromRange) rg.set(gm, true);
+      if (!fromSeg) [...$("dep-pre").querySelectorAll("button")].forEach((b) => b.classList.toggle("on", Math.abs(+b.dataset.value - gm) < 1e-9));
+      void pre;
+      V.set("Gm", gm * 1e-3);
+      ch.redraw();
+      const d = 3 - gm, sing = Math.abs(d) < 0.02, s = V.sol;
+      SB.stat("dep-G", `[2, ${fx(-1 - gm, 2)}; −1, 2]`);
+      SB.stat("dep-det", fx(d, 3));
+      SB.stat("dep-v", sing || !s ? "∞ (해 없음)" : `${sn(s.v("1"), 3)} V · ${sn(s.v("2"), 3)} V`);
+      SB.stat("dep-st", sing ? "특이 — 유일한 해 없음" : d < 0 ? "det &lt; 0: 해는 있으나 실제로는 불안정(래치)" : d < 0.5 ? "특이에 가까움 — 작은 입력, 큰 출력" : gm < 0 ? "음의 되먹임 — 안정" : "유일한 해");
+    }
+    SB.drag(ch, { handles: () => (ch._h ? [{ id: "g", x: ch._h[0], y: ch._h[1], r: 14 }] : []), move: (id, x) => { const c = ch._c; if (!c) return; const g = X[0] + ((x - c.box.x) / c.box.w) * (X[1] - X[0]); setGm(Math.round(SB.clamp(g, X[0], X[1]) * 20) / 20); } });
+    setGm(0);
+  }
+
+  /* ================================================================ 미니: 마디냐 메시냐 */
+  {
+    const BR = [
+      { a: [0, 1], b: [0, 3], na: "1", nb: "0", gnd: true, shared: false },
+      { a: [0, 1], b: [3, 1], na: "1", nb: "2", gnd: false, shared: true },
+      { a: [3, 1], b: [3, 3], na: "2", nb: "0", gnd: true, shared: true },
+      { a: [3, 1], b: [6, 1], na: "2", nb: "3", gnd: false, shared: true },
+      { a: [6, 1], b: [6, 3], na: "3", nb: "0", gnd: true, shared: false },
+      { a: [1.75, -0.4], b: [4.25, -0.4], na: "1", nb: "3", gnd: false, shared: false },
+    ];
+    const RV = ["1k", "2k", "1k", "2k", "1k", "2k"], VV = [10, 4, 5, 3, 6, 2], IV = ["2m", "1m", "2m", "1m", "3m", "1m"];
+    const init = ["V", "R", "R", "R", "R", "R"];
+    let types = init.slice(), S = null, bounds = null, sol = null, info = null;
+    function analyze() {
+      const UF = () => { const p = {}; const f = (x) => (p[x] == null || p[x] === x ? ((p[x] = x), x) : (p[x] = f(p[x]))); return { f, u: (a, b) => (p[f(a)] = f(b)) }; };
+      const nV = types.filter((t) => t === "V").length, nI = types.filter((t) => t === "I").length;
+      const u1 = UF(); let vloop = false;
+      BR.forEach((b, k) => { if (types[k] === "V") { if (u1.f(b.na) === u1.f(b.nb)) vloop = true; else u1.u(b.na, b.nb); } });
+      const u2 = UF(); BR.forEach((b, k) => { if (types[k] !== "I") u2.u(b.na, b.nb); });
+      const cut = new Set(["0", "1", "2", "3"].map((x) => u2.f(x))).size > 1;
+      const sn2 = BR.filter((b, k) => types[k] === "V" && !b.gnd).length, sm = BR.filter((b, k) => types[k] === "I" && b.shared).length;
+      return { nV, nI, vloop, cut, nodal: 3 - nV, mesh: 3 - nI, sn: sn2, sm, src: nV + nI };
+    }
+    function rebuild() {
+      const L = [];
+      BR.forEach((b, k) => {
+        const t = types[k], nm = t + (k + 1), [x1, y1] = b.a, [x2, y2] = b.b, side = k === 1 || k === 3 ? " lp=b" : k === 5 ? "" : " lp=r";
+        if (t === "R") L.push(`R ${nm} ${x1},${y1} ${x2},${y2} ${RV[k]} show=both${side}`);
+        else if (t === "V") L.push(`V ${nm} ${x1},${y1} ${x2},${y2} ${VV[k]} show=both${side}`);
+        else L.push(`I ${nm} ${x2},${y2} ${x1},${y1} ${IV[k]} show=both${side}`);
+      });
+      L.push("W 0,1 0,-0.4 1.75,-0.4", "W 4.25,-0.4 6,-0.4 6,1", "W 0,3 6,3", "GND 3,3", 'N 1 0,1 "1" pos=l', 'N 2 3,1 "2" pos=tl', 'N 3 6,1 "3" pos=r');
+      S = Ckt.schematic(L.join("\n"));
+      info = analyze();
+      sol = !info.vloop && !info.cut && info.src ? S.circuit.dc() : null;
+      bounds = S.tightBounds({ sol, showV: true });
+      bounds = [bounds[0] - 0.2, bounds[1] - 0.1, bounds[2] + 0.2, bounds[3] + 0.05];
+      const i = info;
+      let txt = `마디 해석 <b>${i.nodal}</b>개 (3 − 전압원 ${i.nV}) · 메시 해석 <b>${i.mesh}</b>개 (3 − 전류원 ${i.nI})`;
+      if (i.vloop) txt += " · ⚠ 전압원 고리: KVL이 모순되거나 전류가 정해지지 않는다";
+      else if (i.cut) txt += " · ⚠ 전류원 컷셋: KCL이 모순되거나 전압이 정해지지 않는다";
+      else if (!i.src) txt += " · 전원이 없어 모든 값이 0";
+      else txt += ` → ${i.nodal < i.mesh ? "마디 해석이 쉽다" : i.nodal > i.mesh ? "메시 해석이 쉽다" : "어느 쪽이든 같다"}${i.sn ? ` (초마디 ${i.sn})` : ""}${i.sm ? ` (초메시 ${i.sm})` : ""}`;
+      SB.stat("choose-r", txt);
+      if (cv) cv.redraw();
+    }
+    let cv = null;
+    rebuild();
+    cv = SB.canvas("cv-choose", (ctx, w, h, self) => {
+      const L = S.layout(w, h, { bounds, pad: 6, maxUnit: 70 }); self._L = L;
+      const bad = info.vloop || info.cut;
+      Ckt.draw(ctx, S, L, { sol, showV: sol ? true : false, hl: bad ? Object.fromEntries(BR.map((b, k) => [types[k] + (k + 1), types[k] !== "R" ? "bad" : null]).filter((x) => x[1])) : {} });
+    }, { aspect: 0.52, minHeight: 250, maxHeight: 380 });
+    cv.canvas.addEventListener("pointerdown", (e) => {
+      const L = cv._L; if (!L) return;
+      const r = cv.canvas.getBoundingClientRect(), nm = S.hitTest(L, e.clientX - r.left, e.clientY - r.top);
+      if (!nm || !/^[RVI]\d$/.test(nm)) return;
+      const k = +nm[1] - 1; types[k] = { R: "V", V: "I", I: "R" }[types[k]];
+      rebuild();
+    });
+    cv.canvas.addEventListener("pointermove", (e) => { const L = cv._L; if (!L) return; const r = cv.canvas.getBoundingClientRect(), nm = S.hitTest(L, e.clientX - r.left, e.clientY - r.top); cv.canvas.style.cursor = nm && /^[RVI]\d$/.test(nm) ? "pointer" : ""; });
+    $("choose-reset").addEventListener("click", () => { types = init.slice(); rebuild(); });
+  }
+
+  /* ================================================================ 드릴: 미지수 세기 */
+  function ladder() {
+    const k = pick([2, 3, 3, 4]), br = Math.random() < (k >= 3 ? 0.5 : 0.25);
+    const w = (p) => { const r = Math.random(); return r < p[0] ? "R" : r < p[0] + p[1] ? "V" : "I"; };
+    const sh = Array.from({ length: k }, () => w([0.5, 0.25])), se = Array.from({ length: k - 1 }, () => w([0.6, 0.2])), bt = br ? w([0.5, 0.25]) : null;
+    const els = [];
+    sh.forEach((t, j) => els.push({ t, a: String(j + 1), b: "0" }));
+    se.forEach((t, j) => els.push({ t, a: String(j + 1), b: String(j + 2) }));
+    if (bt) els.push({ t: bt, a: "1", b: String(k) });
+    const UF = () => { const p = {}; const f = (x) => (p[x] == null || p[x] === x ? ((p[x] = x), x) : (p[x] = f(p[x]))); return { f, u: (a, b) => (p[f(a)] = f(b)) }; };
+    const u1 = UF(); let ok = true;
+    els.forEach((e) => { if (e.t === "V") { if (u1.f(e.a) === u1.f(e.b)) ok = false; else u1.u(e.a, e.b); } });
+    const u2 = UF(); els.forEach((e) => { if (e.t !== "I") u2.u(e.a, e.b); });
+    const nodes = ["0", ...Array.from({ length: k }, (_, j) => String(j + 1))];
+    if (new Set(nodes.map((x) => u2.f(x))).size > 1) ok = false;
+    const nV = els.filter((e) => e.t === "V").length, nI = els.filter((e) => e.t === "I").length;
+    if (!nV && !nI) ok = false;
+    const N = k + 1, B = els.length, m = B - N + 1;
+    const X = (j) => 2.5 * j, xk = X(k - 1), L = [];
+    sh.forEach((t, j) => { const x = X(j); L.push(t === "R" ? `R S${j} ${x},1 ${x},3 ${pick(["1k", "2k", "4k"])} lp=r` : t === "V" ? `V S${j} ${x},1 ${x},3 ${pick([3, 5, 9, 12])} lp=r` : `I S${j} ${x},3 ${x},1 ${pick([1, 2, 3])}m lp=r`); });
+    se.forEach((t, j) => { const x = X(j), x2 = X(j + 1); L.push(t === "R" ? `R T${j} ${x},1 ${x2},1 ${pick(["1k", "3k", "5k"])}` : t === "V" ? `V T${j} ${x},1 ${x2},1 ${pick([2, 4, 6])}` : `I T${j} ${x},1 ${x2},1 ${pick([1, 2])}m`); });
+    if (bt) { const a = xk / 2 - 1, b = xk / 2 + 1; L.push(`W 0,1 0,-0.3 ${a},-0.3`, `W ${b},-0.3 ${xk},-0.3 ${xk},1`, bt === "R" ? `R U ${a},-0.3 ${b},-0.3 2k` : bt === "V" ? `V U ${a},-0.3 ${b},-0.3 5` : `I U ${a},-0.3 ${b},-0.3 1m`); }
+    L.push(`W 0,3 ${xk},3`, `GND ${xk / 2},3`);
+    return { ok, spec: L.join("\n"), k, N, B, m, nV, nI, nodal: k - nV, mesh: m - nI };
+  }
+  SB.drill("drill-count", () => {
+    let g; for (let t = 0; t < 300; t++) { g = ladder(); if (g.ok) break; }
+    return {
+      q: `<p>다음 회로를 마디 해석과 메시 해석으로 풀 때 연립해야 할 미지수는 각각 몇 개인가? (초마디·초메시를 쓴 뒤의 개수)</p><div class="ckt-mini">${Ckt.svg(g.spec, { label: "드릴 회로" })}</div>`,
+      answer: [g.nodal, g.mesh], label: ["마디 해석", "메시 해석"], unit: ["개", "개"], tol: "1%",
+      sol: `마디 \\(N = ${g.N}\\)(기준 포함), 가지 \\(B = ${g.B}\\), 메시 \\(B - N + 1 = ${g.m}\\). 전압원 ${g.nV}개 → 마디 해석 \\(${g.k} - ${g.nV} = ${g.nodal}\\)개. 전류원 ${g.nI}개 → 메시 해석 \\(${g.m} - ${g.nI} = ${g.mesh}\\)개.${g.nodal === 0 || g.mesh === 0 ? " 미지수가 0개면 전원만으로 모든 값이 바로 정해진다." : ""}`,
+    };
+  });
+
+  /* ================================================================ 시뮬레이터: MNA 쌓기 */
+  stampSim("mna", `V V1 0,1 0,3 12 show=both lp=l
+W 0,1 1.5,1
+R Rb 1.5,1 3.5,1 1k show=both lp=b
+R Rc 3.5,1 3.5,3 1k show=both lp=r
+V V2 5.5,1 3.5,1 3 show=both lp=b
+R Rf 5.5,1 5.5,3 2k show=both lp=r
+W 5.5,1 7,1
+I Ib 7,3 7,1 1m show=both lp=r
+W 1.5,1 1.5,0 2.5,0
+R Re 2.5,0 4.5,0 4k show=both
+W 4.5,0 5.5,0 5.5,1
+W 0,3 7,3
+GND 3.5,3
+N 1 1.5,1 "1" pos=tl
+N 2 3.5,1 "2" pos=tl
+N 3 5.5,1 "3" pos=tr`, ["1", "2", "3"], "MNA 예제");
+
+  /* ================================================================ 시뮬레이터: 전원망 IR 강하 */
+  {
+    const N = 11, n = N * N, VDD = 0.75, TARGET = 0.05 * VDD, RPAD = 0.05, SIG = 1.6;
+    const cluster = [[0, 0], [1, 0], [0, 1], [1, 1], [2, 0], [0, 2]];
+    const st = { np: 4, pads: cluster.slice(0, 4).map((p) => p.slice()), hot: [7.5, 3.5] };
+    let res = null, cv = null;
+    const gIt = SB.range("grid-it", (v) => v.toFixed(2) + " A", () => solve());
+    const gIh = SB.range("grid-ih", (v) => v.toFixed(2) + " A", () => solve());
+    const gRs = SB.range("grid-rs", (v) => (v * 1000).toFixed(0) + " mΩ", () => solve());
+    function solve() {
+      const g = 1 / gRs(), A = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0);
+      const id = (x, y) => y * N + x;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const k = id(x, y);
+        if (x + 1 < N) { const j = id(x + 1, y); A[k][k] += g; A[j][j] += g; A[k][j] -= g; A[j][k] -= g; }
+        if (y + 1 < N) { const j = id(x, y + 1); A[k][k] += g; A[j][j] += g; A[k][j] -= g; A[j][k] -= g; }
+      }
+      for (const [px, py] of st.pads) A[id(px, py)][id(px, py)] += 1 / RPAD;
+      let ws = 0; const wv = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = Math.exp(-((x - st.hot[0]) ** 2 + (y - st.hot[1]) ** 2) / (2 * SIG * SIG)); wv.push(e); ws += e; }
+      const It = gIt(), Ih = gIh();
+      for (let k = 0; k < n; k++) b[k] = It / n + (Ih * wv[k]) / ws;
+      const t0 = performance.now(), d = Ckt.solve(A, b), t1 = performance.now();
+      let nnz = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (A[i][j] !== 0) nnz++;
+      let worst = 0, wi = 0; d.forEach((x, i) => { if (x > worst) { worst = x; wi = i; } });
+      res = { d, worst, wi, t: t1 - t0, nnz, A };
+      SB.stat("grid-worst", `${(worst * 1000).toFixed(1)} mV <small>(${((worst / VDD) * 100).toFixed(2)}%)</small>`);
+      SB.stat("grid-goal", worst <= TARGET ? `37.5 mV 이하 — 달성 ✓ <small>패드 ${st.pads.length}개</small>` : `${((worst - TARGET) * 1000).toFixed(1)} mV 초과`);
+      SB.stat("grid-nz", `${n} · ${nnz} <small>(${((nnz / n / n) * 100).toFixed(1)}%)</small>`);
+      SB.stat("grid-t", `${Math.max(0.1, t1 - t0).toFixed(1)} ms`);
+      if (cv) cv.redraw();
+    }
+    /** 강하 d(V) → 색: 0–목표는 초록→노랑, 목표–최댓값(vm)은 노랑→빨강 */
+    const heat = (d, vm, P) => (d <= TARGET ? Ckt.mix(P.ok, P.warn, d / TARGET) : Ckt.mix(P.warn, P.bad, Math.min(1, (d - TARGET) / (vm - TARGET))));
+    solve();
+    cv = SB.canvas("cv-grid", (ctx, w, h, self) => {
+      if (!res) return;
+      const P = pal(), wide = w >= 560, side = Math.min(h - 40, wide ? w * 0.6 : w - 24), x0 = wide ? 22 : (w - side) / 2, y0 = 12, cs = side / N;
+      const X = (gx) => x0 + (gx + 0.5) * cs, Y = (gy) => y0 + (gy + 0.5) * cs;
+      self._g = { X, Y, cs, x0, y0 };
+      const vm = Math.max(2 * TARGET, res.worst);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { ctx.fillStyle = heat(res.d[y * N + x], vm, P); ctx.globalAlpha = 0.85; ctx.fillRect(x0 + x * cs, y0 + y * cs, cs + 0.5, cs + 0.5); }
+      ctx.globalAlpha = 1;
+      ctx.save(); ctx.strokeStyle = P.text; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
+      for (let k = 0; k < N; k++) { ctx.beginPath(); ctx.moveTo(X(0), Y(k)); ctx.lineTo(X(N - 1), Y(k)); ctx.moveTo(X(k), Y(0)); ctx.lineTo(X(k), Y(N - 1)); ctx.stroke(); }
+      ctx.restore();
+      // 핫스폿
+      const hx = X(st.hot[0]), hy = Y(st.hot[1]);
+      ctx.save(); ctx.strokeStyle = P.text; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, hy, SIG * cs * 1.2, 0, TAU); ctx.stroke(); ctx.restore();
+      handle(ctx, hx, hy, P.accent2, 12); ctx.save(); ctx.fillStyle = P.accent2; ctx.beginPath(); ctx.arc(hx, hy, 4, 0, TAU); ctx.fill(); ctx.restore();
+      // 최악 마디
+      const wx = X(res.wi % N), wy = Y(Math.floor(res.wi / N));
+      ctx.save(); ctx.strokeStyle = P.text; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(wx - 6, wy - 6); ctx.lineTo(wx + 6, wy + 6); ctx.moveTo(wx + 6, wy - 6); ctx.lineTo(wx - 6, wy + 6); ctx.stroke(); ctx.restore();
+      SB.label(ctx, `최악 ${(res.worst * 1000).toFixed(1)} mV`, Math.min(Math.max(wx, x0 + 50), x0 + side - 50), wy + (wy > y0 + side - 30 ? -18 : 18), { size: 11, bold: true });
+      // 패드
+      self._pads = st.pads.map(([px, py], k) => {
+        const x = X(px), y = Y(py);
+        ctx.save(); ctx.fillStyle = P.accent; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.fillRect(x - 9, y - 9, 18, 18); ctx.strokeRect(x - 9, y - 9, 18, 18); ctx.restore();
+        return { id: "p" + k, x, y, r: 13 };
+      });
+      self._hot = { id: "h", x: hx, y: hy, r: 14 };
+      // 색 막대
+      const ly = y0 + side + 10, lw = Math.min(side, 260), lx = x0;
+      for (let i = 0; i < 60; i++) { ctx.fillStyle = heat((vm * i) / 59, vm, P); ctx.fillRect(lx + (lw * i) / 60, ly, lw / 60 + 0.5, 8); }
+      ctx.save(); ctx.font = font(10); ctx.fillStyle = P.dim; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("0", lx + 4, ly + 10); ctx.fillText("5%", lx + (lw * TARGET) / vm, ly + 10); ctx.textAlign = "right"; ctx.fillText(`${(vm * 1000).toFixed(0)} mV`, lx + lw, ly + 10); ctx.restore();
+      // G 행렬의 0 아닌 칸
+      if (wide) {
+        const s = Math.min(w - (x0 + side) - 46, side - 30), sx = x0 + side + 30, sy = y0 + 22, A = res.A, px = s / n, padSet = new Set(st.pads.map(([a, b]) => b * N + a));
+        ctx.save(); ctx.strokeStyle = P.border; ctx.strokeRect(sx, sy, s, s);
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (A[i][j] !== 0) {
+          ctx.fillStyle = i === j ? (padSet.has(i) ? P.accent2 : P.accent) : P.dim;
+          const q = i === j && padSet.has(i) ? 3 : Math.max(1, px);
+          ctx.fillRect(sx + j * px + px / 2 - q / 2, sy + i * px + px / 2 - q / 2, q, q);
+        }
+        ctx.restore();
+        SB.label(ctx, `G: ${n} × ${n}, 0 아닌 칸 ${((res.nnz / n / n) * 100).toFixed(1)}%`, sx + s / 2, sy - 12, { size: 11, bold: true });
+        SB.label(ctx, "주황: 패드가 붙은 마디의 대각", sx + s / 2, sy + s + 12, { size: 10, color: P.dim });
+      }
+    }, { aspect: 0.62, minHeight: 330, maxHeight: 470 });
+    SB.drag(cv, {
+      handles: () => [...(cv._pads || []), ...(cv._hot ? [cv._hot] : [])],
+      move: (id, x, y) => {
+        const g = cv._g; if (!g || id == null) return;
+        const gx = (x - g.x0) / g.cs - 0.5, gy = (y - g.y0) / g.cs - 0.5;
+        if (id === "h") { st.hot = [SB.clamp(gx, 0, N - 1), SB.clamp(gy, 0, N - 1)]; solve(); return; }
+        const k = +id.slice(1), p = [Math.round(SB.clamp(gx, 0, N - 1)), Math.round(SB.clamp(gy, 0, N - 1))];
+        if (p[0] !== st.pads[k][0] || p[1] !== st.pads[k][1]) { st.pads[k] = p; solve(); }
+      },
+    });
+    SB.seg("grid-np", (v) => {
+      const np = +v;
+      while (st.pads.length < np) { const c = cluster.find(([a, b]) => !st.pads.some(([x, y]) => x === a && y === b)) || [N - 1, N - 1]; st.pads.push(c.slice()); }
+      st.pads.length = np; solve();
+    });
+    $("grid-reset").addEventListener("click", () => { st.pads = cluster.slice(0, st.pads.length).map((p) => p.slice()); solve(); });
+    $("grid-new").addEventListener("click", () => { st.hot = [1.5 + Math.random() * (N - 4), 1.5 + Math.random() * (N - 4)]; st.pads = cluster.slice(0, st.pads.length).map((p) => p.slice()); solve(); });
+  }
+})();
+</script>
+</body>
+</html>
