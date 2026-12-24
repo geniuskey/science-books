@@ -573,7 +573,7 @@
       <p>물리 비트 반전 확률이 \(p = 0.01\)일 때 3큐비트 부호의 논리 오류율은? 거리 5로 늘리면? 위상 반전 오류 \(Z\)는 이 부호로 고칠 수 있는가?</p>
       <details><summary>풀이 보기</summary>
         <div class="step"><b>전략</b> 이항 분포에서 과반이 뒤집힐 확률을 더한다.</div>
-        <div class="step"><b>풀이</b> \(d = 3\): \(3(0.01)^2 - 2(0.01)^3 = 3.0\times10^{-4} - 2\times10^{-6} = 2.98\times10^{-4}\). \(d = 5\): \(10p^3(1-p)^2 + 5p^4(1-p) + p^5 = 9.70\times10^{-6} + 4.95\times10^{-8} + 10^{-10} = 9.85\times10^{-6}\). 위상 반전: \(Z\)는 \(|000\rangle\), \(|111\rangle\)에 각각 \(+1, -1\)을 곱해 \(\alpha|000\rangle - \beta|111\rangle\)을 만드는데, 증후군 \(Z_iZ_j\)에는 아무 변화가 없어 탐지되지 않는다.</div>
+        <div class="step"><b>풀이</b> \(d = 3\): \(3(0.01)^2 - 2(0.01)^3 = 3.0\times10^{-4} - 2\times10^{-6} = 2.98\times10^{-4}\). \(d = 5\): \(10p^3(1-p)^2 + 5p^4(1-p) + p^5 = 9.80\times10^{-6} + 4.95\times10^{-8} + 10^{-10} = 9.85\times10^{-6}\). 위상 반전: \(Z\)는 \(|000\rangle\), \(|111\rangle\)에 각각 \(+1, -1\)을 곱해 \(\alpha|000\rangle - \beta|111\rangle\)을 만드는데, 증후군 \(Z_iZ_j\)에는 아무 변화가 없어 탐지되지 않는다.</div>
         <div class="answer">\(d = 3\): \(2.98\times10^{-4}\) (34배 개선), \(d = 5\): \(9.85\times10^{-6}\); \(Z\) 오류는 고칠 수 없다</div>
         <div class="step"><b>검토</b> 위상 오류는 1절의 \(HZH = X\)를 쓴다: \(|{+}{+}{+}\rangle\), \(|{-}{-}{-}\rangle\)으로 부호화하면 \(Z\)가 비트 반전처럼 보인다. 두 부호를 겹친 것이 쇼어의 9큐비트 부호(1995)로, 임의의 단일 큐비트 오류를 고친다.</div>
       </details>
@@ -886,7 +886,7 @@
   const fx = (x, d = 2) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
   const SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   const sup = (e) => String(e).replace(/-/g, "⁻").replace(/\d/g, (d) => SUPD[d]);
-  const sci = (x, d = 2) => { if (x === 0) return "0"; if (!isFinite(x)) return "—"; const s = x < 0 ? "−" : ""; x = Math.abs(x); const e = Math.floor(Math.log10(x)); if (e >= -2 && e <= 3) return s + x.toPrecision(d + 1).replace(/\.?0+$/, (m) => (m.includes(".") ? "" : m)); const m = x / Math.pow(10, e); return `${s}${m.toFixed(d)}×10${sup(e)}`; };
+  const sci = (x, d = 2) => { x = SB.sig(x, d + 1); if (x === 0) return "0"; if (!isFinite(x)) return "—"; const s = x < 0 ? "−" : ""; x = Math.abs(x); const e = Math.floor(Math.log10(x)); if (e >= -2 && e <= 3) return s + x.toPrecision(d + 1).replace(/\.?0+$/, (m) => (m.includes(".") ? "" : m)); const m = x / Math.pow(10, e); return `${s}${m.toFixed(d)}×10${sup(e)}`; };
   const H2 = (e) => (e <= 0 || e >= 1 ? 0 : -(e * Math.log2(e) + (1 - e) * Math.log2(1 - e)));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -1460,7 +1460,7 @@
 
   /* ---------------------------------------------------------- 6. 그로버 시뮬레이터 */
   {
-    let n = 4, N = 16, w0 = 5, a = [], k = 0, half = false, hist = [], plays = 0, wins = 0, measured = null;
+    let n = 4, N = 16, w0 = 5, a = new Array(16).fill(0.25), k = 0, half = false, hist = [], plays = 0, wins = 0, measured = null;
     const mode = SB.seg("gr-mode", () => { reset(true); });
     const ns = SB.seg("gr-n", (v) => { n = +v; N = 1 << n; reset(true); });
     const theta = () => Math.asin(1 / Math.sqrt(N));

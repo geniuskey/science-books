@@ -736,11 +736,11 @@ SB.registerCourse({
    "problems": 15,
    "examples": 6,
    "sims": 4,
-   "figures": 6,
+   "figures": 7,
    "drills": 2,
    "minis": 3,
    "tangles": 3,
-   "steps": 1,
+   "steps": 2,
    "predicts": 2,
    "hero": 1
   },
@@ -784,9 +784,9 @@ SB.registerCourse({
    "problems": 15,
    "examples": 5,
    "sims": 4,
-   "figures": 7,
+   "figures": 8,
    "drills": 2,
-   "minis": 2,
+   "minis": 3,
    "tangles": 3,
    "steps": 2,
    "predicts": 2,
@@ -841,15 +841,15 @@ SB.registerCourse({
    "hero": 1
   },
   "math-tools": {
-   "problems": 0,
+   "problems": 10,
    "examples": 0,
    "sims": 4,
    "figures": 4,
-   "drills": 1,
+   "drills": 2,
    "minis": 2,
    "tangles": 3,
    "steps": 1,
-   "predicts": 0,
+   "predicts": 2,
    "hero": 1
   },
   "constants-units": {
@@ -932,7 +932,7 @@ SB.registerCourse({
     "ko": "가청 문턱",
     "en": "threshold of hearing",
     "abbr": "",
-    "def": "\\(\\beta = (10\\ \\text{dB})\\log_{10}\\dfrac{I}{I_0}\\), \\(I_0 = 10^{-12}\\) W/m²(1 kHz에서 들을 수 있는 가장 약한 소리, 가청 문턱(threshold of hearing)). 세기가 10배면 +10 dB, 2배면 +3.0 dB이다.",
+    "def": "사람이 겨우 들을 수 있는 가장 작은 소리의 세기. 1000 Hz에서 약 \\(10^{-12}\\) W/m²이고, 이를 소리 세기 준위 0 dB의 기준으로 삼는다.",
     "chapters": [
      "sound#intensity"
     ]
@@ -977,7 +977,7 @@ SB.registerCourse({
     "ko": "각진동수",
     "en": "angular frequency",
     "abbr": "",
-    "def": "진폭(amplitude) \\(A\\): 평형에서 최대 변위의 크기(항상 양수). 주기(period) \\(T\\): 한 번 왕복하는 데 걸리는 시간. 진동수(frequency) \\(f = 1/T\\): 1초당 왕복 횟수(단위 Hz = s⁻¹). 각진동수(angular frequency) \\(\\omega = 2\\pi f\\)(rad/s).",
+    "def": "단위 시간에 나아가는 위상각 \\(\\omega = 2\\pi f = 2\\pi/T\\). 단위는 rad/s이며, 용수철 진자에서는 \\(\\omega = \\sqrt{k/m}\\)이다.",
     "chapters": [
      "oscillations#describe"
     ]
@@ -986,7 +986,7 @@ SB.registerCourse({
     "ko": "감쇠 상수",
     "en": "damping constant",
     "abbr": "",
-    "def": "저항력이 속도에 비례한다고 하자: \\(F = -bv\\)(\\(b\\): 감쇠 상수(damping constant), kg/s). 운동 방정식은 \\(m\\ddot x + b\\dot x + kx = 0\\)이고, 감쇠가 너무 크지 않으면 해는.",
+    "def": "속도에 비례하는 저항력 \\(F = -bv\\)의 비례 상수 \\(b\\). 단위는 kg/s이고, 클수록 진동이 빨리 잦아든다.",
     "chapters": [
      "oscillations#damped"
     ]
@@ -1022,7 +1022,7 @@ SB.registerCourse({
     "ko": "겉보기 무게",
     "en": "apparent weight",
     "abbr": "",
-    "def": "유체에 전부 또는 일부가 잠긴 물체는 밀려난 유체의 무게와 같은 크기의 위쪽 힘(부력)을 받는다(아르키메데스 원리(Archimedes' principle)). $$B = \\rho_\\text{유체}\\,V_\\text{잠김}\\,g, \\qquad \\text{떠 있을 때:}\\ \\ \\frac{V_\\text{잠김}}{V} = \\frac{\\rho_\\text{물체}}{\\rho_\\text{유체}}$$떠 있는 물체는 \\(B = W\\)이므로…",
+    "def": "물체를 받치거나 매단 저울이 가리키는 힘. 가속하는 승강기나 유체 속에서는 실제 무게 \\(mg\\)와 다르며, 유체 속에서는 부력만큼 작다.",
     "chapters": [
      "fluids#buoyancy"
     ]
@@ -1040,7 +1040,7 @@ SB.registerCourse({
     "ko": "경로차",
     "en": "path difference",
     "abbr": "",
-    "def": "두 음원까지의 거리를 \\(r_1\\), \\(r_2\\)라 할 때 경로차(path difference) \\(\\Delta r = |r_2 - r_1|\\)이 파장의 정수배면 마루와 마루가 만나 보강 간섭(constructive interference), 반정수배면 마루와 골이 만나 상쇄 간섭(destructive interference)이 된다.",
+    "def": "두 파원에서 한 점까지 파동이 온 거리의 차. 같은 위상의 파원이면 경로차가 파장의 정수배일 때 보강 간섭, 반정수배일 때 상쇄 간섭이 일어난다.",
     "chapters": [
      "sound#interference"
     ]
@@ -1076,7 +1076,7 @@ SB.registerCourse({
     "ko": "고리 법칙",
     "en": "loop rule",
     "abbr": "",
-    "def": "분기점 법칙(junction rule): 분기점으로 들어오는 전류의 합 = 나가는 전류의 합 (\\(\\sum I = 0\\), 전하 보존). 고리 법칙(loop rule): 닫힌 고리를 한 바퀴 돌 때 전위 변화의 합은 0 (\\(\\sum\\Delta V = 0\\), 정전기장이 보존장이므로).",
+    "def": "닫힌 회로를 한 바퀴 돌며 더한 전위차의 합은 0이라는 키르히호프의 법칙. 정전기력이 보존력이라는 데서 나온다.",
     "chapters": [
      "current-circuits#kirchhoff"
     ]
@@ -1085,7 +1085,7 @@ SB.registerCourse({
     "ko": "고립계",
     "en": "isolated system",
     "abbr": "",
-    "def": "계에 작용하는 외력의 합이 0이면(고립계(isolated system)) 계의 전체 운동량은 일정하다: \\(\\vec P = \\vec p_A + \\vec p_B + \\cdots = \\text{일정}\\). 성분별로도 성립하므로, 한 방향의 외력만 0이어도 그 성분은 보존된다.",
+    "def": "바깥에서 알짜 외력이나 에너지·물질의 출입이 없는 계. 그 안에서는 총운동량과 총에너지가 보존된다.",
     "chapters": [
      "momentum#conservation"
     ]
@@ -1112,7 +1112,7 @@ SB.registerCourse({
     "ko": "공명",
     "en": "resonance",
     "abbr": "",
-    "def": "정상 상태의 진폭은 $$A(\\omega_d) = \\frac{F_0}{\\sqrt{(k - m\\omega_d^2)^2 + b^2\\omega_d^2}}$$\\(\\omega_d\\)가 고유 진동수 \\(\\omega_0 = \\sqrt{k/m}\\) 근처일 때 진폭이 크게 커진다 — 공명(resonance). 공명 때 진폭은 약 \\(F_0/(b\\omega_0)\\)로, 감쇠가 작을수록 크고 뾰족하다.",
+    "def": "구동 진동수가 계의 고유 진동수에 가까울 때 진폭이 크게 커지는 현상. 감쇠가 작을수록 봉우리가 높고 좁다.",
     "chapters": [
      "oscillations#resonance"
     ]
@@ -1148,7 +1148,7 @@ SB.registerCourse({
     "ko": "관성 모멘트",
     "en": "moment of inertia",
     "abbr": "",
-    "def": "각 조각 \\(m_i\\)의 속력이 \\(r_i\\omega\\)이므로 모두 더하면 $$K = \\sum_i\\tfrac12 m_i(r_i\\omega)^2 = \\tfrac12\\Big(\\sum_i m_i r_i^2\\Big)\\omega^2 = \\tfrac12 I\\omega^2$$\\(I = \\sum m_i r_i^2\\)를 관성 모멘트(moment of inertia)라 한다(단위 kg·m²). 직선 운동의 질량 역할을 한다:…",
+    "def": "회전축에 대한 질량 분포로 정해지는 회전 관성 \\(I = \\sum m_i r_i^2\\). 회전 운동 에너지는 \\(K = \\tfrac12 I\\omega^2\\)이며, 단위는 kg·m²이다.",
     "chapters": [
      "rotation-kinematics#rot-energy"
     ]
@@ -1202,7 +1202,7 @@ SB.registerCourse({
     "ko": "구심 가속도",
     "en": "centripetal acceleration",
     "abbr": "",
-    "def": "시간 \\(\\Delta t\\) 동안 속도가 각 \\(\\Delta\\theta\\)만큼 돌아가면 \\(|\\Delta\\vec v| \\approx v\\,\\Delta\\theta\\)이고, \\(\\Delta\\theta = v\\Delta t/r\\)이므로 $$a_\\text{rad} = \\frac{v^2}{r} = \\frac{4\\pi^2 r}{T^2} = \\omega^2 r \\qquad (\\text{방향: 원의 중심})$$\\(T\\): 주기(한…",
+    "def": "원운동하는 물체가 원의 중심 쪽으로 갖는 가속도 \\(a_\\text{rad} = v^2/r = \\omega^2 r\\). 속력이 일정해도 속도의 방향이 바뀌므로 생긴다.",
     "chapters": [
      "motion-2d#circular"
     ]
@@ -1247,7 +1247,7 @@ SB.registerCourse({
     "ko": "기본 진동수",
     "en": "fundamental frequency",
     "abbr": "",
-    "def": "$$\\lambda_n = \\frac{2L}{n}, \\qquad f_n = n\\frac{v}{2L} = \\frac{n}{2L}\\sqrt{\\frac{F}{\\mu}} \\qquad (n = 1, 2, 3, \\ldots)$$\\(f_1\\): 기본 진동수(fundamental frequency). \\(f_n = nf_1\\)을 배음(harmonics)이라 하고, 이 진동 양식들을 줄의 정규 모드(normal modes)라 한다.",
+    "def": "정상파가 가질 수 있는 가장 낮은 진동수 \\(f_1\\). 양 끝이 고정된 길이 \\(L\\)의 줄에서는 \\(f_1 = v/2L\\)이다.",
     "chapters": [
      "mechanical-waves#standing"
     ]
@@ -1256,7 +1256,7 @@ SB.registerCourse({
     "ko": "기울기",
     "en": "gradient",
     "abbr": "",
-    "def": "$$E_x = -\\frac{\\partial V}{\\partial x},\\quad E_y = -\\frac{\\partial V}{\\partial y},\\quad E_z = -\\frac{\\partial V}{\\partial z}, \\qquad \\vec E = -\\nabla V$$\\(\\nabla V\\): 전위의 기울기(gradient). 장은 전위가 가장 가파르게 낮아지는 방향을 향하고, 크기는 그 기울기다.",
+    "def": "스칼라 함수가 가장 빠르게 커지는 방향과 그 변화율을 나타내는 벡터. 전기장은 전위의 기울기에 음의 부호를 붙인 \\(\\vec E = -\\nabla V\\)이다.",
     "chapters": [
      "electric-potential#gradient"
     ]
@@ -1265,7 +1265,7 @@ SB.registerCourse({
     "ko": "기전력",
     "en": "electromotive force, emf",
     "abbr": "",
-    "def": "그 역할을 하는 장치(전지, 발전기, 태양 전지)의 단위 전하당 일을 기전력(electromotive force, emf) \\(\\mathcal E\\)라 한다.",
+    "def": "전지나 발전기가 전하를 낮은 전위에서 높은 전위로 옮기며 단위 전하당 해 주는 일 \\(\\mathcal E\\). 이름과 달리 힘이 아니며 단위는 볼트다.",
     "chapters": [
      "current-circuits#emf"
     ]
@@ -1274,7 +1274,7 @@ SB.registerCourse({
     "ko": "기준원",
     "en": "reference circle",
     "abbr": "",
-    "def": "이 원을 기준원(reference circle)이라 한다.",
+    "def": "단순 조화 운동을 등속 원운동의 그림자로 나타낼 때 쓰는 반지름 \\(A\\)의 원. 원 위의 점을 지름에 투영하면 \\(x = A\\cos(\\omega t+\\phi)\\)가 된다.",
     "chapters": [
      "oscillations#shm"
     ]
@@ -1292,7 +1292,7 @@ SB.registerCourse({
     "ko": "기체 상수",
     "en": "gas constant",
     "abbr": "",
-    "def": "$$pV = nRT = NkT$$\\(n\\): 몰수, \\(N = nN_A\\): 분자 수, \\(T\\): 켈빈 온도. 기체 상수(gas constant) \\(R = 8.314\\) J/(mol·K), 볼츠만 상수(Boltzmann constant) \\(k = R/N_A = 1.381\\times10^{-23}\\) J/K, \\(N_A = 6.022\\times10^{23}\\) mol⁻¹. 질량 \\(m_\\text{tot}\\), 몰…",
+    "def": "이상 기체 방정식 \\(pV = nRT\\)의 비례 상수 \\(R = 8.314\\) J/(mol·K). 볼츠만 상수와 \\(R = N_A k\\)의 관계가 있다.",
     "chapters": [
      "kinetic-theory-first-law#ideal-gas"
     ]
@@ -1310,7 +1310,7 @@ SB.registerCourse({
     "ko": "기화열",
     "en": "heat of vaporization",
     "abbr": "",
-    "def": "$$Q = \\pm mL$$녹음·끓음(+), 얼음·응결(−). 물: 융해열(heat of fusion) \\(L_f = 3.34\\times10^5\\) J/kg, 기화열(heat of vaporization) \\(L_v = 2.256\\times10^6\\) J/kg(1 atm, 100 °C). 물 1 kg을 끓여 없애는 열로 같은 물을 0 °C에서 100 °C까지 5번 넘게 데울 수 있다.",
+    "def": "액체 1 kg을 같은 온도의 기체로 바꾸는 데 드는 열 \\(L_v\\). 물은 1 atm, 100 °C에서 \\(2.256\\times10^6\\) J/kg이다.",
     "chapters": [
      "temperature-heat#phase"
     ]
@@ -1337,7 +1337,7 @@ SB.registerCourse({
     "ko": "내부 에너지",
     "en": "internal energy",
     "abbr": "",
-    "def": "$$K_1 + U_1 + W_\\text{other} = K_2 + U_2, \\qquad W_\\text{other} = -\\Delta U_\\text{int}\\ (\\text{운동 마찰일 때})$$\\(W_\\text{other}\\): 보존력이 아닌 힘(마찰, 사람의 손, 엔진)이 한 일. 마찰이 빼앗은 역학적 에너지는 물체와 바닥의 내부 에너지(internal energy)로 바뀐다(온도 상승). 이를 포함하면 전체 에너지는…",
+    "def": "물체를 이루는 입자들의 무질서한 운동 에너지와 상호작용 퍼텐셜 에너지의 합 \\(U\\). 이상 기체에서는 온도만으로 정해진다.",
     "chapters": [
      "energy-conservation#conservative"
     ]
@@ -1382,7 +1382,7 @@ SB.registerCourse({
     "ko": "단순 조화 운동",
     "en": "simple harmonic motion, SHM",
     "abbr": "",
-    "def": "이 경우의 진동을 단순 조화 운동(simple harmonic motion, SHM)이라 한다.",
+    "def": "평형점에서 벗어난 거리에 비례하는 복원력 \\(F = -kx\\)를 받는 진동. \\(x = A\\cos(\\omega t+\\phi)\\)로 움직이고 주기가 진폭과 무관하다.",
     "chapters": [
      "oscillations#describe"
     ]
@@ -1391,7 +1391,7 @@ SB.registerCourse({
     "ko": "단열 과정",
     "en": "adiabatic process",
     "abbr": "",
-    "def": "과정조건일 W내부 에너지 ΔU열 Q 등적 과정(isochoric process)V 일정0\\(nC_V\\Delta T\\)\\(nC_V\\Delta T\\) 등압 과정(isobaric process)p 일정\\(p\\Delta V = nR\\Delta T\\)\\(nC_V\\Delta T\\)\\(nC_p\\Delta T\\) 등온 과정(isothermal process)T 일정\\(nRT\\ln(V_2/V_1)\\)0\\(Q = W\\) 단열…",
+    "def": "열의 출입이 없는(\\(Q = 0\\)) 과정. \\(\\Delta U = -W\\)이고, 이상 기체가 준정적으로 변하면 \\(pV^\\gamma\\)이 일정하다.",
     "chapters": [
      "kinetic-theory-first-law#processes"
     ]
@@ -1499,7 +1499,7 @@ SB.registerCourse({
     "ko": "등시성",
     "en": "isochronism",
     "abbr": "",
-    "def": "단진자가 (근사적으로) 단순 조화 운동인 이유. $$\\omega = \\sqrt{\\frac{g}{L}}, \\qquad T = 2\\pi\\sqrt{\\frac{L}{g}} \\qquad(\\text{작은 진폭})$$질량과 진폭에 무관하다(갈릴레이가 성당의 샹들리에에서 발견한 등시성(isochronism)). 정확한 주기는 진폭 \\(\\theta_0\\)가 클수록 길어진다:…",
+    "def": "작은 진폭에서 진자의 주기 \\(T = 2\\pi\\sqrt{L/g}\\)가 진폭과 무관한 성질. 진폭이 커지면 주기가 조금씩 길어진다.",
     "chapters": [
      "oscillations#pendulum"
     ]
@@ -1508,7 +1508,7 @@ SB.registerCourse({
     "ko": "등압 과정",
     "en": "isobaric process",
     "abbr": "",
-    "def": "과정조건일 W내부 에너지 ΔU열 Q 등적 과정(isochoric process)V 일정0\\(nC_V\\Delta T\\)\\(nC_V\\Delta T\\) 등압 과정(isobaric process)p 일정\\(p\\Delta V = nR\\Delta T\\)\\(nC_V\\Delta T\\)\\(nC_p\\Delta T\\) 등온 과정(isothermal process)T 일정\\(nRT\\ln(V_2/V_1)\\)0\\(Q = W\\) 단열…",
+    "def": "압력을 일정하게 유지하는 과정. 이상 기체에서 \\(W = p\\Delta V\\), \\(Q = nC_p\\Delta T\\)이다.",
     "chapters": [
      "kinetic-theory-first-law#processes"
     ]
@@ -1517,7 +1517,7 @@ SB.registerCourse({
     "ko": "등온 과정",
     "en": "isothermal process",
     "abbr": "",
-    "def": "과정조건일 W내부 에너지 ΔU열 Q 등적 과정(isochoric process)V 일정0\\(nC_V\\Delta T\\)\\(nC_V\\Delta T\\) 등압 과정(isobaric process)p 일정\\(p\\Delta V = nR\\Delta T\\)\\(nC_V\\Delta T\\)\\(nC_p\\Delta T\\) 등온 과정(isothermal process)T 일정\\(nRT\\ln(V_2/V_1)\\)0\\(Q = W\\) 단열…",
+    "def": "온도를 일정하게 유지하는 과정. 이상 기체는 \\(\\Delta U = 0\\)이고 \\(Q = W = nRT\\ln(V_2/V_1)\\)이다.",
     "chapters": [
      "kinetic-theory-first-law#processes"
     ]
@@ -1535,7 +1535,7 @@ SB.registerCourse({
     "ko": "등적 과정",
     "en": "isochoric process",
     "abbr": "",
-    "def": "과정조건일 W내부 에너지 ΔU열 Q 등적 과정(isochoric process)V 일정0\\(nC_V\\Delta T\\)\\(nC_V\\Delta T\\) 등압 과정(isobaric process)p 일정\\(p\\Delta V = nR\\Delta T\\)\\(nC_V\\Delta T\\)\\(nC_p\\Delta T\\) 등온 과정(isothermal process)T 일정\\(nRT\\ln(V_2/V_1)\\)0\\(Q = W\\) 단열…",
+    "def": "부피를 일정하게 유지하는 과정. 일이 0이므로 \\(Q = \\Delta U\\)이고, 이상 기체에서는 \\(nC_V\\Delta T\\)이다.",
     "chapters": [
      "kinetic-theory-first-law#processes"
     ]
@@ -1562,7 +1562,7 @@ SB.registerCourse({
     "ko": "레이놀즈 수",
     "en": "Reynolds number",
     "abbr": "",
-    "def": "그 경계를 가늠하는 무차원 수가 레이놀즈 수(Reynolds number)이다.",
+    "def": "유체의 관성과 점성의 비를 나타내는 무차원 수 \\(\\text{Re} = \\rho vD/\\eta\\). 관 흐름은 대략 2000 아래에서 층류이고 그보다 크면 난류로 바뀐다.",
     "chapters": [
      "fluids#viscosity"
     ]
@@ -1598,7 +1598,7 @@ SB.registerCourse({
     "ko": "로런츠 힘",
     "en": "Lorentz force",
     "abbr": "",
-    "def": "$$\\vec F = q\\vec v\\times\\vec B, \\qquad F = |q|vB\\sin\\phi, \\qquad \\vec F = q(\\vec E + \\vec v\\times\\vec B)$$\\(\\phi\\): \\(\\vec v\\)와 \\(\\vec B\\) 사이의 각. 마지막 식이 전기장과 자기장이 함께 있을 때의 로런츠 힘(Lorentz force)이다.",
+    "def": "전기장과 자기장 속에서 전하가 받는 전체 힘 \\(\\vec F = q(\\vec E + \\vec v\\times\\vec B)\\). 자기장 부분은 속도에 수직이라 일을 하지 않는다.",
     "chapters": [
      "magnetic-force#force"
     ]
@@ -1607,7 +1607,7 @@ SB.registerCourse({
     "ko": "리액턴스",
     "en": "reactance",
     "abbr": "",
-    "def": "$$X_L = \\omega L, \\qquad X_C = \\frac{1}{\\omega C}, \\qquad V_L = IX_L,\\ V_C = IX_C$$\\(X_L\\): 유도 리액턴스(reactance), \\(X_C\\): 용량 리액턴스, 단위 Ω. 저항처럼 전류를 제한하지만 에너지를 소모하지 않는다(에너지를 받았다 돌려준다). 인덕터는 높은 진동수를 막고, 축전기는 낮은 진동수(직류)를 막는다.",
+    "def": "인덕터와 축전기가 교류 전류를 제한하는 정도. \\(X_L = \\omega L\\), \\(X_C = 1/\\omega C\\)이며 단위는 Ω이지만 에너지를 소모하지 않는다.",
     "chapters": [
      "ac-circuits#reactance"
     ]
@@ -1625,7 +1625,7 @@ SB.registerCourse({
     "ko": "마찰각",
     "en": "angle of repose",
     "abbr": "",
-    "def": "$$mg\\sin\\theta_c = \\mu_s mg\\cos\\theta_c \\quad\\Longrightarrow\\quad \\tan\\theta_c = \\mu_s, \\qquad a_\\text{미끄럼} = g(\\sin\\theta - \\mu_k\\cos\\theta)$$\\(\\theta_c\\)를 마찰각(angle of repose)이라 한다.",
+    "def": "빗면을 기울일 때 물체가 막 미끄러지기 시작하는 각 \\(\\theta_c\\). 정지 마찰 계수와 \\(\\tan\\theta_c = \\mu_s\\)의 관계가 있다.",
     "chapters": [
      "applying-newton#friction"
     ]
@@ -1643,7 +1643,7 @@ SB.registerCourse({
     "ko": "마하수",
     "en": "Mach number",
     "abbr": "",
-    "def": "시간 \\(t\\) 동안 음원은 \\(v_S t\\), 그 사이 처음 낸 마루는 반지름 \\(vt\\)로 퍼지므로 원뿔의 반각 \\(\\alpha\\)는 $$\\sin\\alpha = \\frac{vt}{v_S t} = \\frac{v}{v_S} = \\frac{1}{\\text{Ma}}$$\\(\\text{Ma} = v_S/v\\): 마하수(Mach number). 원뿔이 지면을 쓸고 지나갈 때 들리는 \"쾅\" 소리가 음속 폭음(sonic…",
+    "def": "물체의 속력과 음속의 비 \\(\\text{Ma} = v_S/v\\). 1보다 크면 초음속이고 원뿔 모양의 충격파가 생긴다.",
     "chapters": [
      "sound#doppler"
     ]
@@ -1661,7 +1661,7 @@ SB.registerCourse({
     "ko": "말뤼스 법칙",
     "en": "Malus's law",
     "abbr": "",
-    "def": "편광된 빛이 투과축과 각 \\(\\theta\\)를 이루는 편광판을 지나면 전기장의 투과축 성분 \\(E\\cos\\theta\\)만 남으므로, 세기는 \\(\\cos^2\\theta\\)배가 된다 — 말뤼스 법칙(Malus's law). 편광되지 않은 빛은 첫 편광판에서 세기가 절반이 된다(\\(\\langle\\cos^2\\rangle = \\tfrac12\\)).",
+    "def": "편광축과 각 \\(\\phi\\)를 이루는 선편광이 편광판을 지난 뒤의 세기는 \\(I = I_\\text{max}\\cos^2\\phi\\)라는 법칙.",
     "chapters": [
      "em-waves#polarization"
     ]
@@ -1670,7 +1670,7 @@ SB.registerCourse({
     "ko": "매질",
     "en": "medium",
     "abbr": "",
-    "def": "줄, 용수철, 물, 공기처럼 파동을 전달하는 물질을 매질(medium)이라 하고, 매질의 변형이 전달되는 파동을 역학적 파동(mechanical wave)이라 한다(빛 같은 전자기파는 매질이 필요 없다, 29장). 매질의 각 부분은 평형 위치 근처에서 진동할 뿐 파동과 함께 멀리 가지 않는다.",
+    "def": "역학적 파동이 지나가는 물질. 파동이 지나가도 매질 자체는 제자리 근처에서 진동할 뿐 파동과 함께 이동하지 않는다.",
     "chapters": [
      "mechanical-waves#types"
     ]
@@ -1688,7 +1688,7 @@ SB.registerCourse({
     "ko": "맥스웰 방정식",
     "en": "Maxwell's equations",
     "abbr": "",
-    "def": "이 네 식이 맥스웰 방정식(Maxwell's equations)이고, 로런츠 힘 \\(q(\\vec E + \\vec v\\times\\vec B)\\)와 함께 모든 고전 전자기 현상을 설명한다.",
+    "def": "전기장과 자기장의 모든 고전적 성질을 담은 네 방정식(전기·자기 가우스 법칙, 패러데이 법칙, 앙페르–맥스웰 법칙). 빛이 전자기파라는 결론이 여기서 나온다.",
     "chapters": [
      "em-waves#maxwell"
     ]
@@ -1706,7 +1706,7 @@ SB.registerCourse({
     "ko": "맴돌이 전류",
     "en": "eddy current",
     "abbr": "",
-    "def": "큰 금속판 속에서도 유도 전기장은 소용돌이치는 전류를 만든다 — 맴돌이 전류(eddy current). 맴돌이 전류는 금속을 데우고(인덕션 레인지, 금속 용해로), 운동을 방해한다(열차와 롤러코스터의 자기 브레이크). 반대로 변압기와 전동기에서는 에너지 손실이므로 철심을 얇은 판으로 나눠 쌓아 줄인다.",
+    "def": "변하는 자기장 속의 도체 덩어리에 소용돌이 모양으로 유도되는 전류. 제동과 가열에 쓰이며, 변압기에서는 얇은 판을 겹쳐 줄인다.",
     "chapters": [
      "induction#induced-e"
     ]
@@ -1715,7 +1715,7 @@ SB.registerCourse({
     "ko": "모형",
     "en": "model",
     "abbr": "",
-    "def": "그래서 물리학자는 본질만 남기고 나머지를 버린 단순한 그림, 즉 모형(model)을 만든다.",
+    "def": "복잡한 현상에서 중요하지 않은 것을 빼고 다루기 쉽게 단순화한 그림. 질점, 강체, 이상 기체가 예이며 쓸 수 있는 범위가 정해져 있다.",
     "chapters": [
      "units-vectors#models"
     ]
@@ -1724,7 +1724,7 @@ SB.registerCourse({
     "ko": "몰 열용량",
     "en": "molar heat capacity",
     "abbr": "",
-    "def": "$$Q = mc\\,\\Delta T, \\qquad Q = nC\\,\\Delta T$$\\(c\\): 비열 [J/(kg·K)], \\(C = Mc\\): 몰 열용량(molar heat capacity) [J/(mol·K)]. \\(Q > 0\\)이면 열을 받는다.",
+    "def": "물질 1 mol의 온도를 1 K 올리는 데 드는 열 \\(C = Mc\\). 단위는 J/(mol·K)이며 \\(Q = nC\\Delta T\\)로 쓴다.",
     "chapters": [
      "temperature-heat#heat-capacity"
     ]
@@ -1742,7 +1742,7 @@ SB.registerCourse({
     "ko": "무게 중심",
     "en": "center of gravity",
     "abbr": "",
-    "def": "그 점이 무게 중심(center of gravity)이다.",
+    "def": "물체의 무게가 모두 모여 작용한다고 보아도 되는 점. 중력 가속도가 물체 전체에서 같으면 질량 중심과 일치한다.",
     "chapters": [
      "equilibrium-elasticity#cg"
     ]
@@ -1805,7 +1805,7 @@ SB.registerCourse({
     "ko": "밀도",
     "en": "density",
     "abbr": "",
-    "def": "균일한 물질의 밀도(density)는 \\(\\rho = m/V\\)이다(단위 kg/m³). 유체가 넓이 \\(dA\\)인 면에 수직으로 힘 \\(dF_\\perp\\)를 가할 때 압력(pressure)은 \\(p = dF_\\perp/dA\\)이고, 단위는 파스칼(pascal) 1 Pa = 1 N/m²이다.",
+    "def": "단위 부피당 질량 \\(\\rho = m/V\\). 단위는 kg/m³이고 물은 약 1000 kg/m³이다.",
     "chapters": [
      "fluids#pressure"
     ]
@@ -1832,7 +1832,7 @@ SB.registerCourse({
     "ko": "방출률",
     "en": "emissivity",
     "abbr": "",
-    "def": "$$H = Ae\\sigma T^4, \\qquad H_\\text{알짜} = Ae\\sigma\\,(T^4 - T_s^4), \\qquad \\sigma = 5.670\\times10^{-8}\\ \\text{W/(m}^2\\cdot\\text{K}^4)$$\\(e\\): 방출률(emissivity), 0–1. 잘 흡수하는 표면이 잘 방출한다(같은 \\(e\\)). \\(T_s\\): 둘레의 온도. 온도가 2배면 복사는 16배다.",
+    "def": "표면이 이상적인 흑체에 견주어 열복사를 내는 비율 \\(e\\)(0–1). 잘 흡수하는 표면일수록 잘 방출한다.",
     "chapters": [
      "temperature-heat#radiation"
     ]
@@ -1850,7 +1850,7 @@ SB.registerCourse({
     "ko": "배기 속력",
     "en": "exhaust speed",
     "abbr": "",
-    "def": "$$\\Delta v = v - v_0 = v_\\text{ex}\\ln\\frac{m_0}{m}, \\qquad F_\\text{추력} = v_\\text{ex}\\left|\\frac{dm}{dt}\\right|$$\\(v_\\text{ex}\\): 배기 속력(exhaust speed)(로켓에 대한 연료의 속력), \\(m_0/m\\): 질량비. 중력이 있으면 연소 시간 \\(t\\) 동안 \\(-gt\\)가 더해진다.",
+    "def": "로켓에 대한 분사 기체의 속력 \\(v_\\text{ex}\\). 추력은 \\(v_\\text{ex}|dm/dt|\\), 속도 증가는 \\(v_\\text{ex}\\ln(m_0/m)\\)이다.",
     "chapters": [
      "momentum#rocket"
     ]
@@ -1859,7 +1859,7 @@ SB.registerCourse({
     "ko": "배음",
     "en": "harmonics",
     "abbr": "",
-    "def": "$$\\lambda_n = \\frac{2L}{n}, \\qquad f_n = n\\frac{v}{2L} = \\frac{n}{2L}\\sqrt{\\frac{F}{\\mu}} \\qquad (n = 1, 2, 3, \\ldots)$$\\(f_1\\): 기본 진동수(fundamental frequency). \\(f_n = nf_1\\)을 배음(harmonics)이라 하고, 이 진동 양식들을 줄의 정규 모드(normal modes)라 한다.",
+    "def": "기본 진동수의 정수배인 진동수 \\(f_n = nf_1\\). 배음의 상대적인 세기가 악기의 음색을 정한다.",
     "chapters": [
      "mechanical-waves#standing"
     ]
@@ -1868,7 +1868,7 @@ SB.registerCourse({
     "ko": "베르누이 방정식",
     "en": "Bernoulli's equation",
     "abbr": "",
-    "def": "이 관계를 일–에너지 정리로 정확히 쓴 것이 베르누이 방정식(Bernoulli's equation)이다.",
+    "def": "비압축성·비점성 유체의 정상 흐름에서 한 유선을 따라 \\(p + \\rho gy + \\tfrac12\\rho v^2\\)이 일정하다는 식. 유체에 적용한 에너지 보존이다.",
     "chapters": [
      "fluids#bernoulli"
     ]
@@ -1877,7 +1877,7 @@ SB.registerCourse({
     "ko": "벡터",
     "en": "vector",
     "abbr": "",
-    "def": "반면 \"북동쪽으로 5 km\"처럼 크기와 방향을 함께 가져야 하는 양을 벡터(vector)라 한다.",
+    "def": "크기와 방향을 함께 갖는 양. 변위, 속도, 힘이 예이며 성분끼리 더한다.",
     "chapters": [
      "units-vectors#vectors"
     ]
@@ -1940,7 +1940,7 @@ SB.registerCourse({
     "ko": "보강 간섭",
     "en": "constructive interference",
     "abbr": "",
-    "def": "해볼 것: ① ‘같은 쪽’에서 t = 0일 때 높이가 두 배가 되는 보강 간섭(constructive interference)을 보라. ② ‘반대쪽’에서는 t = 0에 줄이 순간적으로 완전히 평평해진다(상쇄 간섭(destructive interference)). 에너지는 사라지지 않고 그 순간 모두 운동 에너지로 있다.",
+    "def": "두 파동이 같은 위상으로 겹쳐 진폭이 커지는 간섭. 같은 위상의 두 파원이면 경로차가 \\(m\\lambda\\)인 곳에서 일어난다.",
     "chapters": [
      "mechanical-waves#superposition"
     ]
@@ -1949,7 +1949,7 @@ SB.registerCourse({
     "ko": "보어 마그네톤",
     "en": "Bohr magneton",
     "abbr": "",
-    "def": "그 크기의 단위는 보어 마그네톤(Bohr magneton) \\(\\mu_B = e\\hbar/2m_e = 9.274\\times10^{-24}\\) A·m²이다.",
+    "def": "원자 규모 자기 모멘트의 기본 단위 \\(\\mu_B = eh/4\\pi m = 9.274\\times10^{-24}\\) A·m².",
     "chapters": [
      "magnetic-sources#materials"
     ]
@@ -1994,7 +1994,7 @@ SB.registerCourse({
     "ko": "볼츠만 상수",
     "en": "Boltzmann constant",
     "abbr": "",
-    "def": "$$pV = nRT = NkT$$\\(n\\): 몰수, \\(N = nN_A\\): 분자 수, \\(T\\): 켈빈 온도. 기체 상수(gas constant) \\(R = 8.314\\) J/(mol·K), 볼츠만 상수(Boltzmann constant) \\(k = R/N_A = 1.381\\times10^{-23}\\) J/K, \\(N_A = 6.022\\times10^{23}\\) mol⁻¹. 질량 \\(m_\\text{tot}\\), 몰…",
+    "def": "온도를 분자 하나의 에너지로 바꾸는 상수 \\(k = R/N_A = 1.381\\times10^{-23}\\) J/K.",
     "chapters": [
      "kinetic-theory-first-law#ideal-gas"
     ]
@@ -2003,7 +2003,7 @@ SB.registerCourse({
     "ko": "부력",
     "en": "buoyant force",
     "abbr": "",
-    "def": "이 압력 차이의 합력이 위쪽을 향하는 부력(buoyant force)이다.",
+    "def": "유체에 잠긴 물체를 유체가 위로 밀어 올리는 힘. 크기는 밀려난 유체의 무게 \\(\\rho_\\text{유체}V_\\text{잠김}g\\)와 같다.",
     "chapters": [
      "fluids#buoyancy"
     ]
@@ -2021,7 +2021,7 @@ SB.registerCourse({
     "ko": "부피 탄성률",
     "en": "bulk modulus",
     "abbr": "",
-    "def": "점선이 원래 모양이다(변형은 크게 과장). $$Y = \\frac{F_\\perp/A}{\\Delta L/L_0}, \\qquad B = -\\frac{\\Delta p}{\\Delta V/V_0}, \\qquad S = \\frac{F_\\parallel/A}{x/h}$$\\(Y\\): 영률(Young's modulus), \\(B\\): 부피 탄성률(bulk modulus)(음의 부호는 압력이 늘면 부피가 줄기 때문, \\(1/B\\)은…",
+    "def": "압력을 고르게 받을 때 부피가 얼마나 줄기 어려운지 나타내는 값 \\(B = -\\Delta p/(\\Delta V/V_0)\\). 단위는 Pa이다.",
     "chapters": [
      "equilibrium-elasticity#elastic"
     ]
@@ -2030,7 +2030,7 @@ SB.registerCourse({
     "ko": "부피 팽창 계수",
     "en": "coefficient of volume expansion",
     "abbr": "",
-    "def": "$$\\Delta L = \\alpha L_0\\,\\Delta T, \\qquad \\Delta V = \\beta V_0\\,\\Delta T, \\qquad \\beta = 3\\alpha\\ (\\text{등방 고체})$$\\(\\alpha\\): 선팽창 계수(coefficient of linear expansion), \\(\\beta\\): 부피 팽창 계수(coefficient of volume expansion), 단위 K⁻¹.…",
+    "def": "온도 1 K당 부피가 늘어나는 비율 \\(\\beta\\). \\(\\Delta V = \\beta V_0\\Delta T\\)이고 등방 고체에서는 \\(\\beta = 3\\alpha\\)이다.",
     "chapters": [
      "temperature-heat#expansion"
     ]
@@ -2039,7 +2039,7 @@ SB.registerCourse({
     "ko": "부피 흐름률",
     "en": "volume flow rate",
     "abbr": "",
-    "def": "$$A_1 v_1 = A_2 v_2 \\qquad (\\text{연속 방정식}), \\qquad Q = \\frac{dV}{dt} = Av$$\\(Q\\): 부피 흐름률(volume flow rate)(m³/s). 압축성 유체에서는 질량 흐름률 \\(\\rho_1A_1v_1 = \\rho_2A_2v_2\\)가 보존된다.",
+    "def": "단위 시간에 단면을 지나는 유체의 부피 \\(Q = Av\\). 단위는 m³/s이며 비압축성 유체에서는 관을 따라 일정하다.",
     "chapters": [
      "fluids#continuity"
     ]
@@ -2048,7 +2048,7 @@ SB.registerCourse({
     "ko": "분극",
     "en": "polarization",
     "abbr": "",
-    "def": "이 분극(polarization) 때문에 대전된 물체는 중성인 절연체도 끌어당긴다.",
+    "def": "외부 전기장 때문에 유전체 속 양전하와 음전하의 중심이 어긋나거나 극성 분자가 정렬하는 현상. 표면에 생긴 속박 전하가 내부 전기장을 줄인다.",
     "chapters": [
      "electric-field#charge"
     ]
@@ -2057,7 +2057,7 @@ SB.registerCourse({
     "ko": "분기점 법칙",
     "en": "junction rule",
     "abbr": "",
-    "def": "분기점 법칙(junction rule): 분기점으로 들어오는 전류의 합 = 나가는 전류의 합 (\\(\\sum I = 0\\), 전하 보존). 고리 법칙(loop rule): 닫힌 고리를 한 바퀴 돌 때 전위 변화의 합은 0 (\\(\\sum\\Delta V = 0\\), 정전기장이 보존장이므로).",
+    "def": "회로의 한 분기점으로 들어오는 전류의 합과 나가는 전류의 합이 같다는 키르히호프의 법칙. 전하 보존에서 나온다.",
     "chapters": [
      "current-circuits#kirchhoff"
     ]
@@ -2102,7 +2102,7 @@ SB.registerCourse({
     "ko": "비가역 과정",
     "en": "irreversible process",
     "abbr": "",
-    "def": "이처럼 저절로 한 방향으로만 일어나는 과정을 비가역 과정(irreversible process)이라 한다.",
+    "def": "저절로는 거꾸로 일어나지 않는 과정. 열이 뜨거운 곳에서 차가운 곳으로 흐르는 것이 예이며, 전체 엔트로피가 늘어난다.",
     "chapters": [
      "second-law#irreversible"
     ]
@@ -2120,7 +2120,7 @@ SB.registerCourse({
     "ko": "비보존력",
     "en": "nonconservative force",
     "abbr": "",
-    "def": "반면 운동 마찰력은 미끄러지는 거리에 비례해 언제나 음의 일을 하고, 되돌아와도 에너지를 돌려주지 않는다 — 비보존력(nonconservative force)이다.",
+    "def": "한 일이 처음과 끝 위치만으로 정해지지 않고 경로에 따라 달라지는 힘. 운동 마찰력이 대표 예이며 퍼텐셜 에너지를 정할 수 없다.",
     "chapters": [
      "energy-conservation#conservative"
     ]
@@ -2147,7 +2147,7 @@ SB.registerCourse({
     "ko": "비열비",
     "en": "ratio of heat capacities",
     "abbr": "",
-    "def": "그래서 $$C_p = C_V + R, \\qquad \\gamma = \\frac{C_p}{C_V}$$\\(C_p\\): 등압 몰 열용량. 비열비(ratio of heat capacities) \\(\\gamma\\)는 단원자 \\(5/3 = 1.67\\), 이원자(공기) \\(7/5 = 1.40\\). 16장의 음속 \\(v = \\sqrt{\\gamma RT/M}\\)에 나온 그 \\(\\gamma\\)다.",
+    "def": "등압 몰 열용량과 등적 몰 열용량의 비 \\(\\gamma = C_p/C_V\\). 단원자 기체는 1.67, 공기 같은 이원자 기체는 1.40이다.",
     "chapters": [
      "kinetic-theory-first-law#processes"
     ]
@@ -2156,7 +2156,7 @@ SB.registerCourse({
     "ko": "비오–사바르 법칙",
     "en": "Biot–Savart law",
     "abbr": "",
-    "def": "$$\\vec B = \\frac{\\mu_0}{4\\pi}\\frac{q\\vec v\\times\\hat r}{r^2}, \\qquad d\\vec B = \\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\vec l\\times\\hat r}{r^2}$$\\(\\mu_0 = 4\\pi\\times10^{-7}\\) T·m/A(≈ 1.257 × 10⁻⁶): 진공의 투자율(permeability of free space). 둘째 식이 비오–사바르…",
+    "def": "전류 조각이 만드는 자기장을 주는 법칙 \\(d\\vec B = \\dfrac{\\mu_0}{4\\pi}\\dfrac{I\\,d\\vec l\\times\\hat r}{r^2}\\). 도선 전체에 대해 적분해 자기장을 구한다.",
     "chapters": [
      "magnetic-sources#biot-savart"
     ]
@@ -2201,7 +2201,7 @@ SB.registerCourse({
     "ko": "사건의 지평선",
     "en": "event horizon",
     "abbr": "",
-    "def": "$$R_S = \\frac{2GM}{c^2}$$슈바르츠실트 반지름(Schwarzschild radius). 이 반지름의 구면을 사건의 지평선(event horizon)이라 한다.",
+    "def": "블랙홀 중심에서 슈바르츠실트 반지름만큼 떨어진 구면. 이 안에서는 빛도 빠져나오지 못한다.",
     "chapters": [
      "gravitation#shell"
     ]
@@ -2219,7 +2219,7 @@ SB.registerCourse({
     "ko": "사이클로트론 진동수",
     "en": "cyclotron frequency",
     "abbr": "",
-    "def": "균일한 자기장에 수직으로 들어온 전하는 크기가 일정하고 늘 속도에 수직인 힘을 받으므로 등속 원운동을 한다(3장). 구심력 \\(mv^2/r = |q|vB\\)에서 $$r = \\frac{mv}{|q|B}, \\qquad \\omega = \\frac{|q|B}{m}, \\qquad T = \\frac{2\\pi m}{|q|B}, \\qquad f = \\frac{|q|B}{2\\pi m}$$\\(f\\): 사이클로트론 진동수(cyclotron…",
+    "def": "균일한 자기장 속에서 전하가 원운동하는 진동수 \\(f = |q|B/2\\pi m\\). (비상대론에서) 속력이나 반지름과 무관하다.",
     "chapters": [
      "magnetic-force#force"
     ]
@@ -2255,7 +2255,7 @@ SB.registerCourse({
     "ko": "상쇄 간섭",
     "en": "destructive interference",
     "abbr": "",
-    "def": "해볼 것: ① ‘같은 쪽’에서 t = 0일 때 높이가 두 배가 되는 보강 간섭(constructive interference)을 보라. ② ‘반대쪽’에서는 t = 0에 줄이 순간적으로 완전히 평평해진다(상쇄 간섭(destructive interference)). 에너지는 사라지지 않고 그 순간 모두 운동 에너지로 있다.",
+    "def": "두 파동이 반대 위상으로 겹쳐 진폭이 줄어드는 간섭. 같은 위상의 두 파원이면 경로차가 \\((m+\\tfrac12)\\lambda\\)인 곳에서 일어난다.",
     "chapters": [
      "mechanical-waves#superposition"
     ]
@@ -2264,7 +2264,7 @@ SB.registerCourse({
     "ko": "상태 방정식",
     "en": "equation of state",
     "abbr": "",
-    "def": "이 관계를 상태 방정식(equation of state)이라 한다.",
+    "def": "평형 상태에 있는 물질의 압력, 부피, 온도, 물질의 양 사이의 관계식. 이상 기체의 \\(pV = nRT\\)가 가장 간단한 예다.",
     "chapters": [
      "kinetic-theory-first-law#ideal-gas"
     ]
@@ -2273,7 +2273,7 @@ SB.registerCourse({
     "ko": "상태 함수",
     "en": "state function",
     "abbr": "",
-    "def": "즉 \\(U\\)는 상태 함수(state function)다.",
+    "def": "현재 상태만으로 정해지고 거쳐 온 경로와 무관한 양. 내부 에너지와 엔트로피는 상태 함수지만 열과 일은 아니다.",
     "chapters": [
      "kinetic-theory-first-law#first-law"
     ]
@@ -2300,7 +2300,7 @@ SB.registerCourse({
     "ko": "선적분",
     "en": "line integral",
     "abbr": "",
-    "def": "입자가 곡선을 따라 움직이고 힘의 크기와 방향이 모두 변하면, 경로를 작은 변위 \\(d\\vec l\\)로 나누어 \\(dW = \\vec F\\cdot d\\vec l = F\\cos\\phi\\,dl\\)을 더한다: \\(W = \\int_{P_1}^{P_2}\\vec F\\cdot d\\vec l\\). 이것을 선적분(line integral)이라 한다.",
+    "def": "경로를 잘게 나누어 각 조각에서 벡터의 접선 성분과 길이를 곱해 더한 적분 \\(\\int\\vec F\\cdot d\\vec l\\). 일과 전위차의 계산에 쓴다.",
     "chapters": [
      "work-energy#variable"
     ]
@@ -2309,7 +2309,7 @@ SB.registerCourse({
     "ko": "선팽창 계수",
     "en": "coefficient of linear expansion",
     "abbr": "",
-    "def": "$$\\Delta L = \\alpha L_0\\,\\Delta T, \\qquad \\Delta V = \\beta V_0\\,\\Delta T, \\qquad \\beta = 3\\alpha\\ (\\text{등방 고체})$$\\(\\alpha\\): 선팽창 계수(coefficient of linear expansion), \\(\\beta\\): 부피 팽창 계수(coefficient of volume expansion), 단위 K⁻¹.…",
+    "def": "온도 1 K당 길이가 늘어나는 비율 \\(\\alpha\\). \\(\\Delta L = \\alpha L_0\\Delta T\\)이다.",
     "chapters": [
      "temperature-heat#expansion"
     ]
@@ -2327,7 +2327,7 @@ SB.registerCourse({
     "ko": "성능 계수",
     "en": "coefficient of performance",
     "abbr": "",
-    "def": "$$K = \\frac{|Q_C|}{|W|} = \\frac{|Q_C|}{|Q_H| - |Q_C|}, \\qquad K_H = \\frac{|Q_H|}{|W|} = K + 1$$\\(K\\): 냉동기의 성능 계수(coefficient of performance). 효율과 달리 1보다 클 수 있다 — 냉장고는 흔히 \\(K \\approx 2\\)–4. 난방용 열펌프(heat pump)는 받은 전기 에너지보다 많은 열을 실내에 준다.",
+    "def": "냉동기나 열펌프가 쓴 일에 견주어 옮긴 열의 비율. 냉동기는 \\(K = |Q_C|/|W|\\)이며, 열효율과 달리 1보다 클 수 있다.",
     "chapters": [
      "second-law#refrigerators"
     ]
@@ -2354,7 +2354,7 @@ SB.registerCourse({
     "ko": "세차 운동",
     "en": "precession",
     "abbr": "",
-    "def": "이 신기한 운동을 세차 운동(precession)이라 하고, 이런 장치를 자이로스코프(gyroscope)라 한다.",
+    "def": "회전하는 물체의 회전축이 외부 토크 때문에 다른 축 둘레를 천천히 도는 운동. 빠르게 도는 팽이에서는 각속력이 \\(\\Omega = \\tau/L\\)이다.",
     "chapters": [
      "rotation-dynamics#gyro"
     ]
@@ -2372,7 +2372,7 @@ SB.registerCourse({
     "ko": "소성 변형",
     "en": "plastic deformation",
     "abbr": "",
-    "def": "그 너머에서 물질은 항복(yield)하여 소성 변형(plastic deformation)을 겪는다: 하중을 없애도 영구 변형이 남는다.",
+    "def": "힘을 없애도 원래 모양으로 돌아오지 않고 남는 변형. 탄성 한계를 넘는 변형력에서 생긴다.",
     "chapters": [
      "equilibrium-elasticity#plastic"
     ]
@@ -2408,7 +2408,7 @@ SB.registerCourse({
     "ko": "순간 속도",
     "en": "instantaneous velocity",
     "abbr": "",
-    "def": "그 극한이 순간 속도(instantaneous velocity)다.",
+    "def": "시간 간격을 0으로 보낼 때 평균 속도의 극한 \\(v = dx/dt\\). 위치–시간 그래프의 접선 기울기다.",
     "chapters": [
      "straight-line-motion#instantaneous"
     ]
@@ -2426,7 +2426,7 @@ SB.registerCourse({
     "ko": "슈바르츠실트 반지름",
     "en": "Schwarzschild radius",
     "abbr": "",
-    "def": "$$R_S = \\frac{2GM}{c^2}$$슈바르츠실트 반지름(Schwarzschild radius). 이 반지름의 구면을 사건의 지평선(event horizon)이라 한다.",
+    "def": "질량 \\(M\\)이 블랙홀이 되는 반지름 \\(R_S = 2GM/c^2\\). 태양 질량이면 약 3 km이다.",
     "chapters": [
      "gravitation#shell"
     ]
@@ -2462,7 +2462,7 @@ SB.registerCourse({
     "ko": "시간 상수",
     "en": "time constant",
     "abbr": "",
-    "def": "$$\\text{충전: } q = C\\mathcal E\\left(1 - e^{-t/RC}\\right),\\ i = \\frac{\\mathcal E}{R}e^{-t/RC}, \\qquad \\text{방전: } q = Q_0e^{-t/RC},\\ i = -\\frac{Q_0}{RC}e^{-t/RC}$$\\(\\tau = RC\\): 시간 상수(time constant)(Ω·F = s). \\(t = \\tau\\)에서 충전은 63.2%, 방전은…",
+    "def": "RC·RL 회로에서 변화가 진행되는 시간의 척도. \\(\\tau = RC\\) 또는 \\(L/R\\)이며, 이 시간이 지나면 남은 변화가 \\(1/e\\)(약 37%)로 준다.",
     "chapters": [
      "current-circuits#rc"
     ]
@@ -2471,7 +2471,7 @@ SB.registerCourse({
     "ko": "시험 전하",
     "en": "test charge",
     "abbr": "",
-    "def": "$$\\vec E = \\frac{\\vec F_0}{q_0}, \\qquad \\vec F = q\\vec E, \\qquad E_\\text{점전하} = k\\frac{|q|}{r^2}$$아주 작은 양의 시험 전하(test charge) \\(q_0\\)가 받는 힘을 \\(q_0\\)로 나눈 것. 단위 N/C. 양전하가 만든 장은 바깥을, 음전하가 만든 장은 안쪽을 향한다.",
+    "def": "전기장을 재려고 놓는 아주 작은 양전하 \\(q_0\\). 원래의 전하 분포를 흩뜨리지 않을 만큼 작아야 한다.",
     "chapters": [
      "electric-field#field"
     ]
@@ -2480,7 +2480,7 @@ SB.registerCourse({
     "ko": "실횻값",
     "en": "root-mean-square value",
     "abbr": "",
-    "def": "$$v = V\\cos\\omega t, \\qquad i = I\\cos(\\omega t - \\phi), \\qquad V_\\text{rms} = \\frac{V}{\\sqrt2},\\ I_\\text{rms} = \\frac{I}{\\sqrt2}$$\\(V\\), \\(I\\): 진폭(최댓값). \\(\\omega = 2\\pi f\\). 실횻값(root-mean-square value)은 같은 저항에서 같은 평균 전력을 내는 직류의…",
+    "def": "교류를 제곱해 평균한 뒤 제곱근을 취한 값. 사인파에서는 \\(V_\\text{rms} = V/\\sqrt2\\)이며, 저항에서 같은 전력을 내는 직류 값과 같다.",
     "chapters": [
      "ac-circuits#ac"
     ]
@@ -2525,7 +2525,7 @@ SB.registerCourse({
     "ko": "압력",
     "en": "pressure",
     "abbr": "",
-    "def": "균일한 물질의 밀도(density)는 \\(\\rho = m/V\\)이다(단위 kg/m³). 유체가 넓이 \\(dA\\)인 면에 수직으로 힘 \\(dF_\\perp\\)를 가할 때 압력(pressure)은 \\(p = dF_\\perp/dA\\)이고, 단위는 파스칼(pascal) 1 Pa = 1 N/m²이다.",
+    "def": "단위 넓이에 수직으로 작용하는 힘 \\(p = F_\\perp/A\\). 단위는 파스칼(Pa = N/m²)이다.",
     "chapters": [
      "fluids#pressure"
     ]
@@ -2534,7 +2534,7 @@ SB.registerCourse({
     "ko": "압력 진폭",
     "en": "pressure amplitude",
     "abbr": "",
-    "def": "분자들이 앞뒤로 움직이면 어떤 곳은 분자가 몰려 압력이 높아지고(압축(compression)), 어떤 곳은 성겨져 압력이 낮아진다(희박(rarefaction)). 단면적 \\(S\\), 길이 \\(\\Delta x\\)인 공기 조각의 부피 변화는 \\(\\Delta V = S\\,[y(x+\\Delta x) - y(x)]\\)이므로 \\(\\Delta V/V \\to \\partial y/\\partial x\\)이고, 부피 탄성률…",
+    "def": "음파에서 압력이 평형 압력보다 가장 크게 벗어나는 양 \\(p_\\text{max} = BkA\\). 소리의 세기는 압력 진폭의 제곱에 비례한다.",
     "chapters": [
      "sound#sound-waves"
     ]
@@ -2543,7 +2543,7 @@ SB.registerCourse({
     "ko": "압축",
     "en": "compression",
     "abbr": "",
-    "def": "분자들이 앞뒤로 움직이면 어떤 곳은 분자가 몰려 압력이 높아지고(압축(compression)), 어떤 곳은 성겨져 압력이 낮아진다(희박(rarefaction)). 단면적 \\(S\\), 길이 \\(\\Delta x\\)인 공기 조각의 부피 변화는 \\(\\Delta V = S\\,[y(x+\\Delta x) - y(x)]\\)이므로 \\(\\Delta V/V \\to \\partial y/\\partial x\\)이고, 부피 탄성률…",
+    "def": "음파에서 매질의 분자가 몰려 압력과 밀도가 평균보다 높은 부분.",
     "chapters": [
      "sound#sound-waves"
     ]
@@ -2552,7 +2552,7 @@ SB.registerCourse({
     "ko": "압축률",
     "en": "compressibility",
     "abbr": "",
-    "def": "점선이 원래 모양이다(변형은 크게 과장). $$Y = \\frac{F_\\perp/A}{\\Delta L/L_0}, \\qquad B = -\\frac{\\Delta p}{\\Delta V/V_0}, \\qquad S = \\frac{F_\\parallel/A}{x/h}$$\\(Y\\): 영률(Young's modulus), \\(B\\): 부피 탄성률(bulk modulus)(음의 부호는 압력이 늘면 부피가 줄기 때문, \\(1/B\\)은…",
+    "def": "부피 탄성률의 역수 \\(1/B\\). 압력을 1 Pa 올릴 때 부피가 줄어드는 비율이다.",
     "chapters": [
      "equilibrium-elasticity#elastic"
     ]
@@ -2588,7 +2588,7 @@ SB.registerCourse({
     "ko": "액주계",
     "en": "manometer",
     "abbr": "",
-    "def": "h p_atm 액주계: p − p_atm = ρgh 수은 기압계(왼쪽)는 절대 압력을, 한쪽이 대기에 열린 U자관 액주계(manometer)(오른쪽)는 계기 압력을 기둥 높이 차로 잰다.",
+    "def": "U자관 속 액체 기둥의 높이 차로 압력을 재는 기구. 한쪽이 대기에 열려 있으면 계기 압력 \\(p - p_\\text{atm} = \\rho gh\\)를 준다.",
     "chapters": [
      "fluids#pressure"
     ]
@@ -2606,7 +2606,7 @@ SB.registerCourse({
     "ko": "에너지 등분배 정리",
     "en": "equipartition theorem",
     "abbr": "",
-    "def": "열평형에서 에너지의 제곱 항 하나마다 분자 하나당 평균 \\(\\tfrac12kT\\)(1몰당 \\(\\tfrac12RT\\))의 에너지가 배당된다 — 에너지 등분배 정리(equipartition theorem). 자유도가 \\(f\\)인 이상 기체는 \\(U = \\tfrac f2 nRT\\), \\(C_V = \\tfrac f2 R\\)이다.",
+    "def": "열평형에서 에너지에 제곱꼴로 들어가는 자유도마다 분자 하나당 평균 \\(\\tfrac12kT\\)의 에너지가 배당된다는 정리.",
     "chapters": [
      "kinetic-theory-first-law#equipartition"
     ]
@@ -2615,7 +2615,7 @@ SB.registerCourse({
     "ko": "에너지 밀도",
     "en": "energy density",
     "abbr": "",
-    "def": "$$u = \\frac{U}{\\text{부피}} = \\frac12\\epsilon_0E^2$$\\(u\\): 에너지 밀도(energy density), J/m³.",
+    "def": "단위 부피에 저장된 에너지 \\(u\\)(J/m³). 진공의 전기장은 \\(\\tfrac12\\epsilon_0E^2\\), 자기장은 \\(B^2/2\\mu_0\\)이다.",
     "chapters": [
      "capacitance#energy"
     ]
@@ -2624,7 +2624,7 @@ SB.registerCourse({
     "ko": "엔트로피",
     "en": "entropy",
     "abbr": "",
-    "def": "그 상태 함수가 엔트로피(entropy) \\(S\\)다.",
+    "def": "계의 무질서도, 곧 가능한 미시 상태의 수 \\(w\\)를 나타내는 상태 함수 \\(S = k\\ln w\\). 가역 과정에서는 \\(dS = dQ/T\\)이고, 고립계에서는 줄지 않는다.",
     "chapters": [
      "second-law#entropy"
     ]
@@ -2633,7 +2633,7 @@ SB.registerCourse({
     "ko": "역률",
     "en": "power factor",
     "abbr": "",
-    "def": "$$P_\\text{평균} = \\frac12VI\\cos\\phi = V_\\text{rms}I_\\text{rms}\\cos\\phi = I_\\text{rms}^2R$$\\(\\cos\\phi\\): 역률(power factor). 전동기처럼 인덕턴스가 큰 부하는 역률이 낮아, 같은 일을 하는 데 더 큰 전류가 필요하고 송전선 손실이 커진다.",
+    "def": "교류 회로의 평균 전력 \\(V_\\text{rms}I_\\text{rms}\\cos\\phi\\)에 들어가는 \\(\\cos\\phi\\). 전압과 전류의 위상차가 클수록 작다.",
     "chapters": [
      "ac-circuits#power"
     ]
@@ -2660,7 +2660,7 @@ SB.registerCourse({
     "ko": "역학적 파동",
     "en": "mechanical wave",
     "abbr": "",
-    "def": "줄, 용수철, 물, 공기처럼 파동을 전달하는 물질을 매질(medium)이라 하고, 매질의 변형이 전달되는 파동을 역학적 파동(mechanical wave)이라 한다(빛 같은 전자기파는 매질이 필요 없다, 29장). 매질의 각 부분은 평형 위치 근처에서 진동할 뿐 파동과 함께 멀리 가지 않는다.",
+    "def": "매질을 지나가는 교란. 줄의 파동, 물결파, 음파가 예이며, 전자기파와 달리 매질이 있어야 한다.",
     "chapters": [
      "mechanical-waves#types"
     ]
@@ -2669,7 +2669,7 @@ SB.registerCourse({
     "ko": "열",
     "en": "heat",
     "abbr": "",
-    "def": "물체 A와 B가 각각 물체 C(예: 온도계)와 열평형에 있으면, A와 B도 서로 열평형에 있다.",
+    "def": "온도 차 때문에 한 물체에서 다른 물체로 이동하는 에너지 \\(Q\\). 물체가 \"가지고 있는\" 양이 아니다.",
     "chapters": [
      "temperature-heat#temperature"
     ]
@@ -2696,7 +2696,7 @@ SB.registerCourse({
     "ko": "열류",
     "en": "heat current",
     "abbr": "",
-    "def": "단면적 \\(A\\), 길이 \\(L\\)인 막대(또는 판)의 두 끝 온도가 \\(T_H\\), \\(T_C\\)로 유지되면, 시간이 지나 각 점의 온도가 변하지 않는 정상 상태(steady state)에서 단위 시간당 흐르는 열, 곧 열류(heat current)는.",
+    "def": "단위 시간에 흐르는 열 \\(H = dQ/dt\\). 막대를 따라 정상 상태로 전도될 때는 \\(H = kA(T_H - T_C)/L\\)이다.",
     "chapters": [
      "temperature-heat#conduction"
     ]
@@ -2714,7 +2714,7 @@ SB.registerCourse({
     "ko": "열전도도",
     "en": "thermal conductivity",
     "abbr": "",
-    "def": "단면적 \\(A\\), 길이 \\(L\\)인 막대(또는 판)의 두 끝 온도가 \\(T_H\\), \\(T_C\\)로 유지되면, 시간이 지나 각 점의 온도가 변하지 않는 정상 상태(steady state)에서 단위 시간당 흐르는 열, 곧 열류(heat current)는 $$H = \\frac{dQ}{dt} = kA\\frac{T_H - T_C}{L}, \\qquad \\text{일반적으로 } H = -kA\\frac{dT}{dx}$$\\(k\\):…",
+    "def": "물질이 열을 얼마나 잘 전하는지 나타내는 값 \\(k\\). 단위는 W/(m·K)이며 금속은 크고 공기는 작다.",
     "chapters": [
      "temperature-heat#conduction"
     ]
@@ -2723,7 +2723,7 @@ SB.registerCourse({
     "ko": "열펌프",
     "en": "heat pump",
     "abbr": "",
-    "def": "|Q_H| = |Q_C| + |W| |Q_C| (빼낸 열) |W| (전기 에너지) 냉동기 K = |Q_C| / |W|열펌프 K_H = |Q_H| / |W| 냉동기와 열펌프의 에너지 흐름도. 같은 장치를 차가운 쪽 관점(냉방·냉장)에서 보면 냉동기, 뜨거운 쪽 관점(난방)에서 보면 열펌프다.",
+    "def": "일을 써서 차가운 바깥의 열을 따뜻한 실내로 옮기는 장치. 냉동기와 같은 원리이며, 쓴 전기보다 많은 열을 낸다.",
     "chapters": [
      "second-law#refrigerators"
     ]
@@ -2741,7 +2741,7 @@ SB.registerCourse({
     "ko": "열효율",
     "en": "thermal efficiency",
     "abbr": "",
-    "def": "$$W = Q_H + Q_C = Q_H - |Q_C|, \\qquad e = \\frac{W}{Q_H} = 1 - \\frac{|Q_C|}{Q_H}$$\\(e\\): 열효율(thermal efficiency). 버리는 열 \\(|Q_C|\\)가 0이 아닌 한 \\(e < 1\\)이다.",
+    "def": "열기관이 받은 열 가운데 일로 바꾼 비율 \\(e = W/Q_H = 1 - |Q_C|/Q_H\\). 언제나 1보다 작다.",
     "chapters": [
      "second-law#heat-engines"
     ]
@@ -2750,7 +2750,7 @@ SB.registerCourse({
     "ko": "영률",
     "en": "Young's modulus",
     "abbr": "",
-    "def": "점선이 원래 모양이다(변형은 크게 과장). $$Y = \\frac{F_\\perp/A}{\\Delta L/L_0}, \\qquad B = -\\frac{\\Delta p}{\\Delta V/V_0}, \\qquad S = \\frac{F_\\parallel/A}{x/h}$$\\(Y\\): 영률(Young's modulus), \\(B\\): 부피 탄성률(bulk modulus)(음의 부호는 압력이 늘면 부피가 줄기 때문, \\(1/B\\)은…",
+    "def": "잡아당기거나 누를 때 길이가 얼마나 변하기 어려운지 나타내는 값 \\(Y = \\dfrac{F_\\perp/A}{\\Delta L/L_0}\\). 단위는 Pa이다.",
     "chapters": [
      "equilibrium-elasticity#elastic"
     ]
@@ -2777,7 +2777,7 @@ SB.registerCourse({
     "ko": "옴의 법칙",
     "en": "Ohm's law",
     "abbr": "",
-    "def": "길이 \\(L\\), 단면적 \\(A\\)인 도선에 적용하면 \\(V = EL\\), \\(I = JA\\)이므로 $$V = IR, \\qquad R = \\frac{\\rho L}{A}, \\qquad \\rho(T) = \\rho_0\\big[1 + \\alpha(T - T_0)\\big]$$\\(R\\): 저항(resistance), 단위 옴(Ω = V/A). \\(V\\)와 \\(I\\)가 비례하는 것을 옴의 법칙(Ohm's law)이라 하지만, 이는…",
+    "def": "일정한 온도에서 많은 도체의 전류가 전압에 비례한다는 경험 법칙. 이때 \\(V = IR\\)의 저항 \\(R\\)이 전압과 무관하게 일정하다.",
     "chapters": [
      "current-circuits#resistance"
     ]
@@ -2831,7 +2831,7 @@ SB.registerCourse({
     "ko": "운동 마찰력",
     "en": "kinetic friction",
     "abbr": "",
-    "def": "정지 마찰력(static friction)은 면이 서로 미끄러지지 않을 때 작용하며, 미끄러짐을 막는 데 필요한 만큼만 생긴다: \\(f_s \\le \\mu_s n\\). 운동 마찰력(kinetic friction)은 미끄러지는 동안 작용하며 크기가 거의 일정하다: \\(f_k = \\mu_k n\\). 방향은 언제나 면을 따라, 상대적인 미끄러짐(또는 그 경향)의 반대쪽이다.",
+    "def": "미끄러지는 두 면 사이에서 상대 운동을 방해하는 마찰력. 크기는 \\(f_k = \\mu_k n\\)으로, 속력에 거의 무관하다.",
     "chapters": [
      "applying-newton#friction"
     ]
@@ -2840,7 +2840,7 @@ SB.registerCourse({
     "ko": "운동 에너지",
     "en": "kinetic energy",
     "abbr": "",
-    "def": "이 양을 운동 에너지(kinetic energy)라 한다.",
+    "def": "물체가 움직이기 때문에 갖는 에너지 \\(K = \\tfrac12mv^2\\). 알짜힘이 한 일만큼 변한다.",
     "chapters": [
      "work-energy#kinetic"
     ]
@@ -2849,7 +2849,7 @@ SB.registerCourse({
     "ko": "운동량",
     "en": "momentum",
     "abbr": "",
-    "def": "이 \"운동의 양\"을 나타내는 벡터가 운동량(momentum)이다.",
+    "def": "질량과 속도의 곱 \\(\\vec p = m\\vec v\\). 알짜 외력이 없으면 계의 총운동량이 보존된다.",
     "chapters": [
      "momentum#impulse"
     ]
@@ -2885,7 +2885,7 @@ SB.registerCourse({
     "ko": "위상 공간",
     "en": "phase space",
     "abbr": "",
-    "def": "두 식을 풀면 $$A = \\sqrt{x_0^2 + \\left(\\frac{v_0}{\\omega}\\right)^2}, \\qquad \\tan\\phi = -\\frac{v_0}{\\omega x_0}$$\\((x, v/\\omega)\\) 평면(위상 공간(phase space))에서 상태는 반지름 \\(A\\)인 원 위를 시계 방향으로 돈다.",
+    "def": "위치와 속도(또는 운동량)를 축으로 잡은 공간. 단순 조화 운동은 \\((x, v/\\omega)\\) 평면에서 반지름 \\(A\\)인 원을 그린다.",
     "chapters": [
      "oscillations#shm"
     ]
@@ -2930,7 +2930,7 @@ SB.registerCourse({
     "ko": "유도 전기장",
     "en": "induced electric field",
     "abbr": "",
-    "def": "이 유도 전기장(induced electric field)은 전하가 만드는 정전기장과 달리 닫힌 고리 모양이고, 한 바퀴 돌며 한 일이 0이 아니다(비보존장). 전위로 나타낼 수 없다.",
+    "def": "변하는 자기 선속이 만드는 전기장. 정전기장과 달리 닫힌 고리를 이루며 보존력이 아니다.",
     "chapters": [
      "induction#induced-e"
     ]
@@ -2948,7 +2948,7 @@ SB.registerCourse({
     "ko": "유동 속력",
     "en": "drift speed",
     "abbr": "",
-    "def": "$$I = \\frac{dQ}{dt}, \\qquad I = nqv_dA, \\qquad J = \\frac{I}{A} = nqv_d$$\\(n\\): 단위 부피당 전하 운반자의 수(구리는 \\(8.5\\times10^{28}\\) m⁻³), \\(v_d\\): 유동 속력(drift speed), \\(J\\): 전류 밀도(current density)(A/m²).",
+    "def": "전기장 속에서 전하 운반자가 평균적으로 나아가는 속력 \\(v_d = J/nq\\). 구리 도선에서는 보통 1초에 1 mm도 되지 않는다.",
     "chapters": [
      "current-circuits#current"
     ]
@@ -2975,7 +2975,7 @@ SB.registerCourse({
     "ko": "유전율",
     "en": "permittivity",
     "abbr": "",
-    "def": "$$C = KC_0, \\qquad \\epsilon = K\\epsilon_0, \\qquad C_\\text{평행판} = \\frac{K\\epsilon_0A}{d} = \\frac{\\epsilon A}{d}$$\\(\\epsilon\\): 물질의 유전율(permittivity). 전지에서 떼어 낸(Q 고정) 축전기에 유전체를 넣으면 \\(V = V_0/K\\), \\(E = E_0/K\\), \\(U = U_0/K\\). 전지에 연결된(V…",
+    "def": "전기장 속 물질의 성질을 나타내는 상수 \\(\\epsilon = K\\epsilon_0\\). \\(K\\)는 유전 상수다.",
     "chapters": [
      "capacitance#dielectrics"
     ]
@@ -3011,7 +3011,7 @@ SB.registerCourse({
     "ko": "융해열",
     "en": "heat of fusion",
     "abbr": "",
-    "def": "$$Q = \\pm mL$$녹음·끓음(+), 얼음·응결(−). 물: 융해열(heat of fusion) \\(L_f = 3.34\\times10^5\\) J/kg, 기화열(heat of vaporization) \\(L_v = 2.256\\times10^6\\) J/kg(1 atm, 100 °C). 물 1 kg을 끓여 없애는 열로 같은 물을 0 °C에서 100 °C까지 5번 넘게 데울 수 있다.",
+    "def": "고체 1 kg을 같은 온도의 액체로 녹이는 데 드는 열 \\(L_f\\). 얼음은 0 °C에서 \\(3.34\\times10^5\\) J/kg이다.",
     "chapters": [
      "temperature-heat#phase"
     ]
@@ -3029,7 +3029,7 @@ SB.registerCourse({
     "ko": "음속 폭음",
     "en": "sonic boom",
     "abbr": "",
-    "def": "시간 \\(t\\) 동안 음원은 \\(v_S t\\), 그 사이 처음 낸 마루는 반지름 \\(vt\\)로 퍼지므로 원뿔의 반각 \\(\\alpha\\)는 $$\\sin\\alpha = \\frac{vt}{v_S t} = \\frac{v}{v_S} = \\frac{1}{\\text{Ma}}$$\\(\\text{Ma} = v_S/v\\): 마하수(Mach number). 원뿔이 지면을 쓸고 지나갈 때 들리는 \"쾅\" 소리가 음속 폭음(sonic…",
+    "def": "초음속 물체가 만든 원뿔 모양 충격파가 지나갈 때 들리는 큰 소리. 음속을 넘는 순간에만 나는 것이 아니라 비행하는 내내 지면을 쓸고 간다.",
     "chapters": [
      "sound#doppler"
     ]
@@ -3092,7 +3092,7 @@ SB.registerCourse({
     "ko": "이상 팽창",
     "en": "anomalous expansion",
     "abbr": "",
-    "def": "이 이상 팽창(anomalous expansion) 덕분에 호수는 위에서부터 얼고, 바닥의 물은 4 °C 근처에 머물러 생물이 겨울을 난다.",
+    "def": "물이 0–4 °C 구간에서 온도가 오를수록 오히려 부피가 줄어드는 현상. 호수가 표면부터 어는 까닭이다.",
     "chapters": [
      "temperature-heat#expansion"
     ]
@@ -3101,7 +3101,7 @@ SB.registerCourse({
     "ko": "인덕터",
     "en": "inductor",
     "abbr": "",
-    "def": "$$\\mathcal E_2 = -M\\frac{dI_1}{dt}, \\qquad \\mathcal E = -L\\frac{dI}{dt}, \\qquad L = \\frac{N\\Phi_B}{I}, \\qquad L_\\text{솔레노이드} = \\frac{\\mu_0N^2A}{l}$$단위 헨리(H = V·s/A). 인덕턴스가 큰 코일을 인덕터(inductor)라 하고, 회로에서 전류의 \"관성\"처럼 행동한다: 전류를 갑자기 바꿀 수 없다.",
+    "def": "전류가 변할 때 이를 방해하는 자체 유도 기전력 \\(-L\\,dI/dt\\)을 내도록 만든 코일. 에너지 \\(\\tfrac12LI^2\\)을 자기장에 저장한다.",
     "chapters": [
      "induction#inductance"
     ]
@@ -3128,7 +3128,7 @@ SB.registerCourse({
     "ko": "일함수",
     "en": "work function",
     "abbr": "",
-    "def": "$$E = hf = \\frac{hc}\\lambda, \\qquad K_\\text{max} = hf - W = eV_\\text{정지}, \\qquad hc = 1240\\ \\text{eV}\\cdot\\text{nm}$$\\(h = 6.626\\times10^{-34}\\) J·s(플랑크 상수). \\(W\\): 금속의 일함수(work function), 전자 하나를 떼어 내는 최소 에너지. \\(V_\\text{정지}\\): 가장 빠른 전자도…",
+    "def": "금속 표면에서 전자 하나를 떼어 내는 데 드는 최소 에너지. 광전 효과에서 \\(K_\\text{max} = hf - W\\)의 \\(W\\)이다.",
     "chapters": [
      "relativity-quantum#photons"
     ]
@@ -3155,7 +3155,7 @@ SB.registerCourse({
     "ko": "임피던스",
     "en": "impedance",
     "abbr": "",
-    "def": "전원 전압이 전류보다 \\(\\phi\\)만큼 앞선다(\\(X_L > X_C\\)일 때). RLC 직렬 회로의 페이저 합(본문 예제의 값). $$V = IZ, \\qquad Z = \\sqrt{R^2 + (X_L - X_C)^2}, \\qquad \\tan\\phi = \\frac{X_L - X_C}{R}$$\\(Z\\): 임피던스(impedance)(Ω). \\(\\phi > 0\\)이면 유도성(전압이 앞섬), \\(\\phi < 0\\)이면 용량성.",
+    "def": "교류 회로에서 전압 진폭과 전류 진폭의 비 \\(Z = V/I\\). RLC 직렬 회로에서는 \\(\\sqrt{R^2 + (X_L - X_C)^2}\\)이고 단위는 Ω이다.",
     "chapters": [
      "ac-circuits#rlc"
     ]
@@ -3182,7 +3182,7 @@ SB.registerCourse({
     "ko": "자기 선속",
     "en": "magnetic flux",
     "abbr": "",
-    "def": "전기 선속처럼 면을 지나는 자기 선속(magnetic flux) \\(\\Phi_B = \\int\\vec B\\cdot d\\vec A\\)를 정의한다(단위 웨버 Wb = T·m²). 자기력선은 닫혀 있으므로 닫힌 면으로 들어온 만큼 나간다: 자기에 대한 가우스 법칙 \\(\\oint\\vec B\\cdot d\\vec A = 0\\). 자기 홀극이 없다는 것의 수학적 표현이고, 맥스웰 방정식의 두 번째 식이다.",
+    "def": "면을 지나는 자기장의 양 \\(\\Phi_B = \\int\\vec B\\cdot d\\vec A\\). 단위는 웨버(Wb = T·m²)이며, 그 시간 변화가 유도 기전력을 만든다.",
     "chapters": [
      "magnetic-force#field"
     ]
@@ -3191,7 +3191,7 @@ SB.registerCourse({
     "ko": "자기 쌍극자 모멘트",
     "en": "magnetic dipole moment",
     "abbr": "",
-    "def": "$$\\vec\\mu = NI\\vec A, \\qquad \\vec\\tau = \\vec\\mu\\times\\vec B, \\qquad \\tau = NIAB\\sin\\phi, \\qquad U = -\\vec\\mu\\cdot\\vec B$$\\(\\vec\\mu\\): 자기 쌍극자 모멘트(magnetic dipole moment)(A·m²), 방향은 오른손 네 손가락을 전류 방향으로 감았을 때 엄지 방향. 나침반 바늘, 원자 속 전자의 궤도, 전자의…",
+    "def": "전류 고리의 자기적 세기와 방향을 나타내는 벡터 \\(\\vec\\mu = NI\\vec A\\). 자기장 속에서 토크 \\(\\vec\\mu\\times\\vec B\\)를 받는다.",
     "chapters": [
      "magnetic-force#wire"
     ]
@@ -3209,7 +3209,7 @@ SB.registerCourse({
     "ko": "자기장",
     "en": "magnetic field",
     "abbr": "",
-    "def": "자석이나 전류가 만드는 자기장(magnetic field) \\(\\vec B\\)는 운동하는 전하가 받는 힘으로 정의한다(다음 절). 단위는 테슬라(T = N/(A·m)). 지구 표면 약 5 × 10⁻⁵ T, 냉장고 자석 약 5 × 10⁻³ T, 병원 MRI 1.5–3 T, 실험실 최고 기록 약 45 T(연속). 오래된 단위로 1 가우스(G) = 10⁻⁴ T.",
+    "def": "움직이는 전하나 전류가 주위 공간에 만들고, 다른 움직이는 전하에 힘 \\(q\\vec v\\times\\vec B\\)를 주는 장. 단위는 테슬라(T)이다.",
     "chapters": [
      "magnetic-force#field"
     ]
@@ -3254,7 +3254,7 @@ SB.registerCourse({
     "ko": "자이로스코프",
     "en": "gyroscope",
     "abbr": "",
-    "def": "이 신기한 운동을 세차 운동(precession)이라 하고, 이런 장치를 자이로스코프(gyroscope)라 한다.",
+    "def": "빠르게 도는 원판의 축이 방향을 유지하려는 성질을 이용한 장치. 토크를 받으면 축이 쓰러지지 않고 세차 운동을 한다.",
     "chapters": [
      "rotation-dynamics#gyro"
     ]
@@ -3281,7 +3281,7 @@ SB.registerCourse({
     "ko": "작용–반작용 쌍",
     "en": "action–reaction pair",
     "abbr": "",
-    "def": "물체 A가 물체 B에 힘 \\(\\vec F_{A\\to B}\\)를 가하면, B도 A에 크기가 같고 방향이 반대인 힘을 가한다: \\(\\vec F_{B\\to A} = -\\vec F_{A\\to B}\\). 이 두 힘을 작용–반작용 쌍(action–reaction pair)이라 한다.",
+    "def": "두 물체가 서로에게 주는, 크기가 같고 방향이 반대인 두 힘. 서로 다른 물체에 작용하므로 상쇄되지 않는다.",
     "chapters": [
      "newtons-laws#third-law"
     ]
@@ -3308,7 +3308,7 @@ SB.registerCourse({
     "ko": "장동",
     "en": "nutation",
     "abbr": "",
-    "def": "SIMULATOR자이로스코프: 세차와 장동 (무거운 대칭 팽이의 정확한 운동 방정식) 화면을 좌우로 끌어 보는 방향을 돌린다 스핀 ω 받침점–원판 거리 r 처음 기울기(연직에서) 놓는 방법가만히 놓기세차 속도로 밀며 놓기 놓기 스핀 각운동량 L = Iω— 중력 토크 τ— Ω 예측 τ/L— Ω 측정— 에너지 오차— 원판: 질량 0.50 kg, 반지름 5.0 cm(…",
+    "def": "세차 운동을 하는 팽이의 축이 위아래로 작게 끄덕이는 운동.",
     "chapters": [
      "rotation-dynamics#gyro"
     ]
@@ -3407,7 +3407,7 @@ SB.registerCourse({
     "ko": "전단 탄성률",
     "en": "shear modulus",
     "abbr": "",
-    "def": "점선이 원래 모양이다(변형은 크게 과장). $$Y = \\frac{F_\\perp/A}{\\Delta L/L_0}, \\qquad B = -\\frac{\\Delta p}{\\Delta V/V_0}, \\qquad S = \\frac{F_\\parallel/A}{x/h}$$\\(Y\\): 영률(Young's modulus), \\(B\\): 부피 탄성률(bulk modulus)(음의 부호는 압력이 늘면 부피가 줄기 때문, \\(1/B\\)은…",
+    "def": "면을 따라 비트는 힘에 물체가 버티는 정도 \\(S = \\dfrac{F_\\parallel/A}{x/h}\\). 유체는 정지 상태에서 전단에 버티지 못한다.",
     "chapters": [
      "equilibrium-elasticity#elastic"
     ]
@@ -3434,7 +3434,7 @@ SB.registerCourse({
     "ko": "전류 밀도",
     "en": "current density",
     "abbr": "",
-    "def": "$$I = \\frac{dQ}{dt}, \\qquad I = nqv_dA, \\qquad J = \\frac{I}{A} = nqv_d$$\\(n\\): 단위 부피당 전하 운반자의 수(구리는 \\(8.5\\times10^{28}\\) m⁻³), \\(v_d\\): 유동 속력(drift speed), \\(J\\): 전류 밀도(current density)(A/m²).",
+    "def": "단위 단면적을 지나는 전류 \\(J = I/A = nqv_d\\). 단위는 A/m²이다.",
     "chapters": [
      "current-circuits#current"
     ]
@@ -3452,7 +3452,7 @@ SB.registerCourse({
     "ko": "전압",
     "en": "voltage",
     "abbr": "",
-    "def": "$$V = \\frac{U}{q_0}, \\qquad V_\\text{점전하} = k\\frac{q}{r}, \\qquad V = k\\sum_i\\frac{q_i}{r_i}, \\qquad V_a - V_b = \\int_a^b\\vec E\\cdot d\\vec l$$단위 볼트 V = J/C. 스칼라이므로 그냥 더한다(성분 분해가 필요 없다!). 두 점 사이의 전위차 \\(V_{ab} = V_a - V_b\\)를 전압(voltage)이라 부른다.",
+    "def": "두 점 사이의 전위차. 단위 전하를 옮길 때의 퍼텐셜 에너지 변화이며 단위는 볼트(V = J/C)이다.",
     "chapters": [
      "electric-potential#potential"
     ]
@@ -3587,7 +3587,7 @@ SB.registerCourse({
     "ko": "정규 모드",
     "en": "normal modes",
     "abbr": "",
-    "def": "$$\\lambda_n = \\frac{2L}{n}, \\qquad f_n = n\\frac{v}{2L} = \\frac{n}{2L}\\sqrt{\\frac{F}{\\mu}} \\qquad (n = 1, 2, 3, \\ldots)$$\\(f_1\\): 기본 진동수(fundamental frequency). \\(f_n = nf_1\\)을 배음(harmonics)이라 하고, 이 진동 양식들을 줄의 정규 모드(normal modes)라 한다.",
+    "def": "계의 모든 부분이 같은 진동수로 진동하는 운동. 양 끝이 고정된 줄에서는 정상파 하나하나가 정규 모드다.",
     "chapters": [
      "mechanical-waves#standing"
     ]
@@ -3596,7 +3596,7 @@ SB.registerCourse({
     "ko": "정류자",
     "en": "commutator",
     "abbr": "",
-    "def": "그래서 반 바퀴마다 전류의 방향을 뒤집는 정류자(commutator)를 단다 — 그러면 토크가 늘 같은 방향이 된다.",
+    "def": "직류 전동기와 발전기에서 반 바퀴마다 코일의 전류 연결을 바꾸는 부품. 토크나 기전력의 방향이 한쪽으로 유지되게 한다.",
     "chapters": [
      "magnetic-force#wire"
     ]
@@ -3605,7 +3605,7 @@ SB.registerCourse({
     "ko": "정상 상태",
     "en": "steady state",
     "abbr": "",
-    "def": "단면적 \\(A\\), 길이 \\(L\\)인 막대(또는 판)의 두 끝 온도가 \\(T_H\\), \\(T_C\\)로 유지되면, 시간이 지나 각 점의 온도가 변하지 않는 정상 상태(steady state)에서 단위 시간당 흐르는 열, 곧 열류(heat current)는.",
+    "def": "에너지나 물질이 계속 흐르지만 각 점의 상태가 시간에 따라 변하지 않는 상태. 열평형과는 다르다.",
     "chapters": [
      "temperature-heat#conduction"
     ]
@@ -3632,7 +3632,7 @@ SB.registerCourse({
     "ko": "정수압 역설",
     "en": "hydrostatic paradox",
     "abbr": "",
-    "def": "바닥의 압력은 어느 그릇이 가장 클까? 물이 가장 많은 깔때기바닥이 넓은 꽃병모두 같다곧은 통 압력은 수면에서의 깊이 \\(h\\)로만 정해진다(정수압 역설(hydrostatic paradox)). 아래 실험실에서 그릇 모양을 바꿔 가며 같은 깊이의 압력을 비교해 보라.",
+    "def": "바닥의 압력이 그릇의 모양이나 담긴 물의 양과 상관없이 수면에서의 깊이만으로 정해진다는 사실.",
     "chapters": [
      "fluids#pressure"
     ]
@@ -3677,7 +3677,7 @@ SB.registerCourse({
     "ko": "정지 궤도",
     "en": "geostationary orbit",
     "abbr": "",
-    "def": "이 정지 궤도(geostationary orbit)는 고도 약 35 790 km로, 방송·기상 위성이 쓴다.",
+    "def": "적도 위에서 지구 자전과 같은 주기로 돌아, 지상에서 보면 멈춰 있는 듯한 원궤도. 지구 중심에서 약 42,200 km 떨어져 있다.",
     "chapters": [
      "gravitation#satellites"
     ]
@@ -3686,7 +3686,7 @@ SB.registerCourse({
     "ko": "정지 마찰력",
     "en": "static friction",
     "abbr": "",
-    "def": "정지 마찰력(static friction)은 면이 서로 미끄러지지 않을 때 작용하며, 미끄러짐을 막는 데 필요한 만큼만 생긴다: \\(f_s \\le \\mu_s n\\). 운동 마찰력(kinetic friction)은 미끄러지는 동안 작용하며 크기가 거의 일정하다: \\(f_k = \\mu_k n\\). 방향은 언제나 면을 따라, 상대적인 미끄러짐(또는 그 경향)의 반대쪽이다.",
+    "def": "미끄러지지 않는 두 면 사이에서 미끄러짐을 막는 마찰력. 필요한 만큼만 작용하며 최댓값은 \\(\\mu_s n\\)이다.",
     "chapters": [
      "applying-newton#friction"
     ]
@@ -3695,7 +3695,7 @@ SB.registerCourse({
     "ko": "제곱 평균 제곱근 속력",
     "en": "root-mean-square speed",
     "abbr": "",
-    "def": "$$\\langle K_\\text{tr}\\rangle = \\tfrac12 m\\langle v^2\\rangle = \\tfrac32 kT, \\qquad v_\\text{rms} = \\sqrt{\\langle v^2\\rangle} = \\sqrt{\\frac{3kT}{m}} = \\sqrt{\\frac{3RT}{M}}$$\\(v_\\text{rms}\\): 제곱 평균 제곱근 속력(root-mean-square speed). 같은 온도의 기체는…",
+    "def": "분자 속력의 제곱을 평균해 제곱근을 취한 값 \\(v_\\text{rms} = \\sqrt{3kT/m} = \\sqrt{3RT/M}\\).",
     "chapters": [
      "kinetic-theory-first-law#kinetic"
     ]
@@ -3713,7 +3713,7 @@ SB.registerCourse({
     "ko": "종단 속도",
     "en": "terminal speed",
     "abbr": "",
-    "def": "이 속력이 종단 속도(terminal speed)다.",
+    "def": "떨어지는 물체의 저항력이 무게와 같아져 더 빨라지지 않는 속도.",
     "chapters": [
      "applying-newton#drag"
     ]
@@ -3731,7 +3731,7 @@ SB.registerCourse({
     "ko": "주기",
     "en": "period",
     "abbr": "",
-    "def": "진폭(amplitude) \\(A\\): 평형에서 최대 변위의 크기(항상 양수). 주기(period) \\(T\\): 한 번 왕복하는 데 걸리는 시간. 진동수(frequency) \\(f = 1/T\\): 1초당 왕복 횟수(단위 Hz = s⁻¹). 각진동수(angular frequency) \\(\\omega = 2\\pi f\\)(rad/s).",
+    "def": "진동이나 회전이 한 번 되풀이되는 데 걸리는 시간 \\(T = 1/f\\).",
     "chapters": [
      "oscillations#describe"
     ]
@@ -3785,7 +3785,7 @@ SB.registerCourse({
     "ko": "중력 가속도",
     "en": "acceleration due to gravity",
     "abbr": "",
-    "def": "이 일정한 가속도의 크기가 중력 가속도(acceleration due to gravity) \\(g\\)다.",
+    "def": "중력만 받아 떨어지는 물체의 가속도 \\(g\\). 지표면에서 약 9.80 m/s²이며 물체의 질량과 무관하다.",
     "chapters": [
      "straight-line-motion#free-fall"
     ]
@@ -3794,7 +3794,7 @@ SB.registerCourse({
     "ko": "중력 상수",
     "en": "gravitational constant",
     "abbr": "",
-    "def": "$$F_g = \\frac{G m_1 m_2}{r^2}, \\qquad \\vec F_{2\\,\\text{on}\\,1} = \\frac{G m_1 m_2}{r^2}\\,\\hat r_{1\\to2}$$\\(G = 6.674\\times10^{-11}\\ \\text{N}\\cdot\\text{m}^2/\\text{kg}^2\\): 중력 상수(gravitational constant). 두 힘은 작용–반작용 쌍이다(4장). 크기가 있는 구형 물체는…",
+    "def": "뉴턴 중력 법칙 \\(F = Gm_1m_2/r^2\\)의 비례 상수 \\(G = 6.674\\times10^{-11}\\) N·m²/kg².",
     "chapters": [
      "gravitation#law"
     ]
@@ -3812,7 +3812,7 @@ SB.registerCourse({
     "ko": "중력장",
     "en": "gravitational field",
     "abbr": "",
-    "def": "여러 물체가 함께 끌어당기면 알짜 중력은 각 물체가 주는 힘의 벡터 합이다(중첩 원리(superposition principle)). 시험 질량 \\(m\\)이 받는 힘을 \\(m\\)으로 나눈 양 \\(\\vec g = \\vec F/m\\)을 그 점의 중력장(gravitational field)이라 한다.",
+    "def": "한 점에 놓인 단위 질량이 받는 중력 \\(\\vec g = \\vec F/m\\). 질량 \\(M\\)인 구 바깥에서는 크기가 \\(GM/r^2\\)이다.",
     "chapters": [
      "gravitation#law"
     ]
@@ -3857,7 +3857,7 @@ SB.registerCourse({
     "ko": "진공의 유전율",
     "en": "permittivity of free space",
     "abbr": "",
-    "def": "두 힘은 크기가 같고 방향이 반대다(작용–반작용) — 쿨롱 법칙(Coulomb's law). $$F = k\\frac{|q_1q_2|}{r^2}, \\qquad k = \\frac{1}{4\\pi\\epsilon_0} = 8.988\\times10^9\\ \\text{N}\\cdot\\text{m}^2/\\text{C}^2$$\\(\\epsilon_0 = 8.854\\times10^{-12}\\) C²/(N·m²): 진공의…",
+    "def": "쿨롱 상수를 \\(1/4\\pi\\epsilon_0\\)로 쓸 때의 상수 \\(\\epsilon_0 = 8.854\\times10^{-12}\\) C²/(N·m²).",
     "chapters": [
      "electric-field#coulomb"
     ]
@@ -3866,7 +3866,7 @@ SB.registerCourse({
     "ko": "진공의 투자율",
     "en": "permeability of free space",
     "abbr": "",
-    "def": "$$\\vec B = \\frac{\\mu_0}{4\\pi}\\frac{q\\vec v\\times\\hat r}{r^2}, \\qquad d\\vec B = \\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\vec l\\times\\hat r}{r^2}$$\\(\\mu_0 = 4\\pi\\times10^{-7}\\) T·m/A(≈ 1.257 × 10⁻⁶): 진공의 투자율(permeability of free space). 둘째 식이 비오–사바르…",
+    "def": "전류가 진공에 만드는 자기장의 크기를 정하는 상수 \\(\\mu_0 \\approx 4\\pi\\times10^{-7}\\) T·m/A.",
     "chapters": [
      "magnetic-sources#biot-savart"
     ]
@@ -3884,7 +3884,7 @@ SB.registerCourse({
     "ko": "진동수",
     "en": "frequency",
     "abbr": "",
-    "def": "진폭(amplitude) \\(A\\): 평형에서 최대 변위의 크기(항상 양수). 주기(period) \\(T\\): 한 번 왕복하는 데 걸리는 시간. 진동수(frequency) \\(f = 1/T\\): 1초당 왕복 횟수(단위 Hz = s⁻¹). 각진동수(angular frequency) \\(\\omega = 2\\pi f\\)(rad/s).",
+    "def": "1초 동안 되풀이되는 횟수 \\(f = 1/T\\). 단위는 헤르츠(Hz)이다.",
     "chapters": [
      "oscillations#describe"
     ]
@@ -3893,7 +3893,7 @@ SB.registerCourse({
     "ko": "진폭",
     "en": "amplitude",
     "abbr": "",
-    "def": "진폭(amplitude) \\(A\\): 평형에서 최대 변위의 크기(항상 양수). 주기(period) \\(T\\): 한 번 왕복하는 데 걸리는 시간. 진동수(frequency) \\(f = 1/T\\): 1초당 왕복 횟수(단위 Hz = s⁻¹). 각진동수(angular frequency) \\(\\omega = 2\\pi f\\)(rad/s).",
+    "def": "진동이나 파동에서 평형 위치로부터 가장 멀리 벗어난 거리 \\(A\\).",
     "chapters": [
      "oscillations#describe"
     ]
@@ -3920,7 +3920,7 @@ SB.registerCourse({
     "ko": "질량 중심",
     "en": "center of mass",
     "abbr": "",
-    "def": "그 점이 질량 중심(center of mass)이다.",
+    "def": "질량을 가중치로 한 위치의 평균 \\(\\sum m_i\\vec r_i/\\sum m_i\\). 외력을 받는 계의 질량 중심은 전체 질량이 모인 한 입자처럼 움직인다.",
     "chapters": [
      "momentum#center-of-mass"
     ]
@@ -3974,7 +3974,7 @@ SB.registerCourse({
     "ko": "추력",
     "en": "thrust",
     "abbr": "",
-    "def": "$$\\Delta v = v - v_0 = v_\\text{ex}\\ln\\frac{m_0}{m}, \\qquad F_\\text{추력} = v_\\text{ex}\\left|\\frac{dm}{dt}\\right|$$\\(v_\\text{ex}\\): 배기 속력(exhaust speed)(로켓에 대한 연료의 속력), \\(m_0/m\\): 질량비. 중력이 있으면 연소 시간 \\(t\\) 동안 \\(-gt\\)가 더해진다.",
+    "def": "로켓이 뒤로 내뿜는 기체의 반작용으로 받는 힘. 크기는 \\(v_\\text{ex}|dm/dt|\\)이다.",
     "chapters": [
      "momentum#rocket"
     ]
@@ -3992,7 +3992,7 @@ SB.registerCourse({
     "ko": "충격량",
     "en": "impulse",
     "abbr": "",
-    "def": "이 적분을 충격량(impulse)이라 한다.",
+    "def": "힘을 시간에 대해 적분한 벡터 \\(\\vec J = \\int\\vec F\\,dt\\). 알짜힘의 충격량은 운동량의 변화와 같다.",
     "chapters": [
      "momentum#impulse"
     ]
@@ -4010,7 +4010,7 @@ SB.registerCourse({
     "ko": "충돌 매개변수",
     "en": "impact parameter",
     "abbr": "",
-    "def": "처음 진행 방향을 \\(x\\)로 잡으면 B가 정지해 있을 때 $$m_A v_{A1} = m_A v_{A2}\\cos\\alpha + m_B v_{B2}\\cos\\beta, \\qquad 0 = m_A v_{A2}\\sin\\alpha - m_B v_{B2}\\sin\\beta$$\\(\\alpha, \\beta\\): 충돌 후 A, B가 \\(x\\)축과 이루는 각(서로 반대쪽). 탄성이면 에너지 식이 하나 더 있지만 미지수가 네 개이므로 하나는…",
+    "def": "두 물체가 힘을 주고받지 않고 그대로 갔을 때 중심선 사이의 최소 거리 \\(b\\). 0이면 정면충돌이다.",
     "chapters": [
      "momentum#collisions-2d"
     ]
@@ -4118,7 +4118,7 @@ SB.registerCourse({
     "ko": "탈출 속도",
     "en": "escape speed",
     "abbr": "",
-    "def": "\\(\\tfrac12 mv^2 - GMm/R = 0\\)에서 탈출 속도(escape speed)는.",
+    "def": "천체의 중력을 벗어나 무한히 멀리 가는 데 필요한 최소 발사 속력 \\(\\sqrt{2GM/R}\\). 지구 표면에서 약 11.2 km/s이다.",
     "chapters": [
      "gravitation#potential"
     ]
@@ -4127,7 +4127,7 @@ SB.registerCourse({
     "ko": "토로이드",
     "en": "toroid",
     "abbr": "",
-    "def": "안팎을 잇는 직사각형 앙페르 고리를 쓰면 $$B_\\text{솔레노이드} = \\mu_0nI, \\qquad B_\\text{토로이드} = \\frac{\\mu_0NI}{2\\pi r}$$\\(n = N/L\\): 단위 길이당 감은 수. 반지름과 무관하다.",
+    "def": "도넛 모양 심에 코일을 감은 것. 자기장이 도넛 속에만 갇히며 크기는 \\(\\mu_0NI/2\\pi r\\)이다.",
     "chapters": [
      "magnetic-sources#solenoid"
     ]
@@ -4136,7 +4136,7 @@ SB.registerCourse({
     "ko": "토리첼리 정리",
     "en": "Torricelli's theorem",
     "abbr": "",
-    "def": "$$v = \\sqrt{2gh} \\qquad (\\text{토리첼리 정리})$$구멍에서 나오는 물의 속력은 높이 \\(h\\)에서 자유 낙하한 물체의 속력과 같다(토리첼리 정리(Torricelli's theorem)).",
+    "def": "수면에서 깊이 \\(h\\)인 작은 구멍으로 나오는 유체의 속력이 \\(\\sqrt{2gh}\\)라는 정리. 자유 낙하한 물체의 속력과 같다.",
     "chapters": [
      "fluids#bernoulli"
     ]
@@ -4163,7 +4163,7 @@ SB.registerCourse({
     "ko": "파동 방정식",
     "en": "wave equation",
     "abbr": "",
-    "def": "\\(y = f(x - vt)\\)를 두 번 미분하면 \\(\\partial^2y/\\partial x^2 = f''\\), \\(\\partial^2y/\\partial t^2 = v^2f''\\)이므로 모든 진행파는 파동 방정식(wave equation) $$\\frac{\\partial^2 y}{\\partial x^2} = \\frac{1}{v^2}\\frac{\\partial^2 y}{\\partial t^2}$$을 만족한다.",
+    "def": "일정한 속력 \\(v\\)로 나아가는 파동이 만족하는 방정식 \\(\\dfrac{\\partial^2y}{\\partial x^2} = \\dfrac1{v^2}\\dfrac{\\partial^2y}{\\partial t^2}\\).",
     "chapters": [
      "mechanical-waves#periodic"
     ]
@@ -4190,7 +4190,7 @@ SB.registerCourse({
     "ko": "파수",
     "en": "wave number",
     "abbr": "",
-    "def": "v = λ/T = fλ 한 점은 주기 T마다 한 번 진동한다 사인파의 해부도. 한 주기 \\(T\\) 동안 파동은 한 파장 \\(\\lambda\\)만큼 나아가므로 \\(v = \\lambda/T = f\\lambda\\). $$v = f\\lambda = \\frac{\\omega}{k}, \\qquad k = \\frac{2\\pi}{\\lambda}, \\qquad \\omega = 2\\pi f = \\frac{2\\pi}{T}$$\\(k\\):…",
+    "def": "단위 길이당 위상의 변화 \\(k = 2\\pi/\\lambda\\). 단위는 rad/m이고 파동의 속력은 \\(v = \\omega/k\\)이다.",
     "chapters": [
      "mechanical-waves#periodic"
     ]
@@ -4199,7 +4199,7 @@ SB.registerCourse({
     "ko": "파스칼",
     "en": "pascal",
     "abbr": "",
-    "def": "균일한 물질의 밀도(density)는 \\(\\rho = m/V\\)이다(단위 kg/m³). 유체가 넓이 \\(dA\\)인 면에 수직으로 힘 \\(dF_\\perp\\)를 가할 때 압력(pressure)은 \\(p = dF_\\perp/dA\\)이고, 단위는 파스칼(pascal) 1 Pa = 1 N/m²이다.",
+    "def": "압력의 SI 단위. 1 Pa = 1 N/m²이며 대기압은 약 \\(1.013\\times10^5\\) Pa이다.",
     "chapters": [
      "fluids#pressure"
     ]
@@ -4271,7 +4271,7 @@ SB.registerCourse({
     "ko": "평균 자유 경로",
     "en": "mean free path",
     "abbr": "",
-    "def": "반지름 \\(r\\)인 분자가 연이은 두 충돌 사이에 가는 평균 거리, 곧 평균 자유 경로(mean free path)는.",
+    "def": "분자가 한 번 충돌하고 다음 충돌까지 가는 평균 거리. 반지름 \\(r\\)인 분자에서는 \\(\\lambda = V/(4\\pi\\sqrt2\\,r^2N)\\)이다.",
     "chapters": [
      "kinetic-theory-first-law#kinetic"
     ]
@@ -4280,7 +4280,7 @@ SB.registerCourse({
     "ko": "평행축 정리",
     "en": "parallel-axis theorem",
     "abbr": "",
-    "def": "질량 \\(M\\)인 물체의, 질량 중심을 지나는 축과 평행하며 거리 \\(d\\)인 축 P에 대한 관성 모멘트는 \\(I_P = I_\\text{cm} + Md^2\\)이다(평행축 정리(parallel-axis theorem)). 따라서 평행한 축들 가운데 \\(I\\)는 질량 중심축에서 가장 작다.",
+    "def": "질량 중심을 지나는 축에서 \\(d\\)만큼 떨어진 평행한 축에 대한 관성 모멘트는 \\(I = I_\\text{cm} + Md^2\\)이라는 정리.",
     "chapters": [
      "rotation-kinematics#parallel-axis"
     ]
@@ -4298,7 +4298,7 @@ SB.registerCourse({
     "ko": "포인팅 벡터",
     "en": "Poynting vector",
     "abbr": "",
-    "def": "전자기파의 에너지 밀도는 전기장과 자기장의 몫이 같다: \\(\\tfrac12\\epsilon_0E^2 = \\tfrac12B^2/\\mu_0\\)(\\(E = cB\\)를 넣어 확인하라). 단위 시간에 단위 넓이를 지나는 에너지 흐름을 포인팅 벡터(Poynting vector)로 나타낸다.",
+    "def": "전자기파가 단위 시간에 단위 넓이로 나르는 에너지와 그 방향을 나타내는 벡터 \\(\\vec S = \\vec E\\times\\vec B/\\mu_0\\). 시간 평균이 빛의 세기다.",
     "chapters": [
      "em-waves#energy"
     ]
@@ -4334,7 +4334,7 @@ SB.registerCourse({
     "ko": "항복",
     "en": "yield",
     "abbr": "",
-    "def": "그 너머에서 물질은 항복(yield)하여 소성 변형(plastic deformation)을 겪는다: 하중을 없애도 영구 변형이 남는다.",
+    "def": "변형력이 탄성 한계를 넘어 물체가 영구히 변형되기 시작하는 것. 그때의 변형력을 항복 강도라 한다.",
     "chapters": [
      "equilibrium-elasticity#plastic"
     ]
@@ -4406,7 +4406,7 @@ SB.registerCourse({
     "ko": "희박",
     "en": "rarefaction",
     "abbr": "",
-    "def": "분자들이 앞뒤로 움직이면 어떤 곳은 분자가 몰려 압력이 높아지고(압축(compression)), 어떤 곳은 성겨져 압력이 낮아진다(희박(rarefaction)). 단면적 \\(S\\), 길이 \\(\\Delta x\\)인 공기 조각의 부피 변화는 \\(\\Delta V = S\\,[y(x+\\Delta x) - y(x)]\\)이므로 \\(\\Delta V/V \\to \\partial y/\\partial x\\)이고, 부피 탄성률…",
+    "def": "음파에서 매질의 분자가 성겨져 압력과 밀도가 평균보다 낮은 부분.",
     "chapters": [
      "sound#sound-waves"
     ]

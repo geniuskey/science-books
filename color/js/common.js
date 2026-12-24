@@ -36,6 +36,210 @@
   const CB = (window.CB = {});
   CB.CHAPTERS = CHAPTERS;
 
+  /* ------------------------------------------------------------ 글자 속 첨자 (mathtext) */
+  /**
+   * TeX가 아닌 글(그림 라벨·판독값·캔버스 글자)의 V_BR, x_{12}, e^(−αt), 10^8 을 진짜 첨자로 그린다.
+   * 캔버스는 fillText·strokeText·measureText에서, HTML·SVG는 <sub>/<sup>/<tspan>으로 바꾼다. 코드·KaTeX·입력란은 건드리지 않는다.
+   * 이 블록은 engine/js/scibook.js 와 color/js/common.js 에 똑같이 들어 있다. 고칠 때는 함께 고친다.
+   */
+  const MathText = (() => {
+    const SUB = /^(?:\{([^{}]+)\}|\(([^()]{1,12})\)|([A-Z][A-Za-z0-9]*|[a-z]+\d*|\d+[A-Z]?(?![a-z])|[α-ωΑ-Ω][A-Z0-9]*|[가-힣]+|[∞∥⊥])(∞?))/;
+    const SUP = /^(?:\{([^{}]+)\}|([−+\-±]?(?:[A-Za-z0-9½⅓⅔¼¾α-ω]+(?:\.\d+)?|∞)|[*†∘]))/;
+    const cache = new Map();
+    function group(s) { // "(...)" 짝이 맞는 괄호 덩어리
+      let d = 0;
+      for (let i = 0; i < s.length; i++) { if (s[i] === "(") d++; if (s[i] === ")" && --d === 0) return s.slice(1, i); }
+      return null;
+    }
+    function subBase(before) { // 변수 이름 뒤의 _ 인가 (chroma_sample 같은 식별자는 아니다)
+      if (!/[\p{L}\p{M}\d)\]|′'*⟩∇]$/u.test(before)) return false;
+      const w = before.match(/[A-Za-z0-9]*$/)[0];
+      return w.length < 3 || w === "log" || w === "nRT" || /^[A-Z]{3}$/.test(w) || /^\d+[A-Za-z]{1,2}$/.test(w);
+    }
+    /** "V_BR = 5" → [{t:"V",k:0},{t:"BR",k:-1},{t:" = 5",k:0}]. k: -1 아래, 1 위, 0 본문. 첨자가 없으면 null */
+    function runs(text) {
+      if (!/[_^]/.test(text) || text.includes("://") || text.includes("\\")) return null;
+      if (cache.has(text)) return cache.get(text);
+      const out = []; let plain = "", i = 0;
+      const put = (t, k) => { if (plain) out.push({ t: plain, k: 0 }); plain = ""; out.push({ t, k }); };
+      while (i < text.length) {
+        const c = text[i], rest = text.slice(i + 1), before = text.slice(0, i);
+        if (c === "_" && subBase(before)) {
+          const m = SUB.exec(rest);
+          if (m) {
+            let t = m[1] || m[2] || m[3] + m[4], n = m[0].length;
+            // k_BT = k_B·T, μ_BB = μ_B·B, S_N2 = S_N·2, S_BP_B = S_B·P_B
+            if (m[3] && t.length > 1 && /(?:^|[^A-Za-z])(?:[kμ]|\d+k)$/.test(before) && /^[BF]/.test(t)) { t = t[0]; n = 1; }
+            else if (/^N[12]$/.test(t) && /(?:^|[^A-Za-z])S$/.test(before)) { t = "N"; n = 1; }
+            else if (m[3] && t.length > 1 && rest[n] === "_") { t = t.slice(0, -1); n--; }
+            if (!/^[A-Z]{6,}/.test(t)) { put(t, -1); i += 1 + n; continue; }
+          }
+        } else if (c === "^" && !/^\s/.test(rest)) {
+          let t = null, n = 0;
+          const sg = /^[−+-]?(?=\()/.exec(rest), kT = /e$/.test(before) && (() => /^\/[A-Za-z]+/.exec(rest.slice(n)));
+          if (sg) { // e^(−αt), e^−(E−E_F)/kT
+            const g = group(rest.slice(sg[0].length));
+            if (g != null) {
+              n = g.length + 2 + sg[0].length; const q = sg[0] && kT && kT();
+              t = sg[0] ? sg[0] + "(" + g + ")" : g;
+              if (q) { t += q[0]; n += q[0].length; }
+            }
+          }
+          else {
+            const m = SUP.exec(rest);
+            if (m) {
+              t = m[1] || m[2]; n = m[0].length;
+              if (m[2] && t.length > 1 && rest[n] === "^") { t = t.slice(0, -1); n--; }
+              const fn = m[2] && /e$/.test(before) && /^\([^()\s]{1,3}\)/.exec(rest.slice(n)); // e^−E(s)/kT
+              if (fn) { t += fn[0]; n += fn[0].length; }
+              const q = m[2] && kT && kT(); // e^−E/kT
+              if (q) { t += q[0]; n += q[0].length; }
+            }
+          }
+          if (t) { put(t, 1); i += 1 + n; continue; }
+        }
+        plain += c; i++;
+      }
+      if (plain) out.push({ t: plain, k: 0 });
+      const r = out.some((x) => x.k) ? out : null;
+      if (cache.size > 4000) cache.clear();
+      cache.set(text, r);
+      return r;
+    }
+    const flat = (s) => { const r = runs(s); return r ? r.map((x) => x.t).join("") : s; };
+
+    /* 캔버스 */
+    const proto = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+    if (proto && !proto.fillText.mathText) {
+      const fill = proto.fillText, stroke = proto.strokeText, measure = proto.measureText;
+      const size = (ctx) => parseFloat((/([\d.]+)px/.exec(ctx.font) || [0, 12])[1]);
+      const small = (font) => font.replace(/([\d.]+)px/, (_, v) => (v * 0.74).toFixed(2) + "px");
+      function widths(ctx, r) {
+        const f = ctx.font, s = small(f), w = r.map((x) => { ctx.font = x.k ? s : f; return measure.call(ctx, flat(x.t)).width; });
+        ctx.font = f; return w;
+      }
+      // 화면 가장자리에 걸친 글자는 안으로 밀고, 화면보다 긴 글자는 줄인다. 회전한 글·한 글자 기호·완전히 밖인 글·앞 글에 이어 그리는 조각(noFit)은 그대로 둔다.
+      function fit(ctx, text, x, y) {
+        if (ctx.noFit || typeof text !== "string" || text.length < 2 || text[0] === " ") return null;
+        const m = ctx.getTransform(); if (m.b || m.c || m.a <= 0) return null;
+        const W = ctx.canvas.width / m.a, H = ctx.canvas.height / m.d, ox = m.e / m.a, oy = m.f / m.d, px = size(ctx), al = ctx.textAlign, bl = ctx.textBaseline;
+        const X = x + ox, Y = y + oy, far = text.length * px * 1.1;
+        if (X - far > 0 && X + far < W && Y > px * 1.2 && Y < H - px * 1.2) return null;
+        const w = ctx.measureText(text).width, font = ctx.font, k = Math.min(1, Math.max(0.6, (W - 6) / w)), ww = w * k;
+        const x0 = al === "center" ? X - w / 2 : al === "right" || al === "end" ? X - w : X;
+        const y0 = bl === "middle" ? Y - px / 2 : bl === "top" || bl === "hanging" ? Y : Y - px * 0.85;
+        if (x0 + w < 2 || x0 > W - 2 || y0 + px < 2 || y0 > H - 2) return null;
+        const nx = Math.max(3, Math.min(x0 + (al === "center" ? (w - ww) / 2 : 0), W - ww - 3)), ny = Math.max(0, Math.min(y0, H - px));
+        if (k === 1 && Math.abs(nx - x0) < 0.5 && Math.abs(ny - y0) < 0.5) return null;
+        return { k, font, dx: nx - (al === "center" ? X - ww / 2 : al === "right" || al === "end" ? X - ww : X), dy: ny - y0 };
+      }
+      // 글자끼리 겹침 막기: 다시 그릴 때마다 비우는 ctx.txt에 그린 글자의 자리를 적어 두고, 이름표(label)는 가장 가까운 빈 자리로 옮긴다.
+      function box(ctx, text, x, y) {
+        const m = ctx.getTransform(); if (m.b || m.c || m.a <= 0) return null;
+        const px = size(ctx), w = ctx.measureText(text).width, al = ctx.textAlign, bl = ctx.textBaseline;
+        return [(al === "center" ? x - w / 2 : al === "right" || al === "end" ? x - w : x) + m.e / m.a, (bl === "middle" ? y - px / 2 : bl === "top" || bl === "hanging" ? y : y - px * 0.85) + m.f / m.d, w, px * 0.92];
+      }
+      const clear = proto.clearRect;
+      proto.clearRect = function (x, y, w, h) { // 화면을 통째로 지우면 자리 기록도 비운다
+        if (this.txt) { const m = this.getTransform(); if (w * m.a >= this.canvas.width * 0.9 && h * m.d >= this.canvas.height * 0.9) this.txt = []; }
+        return clear.call(this, x, y, w, h);
+      };
+      proto.placeBox = function (x, y, w, h, text) { // 화면 좌표의 상자 → 옮길 거리 [dx, dy]
+        const T = this.txt; if (!T || !T.length || (text && T.some((q) => q[4] === text && Math.abs(q[0] - x) < 2 && Math.abs(q[1] - y) < 2))) return [0, 0];
+        const m = this.getTransform(), I = this.txtIn, [L, U, W, H] = I ? [I.x, I.y, I.x + I.w, I.y + I.h] : [0, 0, this.canvas.width / m.a, this.canvas.height / m.d]; // txtIn: 옮길 수 있는 범위
+        const hit = (a, b) => T.find((q) => Math.min(a + w, q[0] + q[2]) - Math.max(a, q[0]) > 3 && Math.min(b + h, q[1] + q[3]) - Math.max(b, q[1]) > 3);
+        if (!hit(x, y)) return [0, 0];
+        let best = null;
+        for (const [ux, uy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          let a = x, b = y, q, n = 0;
+          while ((q = hit(a, b)) && n++ < 6) { if (uy) b = uy < 0 ? q[1] - h : q[1] + q[3]; else a = ux < 0 ? q[0] - w - 2 : q[0] + q[2] + 2; }
+          const d = Math.abs(a - x) + Math.abs(b - y);
+          if (q || a < L || b < U || a + w > W || b + h > H || Math.abs(a - x) > 30 || Math.abs(b - y) > h * 2.6) continue;
+          if (!best || d < best[2]) best = [a - x, b - y, d];
+        }
+        if (!best) for (const j of [0, -1, 1, -2, 2, -3, 3]) for (const i of [0, 1, -1, 2, -2, 3, -3]) { // 네 방향이 다 막히면 대각선까지 찾는다
+          const a = x + i * 15, b = y + j * h, d = Math.abs(a - x) + Math.abs(b - y);
+          if ((!best || d < best[2]) && a >= L && b >= U && a + w <= W && b + h <= H && !hit(a, b)) best = [a - x, b - y, d];
+        }
+        return best || [0, 0];
+      };
+      proto.placeText = function (text, x, y) {
+        const t = String(text), one = t.trim().length === 1; if (!this.txt || (one && !/[\p{L}\p{No}]/u.test(t))) return [x, y];
+        const b = box(this, t, x, y); if (!b) return [x, y];
+        const d = this.placeBox(...b, t); if (one) this.txt.push([b[0] + d[0], b[1] + d[1], b[2], b[3], t]); // 한 글자 이름은 draw가 적어 두지 않으므로 여기서 적는다
+        return [x + d[0], y + d[1]];
+      };
+      const draw = (raw) => function (text, x, y, max) {
+        const ft = fit(this, text, x, y);
+        if (!ft && raw === fill && this.txt && !this.noFit && this.txt.length < 400 && this.globalAlpha > 0.3 && (String(text).trim().length > 1 || /^\d$/.test(text))) { const b = box(this, String(text), x, y); if (b) this.txt.push([...b, String(text)]); }
+        if (ft) {
+          this.noFit = true; if (ft.k < 1) this.font = ft.font.replace(/([\d.]+)px/, (_, v) => (v * ft.k).toFixed(2) + "px");
+          this[raw === fill ? "fillText" : "strokeText"](text, x + ft.dx, y + ft.dy);
+          if (raw === fill && this.txt) { const b = box(this, text, x + ft.dx, y + ft.dy); if (b) this.txt.push([...b, text]); }
+          this.font = ft.font; this.noFit = false; return;
+        }
+        const r = typeof text === "string" ? runs(text) : null;
+        if (!r) return max === undefined ? raw.call(this, text, x, y) : raw.call(this, text, x, y, max);
+        const f = this.font, s = small(f), al = this.textAlign, px = size(this), w = widths(this, r), W = w.reduce((a, b) => a + b, 0);
+        let cx = al === "center" ? x - W / 2 : al === "right" || al === "end" ? x - W : x;
+        this.textAlign = "left";
+        r.forEach((q, i) => { this.font = q.k ? s : f; raw.call(this, flat(q.t), cx, y + (q.k < 0 ? px * 0.24 : q.k > 0 ? -px * 0.34 : 0)); cx += w[i]; });
+        this.font = f; this.textAlign = al;
+      };
+      proto.fillText = draw(fill); proto.fillText.mathText = true; proto.strokeText = draw(stroke);
+      proto.measureText = function (text) {
+        const r = typeof text === "string" ? runs(text) : null, m = measure.call(this, text);
+        if (r) Object.defineProperty(m, "width", { value: widths(this, r).reduce((a, b) => a + b, 0) });
+        return m;
+      };
+    }
+
+    /* HTML·SVG */
+    const SKIP = "script, style, code, pre, kbd, textarea, input, select, title, desc, .katex, .katex-error, [contenteditable]:not([contenteditable=false]), .no-mathtext";
+    const NS = "http://www.w3.org/2000/svg";
+    function node(n) {
+      const e = n.parentElement, r = e && runs(n.data);
+      if (!r || e.closest(SKIP)) return;
+      const f = document.createDocumentFragment(), svg = e.namespaceURI === NS;
+      if (!svg) r.forEach((q) => { if (!q.k) return f.append(q.t); const x = document.createElement(q.k < 0 ? "sub" : "sup"); x.className = "mt"; x.textContent = q.t; f.append(x); });
+      else {
+        const px = parseFloat(getComputedStyle(e).fontSize) || 12; let dy = 0;
+        r.forEach((q) => {
+          const x = document.createElementNS(NS, "tspan"), to = q.k < 0 ? px * 0.24 : q.k > 0 ? -px * 0.34 : 0;
+          if (to !== dy) x.setAttribute("dy", (to - dy).toFixed(2)); dy = to;
+          if (q.k) x.style.fontSize = (px * 0.74).toFixed(1) + "px";
+          x.textContent = flat(q.t); f.append(x);
+        });
+        if (dy && n.nextSibling) { const x = document.createElementNS(NS, "tspan"); x.setAttribute("dy", (-dy).toFixed(2)); x.textContent = "\u200b"; f.append(x); }
+      }
+      n.replaceWith(f);
+    }
+    function scan(root) {
+      if (root.nodeType === 3) return node(root);
+      if (root.nodeType !== 1 || root.closest(SKIP)) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), L = [];
+      while (w.nextNode()) if (/[_^]/.test(w.currentNode.data)) L.push(w.currentNode);
+      L.forEach(node);
+    }
+    function start() {
+      const roots = [document.querySelector("main"), document.getElementById("book-glossary-tooltip")].filter(Boolean);
+      const ob = new MutationObserver((ms) => ms.forEach((m) => (m.type === "characterData" ? scan(m.target) : m.addedNodes.forEach((n) => n.isConnected && scan(n)))));
+      roots.forEach((r) => { scan(r); ob.observe(r, { childList: true, characterData: true, subtree: true }); });
+    }
+    // 용어 풀이가 V_BR 같은 이름을 먼저 찾은 뒤에 바꾼다
+    const go = () => { const g = window.BookGlossary && window.BookGlossary.ready; Promise.race([Promise.resolve(g).catch(() => 0), new Promise((r) => setTimeout(r, 1500))]).then(start); };
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+    return { runs };
+  })();
+  CB.mathRuns = MathText.runs;
+  /** 유효숫자 n자리로 반올림할 때 자리가 올라가면(9.996 → 10.00) 올린 값을, 아니면 그대로 돌려준다. 0에 아주 가까우면 0.
+   *  지수 표기 함수가 10.00×10⁷이나 Infinity를 내지 않게 맨 앞에서 부른다. */
+  CB.sig = (v, n) => {
+    if (typeof v !== "number" || !isFinite(v)) return v;
+    const a = Math.abs(v); if (a < 1e-300) return 0;
+    const r = Number(v.toPrecision(Math.max(1, Math.min(17, n)))); return Math.floor(Math.log10(Math.abs(r)) + 1e-12) > Math.floor(Math.log10(a)) ? r : v;
+  };
+
   /* ------------------------------------------------------------ math utils */
   CB.clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   CB.lerp = (a, b, t) => a + (b - a) * t;
@@ -501,6 +705,7 @@
       if (!st.w) return;
       ctx.save();
       ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+      ctx.txt = []; // 이번에 그린 글자의 자리(이름표 겹침 막기)
       if (!opts.noClear) {
         ctx.clearRect(0, 0, st.w, st.h);
         ctx.fillStyle = CB.color("canvas-bg");
@@ -583,15 +788,20 @@
     const yt = opts.yTicks || ticks(y0, y1, opts.logY, 5);
     ctx.strokeStyle = P.grid; ctx.fillStyle = P.dim;
     ctx.textAlign = "center"; ctx.textBaseline = "top";
-    xt.forEach((v) => { const px = X(v); if (px < box.x - 1 || px > box.x + box.w + 1) return; ctx.beginPath(); ctx.moveTo(px, box.y); ctx.lineTo(px, box.y + box.h); ctx.stroke(); ctx.fillText(xFmt(v), px, box.y + box.h + 6); });
+    const nth = opts.logX && !opts.xTicks && xt.length > 1 ? Math.ceil((Math.max(...xt.map((v) => ctx.measureText(xFmt(v)).width)) + 6) / Math.max(1, Math.abs(X(xt[1]) - X(xt[0])))) : 1; // 좁으면 로그 눈금 글자를 솎는다
+    xt.forEach((v, i) => { const px = X(v); if (px < box.x - 1 || px > box.x + box.w + 1) return; ctx.beginPath(); ctx.moveTo(px, box.y); ctx.lineTo(px, box.y + box.h); ctx.stroke(); if (i % nth === 0) ctx.fillText(xFmt(v), px, box.y + box.h + 6); });
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
     yt.forEach((v) => { const py = Y(v); if (py < box.y - 1 || py > box.y + box.h + 1) return; ctx.beginPath(); ctx.moveTo(box.x, py); ctx.lineTo(box.x + box.w, py); ctx.stroke(); ctx.fillText(yFmt(v), box.x - 6, py); });
     ctx.strokeStyle = P.axis;
     ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h); ctx.stroke();
     // labels
     ctx.fillStyle = P.dim; ctx.font = "12px " + getComputedStyle(document.body).getPropertyValue("--font");
-    if (opts.xLabel) { ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(opts.xLabel, box.x + box.w / 2, box.y + box.h + 40); }
-    if (opts.yLabel) { ctx.save(); ctx.translate(14, box.y + box.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(opts.yLabel, 0, 0); ctx.restore(); }
+    if (opts.xLabel) {
+      ctx.textBaseline = "bottom"; const room = ctx.canvas.height / ((ctx.getTransform && ctx.getTransform().d) || 1) - box.y - box.h;
+      if (room >= 30) { ctx.textAlign = "center"; ctx.fillText(opts.xLabel, box.x + box.w / 2, box.y + box.h + Math.min(40, room - 1)); }
+      else { ctx.textAlign = "right"; ctx.fillText(opts.xLabel, box.x + box.w - 4, box.y + box.h - 4); } // 아래에 자리가 없으면 그림 안 오른쪽 아래에
+    }
+    if (opts.yLabel) { ctx.save(); ctx.translate(box.x > 110 ? box.x - 40 : 14, box.y + box.h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(opts.yLabel, 0, 0); ctx.restore(); }
     // clip plot area
     ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y - 2, box.w + 2, box.h + 4); ctx.clip();
     (opts.series || []).forEach((s, i) => {
@@ -609,9 +819,12 @@
       }
       ctx.setLineDash([]);
     });
-    (opts.vlines || []).forEach((l) => { ctx.strokeStyle = l.color || P.faint; ctx.setLineDash(l.dash || [4, 4]); ctx.lineWidth = l.width || 1.2; ctx.beginPath(); ctx.moveTo(X(l.x), box.y); ctx.lineTo(X(l.x), box.y + box.h); ctx.stroke(); ctx.setLineDash([]); if (l.label) { ctx.fillStyle = l.color || P.dim; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(l.label, X(l.x) + 4, box.y + 4); } });
-    (opts.hlines || []).forEach((l) => { ctx.strokeStyle = l.color || P.faint; ctx.setLineDash(l.dash || [4, 4]); ctx.lineWidth = l.width || 1.2; ctx.beginPath(); ctx.moveTo(box.x, Y(l.y)); ctx.lineTo(box.x + box.w, Y(l.y)); ctx.stroke(); ctx.setLineDash([]); if (l.label) { ctx.fillStyle = l.color || P.dim; ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(l.label, box.x + box.w - 4, Y(l.y) - 3); } });
-    (opts.points || []).forEach((p) => { ctx.fillStyle = p.color || P.accent; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.r || 4, 0, Math.PI * 2); ctx.fill(); if (p.label) { ctx.fillStyle = P.text; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(p.label, X(p.x) + 6, Y(p.y) - 4); } });
+    const place = (t, x, y) => (ctx.placeText ? ctx.placeText(t, x, y) : [x, y]); // 가짜 문맥(SVG 내보내기 등)에는 없다
+    ctx.txtIn = box;
+    (opts.vlines || []).forEach((l) => { ctx.strokeStyle = l.color || P.faint; ctx.setLineDash(l.dash || [4, 4]); ctx.lineWidth = l.width || 1.2; ctx.beginPath(); ctx.moveTo(X(l.x), box.y); ctx.lineTo(X(l.x), box.y + box.h); ctx.stroke(); ctx.setLineDash([]); if (l.label) { ctx.fillStyle = l.color || P.dim; ctx.textAlign = "left"; ctx.textBaseline = "top"; const flip = X(l.x) + 6 + ctx.measureText(l.label).width > box.x + box.w; if (flip) ctx.textAlign = "right"; ctx.fillText(l.label, ...place(l.label, X(l.x) + (flip ? -4 : 4), box.y + 4)); } });
+    (opts.hlines || []).forEach((l) => { ctx.strokeStyle = l.color || P.faint; ctx.setLineDash(l.dash || [4, 4]); ctx.lineWidth = l.width || 1.2; ctx.beginPath(); ctx.moveTo(box.x, Y(l.y)); ctx.lineTo(box.x + box.w, Y(l.y)); ctx.stroke(); ctx.setLineDash([]); if (l.label) { ctx.fillStyle = l.color || P.dim; ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(l.label, ...place(l.label, box.x + box.w - 4, Y(l.y) - 3)); } });
+    (opts.points || []).forEach((p) => { ctx.fillStyle = p.color || P.accent; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.r || 4, 0, Math.PI * 2); ctx.fill(); if (p.label) { ctx.fillStyle = P.text; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(p.label, ...place(p.label, X(p.x) + 6, Y(p.y) - 4)); } });
+    ctx.txtIn = null;
     ctx.restore();
     ctx.restore();
     return { X, Y, box };

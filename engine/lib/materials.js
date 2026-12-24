@@ -840,7 +840,7 @@
   /** 솔더·범프의 대표 금속간 화합물 */
   M.imc = [
     { f: "Cu₆Sn₅", sys: "Cu–Sn", rho: 8.27, E: 112, note: "솔더/구리 계면에서 먼저 자람, 가리비 모양" },
-    { f: "Cu₃Sn", sys: "Cu–Sn", rho: 11.33, E: 134, note: "Cu₆Sn₅ 아래 구리 쪽, 커켄달 보이드" },
+    { f: "Cu₃Sn", sys: "Cu–Sn", rho: 8.90, E: 134, note: "Cu₆Sn₅ 아래 구리 쪽, 커켄달 보이드" },
     { f: "Ni₃Sn₄", sys: "Ni–Sn", rho: 8.65, E: 133, note: "니켈 UBM 위, 성장이 느려 방벽 역할" },
     { f: "Ag₃Sn", sys: "Ag–Sn", rho: 9.93, E: 80, note: "SAC 솔더 속 판상 석출" },
     { f: "AuSn₄", sys: "Au–Sn", rho: 7.6, E: 50, note: "금 도금이 두꺼우면 취화" },

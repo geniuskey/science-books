@@ -145,6 +145,10 @@ SB.drag(cv, { handles: () => [{ id: "tip", x: cv._tip[0], y: cv._tip[1], r: 14 }
 // free:true 이면 빈 곳을 눌러도 move(null, x, y)/down(null, x, y) 호출
 ```
 **그리기 도구**: `SB.arrow(ctx,x1,y1,x2,y2,{color,width,label,dash})`, `SB.label(ctx,text,x,y,{color,size,bold,mono})`(배경 테두리 있는 글자), `SB.spring(ctx,x1,y1,x2,y2,{coils,amp})`, `SB.dashLine(...)`, `SB.play(btnId, loop)`(재생/정지 버튼), `SB.chart(..., {hbands:[{y0,y1,color}]})`.
+
+**캔버스 글자 배치**: `SB.label`과 `SB.chart`의 기준선·점 이름은 이미 그린 글자와 겹치면 가장 가까운 빈자리로 옮겨지고, 캔버스 밖으로 나가면 안으로 밀린다. 자리를 꼭 지켜야 하면 `SB.label(..., { fixed: true })`. `ctx.fillText`를 직접 쓸 때는 `ctx.fillText(t, ...ctx.placeText(t, x, y))`로 같은 배치를 쓴다. 360px 폭에서도 이름이 읽히는지 확인한다. 도움말(`<span class="hint">`)은 캔버스 아래 줄에 놓이므로 캔버스 안에 자리를 비워 둘 필요가 없고, 장의 `<style>`에서 다시 정의하지 않는다.
+
+**지수 표기**: 장마다 두는 `sci()`류 함수는 맨 앞에서 `x = SB.sig(x, 자릿수)`를 부른다(9.996×10⁷이 10.00×10⁷로, 0에 가까운 수가 `Infinity`로 찍히는 것을 막는다). 자릿수는 화면에 보이는 유효숫자 수와 같게 한다.
 드래그 핸들은 흰 원 + 강조색 테두리(반지름 8–10px)로 그려 "끌 수 있음"을 보여 준다.
 
 ### 물리 `Phys` (engine/lib/phys.js)
@@ -280,7 +284,9 @@ SB.drill("drill-q", () => {
 - `SB.fmt(x,digits)`, `SB.si(x,'J')`, `SB.clamp/lerp/map`, `SB.randn()`, `SB.poisson(λ)`, `SB.wl2rgb(nm)`, `SB.C = {h,c,q,k,NA,R,me,eps0,g}`.
 - `SB.three(idOrEl, {camera:[x,y,z], target, fov, autoRotate, minDistance, maxDistance})` → `T = {THREE, scene, camera, renderer, controls, onFrame(cb), label(html,[x,y,z]), material(color,opts)}`.
 - `SB.drill(id, gen)`, `SB.math(el)`(동적으로 넣은 HTML의 수식 렌더), `SB.tex(tex, display)` → HTML 문자열.
-- `SB.parseNum(str)`, `SB.near(v, ans, tol)`.
+- **첨자**: TeX가 아닌 글(SVG `<text>`, 판독값, 캔버스 `fillText`·`SB.label`)에서는 `V_BR`, `x_{12}`, `e^(−αt)`, `10^8`처럼 쓰면 엔진이 진짜 첨자로 그린다(`SB.mathRuns`). `<code>`와 세 글자 이상의 소문자 식별자(`chroma_loc`)는 그대로 둔다. 원문 그대로 보여야 하면 `class="no-mathtext"`를 붙인다.
+- `SB.parseNum(str)`, `SB.near(v, ans, tol)`, `SB.par(x)`(풀이 식에 넣는 음수를 괄호로: `${SB.par(-3)}^2` → `(-3)^2`).
+- 답 칸 이름(`data-label`, 드릴 `label`)의 밑줄 첨자 `E_a`, `V_{th}`는 엔진이 아래첨자로 바꾼다.
 - 컨트롤 라벨에 아래첨자(`k<sub>f</sub>`)를 써도 된다(엔진이 감싼다). 한 캔버스의 draw에서 다른 캔버스를 redraw하면 생성 순서에 주의(먼저 만든 캔버스는 즉시 한 번 그려진다).
 - 캔버스 글꼴: `ctx.font = "12px " + SB.color("font")` 또는 `SB.color("mono")`.
 
@@ -304,4 +310,7 @@ python3 tools/build.py            # 생성 파일 갱신 + 규칙 검사 (오류
 python3 -m http.server 8000 &     # 저장소 루트에서
 node tools/smoke.mjs http://localhost:8000 <slug>   # JS 오류·KaTeX 오류·360px 가로 넘침·위젯 검사
 ```
-그리고 연습문제마다 정답을 실제로 입력해 "정답입니다"가 나오는지, 시뮬레이터의 극단값(슬라이더 양 끝)에서 NaN·음수·화면 밖 그림이 없는지 확인한다.
+```bash
+node tools/fuzz.mjs http://localhost:8000 <slug>    # 슬라이더 양 끝·버튼·드릴 300문·연습문제 정답 채점을 자동으로 확인
+```
+그리고 시뮬레이터의 극단값(슬라이더 양 끝)에서 음수·화면 밖 그림이 없는지 눈으로 확인한다.

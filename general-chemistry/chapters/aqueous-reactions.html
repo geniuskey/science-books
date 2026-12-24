@@ -174,7 +174,7 @@
         <div class="stat"><span class="k">이온의 총 농도</span><span class="v" id="cond-ions">—</span></div>
         <div class="stat"><span class="k">전기 전도도 κ</span><span class="v" id="cond-k">—</span></div>
       </div>
-      <div class="sim-note">해볼 것: ① 0.1 M에서 NaCl, CH₃COOH, 설탕을 차례로 골라 전구 밝기를 비교하라. ② 같은 0.1 M에서 HCl이 NaCl보다 전도도가 3배 가까이 큰 이유는? (H⁺는 물 분자 사이를 ‘건너뛰며’ 매우 빨리 움직인다.) ③ 아세트산을 0.0001 M까지 묽히면 이온화 비율이 어떻게 변하는가? 약전해질은 묽을수록 더 많이 이온화한다(14·15장). 전도도는 이온별 극한 몰전도도에 간단한 농도 보정을 곱한 근사값이다.</div>
+      <div class="sim-note">해볼 것: ① 0.1 M에서 NaCl, CH₃COOH, 설탕을 차례로 골라 전구 밝기를 비교하라. ② 같은 0.1 M에서 HCl이 NaCl보다 전도도가 3배 넘게 큰 이유는? (H⁺는 물 분자 사이를 ‘건너뛰며’ 매우 빨리 움직인다.) ③ 아세트산을 0.0001 M까지 묽히면 이온화 비율이 어떻게 변하는가? 약전해질은 묽을수록 더 많이 이온화한다(14·15장). 전도도는 이온별 극한 몰전도도에 간단한 농도 보정을 곱한 근사값이다.</div>
     </div>
     <figure class="mini" id="mini-ions">
       <div class="mini-view"><canvas id="cv-ions"></canvas></div>
@@ -1490,7 +1490,7 @@
       ctx.fillStyle = SB.color("accent-soft"); ctx.fillRect(4, 4, w - 8, h - 8);
       solids.forEach((s) => { ctx.fillStyle = s.col; ctx.strokeStyle = P.dim; ctx.lineWidth = 0.8; ctx.fillRect(s.x - 6, s.y - 5.5, 12, 11); ctx.strokeRect(s.x - 6, s.y - 5.5, 12, 11); });
       waters.forEach((m) => drawWater(ctx, m.x, m.y, m.a, 1));
-      ps.forEach((p) => { const I = ION[p.sp]; drawIon(ctx, p.x, p.y, I[2], I[1], I[0], 8); });
+      ps.forEach((p) => { const I = ION[p.sp], r = I[2] + 4; drawIon(ctx, SB.clamp(p.x, r, w - r), SB.clamp(p.y, r, h - r), I[2], I[1], I[0], 8); });
       bubbles.forEach((b) => { ctx.beginPath(); ctx.arc(b.x, b.y, 8, 0, 7); ctx.strokeStyle = P.text; ctx.lineWidth = 1.2; ctx.stroke(); SB.label(ctx, "CO₂", b.x, b.y, { size: 8.5 }); });
       // 칸막이
       const gy = gate * h;
@@ -1504,6 +1504,27 @@
     selA.addEventListener("change", () => (needRefresh = true)); selB.addEventListener("change", () => (needRefresh = true));
     document.getElementById("mx-go").addEventListener("click", () => (opening = true));
     document.getElementById("mx-reset").addEventListener("click", () => (needRefresh = true));
+    // 이온끼리, 그리고 이온과 가라앉은 앙금이 겹치지 않게 밀어낸다. 칸막이 너머의 이온은 건드리지 않는다
+    function spread(w, h, gy) {
+      const side = (p) => (p.y < gy + ION[p.sp][2] + 4 ? Math.sign(p.x - w / 2) : 0);
+      const rows = solids.length ? Math.ceil(solids.length / Math.max(6, Math.floor((w * 0.5) / 13))) : 0, top = h - 34 - rows * 12;
+      for (let k = 0; k < 4; k++) {
+        for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+          const a = ps[i], b = ps[j]; if (a.host === b || b.host === a || (a.host && a.host === b.host)) continue;
+          if (gy > 0 && side(a) * side(b) < 0) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, over = ION[a.sp][2] + ION[b.sp][2] + 4 - d;
+          if (over <= 0) continue;
+          const A = a.host || a, B = b.host || b, ux = (dx / d) * over * 0.5, uy = (dy / d) * over * 0.5;
+          A.x -= ux; A.y -= uy; B.x += ux; B.y += uy; if (A !== a) { a.x -= ux; a.y -= uy; } if (B !== b) { b.x += ux; b.y += uy; }
+        }
+        ps.forEach((p) => {
+          if (p.st === "bound") return; const r = ION[p.sp][2] + 4;
+          if (rows && Math.abs(p.x - w / 2) < w * 0.25 + 12 && p.y > top - r) p.y = Math.max(top - r, p.y - 2);
+          p.x = SB.clamp(p.x, r, w - r); p.y = SB.clamp(p.y, r, h - r);
+          if (p.y < gy + r && Math.abs(p.x - w / 2) < r) p.x = w / 2 + (Math.sign(p.x - w / 2) || 1) * r;
+        });
+      }
+    }
     let tStat = 0;
     SB.loop("sim-mix", (dt) => {
       const w = cv.w, h = cv.h;
@@ -1518,7 +1539,8 @@
         if (p.x < r || p.x > w - r) { p.vx *= -1; p.x = SB.clamp(p.x, r, w - r); } if (p.y < r || p.y > h - r) { p.vy *= -1; p.y = SB.clamp(p.y, r, h - r); }
         if (p.y < gy + r && (ox - w / 2) * (p.x - w / 2) <= 0) { p.x = ox; p.vx *= -1; if (Math.abs(p.x - w / 2) < r) p.x = w / 2 + Math.sign(ox - w / 2 || 1) * r; }
       });
-      ps.forEach((p) => { if (p.st === "bound" && p.host) { const k = p.k; p.x = p.host.x + Math.cos(k) * 13; p.y = p.host.y + Math.sin(k) * 13; } });
+      ps.forEach((p) => { if (p.st === "bound" && p.host) { const k = p.k; const d = ION[p.sp][2] + ION[p.host.sp][2]; p.x = p.host.x + Math.cos(k) * d; p.y = p.host.y + Math.sin(k) * d; } });
+      spread(w, h, gy);
       if (rx) {
         for (const c of ps) {
           if (c.sp !== cen || c.st === "bound") continue;

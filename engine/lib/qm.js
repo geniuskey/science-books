@@ -1044,7 +1044,7 @@
       const ax = [[[1, 0, 0], "x"], [[0, 1, 0], "y"], [[0, 0, 1], "|0⟩"], [[0, 0, -1], "|1⟩"]];
       if (o.axisLabels) o.axisLabels.forEach((l, i) => (ax[i][1] = l));
       ctx.font = "12px " + (window.SB ? SB.color("mono") || "monospace" : "monospace"); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (const [v, lab] of ax) { const a = pr(v.map((c) => -c * (lab === "|1⟩" ? 0 : 1))), b = pr(v); ctx.strokeStyle = P.faint || P.dim; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); if (o.labels !== false) { const L = pr(v.map((c) => c * 1.16)); ctx.fillStyle = P.dim; ctx.fillText(lab, L[0], L[1]); } void a; }
+      for (const [v, lab] of ax) { const a = pr(v.map((c) => -c * (lab === "|1⟩" ? 0 : 1))), b = pr(v); ctx.strokeStyle = P.faint || P.dim; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); if (o.labels !== false) { const L = pr(v.map((c) => c * 1.16)); ctx.fillStyle = P.dim; ctx.fillText(lab, ...(ctx.placeText ? ctx.placeText(lab, L[0], L[1]) : L)); } void a; }
     }
     if (o.field) { const b = pr(o.field); ctx.strokeStyle = P.warn || P.dim; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); }
     if (o.trail && o.trail.length > 1) { ctx.strokeStyle = o.trailColor || P.accent2; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.8; ctx.beginPath(); o.trail.forEach((v, i) => { const q = pr(v); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -1053,7 +1053,7 @@
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(q[0], q[1]); ctx.stroke();
       const an = Math.atan2(q[1] - cy, q[0] - cx), hl = 9; if (Math.hypot(q[0] - cx, q[1] - cy) > 12) { ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] - hl * Math.cos(an - 0.4), q[1] - hl * Math.sin(an - 0.4)); ctx.lineTo(q[0] - hl * Math.cos(an + 0.4), q[1] - hl * Math.sin(an + 0.4)); ctx.closePath(); ctx.fill(); }
       if (vec.dot !== false) { ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, 2 * Math.PI); ctx.fill(); }
-      if (vec.label) { ctx.font = "12px " + (window.SB ? SB.color("mono") || "monospace" : "monospace"); ctx.textAlign = "left"; ctx.fillText(vec.label, q[0] + 8, q[1] - 8); }
+      if (vec.label) { ctx.font = "12px " + (window.SB ? SB.color("mono") || "monospace" : "monospace"); ctx.textAlign = "left"; ctx.fillText(vec.label, ...(ctx.placeText ? ctx.placeText(vec.label, q[0] + 8, q[1] - 8) : [q[0] + 8, q[1] - 8])); }
       ctx.globalAlpha = 1;
     }
     ctx.restore();

@@ -930,7 +930,7 @@ SB.registerCourse({
     "ko": "등가 산화막 두께",
     "en": "equivalent oxide thickness, EOT",
     "abbr": "",
-    "def": "고유전율 절연막과 같은 게이트 용량을 내는 SiO₂ 두께 \\(\\text{EOT} = t_\\text{high-k}(3.9/\\varepsilon_r)\\)(EOT). 물리 두께는 두꺼워 터널 누설을 줄인다.",
+    "def": "고유전율 절연막과 같은 게이트 용량을 내는 SiO₂ 두께 \\(\\text{EOT} = t_\\text{high-k}(3.9/\\varepsilon_r)\\). 물리 두께는 두꺼워 터널 누설을 줄인다.",
     "chapters": [
      "tunneling#oxide"
     ]

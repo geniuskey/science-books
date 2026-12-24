@@ -25,7 +25,6 @@
 <script src="../../engine/lib/chem.js"></script>
 <style>
   .ion-formula { font-size: 22px; }
-  .mini-view .hint { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: var(--text-faint); pointer-events: none; background: color-mix(in srgb, var(--canvas-bg) 75%, transparent); padding: 2px 8px; border-radius: 6px; }
 </style>
 </head>
 <body data-chapter="atoms-molecules-ions">
@@ -671,8 +670,8 @@
         <div class="prob-sol"><p>2.284/0.571 = 4.00. 같은 수의 N 원자당 B에는 산소가 4배 → N₂O의 4배인 N₂O₄ 또는 같은 비의 NO₂.</p></div>
       </div>
       <div class="problem" data-level="2" data-topic="밀리컨 실험" data-answer="1.60e-19; 10" data-tol="1%; 0.01" data-label="e =; 전자 수 =" data-unit="C; 개">
-        <div class="prob-q"><p>기름방울의 전하가 \(6.41\times10^{-19}\), \(9.61\times10^{-19}\), \(1.602\times10^{-18}\) C였다. 이 자료와 맞는 가장 큰 기본 전하는? 마지막 방울에는 전자가 몇 개 붙어 있는가?</p></div>
-        <div class="prob-sol"><p>세 값의 비 6.41 : 9.61 : 16.02 = 4 : 6 : 10 → 기본 전하 \(6.41\times10^{-19}/4 = 1.60\times10^{-19}\) C. 마지막 방울은 10개. (자료만으로는 3.20 × 10⁻¹⁹ C의 절반, 곧 1.60 × 10⁻¹⁹ C 아래로 더 작은 단위를 배제할 수는 없다 — 그래서 밀리컨은 수천 개를 쟀다.)</p></div>
+        <div class="prob-q"><p>기름방울의 전하가 \(6.41\times10^{-19}\), \(8.01\times10^{-19}\), \(1.602\times10^{-18}\) C였다. 이 자료와 맞는 가장 큰 기본 전하는? 마지막 방울에는 전자가 몇 개 붙어 있는가?</p></div>
+        <div class="prob-sol"><p>세 값의 비 6.41 : 8.01 : 16.02 = 4 : 5 : 10 → 기본 전하 \(6.41\times10^{-19}/4 = 1.60\times10^{-19}\) C. 마지막 방울은 10개. (자료만으로는 1.60 × 10⁻¹⁹ C보다 더 작은 단위, 예컨대 그 절반을 배제할 수 없다 — 그래서 밀리컨은 많은 방울을 쟀다.)</p></div>
       </div>
       <div class="problem" data-level="1" data-topic="이온 화합물 화학식" data-text="Ca(NO3)2|Ca(NO₃)₂" data-label="화학식 =">
         <div class="prob-q"><p>질산 칼슘의 화학식을 써라.</p></div>
@@ -931,8 +930,8 @@
       peaks.forEach(([A, m, f, lab]) => {
         const v = x2.checked ? (100 * f) / big : f;
         ctx.fillStyle = P.accent; ctx.fillRect(ch.X(m) - bw / 2, ch.Y(v), bw, ch.Y(0) - ch.Y(v));
-        ctx.fillStyle = P.text; ctx.fillText(x2.checked ? v.toFixed(0) : f.toFixed(2) + "%", ch.X(m), ch.Y(v) - 6);
-        if (lab) { ctx.fillStyle = P.dim; ctx.fillText(lab, ch.X(m), ch.Y(v) - 22); }
+        ctx.fillStyle = P.text; { const t = x2.checked ? v.toFixed(0) : f.toFixed(2) + "%"; ctx.fillText(t, ...ctx.placeText(t, ch.X(m), ch.Y(v) - 6)); }
+        if (lab) { ctx.fillStyle = P.dim; ctx.fillText(lab, ...ctx.placeText(lab, ch.X(m), ch.Y(v) - 22)); }
       });
       ctx.textAlign = "left";
       self._bars = x2.checked ? [] : peaks.map((p, k) => ({ k, x: ch.X(p[1]), y: ch.Y(p[2]) }));
@@ -1299,7 +1298,7 @@
       ctx.beginPath(); ctx.arc(x, yy, 9, 0, 7); ctx.fillStyle = P.warn; ctx.fill();
       const k = 30 / mg, qE = F + mg, Lq = Math.min(qE * k, 70);
       SB.arrow(ctx, x + 22, yy, x + 22, yy + mg * k, { color: P.text, width: 2, head: 7, label: "mg", labelSide: -1 });
-      if (qE > 0) SB.arrow(ctx, x - 22, yy, x - 22, yy - Lq, { color: P.bad, width: 2, head: 7, label: "qE" + (qE * k > 70 ? " (잘림)" : ""), labelSide: -1 });
+      if (qE > 0) SB.arrow(ctx, x - 22, yy, x - 22, yy - Lq, { color: P.bad, width: 2, head: 7, label: "qE" + (qE * k > 70 ? "…" : ""), labelSide: -1 });
       if (hovering()) SB.label(ctx, "정지!", x, yy - 22, { bold: true, color: P.ok });
       // 기록 표
       const tx = x0 + px + 54;
@@ -1341,9 +1340,9 @@
       const tx = Math.max(cx * 2 + 10, w * 0.58);
       ctx.fillStyle = P.text; ctx.font = `600 ${Math.min(64, h * 0.26)}px ${SB.color("font")}`; ctx.textAlign = "left";
       const fs = Math.min(64, h * 0.26);
-      ctx.fillText(e.sym, tx + 34, cy + fs * 0.1);
+      ctx.fillText(e.sym, tx + 34, cy + fs * 0.1); const symW = ctx.measureText(e.sym).width;
       ctx.font = `600 ${fs * 0.36}px ${SB.color("mono")}`; ctx.textAlign = "right"; ctx.fillStyle = P.accent; ctx.fillText(String(A), tx + 30, cy - fs * 0.38); ctx.fillStyle = P.bad; ctx.fillText(String(Z), tx + 30, cy + fs * 0.2);
-      if (q) { ctx.textAlign = "left"; ctx.fillStyle = P.accent2; ctx.fillText((Math.abs(q) > 1 ? Math.abs(q) : "") + (q > 0 ? "+" : "−"), tx + 36 + ctx.measureText(e.sym).width * 1.8, cy - fs * 0.38); }
+      if (q) { ctx.textAlign = "left"; ctx.fillStyle = P.accent2; ctx.fillText((Math.abs(q) > 1 ? Math.abs(q) : "") + (q > 0 ? "+" : "−"), tx + 38 + symW, cy - fs * 0.38); }
       ctx.textAlign = "left";
       const kind = q > 0 ? "양이온" : q < 0 ? "음이온" : "중성 원자";
       SB.label(ctx, `${e.ko}-${A} ${kind}`, tx, cy + fs * 0.62, { align: "left", bold: true, size: 13 });

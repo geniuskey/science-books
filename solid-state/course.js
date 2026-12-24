@@ -1985,7 +1985,7 @@ SB.registerCourse({
     "ko": "복사 재결합 계수",
     "en": "radiative recombination coefficient",
     "abbr": "",
-    "def": "복사 재결합률 \\(R = B(np - n_i^2)\\)의 비례 계수 \\(B\\)(cm³/s). Si 약 \\(4.7\\times10^{-15}\\), GaAs 약 \\(10^{-10}\\)이다.",
+    "def": "복사 재결합률 \\(R = B(np - n_i^2)\\)의 비례 계수 \\(B\\)(cm³/s). Si 약 \\(4.7\\times10^{-15}\\), GaAs 약 \\(7\\times10^{-10}\\)이다.",
     "chapters": [
      "recombination#radiative"
     ]

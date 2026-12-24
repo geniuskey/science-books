@@ -1321,14 +1321,14 @@
       const top = frozenTop != null ? frozenTop : Math.max(Tj * 1.1, Ta + 20); self._top = top; const box = { x: 56, y: 18, w: w - 70, h: h - 50 }, Y = (T) => box.y + box.h - ((T - Ta + 2) / (top - Ta + 2)) * box.h;
       ctx.save(); ctx.strokeStyle = c.axis; ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.stroke(); ctx.restore();
       ctx.save(); ctx.fillStyle = c.dim; ctx.font = "11px " + SB.color("mono"); ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      const step = top - Ta > 200 ? 50 : top - Ta > 80 ? 20 : 10; for (let T = Math.ceil(Ta / step) * step; T <= top; T += step) { ctx.fillText(T + " °C", box.x - 4, Y(T)); ctx.fillRect(box.x, Y(T), 4, 1); }
+      let step = top - Ta > 200 ? 50 : top - Ta > 80 ? 20 : 10; while (Y(0) - Y(step) < 15) step *= 2; for (let T = Math.ceil(Ta / step) * step; T <= top; T += step) { ctx.fillText(T + " °C", box.x - 4, Y(T)); ctx.fillRect(box.x, Y(T), 4, 1); }
       ctx.restore();
       let T = Tj, lastSide = -1e9; const bw = Math.min(box.w * 0.55, 240), bx = box.x + 12, sx = bx + bw + (w - bx - bw) / 2;
       L.forEach((l, i) => {
         const T2 = T - P * l.R, y1 = Y(T), y2 = Y(T2);
         ctx.save(); ctx.fillStyle = TH.heatColor(SB.clamp((T + T2) / 2 / 150, 0, 1)); ctx.globalAlpha = 0.85; ctx.fillRect(bx, y1, bw, Math.max(1, y2 - y1)); ctx.restore();
         ctx.save(); ctx.strokeStyle = c.border; ctx.strokeRect(bx, y1, bw, Math.max(1, y2 - y1)); ctx.restore();
-        let ly = Math.max((y1 + y2) / 2, lastSide + 14); lastSide = ly;
+        let ly = Math.min(Math.max((y1 + y2) / 2, lastSide + 14), box.y + box.h + 6 - (L.length - 1 - i) * 14); lastSide = ly;
         SB.label(ctx, `${l.name.split(" ")[0]} ${fx(P * l.R, 2)} K`, sx, ly, { size: 10.5, color: c.text });
         ctx.save(); ctx.strokeStyle = c.faint; ctx.beginPath(); ctx.moveTo(bx + bw, (y1 + y2) / 2); ctx.lineTo(sx - 34, ly); ctx.stroke(); ctx.restore();
         T = T2;

@@ -394,7 +394,7 @@
         <text x="650" y="50" class="t-dim">검출기 8°</text>
         <path d="M594 246 L 578 64" class="s-axis" stroke-dasharray="4 4"/>
         <rect x="562" y="40" width="30" height="16" rx="2" class="f-acc2-soft" stroke="var(--accent-2)"/>
-        <text x="500" y="44" class="t-acc">정반사 트랩</text>
+        <text x="492" y="56" class="t-acc">정반사 트랩</text>
         <text x="597" y="150" text-anchor="middle" class="t-dim">확산 백색 내벽</text>
         <text x="597" y="170" text-anchor="middle" class="t-dim">(BaSO₄ / PTFE)</text>
         <text x="420" y="300" class="t-mono t-dim">트랩 닫힘 = SCI · 열림 = SCE</text>
@@ -938,7 +938,6 @@
     ctx.save(); ctx.font = "11px " + MONO();
     if (opt.thr != null && opt.thr <= mx) {
       var tx = x0 + (opt.thr / mx) * bw; ctx.strokeStyle = P.warn; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(tx, box.y - 4); ctx.lineTo(tx, box.y + box.h); ctx.stroke(); ctx.setLineDash([]);
-      if (opt.thrLabel) { ctx.fillStyle = P.warn; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(opt.thrLabel, tx, box.y - 5); }
     }
     ctx.strokeStyle = P.axis; ctx.beginPath(); ctx.moveTo(x0, box.y); ctx.lineTo(x0, box.y + box.h); ctx.stroke();
     items.forEach(function (it, i) {
@@ -949,6 +948,10 @@
       ctx.fillStyle = P.text; ctx.textAlign = "left"; ctx.fillText(opt.fmt(it.v) + (it.v > mx ? " ▸" : ""), x0 + Math.max(1, w) + 6, y + rowH / 2);
     });
     if (opt.title) { ctx.fillStyle = P.dim; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.font = "12px " + getComputedStyle(document.body).getPropertyValue("--font"); ctx.fillText(opt.title, box.x, box.y - 6); }
+    if (opt.thrLabel && tx) { // 문턱 값은 제목과 겹치지 않게 제목 오른쪽에
+      var tr = opt.title ? box.x + ctx.measureText(opt.title).width + 10 : 0; ctx.font = "11px " + MONO(); ctx.fillStyle = P.warn; ctx.textBaseline = "bottom"; ctx.textAlign = "left";
+      ctx.fillText((tr > tx - 14 ? "┆ = " : "") + opt.thrLabel, Math.max(tr, tx - 14), box.y - 6);
+    }
     ctx.restore();
   }
 
@@ -1131,7 +1134,7 @@
         series: [{ data: WL5.map(function (l, i) { return [l, res.r1[i]]; }), color: P.accent, width: 2 },
                  { data: WL5.map(function (l, i) { return [l, res.r2[i]]; }), color: P.accent2, width: 2 }] });
       var items = res.rows.map(function (r) { return { k: r.k, v: r.dE, c: r.k === "D65" ? P.ok : P.accent, sw: [lab2css(r.L1), lab2css(r.L2)] }; });
-      hbars(ctx, { x: 6, y: topH + 22, w: w - 12, h: h - topH - 28 }, items, { max: 16, thr: 1, thrLabel: "1", fmt: function (v) { return v.toFixed(2); }, title: "ΔE00 (시료 1 vs 2), 견본: 시료 1 | 시료 2", labelW: 76 });
+      hbars(ctx, { x: 6, y: topH + 34, w: w - 12, h: h - topH - 40 }, items, { max: 16, thr: 1, thrLabel: "1", fmt: function (v) { return v.toFixed(2); }, title: "ΔE00 (시료 1 vs 2), 견본: 시료 1 | 시료 2", labelW: 76 });
     }, { aspect: 0.85, minHeight: 500, maxHeight: 600 });
     function upd() {
       res = metamerSim(BASE[smp()], amp(), per(), (ph() * Math.PI) / 180);

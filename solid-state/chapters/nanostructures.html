@@ -357,7 +357,7 @@
         <div class="stat"><span class="k">R = 1/G</span><span class="v" id="qpc-R">—</span></div>
         <div class="stat"><span class="k">과녁</span><span class="v" id="qpc-goal">—</span></div>
       </div>
-      <div class="sim-note">GaAs 2DEG(\(m^* = 0.067\)) 위 갈라진 게이트. 모드 문턱 \(E_n = (\hbar^2/2m^*)(n\pi/W)^2\)를 넘는 전자가 통과하고(안장점 투과 폭 0.1 meV), 페르미 분포로 평균한다. 해볼 것: ① 폭을 천천히 넓히며 \(G\)가 \(G_0\)씩 오르는 계단을 확인하고, 계단 하나의 폭이 \(\lambda_F/2\)인지 보라. ② 과녁: 정해진 계단(\(N G_0\)) 위에 2% 안으로 멈춰라. ③ T를 10 K 넘게 올리면 계단이 사라진다 — 넓은 모드(작은 n)보다 위쪽 계단이 먼저 지워지는 이유는 모드 간격이 \(W\)가 커질수록 좁아지기 때문이다.</div>
+      <div class="sim-note">GaAs 2DEG(\(m^* = 0.067\)) 위 갈라진 게이트. 모드 문턱 \(E_n = (\hbar^2/2m^*)(n\pi/W)^2\)를 넘는 전자가 통과하고(안장점 투과 폭 0.1 meV), 페르미 분포로 평균한다. 해볼 것: ① 폭을 천천히 넓히며 \(G\)가 \(G_0\)씩 오르는 계단을 확인하고, 계단 하나의 폭이 \(\lambda_F/2\)인지 보라. ② 과녁: 정해진 계단(\(N G_0\)) 위에 2% 안으로 멈춰라. ③ T를 10 K 넘게 올리면 계단이 사라진다 — 아래 계단(작은 n)보다 위쪽 계단이 먼저 지워지는 이유는 모드 간격이 \(W\)가 커질수록 좁아지기 때문이다.</div>
     </div>
     <h3>탄도에서 확산으로</h3>
     <p>도체가 평균 자유 행로보다 길면 전자 일부가 되튕겨 나간다. 한 모드의 투과 확률은 \(T = \ell/(\ell + L)\)로 근사된다(\(\ell\)은 후방 산란 평균 자유 행로). 이를 란다우어 식에 넣으면 저항이 두 부분으로 깔끔하게 갈린다.</p>
@@ -677,7 +677,7 @@
   const kBev = 8.617333262e-5, Kc = Solid.const;
   const G0 = Solid.G0, RK = Kc.RK;
   const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-  const sci = (x, d = 2) => { if (!isFinite(x)) return "—"; if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); const m = x / Math.pow(10, e); if (e >= -2 && e <= 3) return Number(x.toPrecision(d + 1)).toString(); return m.toFixed(d) + "×10" + String(e).split("").map((c) => SUP[c]).join(""); };
+  const sci = (x, d = 2) => { x = SB.sig(x, d + 1); if (!isFinite(x)) return "—"; if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); const m = x / Math.pow(10, e); if (e >= -2 && e <= 3) return Number(x.toPrecision(d + 1)).toString(); return m.toFixed(d) + "×10" + String(e).split("").map((c) => SUP[c]).join(""); };
   const handle = (ctx, x, y, col, r = 10) => { ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); };
   const dot = (ctx, x, y, col, r = 5, hollow = false) => { ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); if (hollow) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } ctx.restore(); };
   const lin = (a, b, t) => a + (b - a) * t;
@@ -846,7 +846,8 @@
       handle(ctx, xR, B.y + B.h * 0.55, P.accent2, 12);
       self._h = { xR, xL, px, y: B.y + B.h * 0.55 };
       const s1 = S.subs[0], s2 = S.subs[1];
-      SB.stat("dos-e", `${(s1.E * 1e3).toFixed(1)} / ${(s2.E * 1e3).toFixed(1)} meV`);
+      const eS = (s) => (s ? (s.E * 1e3).toFixed(1) : "그림 밖");
+      SB.stat("dos-e", `${eS(s1)} / ${eS(s2)} meV`);
     }, resp("cv-dosw", 0.95, 0.95, { minHeight: 260, maxHeight: 400 }));
     SB.drag(cvW, { handles: () => [{ id: "w", x: cvW._h.xR, y: cvW._h.y, r: 16 }], move: (id, x) => getL.set(SB.clamp((x - cvW._h.xL) / cvW._h.px, 3, 30)) });
     cvG = SB.canvas("cv-dosg", (ctx, w, h, self) => {
@@ -869,14 +870,14 @@
       handle(ctx, hx, ch.Y(S.EF), P.bad, 12);
       self._ch = ch; self._hx = hx; self._Em = Em;
       // 판독
-      const occ = S.subs.slice(0, 3).map((s) => ((100 * s.n) / S.tot));
-      SB.stat("dos-occ", occ.map((o) => o.toFixed(o < 10 ? 1 : 0) + "%").join(" / "));
+      const occ = S.subs.slice(0, 3).map((s) => (S.tot > 0 ? (100 * s.n) / S.tot : 0));
+      SB.stat("dos-occ", occ.map((o) => o.toFixed(o < 10 ? 1 : 0) + "%").join(" / ") || "—");
       const unit = two ? " cm⁻²" : " µm⁻¹";
       SB.stat("dos-n", two ? sci(S.tot, 2) + unit : S.tot.toPrecision(3) + unit);
       if (goal) {
         const val = two ? S.tot / 1e11 : S.tot, ok = Math.abs(val / goal.v - 1) < 0.05 && occ[0] >= 95;
         if (ok) goal.done = true;
-        SB.stat("dos-goal", (two ? `n_s = ${goal.v}×10¹¹ cm⁻²` : `n = ${goal.v} µm⁻¹`) + (goal.done ? " ✔ 명중!" : `, 첫 부띠 ≥ 95% (지금 ${occ[0].toFixed(0)}%)`));
+        SB.stat("dos-goal", (two ? `n_s = ${goal.v}×10¹¹ cm⁻²` : `n = ${goal.v} µm⁻¹`) + (goal.done ? " ✔ 명중!" : `, 첫 부띠 ≥ 95% (지금 ${(occ[0] || 0).toFixed(0)}%)`));
       }
     }, resp("cv-dosg", 0.95, 0.95, { minHeight: 260, maxHeight: 400 }));
     SB.drag(cvG, { handles: () => [{ id: "ef", x: cvG._hx, y: cvG._ch ? cvG._ch.Y(getEf() * cvG._Em) : 0, r: 16 }], move: (id, x, y) => { const ch = cvG._ch; getEf.set(SB.clamp((ch.box.y + ch.box.h - y) / ch.box.h, 0, 1)); } });
@@ -1130,14 +1131,18 @@
     const getTt = SB.range("set-t", (v) => v.toFixed(2), () => { img = null; redraw(); });
     const getCd = SB.range("set-cd", (v) => v.toFixed(2), () => { img = null; redraw(); });
     const redraw = () => { cvL && cvL.redraw(); cvM && cvM.redraw(); };
+    // 정상 상태 점유는 로그로 쌓는다(낮은 온도에서 전이율 비가 e^±수백이라 그대로 곱하면 넘친다).
+    const lrate = (dE, t) => { const x = dE / t; return x > 600 ? Math.log(dE) - x : Math.log(rate(dE, t)); };
+    const ladd = (a, b) => { const m = Math.max(a, b); return m + Math.log(Math.exp(a - m) + Math.exp(b - m)); };
     const rate = (dE, t) => { const x = dE / t; if (Math.abs(x) < 1e-6) return t; if (x > 600) return 0; return dE / Math.expm1(x); };
     function solveSET(ng, vd, t, cd) {
       const n0 = Math.round(ng), ns = [], p = [];
       const inS = (n) => 2 * n + 1 - 2 * ng - cd * vd, inD = (n) => inS(n) + vd;
       const outS = (n) => -(2 * n - 1) + 2 * ng + cd * vd, outD = (n) => outS(n) - vd;
       for (let n = n0 - 4; n <= n0 + 4; n++) ns.push(n);
-      p.push(1);
-      for (let i = 1; i < ns.length; i++) { const n = ns[i - 1], up = rate(inS(n), t) + rate(inD(n), t), dn = rate(outS(n + 1), t) + rate(outD(n + 1), t); p.push(dn > 0 ? p[i - 1] * up / dn : 0); if (!isFinite(p[i])) { return solveSET(ng, vd, t * 1.0001, cd); } }
+      const lp = [0];
+      for (let i = 1; i < ns.length; i++) { const n = ns[i - 1]; lp.push(lp[i - 1] + ladd(lrate(inS(n), t), lrate(inD(n), t)) - ladd(lrate(outS(n + 1), t), lrate(outD(n + 1), t))); }
+      const lm = Math.max(...lp); lp.forEach((v) => p.push(Math.exp(v - lm)));
       const z = p.reduce((a, b) => a + b, 0); let I = 0, best = 0, bn = n0;
       ns.forEach((n, i) => { const pi = p[i] / z; I += pi * (rate(outD(n), t) - rate(inD(n), t)); if (pi > best) { best = pi; bn = n; } });
       return { I, N: bn };

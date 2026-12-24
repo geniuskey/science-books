@@ -1244,7 +1244,7 @@
     const gs = rnd(1.5, 5, 0.1), gl = rnd(0, 0.8, 0.05), v = M.czPull(gs * 1e3, gl * 1e3) * 6e4;
     return { q: `<p>실리콘 결정을 키우는 계면에서 결정 쪽 온도 기울기가 \\(G_s = ${gs.toFixed(1)}\\) K/mm, 융액 쪽이 \\(G_l = ${gl.toFixed(2)}\\) K/mm다. 인상 속도(mm/min)는? (\\(k_s = 22\\), \\(k_l = 56\\) W/(m·K), \\(\\rho_s = 2330\\) kg/m³, \\(L = 1.788\\times10^6\\) J/kg)</p>`,
       answer: v, label: "v =", unit: "mm/min", tol: "2%",
-      sol: `\\(v = (k_sG_s - k_lG_l)/\\rho_sL = (22\\times${gs * 1e3} - 56\\times${Math.round(gl * 1e3)})/4.166\\times10^9 = ${sciT(v / 6e4)}\\) m/s \\(= ${v.toPrecision(3)}\\) mm/min.` };
+      sol: `\\(v = (k_sG_s - k_lG_l)/\\rho_sL = (22\\times${Math.round(gs * 1e3)} - 56\\times${Math.round(gl * 1e3)})/4.166\\times10^9 = ${sciT(v / 6e4)}\\) m/s \\(= ${v.toPrecision(3)}\\) mm/min.` };
   });
 
   /* ================================================================ 4절: V–G 평면과 웨이퍼 결함 지도(게임) */
@@ -1278,7 +1278,7 @@
       SB.label(ctx, "공공형 (COP)", C.X(1.75), C.Y(0.74), { align: "left", color: P.accent, bold: true, size: 12 });
       SB.label(ctx, "틈새형", C.X(4.0), C.Y(0.22), { align: "left", color: P.accent2, bold: true, size: 12 });
       SB.label(ctx, "열 한계", C.X(2.3), C.Y(M.czPull(2300, 300) * 6e4) - 10, { align: "left", color: P.bad, size: 11 });
-      if (hz.gmax < 5) SB.label(ctx, "이 핫존으로 불가", C.X(Math.min(4.9, hz.gmax + 0.08)), C.box.y + 12, { align: "left", color: P.dim, size: 10 });
+      if (hz.gmax < 5) SB.label(ctx, "이 핫존으로 불가", C.X(Math.min(4.9, hz.gmax + 0.08)), C.box.y + (narrow ? 30 : 12), { align: "left", color: P.dim, size: 10 });
       // 작동 선분
       const ge = st.G * (1 + hz.b);
       ctx.strokeStyle = P.text; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(C.X(st.G), C.Y(st.V)); ctx.lineTo(C.X(ge), C.Y(st.V)); ctx.stroke(); ctx.lineCap = "butt";
@@ -1286,7 +1286,7 @@
       handle(ctx, C.X(st.G), C.Y(st.V), P.accent, 9);
       self._h = [C.X(st.G), C.Y(st.V)]; self._C = C;
       // 웨이퍼 지도
-      const R = narrow ? Math.min(w * 0.26, h * 0.18) : Math.min(w * 0.17, h * 0.36), wx = narrow ? w / 2 : cw + (w - cw) / 2, wy = narrow ? ch + (h - ch) / 2 + 4 : h * 0.46;
+      const R = narrow ? Math.min(w * 0.26, (h - ch) / 2 - 30) : Math.min(w * 0.17, h * 0.36), wx = narrow ? w / 2 : cw + (w - cw) / 2, wy = narrow ? ch + (h - ch) / 2 - 2 : h * 0.46;
       const col = { V: rgbOf(P.accent), F: rgbOf(P.ok), I: rgbOf(P.accent2) };
       for (let i = 60; i >= 1; i--) { const u = i / 60, xi = st.V / (st.G * (1 + hz.b * (u - 0.5 / 60) ** 2)); ctx.fillStyle = css(col[cls(xi)], 0.75); ctx.beginPath(); ctx.arc(wx, wy, R * u, 0, 2 * PI); ctx.fill(); }
       ctx.strokeStyle = P.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(wx, wy, R, 0, 2 * PI); ctx.stroke();
@@ -1570,7 +1570,7 @@
       const gs = grain(st.F), hx = C.X(st.F), hy = C.Y(Math.max(gs, 10));
       handle(ctx, hx, hy, P.accent); self._h = [hx, hy]; self._C = C;
       // 단면
-      const x0 = narrow ? 14 : cw + 14, y0 = narrow ? ch + 10 : 30, W = narrow ? w - 28 : w - x0 - 10, Hh = narrow ? h - ch - 20 : h - 70;
+      const x0 = narrow ? 14 : cw + 14, y0 = narrow ? ch + 10 : 30, W = narrow ? w - 28 : w - x0 - 10, Hh = narrow ? h - ch - 34 : h - 70;
       const ft = Math.min(Hh * 0.35, 54), yf = y0 + Hh * 0.35, ppn = W / 2000;
       ctx.fillStyle = css(rgbOf(P.dim), 0.22); ctx.fillRect(x0, yf + ft, W, Hh * 0.3);
       SB.label(ctx, "유리 + SiO₂", x0 + 6, yf + ft + 12, { align: "left", size: 10, color: P.dim });

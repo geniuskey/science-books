@@ -1435,18 +1435,25 @@
     let cx = al === "center" ? x - w / 2 : al === "right" ? x - w : x;
     const base = o.baseline || "middle";
     const by = base === "middle" ? y + size * 0.35 : base === "top" ? y + size * 0.85 : base === "bottom" ? y - size * 0.2 : y;
+    if (ctx.canvas && ctx.getTransform) { // 화면 밖으로 조금 나간 글은 안으로 민다(조각마다 따로 밀리지 않게 여기서 한 번에)
+      const m = ctx.getTransform(), W = ctx.canvas.width / m.a, e = m.e / m.a;
+      if (!m.b && !m.c && m.a > 0 && cx + e < W - 2 && cx + e + w > 2) cx = Math.max(3, Math.min(cx + e, W - w - 3)) - e;
+    }
+    let dy = 0;
+    if (ctx.txt && ctx.placeBox && o.halo !== false && s.length > 1) { const m = ctx.getTransform(); if (!m.b && !m.c) { const X = cx + m.e / m.a, Y = by - size * 0.85 + m.f / m.d, d = ctx.placeBox(X, Y, w, size * 0.92); cx += d[0]; dy = d[1]; ctx.txt.push([X + d[0], Y + dy, w, size * 0.92]); } }
+    const nf = ctx.noFit; ctx.noFit = true;
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     for (const pass of [0, 1]) {
       let xx = cx;
       for (const r of runs) {
         ctx.font = fontOf(r.k);
-        const yy = by + (r.k < 0 ? size * 0.28 : r.k > 0 ? -size * 0.42 : 0);
+        const yy = by + dy + (r.k < 0 ? size * 0.28 : r.k > 0 ? -size * 0.42 : 0);
         if (pass === 0) { if (o.halo !== false) { ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeStyle = o.halo || pal.bg; ctx.strokeText(r.t, xx, yy); } }
         else { ctx.fillStyle = o.color || pal.line; ctx.fillText(r.t, xx, yy); }
         xx += r.w;
       }
     }
-    ctx.restore();
+    ctx.noFit = nf; ctx.restore();
     return w;
   }
   Ckt.text = richText;

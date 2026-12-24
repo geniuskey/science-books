@@ -60,7 +60,7 @@ SB.registerCatalog({
    "total": 23,
    "color": "#0a7f6f",
    "colorDark": "#2fd1b5",
-   "sims": 99,
+   "sims": 109,
    "problems": 326
   },
   {
@@ -79,7 +79,7 @@ SB.registerCatalog({
    "color": "#2f6fe0",
    "colorDark": "#6b9bff",
    "sims": 159,
-   "problems": 477
+   "problems": 487
   },
   {
    "id": "modern-physics",

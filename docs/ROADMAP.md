@@ -2,12 +2,12 @@
 
 각 과목은 독립된 교과서 한 권이다. **2026-10부터 주 독자는 반도체 회사 직원이다.** 자매 서가 [SemiBooks](https://semi.euiyun.com/)(소자·공정·메모리·광학 등 응용)가 전제로 하는 기초 과학을 채우는 순서로 과목을 고르고, 장마다 `.callout.semi`("반도체에서는") 상자로 현장과 SemiBooks 해당 장을 잇는다.
 
- 공통 엔진(`engine/`) 위에 과목 폴더 하나를 추가하는 방식으로 늘려 간다.
+공통 엔진(`engine/`) 위에 과목 폴더 하나를 추가하는 방식으로 늘려 간다.
 아래 목차는 표준 대학 강의 계획서를 바탕으로 한 초안이며, 집필을 시작할 때 `course.json`으로 옮긴다.
 
 | 순서 | 과목 (id) | 분야 | 학년 | 공유 lib | 상태 |
 |---|---|---|---|---|---|
-| 1 | 일반화학 `general-chemistry` | 화학 | 1 | elements, chem | 초판 공개 |
+| 1 | 일반화학 `general-chemistry` | 화학 | 1 | elements, chem | 완료 |
 | 2 | 일반물리학 `general-physics` | 물리 | 1 | phys | 완료 |
 | 3 | 유체역학 `fluid-mechanics` | 공학 역학 | 2–3 | phys, flow | 완료 |
 | 4 | 현대물리학 `modern-physics` | 물리 | 2 | phys, quantum(신규) | 완료 |

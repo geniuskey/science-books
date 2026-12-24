@@ -9,6 +9,7 @@ catalog.json의 같은 id 항목을 manifest 방식으로 바꾸거나 새로 �
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("id")
 ap.add_argument("title")
 ap.add_argument("en")
-ap.add_argument("--field", required=True)
+ap.add_argument("--field", required=True, choices=[x["id"] for x in json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))["fields"]], help="catalog.json 의 fields id")
 ap.add_argument("--level", default="대학 1학년")
 ap.add_argument("--lib", action="append", default=[], help="engine/lib 의 도메인 라이브러리 (예: chem, phys)")
 a = ap.parse_args()
@@ -52,8 +53,12 @@ body = f'''<section class="course-hero">
 </main>
 '''
 page = tpl[:start] + body + tpl[end:]
-page = page.replace("<title>일반화학 — 인터랙티브 대학 교과서 · SciBook</title>", f"<title>{a.title} — 인터랙티브 대학 교과서 · SciBook</title>")
-page = page.replace('content="대학 1학년 일반화학', f'content="{a.title}: 대학')
+# 본보기 과목의 머리 애니메이션은 새 과목에 옮기지 않는다(캔버스가 없어 오류가 난다).
+page = re.sub(r"\n    // 머리 애니메이션.*?(?=  \}\)\(\);\n</script>)", "", page, count=1, flags=re.S)
+# 제목·설명은 문구가 아니라 태그로 찾아 바꾼다(본보기 과목의 제목이 바뀌어도 되도록). SEO 구역은 build.py가 채운다.
+page = re.sub(r"<title>.*?</title>", lambda m: f"<title>{a.title} — 인터랙티브 대학 교과서 · SciBook</title>", page, count=1, flags=re.S)
+page = re.sub(r'<meta name="description" content="[^"]*">', lambda m: f'<meta name="description" content="{course["description"]}">', page, count=1)
+page = re.sub(r"<!-- sb:seo -->.*?<!-- /sb:seo -->", "<!-- sb:seo --><!-- /sb:seo -->", page, count=1, flags=re.S)
 (cdir / "index.html").write_text(page, encoding="utf-8")
 
 cat_path = ROOT / "catalog.json"

@@ -1311,7 +1311,8 @@ figure.diagram .mol>svg,figure.diagram .mol-scheme>svg{width:auto}
       const LL = view.labels[i];
       const rr = (LL ? Math.max(LL.hw, LL.hh) + fs * 0.45 : s * 0.38) + (N.dist || 0) * s;
       const col = N.color || (/^δ\+/.test(N.t) ? "var(--org-pos)" : /^δ[−-]/.test(N.t) ? "var(--org-neg)" : "var(--text-dim)");
-      P.text(N.t, x + Math.cos(d) * rr, y + Math.sin(d) * rr, { size: N.size || fs * 0.72, color: col, weight: N.bold ? 700 : 500, alpha, halo: true });
+      const wide = Math.max(0, N.t.length * (N.size || fs * 0.72) * 0.28 - fs * 0.35); // 긴 주석은 원자 글자를 덮지 않게 옆으로 더 민다
+      P.text(N.t, x + Math.cos(d) * (rr + wide), y + Math.sin(d) * rr, { size: N.size || fs * 0.72, color: col, weight: N.bold ? 700 : 500, alpha, halo: true });
     });
     view.bbox = P.bb.slice();
     return view;
@@ -1537,8 +1538,9 @@ figure.diagram .mol>svg,figure.diagram .mol-scheme>svg{width:auto}
         const m = Org.parse(it.smiles);
         Org.layout(m, it.layout || o.layout || {});
         const ex = molExtent(m);
-        // 이름표 폭 여유
-        const padL = labelPad(m, ex, "left") * s, padR = labelPad(m, ex, "right") * s;
+        // 이름표 폭 여유: 한 번 그려 본 실제 폭(H₃C 같은 끝 탄소 이름표 포함)과 어림값 중 큰 쪽
+        const probe = drawMolecule(svgPen(), m, Object.assign({}, o, it.opts || {}, { scale: s, ox: 0, oy: 0 })).bbox;
+        const padL = Math.max(labelPad(m, ex, "left") * s, ex.x0 * s - probe[0]), padR = Math.max(labelPad(m, ex, "right") * s, probe[2] - ex.x1 * s);
         const ox = x + padL - ex.x0 * s, oy = -(ex.y0 + ex.h / 2) * s;
         const view = drawMolecule(P, m, Object.assign({}, o, it.opts || {}, { scale: s, ox, oy }));
         views.push(view);

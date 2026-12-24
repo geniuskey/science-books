@@ -64,7 +64,7 @@
       <svg class="ce-svg" viewBox="0 0 800 320" role="img" aria-label="순수 물질 직선, 혼합 항, 합친 곡선과 최솟값으로 G(ξ)를 짓는 네 단계">
         <line x1="70" y1="280" x2="520" y2="280" stroke="var(--text-dim)" stroke-width="1.5"/>
         <line x1="70" y1="280" x2="70" y2="24" stroke="var(--text-dim)" stroke-width="1.5"/>
-        <text class="t t-dim" x="520" y="302" text-anchor="end">ξ (0 → 1)</text>
+        <text class="t t-dim" x="320" y="302" text-anchor="end">ξ (0 → 1)</text>
         <text class="t t-dim" x="60" y="36" text-anchor="end">G</text>
         <text class="t t-dim" x="70" y="302" text-anchor="middle">N₂O₄</text>
         <text class="t t-dim" x="500" y="302" text-anchor="middle">2NO₂</text>
@@ -777,14 +777,14 @@
   const niceTicks = (a, b, n = 5) => { const span = b - a, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= n + 0.5) || raw; const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : Number(v.toPrecision(6))); return out; };
   const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
   /** 과학 표기 "1.46×10⁻²⁸" */
-  const sci = (x, d = 2) => {
+  const sci = (x, d = 2) => { x = SB.sig(x, d + 1);
     if (!isFinite(x)) return "—"; if (x === 0) return "0";
     const e = Math.floor(Math.log10(Math.abs(x)));
     if (e >= -2 && e <= 3) return e >= 2 ? x.toFixed(0) : x.toPrecision(d + 1);
     const m = x / Math.pow(10, e);
     return m.toFixed(d) + "×10" + String(e).split("").map((c) => SUP[c]).join("");
   };
-  const sciTex = (x, d = 2) => { const e = Math.floor(Math.log10(Math.abs(x))); if (e >= -2 && e <= 3) return e >= 2 ? x.toFixed(0) : x.toPrecision(d + 1); return (x / Math.pow(10, e)).toFixed(d) + "\\times10^{" + e + "}"; };
+  const sciTex = (x, d = 2) => { if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); if (e >= -2 && e <= 3) return e >= 2 ? x.toFixed(0) : x.toPrecision(d + 1); { const y = SB.sig(x, d + 1); if (y !== x) return sciTex(y, d); } return (x / Math.pow(10, e)).toFixed(d) + "\\times10^{" + e + "}"; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const randn = (R) => R.normal();
 
@@ -952,7 +952,7 @@
     SB.range("xi-p", (v) => sci(Math.pow(10, v)) + " bar", (v) => { st.lp = v; yr(); cv.redraw(); });
     $("xi-mix").addEventListener("change", (e) => { st.mix = !e.target.checked; yr(); cv.redraw(); });
     SB.seg("xi-start", (v) => { st.xi = Number(v); st.v = 0; cv.redraw(); });
-    SB.drag(cv, { handles: () => (cv._ball ? [{ id: "b", x: cv._ball[0], y: cv._ball[1], r: 14 }] : []), down: () => { st.drag = true; }, up: () => { st.drag = false; }, move: (id, x) => { if (!cv._F) return; st.xi = SB.clamp(cv._F.ix(x), 0.001, 0.999); st.v = 0; } });
+    SB.drag(cv, { handles: () => (cv._ball ? [{ id: "b", x: cv._ball[0], y: cv._ball[1], r: 40 }] : []), down: () => { st.drag = true; }, up: () => { st.drag = false; }, move: (id, x) => { if (!cv._F) return; st.xi = SB.clamp(cv._F.ix(x), 0.001, 0.999); st.v = 0; } });
     SB.loop("cv-xi", (dt) => {
       if (st.drag) return;
       const span = (range[1] - range[0]) * 1000, n = 6, hh = dt / n;
@@ -1058,7 +1058,7 @@
       const g = Math.round((Math.random() * 120 - 60) * 10) / 10, T = 300 + 50 * Math.floor(Math.random() * 25);
       const lk = -g * 1000 / (RG * T * LN10);
       return { q: `<p>\\(T = ${T}\\) K에서 \\(\\Delta_\\mathrm rG^\\circ = ${g.toFixed(1)}\\) kJ/mol인 반응의 \\(\\log_{10}K\\)는?</p>`, answer: lk, label: "log₁₀ K =", tol: 0.02,
-        sol: `\\(\\log_{10}K = -\\Delta_\\mathrm rG^\\circ/(RT\\ln10) = -${(g * 1000).toFixed(0)}/(8.314\\times${T}\\times2.3026) = ${lk.toFixed(3)}\\)` };
+        sol: `\\(\\log_{10}K = -\\Delta_\\mathrm rG^\\circ/(RT\\ln10) = -${SB.par((g * 1000).toFixed(0))}/(8.314\\times${T}\\times2.3026) = ${lk.toFixed(3)}\\)` };
     }
     const dn = pick([-2, -1, 1, 2]), T = 400 + 100 * Math.floor(Math.random() * 11), K = Number((Math.pow(10, Math.random() * 4 - 2)).toPrecision(3));
     const kc = K * Math.pow(RL * T, -dn);

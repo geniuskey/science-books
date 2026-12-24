@@ -30,17 +30,18 @@ python3 -m http.server 8000   # → http://localhost:8000
 | 11 | chapters/measurement.html | 분광광도계·분광복사계·색채계, 측정 기하, 불확도 |
 | 12 | chapters/camera.html | 분광 감도, 루터 조건, CCM, 화이트 밸런스 추정 |
 | 13 | chapters/display.html | 원색 스펙트럼, 특성화(GOG), 교정 |
-| 14 | chapters/hdr.html | PQ·HLG, 톤 매핑, ICtCp |
-| 15 | chapters/encoding.html | Y′CbCr, 레인지, 크로마 서브샘플링 |
-| 16 | chapters/management.html | ICC, PCS, 렌더링 인텐트, ACES·OCIO |
-| 17 | chapters/print.html | 베르–람베르트, 쿠벨카–뭉크, 노이게바우어, 하프톤 |
-| 18 | chapters/dataviz.html | WCAG 대비, 색각 이상 시뮬레이션, 컬러맵 |
-| 19 | chapters/workbench.html | 스펙트럼·색 값 변환기, 색차·가멋 계산 도구 |
-| 20 | chapters/glossary.html | 용어집, 종합 퀴즈 |
+| 14 | chapters/motion.html | 시간 주파수와 플리커, 단속 운동·추적, 색 분리, 홀드형 번짐 |
+| 15 | chapters/hdr.html | PQ·HLG, 톤 매핑, ICtCp |
+| 16 | chapters/encoding.html | Y′CbCr, 레인지, 크로마 서브샘플링 |
+| 17 | chapters/management.html | ICC, PCS, 렌더링 인텐트, ACES·OCIO |
+| 18 | chapters/print.html | 베르–람베르트, 쿠벨카–뭉크, 노이게바우어, 하프톤 |
+| 19 | chapters/dataviz.html | WCAG 대비, 색각 이상 시뮬레이션, 컬러맵 |
+| 20 | chapters/workbench.html | 스펙트럼·색 값 변환기, 색차·가멋 계산 도구 |
+| 21 | chapters/glossary.html | 용어집, 종합 퀴즈 |
 
 공통 코드: `css/style.css`(디자인 토큰, 라이트/다크), `js/common.js`(내비게이션, 캔버스·차트 헬퍼, 색채 계산 헬퍼와 CIE 데이터).
 챕터 작성 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
-챕터를 추가하거나 제목·설명을 바꾼 뒤에는 `python tools/seo.py`로 canonical/OG/JSON-LD 태그와 `sitemap.xml`을 다시 만들고, `node tools/check.js`로 챕터 스크립트를 점검합니다.
+챕터를 추가하거나 제목·설명을 바꾼 뒤에는 이 폴더(`color/`)에서 `python3 tools/seo.py`로 canonical/OG/JSON-LD 태그를 다시 만들고(`sitemap.xml`은 저장소 루트의 `tools/build.py`가 만든다), `node tools/check.js`로 챕터 스크립트를 점검합니다.
 
 CIE 표준 데이터(등색 함수, 원추 기본함수, 표준 광원, CRI 시험색)는 CIE 015:2018 및 CVRL 공개 표를 [colour-science](https://github.com/colour-science/colour) 데이터셋에서 5 nm 간격으로 옮긴 것입니다. 일부 시뮬레이터(LED·디스플레이·잉크 스펙트럼 등)는 교육용 근사 모델입니다.
 

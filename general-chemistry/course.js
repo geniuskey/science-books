@@ -462,98 +462,98 @@ SB.registerCourse({
   "kinetics": {
    "problems": 15,
    "examples": 7,
-   "sims": 4,
-   "figures": 4,
+   "sims": 6,
+   "figures": 9,
    "drills": 2,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "minis": 4,
+   "tangles": 5,
+   "steps": 2,
+   "predicts": 3,
+   "hero": 1
   },
   "equilibrium": {
    "problems": 14,
    "examples": 8,
-   "sims": 4,
-   "figures": 4,
+   "sims": 6,
+   "figures": 10,
    "drills": 2,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "minis": 5,
+   "tangles": 4,
+   "steps": 2,
+   "predicts": 3,
+   "hero": 1
   },
   "acids-bases": {
    "problems": 14,
    "examples": 8,
    "sims": 4,
-   "figures": 4,
+   "figures": 11,
    "drills": 2,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "minis": 6,
+   "tangles": 3,
+   "steps": 3,
+   "predicts": 2,
+   "hero": 1
   },
   "aqueous-equilibria": {
    "problems": 15,
    "examples": 8,
-   "sims": 3,
-   "figures": 3,
+   "sims": 4,
+   "figures": 7,
    "drills": 2,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "minis": 4,
+   "tangles": 6,
+   "steps": 2,
+   "predicts": 3,
+   "hero": 1
   },
   "thermodynamics": {
    "problems": 13,
    "examples": 9,
-   "sims": 4,
-   "figures": 4,
-   "drills": 1,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "sims": 6,
+   "figures": 8,
+   "drills": 2,
+   "minis": 4,
+   "tangles": 4,
+   "steps": 2,
+   "predicts": 5,
+   "hero": 1
   },
   "electrochemistry": {
    "problems": 14,
    "examples": 8,
-   "sims": 4,
-   "figures": 6,
+   "sims": 5,
+   "figures": 13,
    "drills": 2,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "minis": 6,
+   "tangles": 4,
+   "steps": 2,
+   "predicts": 4,
+   "hero": 1
   },
   "nuclear-chemistry": {
    "problems": 14,
    "examples": 9,
-   "sims": 4,
-   "figures": 4,
+   "sims": 5,
+   "figures": 8,
    "drills": 2,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "minis": 4,
+   "tangles": 4,
+   "steps": 4,
+   "predicts": 3,
+   "hero": 1
   },
   "coordination-chemistry": {
    "problems": 15,
    "examples": 8,
-   "sims": 3,
-   "figures": 4,
+   "sims": 4,
+   "figures": 10,
    "drills": 2,
-   "minis": 0,
-   "tangles": 0,
-   "steps": 0,
-   "predicts": 0,
-   "hero": 0
+   "minis": 5,
+   "tangles": 4,
+   "steps": 4,
+   "predicts": 3,
+   "hero": 1
   },
   "periodic-table": {
    "problems": 0,
@@ -692,7 +692,7 @@ SB.registerCourse({
     "ko": "강염기",
     "en": "",
     "abbr": "",
-    "def": "일반화학에서 외워 둘 강산은 일곱 가지다: HCl, HBr, HI, HNO₃, HClO₃, HClO₄, H₂SO₄(첫 번째 양성자만). 강염기는 1족 수산화물(LiOH, NaOH, KOH …)과 무거운 2족 수산화물(Ca(OH)₂, Sr(OH)₂, Ba(OH)₂)이다.",
+    "def": "물에 녹으면 사실상 모두 해리해 OH⁻를 내는 염기. 1족 수산화물(LiOH, NaOH, KOH 등)과 무거운 2족 수산화물(Ca(OH)₂, Sr(OH)₂, Ba(OH)₂)이 있다.",
     "chapters": [
      "acids-bases#water-ph"
     ]
@@ -962,7 +962,7 @@ SB.registerCourse({
     "ko": "기압계",
     "en": "barometer",
     "abbr": "",
-    "def": "이 장치가 기압계(barometer)다.",
+    "def": "수은 기둥의 높이로 대기압을 재는 기구. 1 atm은 수은 760 mm를 떠받친다.",
     "chapters": [
      "gases#pressure"
     ]
@@ -1007,7 +1007,7 @@ SB.registerCourse({
     "ko": "껍질",
     "en": "",
     "abbr": "",
-    "def": "양자수허용값결정하는 것 주양자수 \\(n\\)1, 2, 3, …오비탈의 크기와 (수소에서) 에너지. 같은 \\(n\\)의 오비탈들이 하나의 껍질(shell)을 이룬다.",
+    "def": "주양자수 \\(n\\)이 같은 오비탈의 모임. \\(n\\)이 클수록 핵에서 멀고 에너지가 높다.",
     "chapters": [
      "quantum-atom#orbitals"
     ]
@@ -1025,7 +1025,7 @@ SB.registerCourse({
     "ko": "끓는점 오름",
     "en": "boiling-point elevation",
     "abbr": "",
-    "def": "비휘발성 용질이 증기압을 낮추면, 증기압이 1 atm에 이르려면 더 높은 온도가 필요하다 — 끓는점 오름(boiling-point elevation). 또 용액이 얼 때는 대개 순수한 용매만 고체로 석출되므로, 용액의 증기압 곡선이 고체의 승화 곡선과 만나는 점(용액의 \"삼중점\")이 더 낮은 온도로 옮겨 간다 — 어는점 내림(freezing-point depression). 묽은 용액에서 두 효과 모두 용질 입자의…",
+    "def": "비휘발성 용질이 증기압을 낮춰 용액의 끓는점이 순수한 용매보다 높아지는 현상. \\(\\Delta T_b = iK_bm\\)이다.",
     "chapters": [
      "solutions#bp-fp"
     ]
@@ -1142,7 +1142,7 @@ SB.registerCourse({
     "ko": "란타넘족 수축",
     "en": "",
     "abbr": "",
-    "def": "또 6주기에서는 4f 14개가 채워지면서 \\(Z_\\text{eff}\\)가 크게 늘어(란타넘족 수축), 5d 원소(Hf, Ta, W…)가 4d 원소(Zr, Nb, Mo…)와 크기가 거의 같다.",
+    "def": "4f 전자가 채워지는 동안 유효 핵전하가 꾸준히 커져 원자와 이온이 작아지는 현상. 그 결과 Hf는 바로 위의 Zr과 크기가 거의 같다.",
     "chapters": [
      "periodic-properties#radii"
     ]
@@ -1151,7 +1151,7 @@ SB.registerCourse({
     "ko": "런던 분산력",
     "en": "London dispersion force",
     "abbr": "",
-    "def": "이 둘 사이의 인력이 런던 분산력(London dispersion force)이다.",
+    "def": "전자 분포가 순간적으로 쏠려 생긴 쌍극자가 이웃 분자에 쌍극자를 유도하며 끌어당기는 힘. 모든 분자에 있고, 전자가 많고 분극이 잘 될수록 세다.",
     "chapters": [
      "liquids-solids#imf"
     ]
@@ -1178,7 +1178,7 @@ SB.registerCourse({
     "ko": "마법수",
     "en": "magic numbers",
     "abbr": "",
-    "def": "또 양성자나 중성자 수가 마법수(magic numbers) 2, 8, 20, 28, 50, 82, 126 중 하나이면 특히 안정하다.",
+    "def": "원자핵이 특히 안정해지는 양성자 수나 중성자 수. 2, 8, 20, 28, 50, 82, 126이다.",
     "chapters": [
      "nuclear-chemistry#stability"
     ]
@@ -1187,7 +1187,7 @@ SB.registerCourse({
     "ko": "마이셀",
     "en": "micelle",
     "abbr": "",
-    "def": "소수성 콜로이드는 표면에 흡착된 이온의 전하끼리 반발해 안정하며, 전해질을 넣으면 전하가 가려져 엉겨 가라앉는다(강 하구의 삼각주). 비누와 담즙산 같은 계면 활성제는 한쪽 끝이 극성, 다른 끝이 무극성이라 기름방울을 둘러싸 물에 분산시키는 마이셀(micelle)을 만든다.",
+    "def": "계면활성제 분자가 물속에서 소수성 꼬리를 안으로, 친수성 머리를 밖으로 두고 뭉친 덩어리. 기름때를 안에 품어 씻어 낸다.",
     "chapters": [
      "solutions#electrolytes"
     ]
@@ -1196,7 +1196,7 @@ SB.registerCourse({
     "ko": "맥스웰–볼츠만 분포",
     "en": "Maxwell–Boltzmann distribution",
     "abbr": "",
-    "def": "그 분포를 맥스웰–볼츠만 분포(Maxwell–Boltzmann distribution)라 한다.",
+    "def": "주어진 온도에서 기체 분자의 속력이 어떻게 퍼져 있는지 나타내는 분포. 온도가 높거나 분자가 가벼울수록 넓게 퍼지고 봉우리가 빠른 쪽으로 간다.",
     "chapters": [
      "gases#kinetic-theory"
     ]
@@ -1214,7 +1214,7 @@ SB.registerCourse({
     "ko": "몰",
     "en": "mole, mol",
     "abbr": "",
-    "def": "그 묶음이 몰(mole, mol)이다.",
+    "def": "입자 \\(6.02214076\\times10^{23}\\)개의 물질의 양. 물질 1 mol의 질량(g)은 화학식량과 수치가 같다.",
     "chapters": [
      "stoichiometry#mole"
     ]
@@ -1223,7 +1223,7 @@ SB.registerCourse({
     "ko": "몰 용해도",
     "en": "molar solubility",
     "abbr": "",
-    "def": "반면 몰 용해도(molar solubility) \\(s\\)는 포화 용액 1 L에 녹는 염의 몰수로, 용액 조성(공통 이온, pH)에 따라 변한다.",
+    "def": "포화 용액 1 L에 녹아 있는 용질의 몰수(mol/L). 용해도곱 \\(K_{sp}\\)에서 계산할 수 있다.",
     "chapters": [
      "aqueous-equilibria#ksp"
     ]
@@ -1340,7 +1340,7 @@ SB.registerCourse({
     "ko": "반자성",
     "en": "diamagnetism",
     "abbr": "",
-    "def": "그러나 액체 산소는 자석에 끌린다 — 홀전자가 있다는 뜻이다(상자성(paramagnetism); 모든 전자가 짝지으면 자기장에 약하게 밀리는 반자성(diamagnetism)). 이를 설명하려면 전자가 분자 전체에 퍼진 오비탈에 들어간다고 보는 분자 오비탈 이론(molecular orbital theory, MO)이 필요하다.",
+    "def": "모든 전자가 짝을 이룬 물질이 자기장에 약하게 밀려나는 성질.",
     "chapters": [
      "molecular-geometry#mo-theory"
     ]
@@ -1349,7 +1349,7 @@ SB.registerCourse({
     "ko": "반쪽 반응",
     "en": "half-reaction",
     "abbr": "",
-    "def": "이 반응을 전자를 주고받는 두 반쪽 반응(half-reaction)으로 나누어 쓸 수 있다.",
+    "def": "산화·환원 반응을 전자를 잃는 산화와 전자를 얻는 환원으로 나누어 쓴 각각의 식.",
     "chapters": [
      "electrochemistry#redox-balance"
     ]
@@ -1457,7 +1457,7 @@ SB.registerCourse({
     "ko": "본–하버 순환",
     "en": "Born–Haber cycle",
     "abbr": "",
-    "def": "이 순환을 본–하버 순환(Born–Haber cycle)이라 한다.",
+    "def": "이온 결합 화합물의 생성을 승화, 이온화, 전자 친화도, 격자 에너지 같은 단계로 나눈 에너지 순환. 직접 재기 어려운 격자 에너지를 헤스 법칙으로 구한다.",
     "chapters": [
      "chemical-bonding#ionic"
     ]
@@ -1502,7 +1502,7 @@ SB.registerCourse({
     "ko": "분광 화학 계열",
     "en": "spectrochemical series",
     "abbr": "",
-    "def": "이 순서를 분광 화학 계열(spectrochemical series)이라 한다.",
+    "def": "리간드를 결정장 갈라짐 \\(\\Delta\\)가 작은 것부터 큰 것까지 늘어놓은 순서. I⁻ < Br⁻ < Cl⁻ < F⁻ < H₂O < NH₃ < en < CN⁻ ≈ CO의 차례다.",
     "chapters": [
      "coordination-chemistry#crystal-field"
     ]
@@ -1511,7 +1511,7 @@ SB.registerCourse({
     "ko": "분별 증류",
     "en": "fractional distillation",
     "abbr": "",
-    "def": "이 증기를 다시 응축·증발시키기를 되풀이하는 것이 분별 증류(fractional distillation)로, 원유 정제의 기본 원리다.",
+    "def": "끓는점이 다른 액체 혼합물을 증발과 응축을 여러 번 되풀이해 나누는 방법. 단계마다 증기에 휘발성 성분이 더 많아진다.",
     "chapters": [
      "solutions#raoult"
     ]
@@ -1520,7 +1520,7 @@ SB.registerCourse({
     "ko": "분압",
     "en": "partial pressure",
     "abbr": "",
-    "def": "성분 \\(i\\)가 혼자 그 용기를 채웠을 때의 압력을 분압(partial pressure) \\(P_i\\)라 하면,.",
+    "def": "기체 혼합물에서 한 성분이 혼자 같은 용기를 채웠을 때 나타낼 압력 \\(P_i\\). 전체 압력은 분압의 합이고 \\(P_i = X_iP\\)이다.",
     "chapters": [
      "gases#stoich-partial"
     ]
@@ -1565,7 +1565,7 @@ SB.registerCourse({
     "ko": "분자 오비탈 이론",
     "en": "molecular orbital theory, MO",
     "abbr": "",
-    "def": "그러나 액체 산소는 자석에 끌린다 — 홀전자가 있다는 뜻이다(상자성(paramagnetism); 모든 전자가 짝지으면 자기장에 약하게 밀리는 반자성(diamagnetism)). 이를 설명하려면 전자가 분자 전체에 퍼진 오비탈에 들어간다고 보는 분자 오비탈 이론(molecular orbital theory, MO)이 필요하다.",
+    "def": "원자 오비탈이 합쳐져 분자 전체에 퍼진 결합성·반결합성 오비탈을 만든다고 보는 이론. O₂의 상자성과 결합 차수를 설명한다.",
     "chapters": [
      "molecular-geometry#mo-theory"
     ]
@@ -1727,7 +1727,7 @@ SB.registerCourse({
     "ko": "산화수",
     "en": "oxidation number",
     "abbr": "",
-    "def": "그래서 \"결합 전자를 모두 전기음성도가 큰 원자에게 준다고 가정했을 때의 가상 전하\"를 산화수(oxidation number)로 정의해 전자의 이동을 장부처럼 기록한다.",
+    "def": "결합의 전자를 전기 음성도가 큰 원자가 모두 가졌다고 치고 매긴 원자의 전하. 산화되면 커지고 환원되면 작아진다.",
     "chapters": [
      "aqueous-reactions#redox"
     ]
@@ -1736,7 +1736,7 @@ SB.registerCourse({
     "ko": "산화제",
     "en": "oxidizing agent",
     "abbr": "",
-    "def": "\"산화는 전자를 잃고, 환원은 얻는다.\" 영어로는 OIL RIG(Oxidation Is Loss, Reduction Is Gain). 자신은 환원되면서 상대를 산화시키는 물질이 산화제(oxidizing agent), 자신은 산화되면서 상대를 환원시키는 물질이 환원제(reducing agent)다.",
+    "def": "상대를 산화시키고 자신은 전자를 얻어 환원되는 물질.",
     "chapters": [
      "aqueous-reactions#redox"
     ]
@@ -1772,7 +1772,7 @@ SB.registerCourse({
     "ko": "상자성",
     "en": "paramagnetism",
     "abbr": "",
-    "def": "그러나 액체 산소는 자석에 끌린다 — 홀전자가 있다는 뜻이다(상자성(paramagnetism); 모든 전자가 짝지으면 자기장에 약하게 밀리는 반자성(diamagnetism)). 이를 설명하려면 전자가 분자 전체에 퍼진 오비탈에 들어간다고 보는 분자 오비탈 이론(molecular orbital theory, MO)이 필요하다.",
+    "def": "홀전자를 가진 물질이 자기장에 끌리는 성질. O₂와 많은 전이 금속 이온이 그렇다.",
     "chapters": [
      "molecular-geometry#mo-theory"
     ]
@@ -1781,7 +1781,7 @@ SB.registerCourse({
     "ko": "상태 함수",
     "en": "state function",
     "abbr": "",
-    "def": "이처럼 현재 상태(온도, 압력, 조성 …)만으로 정해지고 거쳐 온 경로와 무관한 양을 상태 함수(state function)라 한다.",
+    "def": "온도, 압력, 조성 같은 현재 상태만으로 정해지고 거쳐 온 경로와 무관한 양. 엔탈피와 엔트로피가 예이고, 열과 일은 아니다.",
     "chapters": [
      "thermochemistry#first-law"
     ]
@@ -1853,7 +1853,7 @@ SB.registerCourse({
     "ko": "속도 법칙",
     "en": "rate law",
     "abbr": "",
-    "def": "이 관계식을 속도 법칙(rate law)이라 한다.",
+    "def": "반응 속도를 반응물 농도의 거듭제곱으로 나타낸 식 \\(v = k[\\ce{A}]^m[\\ce{B}]^n\\). 차수 \\(m\\), \\(n\\)은 실험으로 정한다.",
     "chapters": [
      "kinetics#rate-laws"
     ]
@@ -1943,7 +1943,7 @@ SB.registerCourse({
     "ko": "아보가드로 수",
     "en": "",
     "abbr": "",
-    "def": "1 mol은 정확히 \\(6.022\\,140\\,76\\times10^{23}\\)개의 입자(원자·분자·이온·전자 등)를 담은 양이다(2019년 SI 정의). 이 수를 아보가드로 수라 하고, 단위를 붙인 \\(N_A = 6.022\\times10^{23}\\ \\text{mol}^{-1}\\)을 아보가드로 상수라 한다.",
+    "def": "1 mol에 들어 있는 입자의 수 \\(6.02214076\\times10^{23}\\).",
     "chapters": [
      "stoichiometry#mole"
     ]
@@ -2024,7 +2024,7 @@ SB.registerCourse({
     "ko": "양자",
     "en": "quantum",
     "abbr": "",
-    "def": "이 최소 에너지 덩어리를 양자(quantum)라 한다.",
+    "def": "에너지처럼 띄엄띄엄한 값만 갖는 물리량의 최소 단위. 진동수 \\(\\nu\\)인 빛의 에너지 양자는 \\(h\\nu\\)이다.",
     "chapters": [
      "quantum-atom#photons"
     ]
@@ -2033,7 +2033,7 @@ SB.registerCourse({
     "ko": "양쪽성",
     "en": "amphiprotic",
     "abbr": "",
-    "def": "이처럼 상대에 따라 산도 되고 염기도 되는 물질을 양쪽성(amphiprotic) 물질이라 한다.",
+    "def": "상대에 따라 양성자를 내놓기도 하고 받기도 하는 성질. H₂O와 HCO₃⁻가 예다.",
     "chapters": [
      "acids-bases#definitions"
     ]
@@ -2042,7 +2042,7 @@ SB.registerCourse({
     "ko": "어는점 내림",
     "en": "freezing-point depression",
     "abbr": "",
-    "def": "비휘발성 용질이 증기압을 낮추면, 증기압이 1 atm에 이르려면 더 높은 온도가 필요하다 — 끓는점 오름(boiling-point elevation). 또 용액이 얼 때는 대개 순수한 용매만 고체로 석출되므로, 용액의 증기압 곡선이 고체의 승화 곡선과 만나는 점(용액의 \"삼중점\")이 더 낮은 온도로 옮겨 간다 — 어는점 내림(freezing-point depression). 묽은 용액에서 두 효과 모두 용질 입자의…",
+    "def": "용질이 녹은 용액의 어는점이 순수한 용매보다 낮아지는 현상. \\(\\Delta T_f = iK_fm\\)이며 제설제와 부동액에 쓰인다.",
     "chapters": [
      "solutions#bp-fp"
     ]
@@ -2069,7 +2069,7 @@ SB.registerCourse({
     "ko": "엔트로피",
     "en": "entropy",
     "abbr": "",
-    "def": "흡열 용해도 저절로 일어나는 이유는 무엇일까? 섞이면 입자가 배열될 수 있는 방법의 수, 즉 엔트로피(entropy)가 커지기 때문이다(17장). 자연은 에너지를 낮추는 방향과 무질서도를 높이는 방향을 함께 따르고, 이상 기체 두 가지가 \\(\\Delta H = 0\\)으로도 저절로 섞이는 것은 순수하게 엔트로피 덕분이다.",
+    "def": "에너지와 물질이 퍼질 수 있는 미시 상태의 수 \\(W\\)를 나타내는 상태 함수 \\(S = k_B\\ln W\\). 자발적 변화에서는 우주의 엔트로피가 늘어난다.",
     "chapters": [
      "solutions#dissolution"
     ]
@@ -2132,7 +2132,7 @@ SB.registerCourse({
     "ko": "연속체",
     "en": "bonding continuum",
     "abbr": "",
-    "def": "$$\\Delta EN = |\\chi_A - \\chi_B|$$대략적인 기준: \\(\\Delta EN < 0.4\\) 무극성 공유, \\(0.4 \\le \\Delta EN \\le 2.0\\) 극성 공유, \\(\\Delta EN > 2.0\\) 주로 이온 결합. 경계는 연속적이며 교재마다 조금씩 다르다(1.7–2.0). ΔEN MINI LAB이원자 결합 A–B의 전자 밀도 색 지도(빨강: 전자가 남는 δ−, 파랑: 모자라는 δ+).…",
+    "def": "결합의 성격이 무극성 공유, 극성 공유, 이온 결합으로 뚝뚝 나뉘지 않고 전기 음성도 차에 따라 이어진다는 뜻.",
     "chapters": [
      "chemical-bonding#polarity"
     ]
@@ -2330,7 +2330,7 @@ SB.registerCourse({
     "ko": "원자 질량 단위",
     "en": "atomic mass unit, u 또는 Da",
     "abbr": "",
-    "def": "그래서 ¹²C 원자 하나의 질량을 정확히 12 u로 정한 원자 질량 단위(atomic mass unit, u 또는 Da)를 쓴다.",
+    "def": "¹²C 원자 하나의 질량의 1/12로 정한 단위. 1 u = \\(1.6605\\times10^{-24}\\) g이다.",
     "chapters": [
      "atoms-molecules-ions#isotopes"
     ]
@@ -2348,7 +2348,7 @@ SB.registerCourse({
     "ko": "원자가 껍질 전자쌍 반발",
     "en": "valence-shell electron-pair repulsion, VSEPR",
     "abbr": "",
-    "def": "이 단순한 생각이 원자가 껍질 전자쌍 반발(valence-shell electron-pair repulsion, VSEPR) 모형이다.",
+    "def": "중심 원자 둘레의 전자 영역들이 서로 가장 멀어지도록 놓인다고 보아 분자의 모양을 예측하는 모형. 줄여서 VSEPR이라 한다.",
     "chapters": [
      "molecular-geometry#vsepr"
     ]
@@ -2384,7 +2384,7 @@ SB.registerCourse({
     "ko": "유발 효과",
     "en": "inductive effect",
     "abbr": "",
-    "def": "카복실산 R–COOH의 짝염기 R–COO⁻는 음전하가 두 산소에 공명으로 퍼져 알코올(R–OH)보다 훨씬 강한 산이다(에탄올 p\\(K_a \\approx 16\\), 아세트산 4.74). R에 전기음성도가 큰 원자가 붙으면 전자를 끌어당기는 유발 효과(inductive effect)로 산성이 더 커진다.",
+    "def": "전기 음성도가 큰 원자가 시그마 결합을 따라 전자를 끌어당기는 효과. 염소가 많은 아세트산일수록 센 산인 까닭이다.",
     "chapters": [
      "acids-bases#structure"
     ]
@@ -2456,7 +2456,7 @@ SB.registerCourse({
     "ko": "이상 기체",
     "en": "ideal gas",
     "abbr": "",
-    "def": "이 식을 정확히 따르는 가상의 기체를 이상 기체(ideal gas)라 한다.",
+    "def": "분자의 부피와 분자 사이의 힘을 무시한 기체. \\(PV = nRT\\)를 정확히 따르며, 실제 기체는 압력이 낮고 온도가 높을수록 이에 가깝다.",
     "chapters": [
      "gases#ideal-gas"
     ]
@@ -2735,7 +2735,7 @@ SB.registerCourse({
     "ko": "전지 전위",
     "en": "cell potential",
     "abbr": "",
-    "def": "단위 전하가 산화 전극에서 환원 전극으로 갈 때 하는 일을 전지 전위(cell potential) 또는 기전력 \\(E_\\text{cell}\\)이라 한다(1 V = 1 J/C). 모든 물질이 표준 상태(용질 1 M, 기체 1 atm, 25 °C)일 때의 값이 표준 전지 전위 \\(E^\\circ_\\text{cell}\\)이다.",
+    "def": "갈바니 전지의 두 전극 사이 전위차 \\(E_\\text{cell} = E_\\text{환원전극} - E_\\text{산화전극}\\). 양수이면 반응이 자발적이다.",
     "chapters": [
      "electrochemistry#potentials"
     ]
@@ -2762,7 +2762,7 @@ SB.registerCourse({
     "ko": "전환 온도",
     "en": "crossover temperature",
     "abbr": "",
-    "def": "이 온도를 전환 온도(crossover temperature)라 한다.",
+    "def": "\\(\\Delta H\\)와 \\(\\Delta S\\)의 부호가 같은 반응에서 자발성이 뒤바뀌는 온도 \\(T = \\Delta H/\\Delta S\\). 이 온도에서 \\(\\Delta G = 0\\)이다.",
     "chapters": [
      "thermodynamics#temperature"
     ]
@@ -2906,7 +2906,7 @@ SB.registerCourse({
     "ko": "질량 결손",
     "en": "mass defect",
     "abbr": "",
-    "def": "이 차이를 질량 결손(mass defect)이라 한다.",
+    "def": "원자핵의 질량이 낱낱의 양성자와 중성자 질량의 합보다 작은 만큼의 차이. \\(E = \\Delta m\\,c^2\\)로 핵 결합 에너지가 된다.",
     "chapters": [
      "nuclear-chemistry#mass-energy"
     ]
@@ -2969,7 +2969,7 @@ SB.registerCourse({
     "ko": "차원 분석",
     "en": "dimensional analysis",
     "abbr": "",
-    "def": "이 성질을 이용해 단위를 바꾸는 방법이 차원 분석(dimensional analysis)이다.",
+    "def": "단위를 숫자처럼 곱하고 약분하며 환산 인자로 계산하는 방법. 마지막 단위가 맞는지로 식을 점검할 수 있다.",
     "chapters": [
      "matter-measurement#dimensional"
     ]
@@ -2978,7 +2978,7 @@ SB.registerCourse({
     "ko": "착물",
     "en": "complex",
     "abbr": "",
-    "def": "이 둘이 배위 결합해 만든 화학종을 착물(complex) 또는 착이온이라 하고, 금속에 결합한 분자·이온을 리간드(ligand)라 한다.",
+    "def": "중심 금속 이온에 리간드가 배위 결합으로 붙은 화학종. \\(\\ce{[Cu(NH3)4]^2+}\\)가 예다.",
     "chapters": [
      "coordination-chemistry#complexes"
     ]
@@ -3068,7 +3068,7 @@ SB.registerCourse({
     "ko": "침전",
     "en": "precipitate",
     "abbr": "",
-    "def": "이처럼 용액끼리 반응해 녹지 않는 고체, 곧 침전(precipitate)이 생기는 반응을 침전 반응이라 한다.",
+    "def": "용액 속 이온이 만나 녹지 않는 고체로 가라앉은 것.",
     "chapters": [
      "aqueous-reactions#precipitation"
     ]
@@ -3077,7 +3077,7 @@ SB.registerCourse({
     "ko": "침전 반응",
     "en": "",
     "abbr": "",
-    "def": "이처럼 용액끼리 반응해 녹지 않는 고체, 곧 침전(precipitate)이 생기는 반응을 침전 반응이라 한다.",
+    "def": "두 용액의 이온이 만나 물에 녹지 않는 고체를 만드는 반응. Ag⁺와 Cl⁻이 AgCl이 되는 것이 예다.",
     "chapters": [
      "aqueous-reactions#precipitation"
     ]
@@ -3140,7 +3140,7 @@ SB.registerCourse({
     "ko": "파동 함수",
     "en": "wave function",
     "abbr": "",
-    "def": "그 해인 파동 함수(wave function) \\(\\psi\\)는 그 자체로는 물리적 의미가 없지만, 그 제곱 \\(\\psi^2\\)은 공간의 각 점에서 전자를 발견할 확률 밀도(probability density)를 준다.",
+    "def": "원자 속 전자의 상태를 나타내는 함수 \\(\\psi\\). 그 제곱 \\(\\psi^2\\)이 전자를 발견할 확률 밀도다.",
     "chapters": [
      "quantum-atom#orbitals"
     ]
@@ -3185,7 +3185,7 @@ SB.registerCourse({
     "ko": "평균 속도",
     "en": "average rate",
     "abbr": "",
-    "def": "반응물 A가 생성물 B로 바뀌는 \\(\\ce{A -> B}\\)에서, 시간 간격 \\(\\Delta t\\) 동안의 평균 속도(average rate)는.",
+    "def": "일정한 시간 간격 동안의 농도 변화를 그 시간으로 나눈 반응 속도 \\(-\\Delta[\\ce{A}]/\\Delta t\\). 간격을 좁힌 극한이 순간 속도다.",
     "chapters": [
      "kinetics#rates"
     ]
@@ -3239,7 +3239,7 @@ SB.registerCourse({
     "ko": "표준 생성 깁스 에너지",
     "en": "standard free energy of formation",
     "abbr": "",
-    "def": "엔탈피처럼, 홑원소 물질의 가장 안정한 형태에서 화합물 1 mol을 만들 때의 \\(\\Delta G^\\circ\\)를 표준 생성 깁스 에너지(standard free energy of formation) \\(\\Delta G^\\circ_f\\)라 하고, 홑원소 물질의 \\(\\Delta G^\\circ_f = 0\\)으로 정한다.",
+    "def": "표준 상태의 원소들에서 화합물 1 mol이 생길 때의 깁스 에너지 변화 \\(\\Delta G_f^\\circ\\). 가장 안정한 형태의 원소는 0이다.",
     "chapters": [
      "thermodynamics#gibbs"
     ]
@@ -3275,7 +3275,7 @@ SB.registerCourse({
     "ko": "표준 전지 전위",
     "en": "",
     "abbr": "",
-    "def": "단위 전하가 산화 전극에서 환원 전극으로 갈 때 하는 일을 전지 전위(cell potential) 또는 기전력 \\(E_\\text{cell}\\)이라 한다(1 V = 1 J/C). 모든 물질이 표준 상태(용질 1 M, 기체 1 atm, 25 °C)일 때의 값이 표준 전지 전위 \\(E^\\circ_\\text{cell}\\)이다.",
+    "def": "모든 물질이 표준 상태일 때의 전지 전위 \\(E^\\circ_\\text{cell}\\). 두 전극의 표준 환원 전위의 차로 구한다.",
     "chapters": [
      "electrochemistry#potentials"
     ]
@@ -3410,7 +3410,7 @@ SB.registerCourse({
     "ko": "형성 상수",
     "en": "formation constant",
     "abbr": "",
-    "def": "그 평형 상수를 형성 상수(formation constant) \\(K_f\\)라 한다.",
+    "def": "금속 이온과 리간드가 착이온을 만드는 반응의 평형 상수 \\(K_f\\). 클수록 착이온이 안정하다.",
     "chapters": [
      "aqueous-equilibria#solubility-factors"
     ]
@@ -3455,7 +3455,7 @@ SB.registerCourse({
     "ko": "화학 평형",
     "en": "chemical equilibrium",
     "abbr": "",
-    "def": "이 상태를 화학 평형(chemical equilibrium)이라 한다.",
+    "def": "정반응과 역반응의 속도가 같아져 농도가 더 변하지 않는 상태. 반응이 멈춘 것이 아니라 양쪽이 계속 일어난다.",
     "chapters": [
      "equilibrium#dynamic"
     ]
@@ -3473,7 +3473,7 @@ SB.registerCourse({
     "ko": "확률 밀도",
     "en": "probability density",
     "abbr": "",
-    "def": "그 해인 파동 함수(wave function) \\(\\psi\\)는 그 자체로는 물리적 의미가 없지만, 그 제곱 \\(\\psi^2\\)은 공간의 각 점에서 전자를 발견할 확률 밀도(probability density)를 준다.",
+    "def": "전자를 단위 부피에서 발견할 확률 \\(\\psi^2\\).",
     "chapters": [
      "quantum-atom#orbitals"
     ]
@@ -3500,7 +3500,7 @@ SB.registerCourse({
     "ko": "환원제",
     "en": "reducing agent",
     "abbr": "",
-    "def": "\"산화는 전자를 잃고, 환원은 얻는다.\" 영어로는 OIL RIG(Oxidation Is Loss, Reduction Is Gain). 자신은 환원되면서 상대를 산화시키는 물질이 산화제(oxidizing agent), 자신은 산화되면서 상대를 환원시키는 물질이 환원제(reducing agent)다.",
+    "def": "상대를 환원시키고 자신은 전자를 잃어 산화되는 물질.",
     "chapters": [
      "aqueous-reactions#redox"
     ]

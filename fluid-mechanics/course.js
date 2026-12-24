@@ -520,7 +520,7 @@ SB.registerCourse({
     "ko": "공액 수심",
     "en": "conjugate/sequent depths",
     "abbr": "",
-    "def": "수력 도약 앞뒤의 두 수심 \\(y_1\\)(사류)과 \\(y_2\\)(상류). 운동량 보존에서 \\(y_2/y_1 = \\tfrac12(\\sqrt{1 + 8\\mathrm{Fr}_1^2} - 1)\\)로 이어진다.",
+    "def": "수력 도약 앞뒤의 두 수심 \\(y_1\\)(초임계)과 \\(y_2\\)(아임계). 운동량 보존에서 \\(y_2/y_1 = \\tfrac12(\\sqrt{1 + 8\\mathrm{Fr}_1^2} - 1)\\)로 이어진다.",
     "chapters": [
      "open-channel#hydraulic-jump"
     ]
@@ -547,7 +547,7 @@ SB.registerCourse({
     "ko": "교대 수심",
     "en": "alternate depths",
     "abbr": "",
-    "def": "같은 비에너지 \\(E_s > E_\\text{min}\\)과 유량에 대응하는 두 수심. 하나는 깊고 느린 상류(Fr < 1), 다른 하나는 얕고 빠른 사류(Fr > 1)다.",
+    "def": "같은 비에너지 \\(E_s > E_\\text{min}\\)과 유량에 대응하는 두 수심. 하나는 깊고 느린 아임계(Fr < 1), 다른 하나는 얕고 빠른 초임계(Fr > 1)다.",
     "chapters": [
      "open-channel#specific-energy"
     ]
@@ -1429,7 +1429,7 @@ SB.registerCourse({
     "ko": "수력 도약",
     "en": "hydraulic jump",
     "abbr": "",
-    "def": "사류(Fr > 1)가 갑자기 깊은 상류로 바뀌며 수면이 솟구치는 현상. 큰 소용돌이로 에너지를 많이 잃는다.",
+    "def": "초임계 흐름(Fr > 1)이 갑자기 깊은 아임계 흐름으로 바뀌며 수면이 솟구치는 현상. 큰 소용돌이로 에너지를 많이 잃는다.",
     "chapters": [
      "open-channel#hydraulic-jump"
     ]
@@ -1465,7 +1465,7 @@ SB.registerCourse({
     "ko": "수문",
     "en": "sluice gate",
     "abbr": "",
-    "def": "수로를 가로막고 아래로 물을 내보내는 문(sluice gate). 아래로 나간 분류는 개도보다 얇게 수축해 사류가 된다.",
+    "def": "수로를 가로막고 아래로 물을 내보내는 문(sluice gate). 아래로 나간 분류는 개도보다 얇게 수축해 초임계 흐름이 된다.",
     "chapters": [
      "open-channel#weirs"
     ]
@@ -2743,7 +2743,7 @@ SB.registerCourse({
     "ko": "프루드 수",
     "en": "Froude number",
     "abbr": "",
-    "def": "관성력과 중력의 비 \\(\\mathrm{Fr} = V/\\sqrt{gL}\\). 개수로에서는 \\(V/\\sqrt{gy}\\)로, 1보다 작으면 상류, 크면 사류다.",
+    "def": "관성력과 중력의 비 \\(\\mathrm{Fr} = V/\\sqrt{gL}\\). 개수로에서는 \\(V/\\sqrt{gy}\\)로, 1보다 작으면 아임계, 크면 초임계다.",
     "chapters": [
      "dimensional-analysis#numbers"
     ]

@@ -246,6 +246,15 @@
       <figcaption>변압기. 철심은 선속을 가두고, 얇은 판을 쌓아 맴돌이 전류를 줄인다. 실제 대형 변압기의 효율은 99%를 넘는다.</figcaption>
     </figure>
     <div class="formula">$$\frac{V_2}{V_1} = \frac{N_2}{N_1}, \qquad V_1I_1 = V_2I_2 \;\Rightarrow\; \frac{I_2}{I_1} = \frac{N_1}{N_2}$$<div class="where">전압을 높이면(승압) 전류가 줄고, 낮추면(강압) 전류가 는다. 직류는 선속이 변하지 않아 변압기가 작동하지 않는다 — 교류가 이긴 이유다.</div></div>
+    <figure class="mini" id="mini-xf">
+      <div class="mini-view"><canvas id="cv-xf"></canvas></div>
+      <div class="mini-ctrl">
+        <label class="ctrl"><span>2차 감은 수 N₂ <output id="xf-n-out"></output></span><input type="range" id="xf-n" min="1" max="12" step="1" value="3"></label>
+        <div class="ctrl"><span>1차에 넣는 전압</span><div class="seg" id="xf-src"><button data-value="ac" class="on">교류</button><button data-value="dc">직류</button></div></div>
+        <span class="readout" id="xf-r"></span>
+      </div>
+      <figcaption><span class="mini-tag">MINI LAB</span>1차 코일은 6회, 넣는 전압의 최댓값은 10 V다. 2차 감은 수를 바꾸며 V₂의 진폭을 보라. 직류로 바꾸면 선속이 일정해져 2차 전압이 사라진다 — 큰 전압이 아니라 <b>변하는</b> 선속이 필요하다.</figcaption>
+    </figure>
     <p>발전소에서 도시까지 전선의 저항 \(R\)에서 잃는 전력은 \(I^2R\)이다. 같은 전력 \(P = VI\)를 보낼 때 전압을 100배 높이면 전류가 1/100, 손실이 1/10 000이 된다. 그래서 수십만 볼트로 송전하고, 변전소와 전봇대의 변압기로 낮춰 쓴다.</p>
     <figure class="diagram">
       <svg viewBox="0 0 800 160" role="img" aria-label="송전 과정: 발전소, 승압, 고압 송전선, 강압, 가정">
@@ -571,6 +580,30 @@
       document.getElementById("pw-r").textContent = `φ = ${deg(st.phi).toFixed(0)}° · 역률 cos φ = ${Math.cos(st.phi).toFixed(2)} · 초록 = 회로로 들어감, 빨강 = 전원으로 되돌아감`;
     }, { aspect: 0.42, minHeight: 220, maxHeight: 300 });
     SB.drag(cv, { handles: () => (cv._h ? [{ id: "p", x: cv._h[0], y: cv._h[1], r: 14 }] : []), move: (id, x) => { if (id === "p") st.phi = SB.clamp(cv._ip(x), 0, Math.PI / 2); } });
+  }
+
+  /* ---------------------------------------------------------- 변압기 */
+  {
+    const N1 = 6, V0 = 10; let t = 0, cv = null;
+    const upd = () => { const n = getN(), ac = src() === "ac"; document.getElementById("xf-r").textContent = ac ? `V₂ = 10 × ${n}/${N1} = ${((V0 * n) / N1).toFixed(1)} V (최대) · ${n > N1 ? "승압" : n < N1 ? "강압" : "그대로"} · 전류는 ${(N1 / n).toFixed(2)}배` : "직류: Φ가 일정 → V₂ = 0"; };
+    const getN = SB.range("xf-n", (v) => v + "회", () => { upd(); cv && cv.redraw(); });
+    const src = SB.seg("xf-src", () => { upd(); cv && cv.redraw(); });
+    cv = SB.canvas("cv-xf", (ctx, w, h) => {
+      const P = pal(), n = getN(), ac = src() === "ac";
+      // 철심: 선속의 크기를 색의 진하기로
+      const cw = Math.min(w * 0.36, 230), x0 = 34, y0 = 26, ch = h - 52, th = 18;
+      const phi = ac ? -Math.cos(t * 3) : 1;
+      ctx.save(); ctx.strokeStyle = P.grid; ctx.lineWidth = th; ctx.strokeRect(x0, y0, cw - 40, ch); ctx.strokeStyle = P.accent2; ctx.globalAlpha = 0.12 + 0.55 * Math.abs(phi); ctx.strokeRect(x0, y0, cw - 40, ch); ctx.restore();
+      SB.label(ctx, phi > 0.05 ? "Φ ↻" : phi < -0.05 ? "Φ ↺" : "Φ = 0", x0 + (cw - 40) / 2, y0 + ch / 2, { size: 12, bold: true, color: P.accent2 });
+      const coil = (x, m, col) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3; for (let i = 0; i < m; i++) { const y = y0 + ch * (0.14 + (0.72 * (i + 0.5)) / m); ctx.beginPath(); ctx.moveTo(x - 15, y); ctx.lineTo(x + 15, y); ctx.stroke(); } ctx.restore(); };
+      coil(x0, N1, P.bad); coil(x0 + cw - 40, n, P.accent);
+      const B = { x: cw + 62, y: 16, w: w - cw - 74, h: h - 56 }, W = 3, T = 6, f1 = (x) => (ac ? V0 * Math.sin(W * x) : V0), f2 = (x) => (ac ? (f1(x) * n) / N1 : 0);
+      const mk = (f) => Array.from({ length: 121 }, (_, i) => { const x = (T * i) / 120; return [x, f(t - T + x)]; });
+      const c = SB.chart(ctx, B, { x: [0, T], y: [-22, 22], xTicks: [], yTicks: [-20, -10, 0, 10, 20], xLabel: "시간", yLabel: "V", series: [{ data: mk(f1), color: P.bad, width: 2 }, { data: mk(f2), color: P.accent, width: 2.8 }] });
+      SB.label(ctx, "V₁", c.X(0.35), B.y + 10, { size: 12, bold: true, color: P.bad }); SB.label(ctx, "V₂", c.X(1.1), B.y + 10, { size: 12, bold: true, color: P.accent });
+    }, { aspect: 0.36, minHeight: 210, maxHeight: 280 });
+    upd();
+    SB.loop("mini-xf", (dt) => { t += dt * 0.6; cv.redraw(); });
   }
 
   /* ---------------------------------------------------------- 송전망 */

@@ -771,7 +771,7 @@
       </div><div class="quiz-exp">페놀·벤젠 고리는 193 nm 근처(벤젠의 E 띠)에서 몰 흡광 계수가 수만에 이른다. 수십 nm 막에서 빛이 다 흡수되어 버린다. 대신 잃은 식각 내성은 아다만틸 같은 지환족 고리로 보완한다.</div></div>
       <div class="quiz-q"><p>폴리엔 사슬의 이중 결합 수를 늘릴 때 일어나는 일로 옳지 <b>않은</b> 것은?</p><div class="opts">
         <button class="opt">HOMO가 올라가고 LUMO가 내려간다</button><button class="opt">λ<sub>max</sub>가 길어진다</button><button class="opt" data-correct>단순 휘켈 모형의 예측대로 간격이 0으로 줄어 결국 금속처럼 된다</button><button class="opt">비편재화 에너지가 커진다</button>
-      </div><div class="quiz-exp">실제 폴리엔은 단일·이중 결합 길이가 번갈아 달라(결합 교대) 간격이 약 2 eV 근처에서 멈춘다. 그래서 β-카로텐(11개)이 450 nm, 폴리아세틸렌도 반도체(약 1.5 eV)다. 단순 휘켈은 이를 놓친다.</div></div>
+      </div><div class="quiz-exp">실제 폴리엔은 단일·이중 결합 길이가 번갈아 달라(결합 교대) 간격이 0까지 줄지 않고 1.5–2 eV 근처에서 멈춘다. 그래서 β-카로텐(11개)이 450 nm, 폴리아세틸렌도 반도체(약 1.5 eV)다. 단순 휘켈은 이를 놓친다.</div></div>
     </div>
   </section>
 </main>
@@ -792,7 +792,7 @@
   }
   function txt(ctx, s, x, y, o = {}) {
     ctx.save(); ctx.font = font(o.size || 12, o.bold); ctx.fillStyle = o.color || SB.color("text");
-    ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "middle"; ctx.fillText(s, x, y); ctx.restore();
+    ctx.textAlign = o.align || "left"; ctx.textBaseline = o.base || "middle"; ctx.fillText(s, ...ctx.placeText(s, x, y)); ctx.restore();
   }
   // MO 준위 그림(아래가 안정: E = α + xβ, β < 0이므로 x가 큰 준위가 아래)
   function levels(ctx, box, hk, o = {}) {
@@ -1436,7 +1436,8 @@
   SB.drill("drill-beer", () => {
     const eps = pick([8000, 12500, 21000, 35000, 139000]), b = pick([1, 1, 0.5, 2]), c = +(Math.random() * 4 + 0.5).toFixed(2) * 1e-5;
     const A = eps * b * c;
-    if (Math.random() < 0.5) return { q: `<p>몰 흡광 계수 \\(\\varepsilon = ${eps}\\) M⁻¹ cm⁻¹, 셀 길이 ${b} cm, 농도 \\(${(c * 1e5).toFixed(2)}\\times10^{-5}\\) M일 때 흡광도는?</p>`, answer: A, label: "A =", tol: "1%", sol: `\\(A = \\varepsilon bc = ${eps}\\times${b}\\times${(c * 1e5).toFixed(2)}\\times10^{-5} = ${A.toFixed(3)}\\)` };
+    // 투과율은 소수 첫째 자리까지 주므로, 거의 0%인 표본은 흡광도 문제로만 낸다.
+    if (A > 1.7 || Math.random() < 0.5) return { q: `<p>몰 흡광 계수 \\(\\varepsilon = ${eps}\\) M⁻¹ cm⁻¹, 셀 길이 ${b} cm, 농도 \\(${(c * 1e5).toFixed(2)}\\times10^{-5}\\) M일 때 흡광도는?</p>`, answer: A, label: "A =", tol: "1%", sol: `\\(A = \\varepsilon bc = ${eps}\\times${b}\\times${(c * 1e5).toFixed(2)}\\times10^{-5} = ${A.toFixed(3)}\\)` };
     const T = Math.pow(10, -A);
     return { q: `<p>\\(\\varepsilon = ${eps}\\) M⁻¹ cm⁻¹인 시료가 ${b} cm 셀에서 투과율 ${(T * 100).toFixed(1)}%를 보였다. 농도(µM)는?</p>`, answer: -Math.log10(+(T * 100).toFixed(1) / 100) / (eps * b) * 1e6, label: "c =", unit: "µM", tol: "1.5%", sol: `\\(A = -\\log_{10}T = ${(-Math.log10(+(T * 100).toFixed(1) / 100)).toFixed(3)}\\), \\(c = A/(\\varepsilon b) = ${(-Math.log10(+(T * 100).toFixed(1) / 100) / (eps * b) * 1e6).toFixed(2)}\\) µM` };
   });

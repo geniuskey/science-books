@@ -84,12 +84,26 @@
     return definition;
   }
 
+  // A Korean term may be followed by a particle or a verb/plural ending, but not by the rest of another noun:
+  // 전압이·전압을·산화된 match, 전압원·주기율표·메타크릴레이트 do not.
+  const ENDING = /^(?:은|는|이|가|을|를|의|에|와|과|도|로|으로|만|까지|부터|보다|처럼|마다|나|며|고|다|인|라|란|면|하|한|할|함|합|해|했|되|된|될|됨|돼|시키|시킨|시켜|들|적|였|여|일|임|뿐|끼리|당|씩|별|랑|야|든|냐|지|던|때|및)/;
+  const VERBAL = /^(?:하|한|할|함|합|해|했|되|된|될|됨|돼|적|지)/;
+  // Everyday homographs: never matched (가지 = branch), or not in the verbal use (결정한다 = decide, not crystal).
+  const HOMOGRAPH = { "가지": /^/, "결정": VERBAL, "유리": VERBAL };
+  function partOfOtherWord(label, before, after) {
+    if (/[가-힣]/.test(label[0]) && /[가-힣0-9]/.test(before || "")) return true;   // 압력 in 수압력, 세기 in 19세기
+    if (!/[가-힣]/.test(label.at(-1))) return false;
+    const rest = after.match(/^[가-힣]*/)[0];
+    return (rest && !ENDING.test(rest)) || Boolean(HOMOGRAPH[label] && HOMOGRAPH[label].test(rest));
+  }
+
   function annotate(main, index) {
-    const aliases = [...index.keys()].filter((alias) => alias.length >= 2 || /[가-힣]/.test(alias));
+    // One-syllable Korean terms (일, 계, 상, 배 …) are mostly other words in prose; only explicit .term markers get them.
+    const aliases = [...index.keys()].filter((alias) => alias.length >= 2);
     aliases.sort((a, b) => b.length - a.length);
     if (!aliases.length) return { count: 0 };
     const pattern = new RegExp(aliases.map(escape).join("|"), "gi");
-    const excluded = "a, button, input, select, textarea, label, output, script, style, pre, code, svg, canvas, math, .katex, .formula, .equation, .quiz, .quiz-q, .fq, .problem, .sim-controls, .sim-readout, .sim-view, .gl-item, .gl-list, [contenteditable], [data-no-glossary], [role=button], .gl-term";
+    const excluded = "a, button, input, select, textarea, label, output, script, style, pre, code, svg, canvas, math, .katex, .formula, .equation, .quiz, .quiz-q, .fq, .problem, .ctrl, .mini-ctrl, .drill, .predict .opts, .sim-head, .sim-controls, .sim-readout, .sim-view, .gl-item, .gl-list, [contenteditable], [data-no-glossary], [role=button], .gl-term";
     const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         return node.parentElement.closest(excluded) || /\$\$|\\[([]/.test(node.data)
@@ -107,7 +121,7 @@
         const label = match[0], start = match.index;
         if ((word(label[0]) && word(text[start - 1])) ||
             (word(label.at(-1)) && word(text[start + label.length])) ||
-            (/[가-힣]/.test(label[0]) && /[가-힣]/.test(text[start - 1] || ""))) continue;
+            partOfOtherWord(label, text[start - 1], text.slice(start + label.length))) continue;
         const entry = index.get(norm(label));
         if (!entry) continue;
         fragment.append(text.slice(end, start));
