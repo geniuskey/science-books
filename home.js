@@ -126,7 +126,7 @@
   // ---- 분야 필터와 검색
   const grid = document.getElementById("book-grid"), search = document.getElementById("book-search"), filters = document.getElementById("filters");
   const books = [...grid.querySelectorAll(".book[data-course]")];
-  let selected = "all";
+  let selected = "all", popular = false;
   const count = (id) => courses.filter((c) => id === "all" || c.field === id).length;
   filters.innerHTML = `<button type="button" data-filter="all" aria-pressed="true">전체<span>${count("all")}</span></button><span class="sep" aria-hidden="true"></span>` +
     cat.fields.map((f) => `<button type="button" data-filter="${esc(f.id)}" aria-pressed="false" style="--c:${esc(f.color)}"><i aria-hidden="true"></i>${esc(f.name)}<span>${count(f.id)}</span></button>`).join("");
@@ -153,7 +153,7 @@
       if (!el.hidden) hits++;
     });
     fillShelf();
-    document.getElementById("book-count").textContent = `${hits} / ${books.length}과목`;
+    document.getElementById("book-count").textContent = `${hits} / ${books.length}과목${popular ? " · 인기순" : ""}`;
     document.getElementById("empty").hidden = hits !== 0;
     filters.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === selected)));
   }
@@ -166,6 +166,20 @@
   search.addEventListener("input", render);
   search.addEventListener("keydown", (e) => { if (e.key === "Escape") { search.value = ""; render(); } });
   render();
+
+  // 과목은 인기순으로 놓는다. 허브(books.euiyun.com)가 날마다 GA4로 세는 최근 28일 조회수가 많은 과목부터이고, 같거나 없으면 catalog.json 순서다.
+  // index.html이 그때까지 책장을 감춰 둔다(html.sorting). 이미 보인 뒤에 온 조회수는 쓰지 않아 보던 책이 자리를 옮기지 않는다.
+  const root = document.documentElement, hubId = { color: "colorbook" };
+  fetch("https://books.euiyun.com/data/analytics.json").then((res) => res.json()).then(({ opens }) => {
+    if (!root.classList.contains("sorting")) return;
+    const views = new Map(opens.books.map((b) => [b.id, b.opens]));
+    const score = (el) => views.get(hubId[el.dataset.course] || el.dataset.course) || 0;
+    if (!books.some(score)) return;
+    books.sort((a, b) => score(b) - score(a));
+    grid.append(...books);
+    popular = true;
+    render();
+  }).catch(() => {}).finally(() => root.classList.remove("sorting"));
 
   // ---- 실험 카드와 읽는 순서 칩에 과목 색과 코드를 입힌다.
   document.querySelectorAll(".experiment[data-course], .path [data-course], .path [data-code]").forEach((el) => {
